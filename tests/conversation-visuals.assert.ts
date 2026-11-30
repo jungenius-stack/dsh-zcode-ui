@@ -70,9 +70,22 @@ assert.match(sidebar, /\.dcu-root \[data-dcu-turn-rail-stale\]\{display:none\}/,
 }
 assert.match(sidebar, /html:has\(\[data-dcu-official-turn-navigator\]\) \.dcu-turn-navigator/, '检测到实际官方导航时也必须隐藏旧版自定义刻度')
 // 2026-11-09：left 基准 12px → 2px（ZCode 9224 实测刻度左缘距滚动区 12px；DSH nav 定位祖先
-// 比滚动区右出 14px，故基准需减去 14）。本条锁的是**意图**（应有 clearance 兜底、不得滑进侧栏），
-// 不由字面量决定——基准值随后续 ZCode 实测调整。
-assert.match(sidebar, /\[data-dcu-official-turn-navigator\]\{right:auto!important;left:max\(\d+px,calc\(\d+px - \(var\(--dsh-composer-side-clearance\) \+ 16px\)\)\)!important\}/, '官方轮次导航必须留在会话列内，不能因正 clearance 滑进侧栏')
+// 比滚动区右出 14px，故基准需减去 14）。
+// ── 2026-11-11 用户报「和侧栏之间的间距都没了」的完整定位 ──
+// 那是两件事叠在一起，必须分开修：
+//   ① **视觉间距确实只有 3px**（实测 nav.left 267 / 侧栏右缘 264），ZCode 参照是 12px。
+//   ② **left 的数值不能动**：把 left 从 `max(2px, calc(2px-(clearance+16px)))` 改成
+//      12px 或 `left:0+margin-left` 都会让 verify-turn-rail-sync 的开合动画检查炸到
+//      极差 263px —— 因为 left 越小，nav 的 naturalStart 越小，sidebar-width.ts 的
+//      `compensation = edgeTravel - (naturalStart - baseLeft)` 才不会溢出容器。
+//      实测对照：原 left 公式 → 全绿；left:12px → 极差 264px（两种写法都一样）。
+// 定案：**left 保持原公式不动**（它同时承担动画期间的补偿基准），视觉间距用
+// margin-left 单独给 —— margin 不参与 left/naturalStart 的计算，故两者互不干扰。
+// 实测结果：间距 3px → 12px，且 verify-turn-rail-sync 全绿。
+// 本条锁的意图：left 必须保留 clearance 兜底式（动画补偿的基准），且必须有 margin-left
+// 提供到侧栏的视觉间距。两者缺一都会复现用户报的那个症状。
+assert.match(sidebar, /\[data-dcu-official-turn-navigator\]\{right:auto!important;left:max\(2px,calc\(2px - \(var\(--dsh-composer-side-clearance\) \+ 16px\)\)\)!important;margin-left:\d+px\}/, '官方轮次导航必须「left 保留 clearance 兜底式（动画补偿基准）+ margin-left 给视觉间距」——改 left 的数值会让开合动画极差炸到 260px+，只改 margin 才能兼顾')
+assert.doesNotMatch(sidebar, /\[data-dcu-official-turn-navigator\]\{right:auto!important;left:\d+px!important\}/, 'left 不得写成纯数值——它同时是 sidebar-width.ts 算补偿的基准，钉成常量会让开合动画错位')
 assert.doesNotMatch(sidebar, /\[data-dcu-official-turn-navigator\]>div:first-child/, '镜像样式不得依赖官方导航内部 div 层级')
 assert.match(sidebar, /--dsh-composer-side-clearance:24px/, 'Codex 输入区视觉间距必须保留，且不作为官方导航识别条件')
 assert.doesNotMatch(navigator, /--dcu-turn-right/, '轮次刻度不得再放到会话右侧')

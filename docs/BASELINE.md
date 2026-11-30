@@ -24,7 +24,7 @@
 | 指标 | 值 | 棘轮 |
 | --- | --- | --- |
 | `src/client/CodexWorkspaceBrowser.tsx` | 1141 行 | 只降不升（`tests/structure-budget.assert.mjs`） |
-| `!important` 出现次数 | 61 | 只降不升 |
+| `!important` 出现次数 | 62 | 只降不升 |
 | `TODO/FIXME/HACK` 标记 | 0 | 保持为 0 |
 
 ## 实跑快照

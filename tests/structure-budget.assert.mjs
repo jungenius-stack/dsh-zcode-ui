@@ -67,7 +67,17 @@ const BUDGET = {
     可拖动灰条，裁决移除），其样式表注入顺序在皮肤之后，普通同优先级声明被压回 auto
     （CDP computed 实证）——重要级是唯一能保证生效的手段。overflow-x:hidden 无信息损失
     （倒计时尾部本就被视口裁掉）。只此一条、只作用于该页脚容器。 */
-  importantOccurrences: 61,
+
+    /* 2026-11-11 +1（61 → 62）：轮次索引栏的高度上界（CodexSidebar.tsx）。
+    四修后定案：居中改用 ZCode 的口径（top = (视口 − slot顶)/2，不占重要级），
+    只留 max-height 一条需要压过宿主 .JXrxFq_frame 的 min(…, 420px)。
+    原 +3 里的 overflow-y 与 top:clamp 都已撤销（overflow 会裁掉 hover 预览框，
+    实测预览右缘 645 vs nav 右缘 305 被完全裁掉；clamp 随参照物换成 ZCode 口径不再需要）。
+    宿主 .JXrxFq_frame 自带 max-height:min(max(0px, railBand-64px), 420px)，普通单类
+    选择器但位置靠后且带 contain:layout，实测普通声明压不住（CDP computed 仍是 420px）。
+    盒子被截到 420px 而 overflow:visible 时，内容溢到盒外、居中按被截高度算，
+    这正是用户报「各会话位置不一样」的根因。只覆盖 max-height 一条即可解掉。 */
+  importantOccurrences: 62,
   todoMarkers: 0,
 }
 

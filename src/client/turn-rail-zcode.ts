@@ -50,6 +50,8 @@ interface RailState {
 
 const rails = new WeakMap<HTMLElement, RailState>()
 let observer: MutationObserver | undefined
+/** 窗口/容器尺寸变化时重算内容高（切会话不改 DOM，但会改视口高度 → clamp 边界变）。 */
+let sizeObserver: ResizeObserver | undefined
 let bound = false
 
 function applyHover(rail: HTMLElement, hoverIndex: number | null): void {
@@ -230,6 +232,9 @@ function keepActiveVisible(rail: HTMLElement): void {
 function scan(): void {
   document.querySelectorAll<HTMLElement>(NAV_SELECTOR).forEach((rail) => {
     bindRail(rail)
+    syncContentHeight(rail)
+    // observe() 幂等：放这里而不是安装时一次性观察，懒挂载的新 rail 才不会被漏掉。
+    sizeObserver?.observe(rail)
     /* 宿主的 aria-current 是「随滚动异步出现」的：nav 刚挂载时还没有任何一条被标记，
        此时 applyHover(rail, null) 写不出当前轮强调。每次 scan 都重算一次，
        MutationObserver 会在 aria-current 加上/变化时再触发 scan。 */
@@ -239,6 +244,62 @@ function scan(): void {
       applyHover(rail, state.activeIndex)
     }
   })
+}
+
+/** 内容高度的自定义属性；CSS 侧用它算居中边界（见 CodexSidebar 的 nav 定位规则）。 */
+const CONTENT_H_VAR = '--dcu-rail-content-h'
+
+/**
+ * 把导航的**真实内容高度**写进 CSS 变量（2026-11-11）。
+ *
+ * 为什么需要：宿主 `.JXrxFq_frame` 自带
+ *   `max-height: min(max(0px, railBand - 64px), 420px); overflow: visible`
+ * ——盒子高度被 420px 上限截断，但内容不被截（overflow 可见），多出的部分直接溢出到
+ * 盒子之外。而 `translateY(-50%)` 是按**盒子**高度算的，盒子被截得越矮，视觉中心越偏上。
+ * 刻度少（3~8 个，内容 30~80px）时盒子≈内容，偏差不可见；刻度多到 40+ 时内容 400px+，
+ * 盒子被截在 420px，偏差可达 20px 以上 —— 这就是「不同会话位置不一样」的机制。
+ *
+ * CSS 侧解掉 max-height 后盒子恒等于内容高，此时 clamp 需要一个「内容高」输入。
+ * 这里用首末按钮的**几何跨度**算，而不是读 `rail.offsetHeight`：后者正是被截断过的
+ * 那个不可信的值，读了等于没修。
+ */
+function syncContentHeight(rail: HTMLElement): void {
+  const buttons = rail.querySelectorAll<HTMLElement>(BUTTON_SELECTOR)
+  if (buttons.length === 0) {
+    rail.style.removeProperty(CONTENT_H_VAR)
+    return
+  }
+  const first = buttons[0].getBoundingClientRect()
+  const last = buttons[buttons.length - 1].getBoundingClientRect()
+  const contentH = Math.round(last.bottom - first.top)
+  if (contentH > 0) rail.style.setProperty(CONTENT_H_VAR, `${contentH}px`)
+  syncSlotAnchor(rail)
+}
+
+/** 定位祖先顶部相对视口顶的距离（CSS 里 top 是相对它算的）。 */
+const SLOT_ANCHOR_VAR = '--dcu-rail-slot-top'
+
+/**
+ * 把定位祖先的顶边位置写进变量（2026-11-11 四修，居中对齐 ZCode 的关键一步）。
+ *
+ * 为什么必须实测：DSH 的 nav 是 `position:absolute`，其 `top` 相对 `.JXrxFq_slot` 解析，
+ * 而 slot 本身位于标题栏下方（实测 y=48，高度 0）。所以直接写 `top:50dvh` 会落到
+ * 48 + 410 = 458，比目标（会话面板中心 434）低 24px —— 这个偏差就是用户看到的「没居中」。
+ *
+ * ZCode 不需要这步，因为它的索引栏相对的就是面板容器本身（父容器 top=53 高 743，
+ * `top-1/2` 直接命中面板中心）。DSH 的 slot 是 0 高占位节点，百分比对它无意义，
+ * 只能把「面板中心 − slot顶」换算成像素。
+ *
+ * 用实测而非硬编码 48：标题栏高度在 mac/Windows/全屏三种状态下不同。
+ */
+function syncSlotAnchor(rail: HTMLElement): void {
+  const parent = rail.offsetParent
+  if (!(parent instanceof HTMLElement)) {
+    rail.style.removeProperty(SLOT_ANCHOR_VAR)
+    return
+  }
+  const top = Math.round(parent.getBoundingClientRect().top)
+  rail.style.setProperty(SLOT_ANCHOR_VAR, `${top}px`)
 }
 
 /**
@@ -395,6 +456,13 @@ function installClickSmooth(rail: HTMLElement): void {
 export function observeZcodeTurnRail(): void {
   if (bound || typeof document === 'undefined') return
   bound = true
+  /* 尺寸观察器必须先建后 scan —— scan 里会对每条 rail 调 observe()，
+     并把内容高写进 CSS 变量。放在 scan 之后建会让首屏那次测量白跑。 */
+  if (typeof ResizeObserver === 'function') {
+    sizeObserver = new ResizeObserver(() => {
+      document.querySelectorAll<HTMLElement>(NAV_SELECTOR).forEach(syncContentHeight)
+    })
+  }
   scan()
   observer = new MutationObserver((records) => {
     /* 属性变更（aria-current 移位）不改变 DOM 结构，只跑 scan() 会走同一个入口，
@@ -436,6 +504,8 @@ export function observeZcodeTurnRail(): void {
 export function stopZcodeTurnRail(): void {
   observer?.disconnect()
   observer = undefined
+  sizeObserver?.disconnect()
+  sizeObserver = undefined
   bound = false
 }
 

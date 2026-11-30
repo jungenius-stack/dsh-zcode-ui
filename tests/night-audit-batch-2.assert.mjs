@@ -100,11 +100,43 @@ assert.match(
   'reduced-motion 下侧栏位移过渡必须关闭（02-motion §4）',
 )
 
-// ── 7. 轮次刻度条垂直居中（2026-11-08 活体裁决：用户反馈不居中）──
+// ── 7. 轮次刻度条垂直居中（2026-11-08 起，2026-11-11 四修定案：对齐 ZCode）──
+// 演进了四轮，前三次都错在**参照物**：
+//   ① 2026-11-08 滚动区中心（视口/2） → 用户报偏下 68px；
+//   ② 2026-11-09 (视口 − 输入框)/2 → 用户报「各会话都不一样」；
+//   ③ 2026-11-11 查出宿主 420px 盒子截断（已修），但参照物仍是 342 → 用户报「没居中」；
+//   ④ 2026-11-11 用户裁决「和 ZCode 一致」，直接连 9224 CDP 量 ZCode 的真实实现：
+//      wrapper 是 `absolute left-3 top-1/2 -translate-y-1/2 max-h-[calc(100%-6rem)] w-9`
+//      盒子 101→748（h647），父容器 53→796（h743），**中心都是 424** = 父容器中心。
+//      换算到 DSH：父容器 = 会话面板（slot顶 48 → 视口底），中心 = 434。
+//      DSH 的 top 相对 .JXrxFq_slot（y=48 高 0），故 top = (视口 − slot顶)/2 = 386。
+// 实测锚点（2026-11-11，视口 820）：top 386 → navTop 408 → 中心 **434**，与滚动区中心重合。
+// 本条锁的意图：top 必须由「视口 − slot顶」换算（即面板中心），不得退回
+// (视口 − 输入框)/2 那一档——后者把刻度放在 342，比 ZCode 的口径高 92px。
 assert.match(
   sidebar,
-  /\[data-dcu-official-turn-navigator\]\[data-dcu-official-turn-navigator\]\{top:calc\(\(var\(--dsh-conversation-viewport-height, 100dvh\) - var\(--dsh-composer-height, 152px\)\)\/2\);transform:translateY\(-50%\)\}/,
-  '轮次刻度条必须垂直居中于视觉内容区（视口高−输入框高）/2——2026-11-09 修正：居中於滚动区会视觉偏下 68px',
+  /--dcu-rail-top-anchor:calc\(\(100dvh - var\(--dcu-rail-slot-top,48px\)\) \/ 2\)/,
+  '居中锚点必须是 (视口高 − slot顶)/2——即会话面板中心，与 ZCode 的父容器中心同构；退回 (视口−输入框)/2 会高 92px',
 )
+assert.match(
+  sidebar,
+  /top:var\(--dcu-rail-top-anchor\)/,
+  'top 必须消费 --dcu-rail-top-anchor，不得写死数值',
+)
+assert.match(
+  sidebar,
+  /\[data-dcu-official-turn-navigator\]\[data-dcu-official-turn-navigator\]\{[\s\S]*?transform:translateY\(-50%\)/,
+  'translateY(-50%) 必须保留——它是「按盒高居中」的那一步',
+)
+// 收窄匹配：只在该选择器的属性块内找 overflow-y:auto（[^}]* 会被 calc 里的花括号打断，
+// 故用「块内首个 } 之前」的保守扫法）。
+{
+  const blockMatch = sidebar.match(/\[data-dcu-official-turn-navigator\]\[data-dcu-official-turn-navigator\]\{([^}]*)/)
+  const block = blockMatch === null ? '' : blockMatch[1]
+  assert.ok(
+    !block.includes('overflow-y:auto'),
+    '导航容器不得设 overflow-y:auto——DSH 的 hover 预览框是它的后代，实测会被完全裁掉（预览右缘 645 vs nav 右缘 305），hover 预览直接消失',
+  )
+}
 
-console.log('night-audit-batch-2: 13 条断言通过')
+console.log('night-audit-batch-2: 17 条断言通过')

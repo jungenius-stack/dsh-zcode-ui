@@ -386,7 +386,7 @@ test('搜索和窄轨切换不会重渲染或重新挂载工作区树', async ()
   }
 })
 
-test('扩展分组默认收起，展开偏好会持久化且悬停不改变展开状态', async () => {
+test('扩展管理整组隐藏，导航只剩返回/新建/搜索', async () => {
   // localStorage 由 tests/vitest-setup.ts 全局提供；这里只清掉本用例自己的键。
   window.localStorage.removeItem('dsh-codex-ui.sidebar-expansion.v1')
   const container = document.createElement('div')
@@ -413,35 +413,25 @@ test('扩展分组默认收起，展开偏好会持久化且悬停不改变展�
 
   try {
     await act(async () => { root.render(createElement(CodexSidebar, base as never)) })
-    const extensions = container.querySelector<HTMLButtonElement>('.dcu-extensions-toggle')
-    const extensionsGroup = container.querySelector<HTMLElement>('.dcu-extensions-group')
-    expect(extensions?.getAttribute('aria-expanded')).toBe('false')
-
-    await act(async () => { extensions?.click() })
-    expect(extensions?.getAttribute('aria-expanded')).toBe('true')
-    expect(window.localStorage.getItem('dsh-codex-ui.sidebar-expansion.v1')).toBe('{"extensions":true}')
-    expect(container.querySelector<HTMLElement>('.dcu-extension-panel')?.getAttribute('data-open')).toBe('true')
-    expect([...container.querySelectorAll<HTMLButtonElement>('.dcu-extension-items button')].every(item => item.tabIndex === 0)).toBe(true)
-
-    await act(async () => { extensionsGroup?.dispatchEvent(new MouseEvent('mouseover', { bubbles: true })) })
-    expect(extensions?.getAttribute('aria-expanded')).toBe('true')
-    await act(async () => { extensionsGroup?.dispatchEvent(new MouseEvent('mouseout', { bubbles: true })) })
-    expect(extensions?.getAttribute('aria-expanded')).toBe('true')
+    /* 2026-11-21 用户裁决：整个「扩展管理」组（标题 + 其下六项）都不再渲染。
+       最早那条「默认收起 → 点击切换 → 写展开偏好」契约、以及中间态「只藏标题、子项平铺」都已退休，
+       这里断言终态：分组容器与标题都缺席、子项一条都不在、偏好键不被写。 */
+    expect(container.querySelector('.dcu-extensions-group')).toBeNull()
+    expect(container.querySelector('.dcu-extensions-toggle')).toBeNull()
+    expect(container.querySelector('.dcu-extension-items')).toBeNull()
+    const navText = container.querySelector('nav.dcu-menu')?.textContent ?? ''
+    for (const label of ['sidebar.extensions', 'sidebar.experts', 'sidebar.skills', 'sidebar.plugins', 'sidebar.connectors', 'sidebar.schedule', 'sidebar.assistant']) {
+      expect(navText).not.toContain(label)
+    }
+    expect(navText).toContain('sidebar.newTask')
+    expect(navText).toContain('sidebar.search')
+    expect(window.localStorage.getItem('dsh-codex-ui.sidebar-expansion.v1')).toBeNull()
 
     await act(async () => { root.unmount() })
     root = createRoot(container)
     await act(async () => { root.render(createElement(CodexSidebar, base as never)) })
-    const remountedExtensions = container.querySelector<HTMLButtonElement>('.dcu-extensions-toggle')
-    const remountedItems = container.querySelectorAll<HTMLButtonElement>('.dcu-extension-items button')
-    expect(remountedExtensions?.getAttribute('aria-expanded')).toBe('true')
-    expect([...remountedItems].every(item => item.tabIndex === 0)).toBe(true)
-
-    await act(async () => { remountedExtensions?.click() })
-    expect(remountedExtensions?.getAttribute('aria-expanded')).toBe('false')
-    expect(window.localStorage.getItem('dsh-codex-ui.sidebar-expansion.v1')).toBe('{"extensions":false}')
-    remountedExtensions?.focus()
-    expect(document.activeElement).toBe(remountedExtensions)
-    expect([...remountedItems].every(item => item.tabIndex === -1)).toBe(true)
+    expect(container.querySelector('.dcu-extensions-group')).toBeNull()
+    expect(container.querySelector('.dcu-extension-items')).toBeNull()
   } finally {
     await act(async () => { root.unmount() })
     container.remove()
@@ -449,7 +439,7 @@ test('扩展分组默认收起，展开偏好会持久化且悬停不改变展�
   }
 })
 
-test('自动化任务、定时任务和 IM 收进扩展，不再额外画出任务入口', async () => {
+test('扩展管理整组隐藏后，宿主注册的面板入口（含定时任务）一个都不画', async () => {
   const container = document.createElement('div')
   document.body.appendChild(container)
   const root = createRoot(container)
@@ -458,6 +448,9 @@ test('自动化任务、定时任务和 IM 收进扩展，不再额外画出任�
   const panels = [
     { id: 'schedules', label: '自动化任务', order: 10 },
     { id: 'board', label: '任务看板', order: 20 },
+    /* 2026-11-21 用户裁决：插件商店与 MCP 连接器的宿主面板入口不再画在侧栏（功能仍从插件页/设置进入）。 */
+    { id: 'shop', label: '插件商店', order: 5 },
+    { id: 'mcp-connector', label: 'MCP连接器', order: 40 },
   ]
   try {
     await act(async () => {
@@ -480,15 +473,17 @@ test('自动化任务、定时任务和 IM 收进扩展，不再额外画出任�
         globalPanels: { getSnapshot: () => panels, subscribe: () => () => {} },
       } as never))
     })
-    const extensionItems = container.querySelector('.dcu-extension-items')
-    const extensionText = extensionItems?.textContent ?? ''
-    expect(extensionText).toContain('自动化任务')
-    expect(extensionText).toContain('sidebar.schedule')
-    expect(extensionText).toContain('sidebar.assistant')
-    expect(container.querySelector('.dcu-menu [aria-label="sidebar.tasksTab"]')).toBeNull()
-    expect(extensionText).not.toContain('任务看板')
-    const board = [...container.querySelectorAll('.dcu-menu button')].find(button => button.textContent === '任务看板')
-    expect(board?.closest('.dcu-extension-items')).toBeNull()
+    /* 2026-11-21 用户裁决：扩展管理整组退出侧栏，组内的 schedules 与两个被点名的面板
+       （shop / mcp-connector）都不该出现；未被点名的普通面板（board）照旧由导航渲染。 */
+    expect(container.querySelector('.dcu-extension-items')).toBeNull()
+    expect(container.querySelector('.dcu-extensions-group')).toBeNull()
+    const navText = container.querySelector('nav.dcu-menu')?.textContent ?? ''
+    for (const label of ['自动化任务', '插件商店', 'MCP连接器', 'sidebar.schedule', 'sidebar.assistant']) {
+      expect(navText).not.toContain(label)
+    }
+    expect(navText).toContain('任务看板')
+    expect(navText).toContain('sidebar.newTask')
+    expect(navText).toContain('sidebar.search')
   } finally {
     await act(async () => { root.unmount() })
     container.remove()
