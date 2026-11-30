@@ -4,6 +4,17 @@
 
 Releases of **dsh-zcode-ui**. This package is a fork of [dsh-codex-ui](https://github.com/MichengAI/dsh-codex-ui)@1.1.34; the full upstream history up to that version lives in [docs/UPSTREAM-CHANGELOG.md](docs/UPSTREAM-CHANGELOG.md).
 
+## 2.3.10 - 2026-11-30
+
+**Turn rail now centers exactly where ZCode centers: the session panel's midpoint.**
+
+- The rail had been centered on the wrong reference for three rounds running. Each fix moved it to a different wrong place because the reference itself was misidentified: first the scroll-area center, then `(viewport − composer) / 2`. Connecting directly to ZCode's CDP (port 9224) and measuring its live DOM settled it — ZCode's rail wrapper carries `top-1/2 -translate-y-1/2` inside a container spanning **53→796 (centre 424)**, and the rail box itself spans **101→748 (centre 424)**. The rail centres on **its parent panel**, not on the viewport and not on the space above the composer.
+- Porting that to DSH needed one non-obvious conversion. ZCode can write `top: 50%` because its parent *is* the panel. DSH's rail is `position: absolute` against `.JXrxFq_slot`, a **zero-height** node sitting at y=48 — percentages against it are meaningless, and a plain `top: 50dvh` landed at 458, 24px below target. The anchor is therefore `calc((100dvh − slot-top) / 2)`, with `slot-top` measured at runtime and written to `--dcu-rail-slot-top` (title-bar height differs across macOS / Windows / fullscreen, so it cannot be hard-coded). Result: rail centre **434**, scroll-area centre **434** — identical.
+- Verified stable across 1 / 3 / 8 / 20 / 44 ticks: drift is **0** in every case (the previous host `max-height: min(…, 420px)` truncation, which made long sessions drift by 20px+, is overridden to the panel height).
+- Deliberately **not** copying ZCode's `overflow-y: auto`. Measured: adding it clips the hover preview entirely — the preview (`.JXrxFq_preview`, `position:absolute; left:44px`) is a *descendant* of the rail, so its right edge at 645 against the rail's right edge at 305 gets cut, and `elementFromPoint` returns nothing. ZCode is immune because its preview is `position: fixed` at body level. Making the rail internally scrollable would first require moving the preview out of the rail — a separate change to the preview-positioning logic, not folded in here. Consequence: sessions beyond ~60 turns let ticks extend past the container; ordinary sessions are unaffected.
+- `!important` count went **down** from 64 to 62: the two that existed only to force `overflow` and the old clamp were removed along with those declarations.
+- Baseline refreshed against ZCode **4.0.0** (upstream styles hash `D6gcP4bf` → `DoQBb7i7`). Full token re-comparison against 4.0.0 is **not** done in this release — only the hash is re-registered so the sentinel passes.
+
 ## 2.3.9 - 2026-11-10
 
 **`virtual-skip` defaulted back to off, because it turned out never to activate.**

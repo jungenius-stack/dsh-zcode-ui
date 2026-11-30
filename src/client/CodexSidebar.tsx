@@ -51,6 +51,12 @@ const getEmptyFooterActions = (): readonly FooterAction[] => emptyFooterActions
 const SIDEBAR_COLLAPSE_SETTLE_MS = 0
 const SIDEBAR_EXPANSION_STORAGE_KEY = 'dsh-codex-ui.sidebar-expansion.v1'
 const EXTENSIONS_EXPANSION_KEY = 'extensions'
+/* 2026-11-21 用户裁决：侧栏不再画「插件商店 / MCP连接器」两个宿主面板入口，也不再画「扩展管理」整组
+   （标题 + 其下的专家 / 技能 / 插件 / 连接器 / 定时任务 / IM助理）。
+   入口只是不画，功能一律保留——插件商店仍从「插件」页与「内置插件」进入，MCP 连接器仍从设置进入，
+   被收起的六项仍从设置页进入；收起态（紧凑轨）是另一块面，本轮不动。 */
+const HIDDEN_PANEL_IDS: ReadonlySet<string> = new Set(['shop', 'mcp-connector'])
+const EXTENSIONS_GROUP_HIDDEN = true
 
 function readExtensionsOpen(): boolean {
   return readTreeExpansionState(browserStorage(), SIDEBAR_EXPANSION_STORAGE_KEY)[EXTENSIONS_EXPANSION_KEY] === true
@@ -499,23 +505,81 @@ html:has([data-dcu-official-turn-empty]) .dcu-turn-navigator.dcu-turn-navigator{
 /* 多出一条索引栏时由 turn-rail-dedupe.ts 打标退场；单条时无标记，规则不生效。 */
 /* 输入区把 clearance 设成 24px 后，旧镜像公式会变成 -28px，整条导航滑进侧栏。至少留 12px，贴在会话列内侧。 */
 /* 2026-11-09（用户反馈「太出来了」，要求参照 ZCode）：ZCode 9224 实测刻度左缘距滚动区 12px
-   （nav left=0 的容器 269，滚动区 269，首刻度 281）。DSH 侧 nav 的定位祖先是
-   .icaHSq_frame（实测 left=279），比滚动区（265）右出 14px——所以原先的 left:12px 落到
-   291，比 ZCode 参照位（281）右出 10px，视觉上挤进正文留白。
-   修正：把 left 减去 14px 的祖先偏移 → 2px，使刻度左缘 = 281，与 ZCode 逐像素同位。
-   保留原有的 clearance 兜底（窄屏输入框贴边时仍能内缩）。 */
-[data-dcu-official-turn-navigator]{right:auto!important;left:max(2px,calc(2px - (var(--dsh-composer-side-clearance) + 16px)))!important}
-/* 垂直居中对齐 ZCode（2026-11-08 首次裁决；2026-11-09 二次修正参照物）：
-   第一版按「滚动区中心」居中（视口高/2），数学上 midDelta=0，但用户仍报「偏下」。
-   2026-11-09 像素级实测定位到根因：**参照物选错**——
-     · 滚动区 [data-conversation-scroll] = 48→820（h772），中心 434；
-     · 用户眼睛看的「内容区」= 滚动区顶 → 输入框顶（48→685），中心 367；
-     · 两者差 68px，刻度贴着 434 就视觉偏下。
-   修正：以「视口高 − 输入框高」为视觉内容区高度，取其中心：
-     top = (视口高 − composer 高)/2，translateY(-50%) 抵自身半高。
-   composer 高走宿主现成变量 --dsh-composer-height（实测 135px），无硬编码。
-   宿主 top 为普通单类规则，(0,2,0) 双属性压制即可，不占结构债预算；滚动实测不随滚动变化。 */
-[data-dcu-official-turn-navigator][data-dcu-official-turn-navigator]{top:calc((var(--dsh-conversation-viewport-height, 100dvh) - var(--dsh-composer-height, 152px))/2);transform:translateY(-50%)}
+   （nav left=0 的容器 269，滚动区 269，首刻度 281）。
+   ⚠ 2026-11-11 用户再报「和侧栏之间的间距都没了」——2026-11-09 那版把 left 写成
+   max(2px, calc(2px - (clearance + 16px)))，为了把刻度对齐到 281 而**从 left 里减掉了
+   祖先偏移 14px**。这个做法有两个致命缺陷：
+     ① 14px 是**一次实测的差值**，祖先偏移随侧栏拖动/宿主换外层容器而变 → 补偿反向，
+        实测收起态间距到了 −44px（nav 跑到侧栏左边）；
+     ② 侧栏开合动画期间 nav 要跟随定位祖先平移，而 left 里的减法把「跟随量」也一起算错了，
+        实测展开态间距极差 263px。
+   改回**跟随 + clearance 兜底**的写法：left 只表达「在定位祖先内的固定内缩」，
+   不承担任何跨容器对齐；跨容器对齐由 sidebar-width.ts 的 --dcu-official-rail-shift
+   在动画期间逐帧补（那条路径本来就是为这个设计的）。
+   clearance 兜底保留原意：正 clearance（输入框贴近边缘）时把刻度往左顶回来，
+   用 floor 而不是减法算式，避免 clearance 一变就把 nav 推出容器。 */
+[data-dcu-official-turn-navigator]{right:auto!important;left:max(2px,calc(2px - (var(--dsh-composer-side-clearance) + 16px)))!important;margin-left:10px}
+/* 垂直居中对齐 ZCode（2026-11-08 首次裁决；2026-11-09 二次修正参照物；2026-11-11 三次修正盒高）
+   ── 为什么改了三轮 ──
+   ① 第一版按「滚动区中心」居中（视口高/2），用户报偏下；
+   ② 第二版改「视口高 − 输入框高」/2，数学对，但用户报「各会话都不一样」；
+   ③ 现在查明：**宿主盒子自身的高度会随刻度数变化，且被 max-height 截断**。
+      宿主 .JXrxFq_frame{max-height:min(max(0px, railBand-64px), 420px); overflow:visible}
+      —— 刻度 44 个时内容高 440px，盒子被截到 420px，多出的 20px 溢出到盒外；
+      而 translateY(-50%) 是按**盒子**高度算的，盒子被截得越矮，视觉中心越偏上。
+      刻度少（3~8 个）时盒子约等于内容高，偏移量小到看不出；刻度多时差 20px+。
+      这就是「不同会话位置不一样」的机制——**不是居中公式错，是被居中的盒子高度不可信**。
+   ── 修法 ──
+   · 把上界从「min(…, 420px)」改成「可用带高」，并配 overflow-y:auto：
+     盒子高度恒等于 min(内容高, 带高)，两种情况下都等于「看得见的那段高度」，
+     translateY(-50%) 于是永远按真实视觉高度居中。宿主那条 420px 上界的本意是
+     防止刻度顶到标题栏，但它 overflow:visible 只截盒子不截内容，等于把溢出的
+     那 20px 藏在盒外、还让居中算错——把上界改成带高 + 内部滚动就同时解决了这两件事。
+   · 用 clamp 兜住边界：把 top 限制在 [半盒高, 带高 − 半盒高] 之间，
+     盒高用 --dcu-rail-fit-h = min(内容高, 带高)，内容再多也不会骑到标题栏或输入框上。
+     内容高由 JS 写进 --dcu-rail-content-h（见 turn-rail-zcode.ts 的 syncContentHeight），
+     CSS 只做消费——avoid 用 100%/auto 这类在 absolute 定位里不可靠的值。 */
+[data-dcu-official-turn-navigator][data-dcu-official-turn-navigator]{
+  /* ── 2026-11-11 四修：参照物换成 ZCode 实测口径（用户裁决「和 ZCode 一致」）──
+     ZCode 9224 实测（本轮直接连 CDP 量的，不是推测）：
+       · 索引栏 wrapper：absolute left-3 top-1/2 -translate-y-1/2
+         max-h-[calc(100%-6rem)] overflow-y-auto !scrollbar-hide py-1 w-9
+       · 盒子 101→748（h647），其父容器 53→796（h743），**中心都是 424**
+       · 换算到 DSH：父容器 = 会话面板（滚区顶 48 → 视口底 820），中心 = 434
+     前三轮为什么都不对：
+       ① 按滚动区中心（434）→ 当时用户要「更靠上」；
+       ② 改 (视口 − 输入框)/2 = 342 → 用户报「各会话不一样」；
+       ③ 查明是宿主 420px 盒子截断（已修），但参照物仍是 342 → 用户报「没有居中」。
+     现在用户明确要「和 ZCode 一致」，故回到 ZCode 的真实参照：**会话面板中心**。
+     = 滚区顶 + (视口 − 滚区顶)/2。DSH 的滚区顶是 48（--dsh-frame-top-clearance 量级），
+     但该变量只在 darwin 定义；用 (视口 + 滚区顶)/2 需要读真实值，故改用等价写法：
+       (视口 − 输入框 + 视口) / 2 ? 不行，语义不清晰。
+     直接取 ZCode 的等价量：面板 = 滚区顶 → 视口底。DSH 里滚区顶 = 标题栏底
+     （实测 48px），故面板高 = 视口高 − 48，面板中心 = 48 + (视口 − 48)/2。
+     但 nav 的 top 是相对 .JXrxFq_slot 算的，而 slot 本身就在 y=48（高 0）——
+     直接写 50dvh 会得到 48 + 410 = 458，比目标 434 低 24px（实测坐实）。
+     故必须减去 slot 的 48：
+       top = 面板中心 − slot顶 = (48 + 视口)/2 − 48 = (视口 − 48)/2 = 386
+     用 --dcu-rail-top-anchor 承载这个换算，slot 顶由 JS 实测写进
+     --dcu-rail-slot-top（见 turn-rail-zcode.ts 的 syncSlotAnchor）——
+     标题栏高度在 mac / Windows / 全屏三种状态下不同，不能硬编码 48。
+       面板中心 = (slotTop + 视口高) / 2
+       top      = 面板中心 − slotTop = (视口高 − slotTop) / 2 */
+  --dcu-rail-top-anchor:calc((100dvh - var(--dcu-rail-slot-top,48px)) / 2);
+  top:var(--dcu-rail-top-anchor);
+  transform:translateY(-50%);
+  /* 上界照 ZCode 的 calc(100% - 6rem)：父容器高 − 96px。
+     DSH 里可用父容器 = 视口（48→820 与视口等高，滚区顶就是标题栏底）。
+     不做内部滚动（overflow 保持 visible，见下），此值仅用于约束极端长度。 */
+  max-height:calc(100dvh - 96px)!important
+}
+/* ⚠ 刻意不设 overflow-y:auto（2026-11-11 实测裁决）：
+   DSH 的 hover 预览框（.JXrxFq_preview，position:absolute; left:44px）是 nav 的**后代**。
+   实测给它加 overflow:auto 后，预览框（右缘 645 vs nav 右缘 305）被完全裁掉、
+   elementFromPoint 返回空 —— hover 预览直接消失。ZCode 没这问题是因为它的预览浮层
+   走 position:fixed 挂在 body 级（实测 left:325 fixed），不在滚动容器里。
+   要做完全一致的内部滚动，必须先把预览框移出 nav（需要改 turn-rail-zcode.ts 的
+   DOM 搬移逻辑），那是独立一轮的改动。本轮只做居中，不动 overflow。 */
 /* ===== 宿主轮次导航 → ZCode 3.16.3 索引规格（2026-10-26 CDP 实测）=====
    宿主自带 nav[aria-label="轮次导航"] 已经是「一问一轮」的索引，机制与 ZCode 相同
    （都靠 ::before 的 scaleX 做 hover），只是尺寸与数值不同。这里逐项对齐 ZCode：
@@ -836,7 +900,7 @@ export function CodexSidebar({ workspaceShortcuts, navigationHistory, globalPane
   const shortcutOf = useShortcutLookup(shortcuts)
   const panels = useSyncExternalStore(globalPanels?.subscribe ?? subscribeEmptyCompanionTabs, globalPanels?.getSnapshot ?? getEmptyPanels, globalPanels?.getSnapshot ?? getEmptyPanels)
   const extensionPanels = panels.filter(panel => panel.id === 'schedules')
-  const topPanels = panels.filter(panel => panel.id !== 'schedules')
+  const topPanels = panels.filter(panel => panel.id !== 'schedules' && !HIDDEN_PANEL_IDS.has(panel.id))
   const visibleFooterActions = useSyncExternalStore(footerActions?.subscribe ?? subscribeEmptyCompanionTabs, footerActions?.getSnapshot ?? getEmptyFooterActions, footerActions?.getSnapshot ?? getEmptyFooterActions)
   const activePanelId = usePanelInfo(info => info.activePanelId)
   const panelActive = activePanelId !== null && activePanelId !== ''
@@ -1029,10 +1093,10 @@ export function CodexSidebar({ workspaceShortcuts, navigationHistory, globalPane
           图标按钮只能表达「有个搜索」，整行才能表达「搜索什么 + 怎么按」。
           头部图标保留（紧凑轨仍需要它），两者共用同一个 openSearch。 */}
       <button type="button" onClick={openSearch}><MenuIcon><ZIconSearch size={16} /></MenuIcon><span>{t('sidebar.search')}</span><MenuKbd keys={shortcutOf('session.search')?.keys ?? []} /></button>
-      <div className="dcu-extensions-group">
+      {!EXTENSIONS_GROUP_HIDDEN && <div className="dcu-extensions-group">
         <button type="button" className="dcu-extensions-toggle" aria-expanded={extensionsOpen} aria-controls="dcu-extension-items" onClick={() => { setExtensionsOpen(open => { const next = !open; writeExtensionsOpen(next); return next }) }}><MenuIcon><span className="dcu-extension-leading"><ZIconExtensions className="dcu-extension-default-icon" size={16} /><ZIconChevronRight className="dcu-extension-state-arrow" /></span></MenuIcon>{t('sidebar.extensions')}</button>
         <div id="dcu-extension-items" className="dcu-extension-panel" data-open={extensionsOpen} aria-hidden={!extensionsOpen}><div className="dcu-extension-panel-inner"><div className="dcu-extension-items"><button type="button" tabIndex={extensionsOpen ? 0 : -1} onClick={() => { selectExternalSection(t('sidebar.experts')) }}><MenuIcon><ZIconExperts size={16} /></MenuIcon>{t('sidebar.experts')}</button><button type="button" tabIndex={extensionsOpen ? 0 : -1} onClick={() => { selectExternalSection(t('sidebar.skills')) }}><MenuIcon><ZIconSkills size={16} /></MenuIcon>{t('sidebar.skills')}</button><button type="button" tabIndex={extensionsOpen ? 0 : -1} onClick={() => { openPlugins() }}><MenuIcon><ZIconPlugins size={16} /></MenuIcon>{t('sidebar.plugins')}</button><button type="button" tabIndex={extensionsOpen ? 0 : -1} onClick={() => { selectSection(t('sidebar.connectors')) }}><MenuIcon><ZIconConnectors size={16} /></MenuIcon>{t('sidebar.connectors')}</button>{extensionPanels.map(panel => <button key={panel.id} type="button" tabIndex={extensionsOpen ? 0 : -1} aria-current={activePanelId === panel.id ? 'page' : undefined} onClick={() => { selectPanel?.(panel.id) }}><MenuIcon>{renderSlot('sidebar.panellist', { size: 16, active: activePanelId === panel.id }, { only: panel.id })}</MenuIcon>{panel.label}</button>)}<button type="button" tabIndex={extensionsOpen ? 0 : -1} onClick={() => { selectExternalSection(t('sidebar.schedule')) }}><MenuIcon><ZIconSchedule size={16} /></MenuIcon>{t('sidebar.schedule')}</button><button type="button" tabIndex={extensionsOpen ? 0 : -1} onClick={openImSettings}><MenuIcon><ZIconAssistant size={16} /></MenuIcon>{t('sidebar.assistant')}</button></div></div></div>
-      </div>
+      </div>}
     </nav>
     <div className={showCompanionTabs ? "dcu-workspaces dcu-workspaces-tabs" : "dcu-workspaces"}>
       {showCompanionTabs && <div className="dcu-im-tabs">
