@@ -10,8 +10,8 @@
  *     建议面板明确不继承主输入壳的 2xl 例外）
  *  3. composer-tool-menus.ts 过滤输入焦点环 = :focus-visible + outline 2px solid +
  *     offset -2px（WCAG 2.1 AA 2.4.7）
- *  4. 焦点环色 = 亮 #0b7fff / 暗 #4099ff，zcode-tokens（--dsw-focus-ring-color）与
- *     zcode-theme（--dcu-focus）双处同值
+ *  4. 焦点环保留插件高对比 terminal-blue（亮 #0b7fff / 暗 #4099ff），
+ *     明确登记为有意可访问性偏离；ZCode 4.1.2 icon-blue 另为 #0066dd / #80beff
  *  5. NewConversationSuggestions.tsx 四张建议卡共用唯一中性图标色 --dsw-alias-menu-icon；
  *     旧四高饱和色只允许留在 P0-1 注释里，出现在任何代码行即为回归
  *  6. virtual-skip.ts 离屏跳过手法 = CSS-only：data-dcu-viskip 属性标记 +
@@ -144,16 +144,26 @@ assert.match(
   '焦点环注释必须保留 WCAG 2.4.7 的推导：它解释了「为什么必须是实色 outline」，删掉后人会再改回 alpha 内环',
 )
 
-// ── 4. 焦点环色 = ZCode --color-terminal-blue：亮 #0b7fff / 暗 #4099ff ────────
+// ── 4. 焦点环保留插件高对比 terminal-blue（有意可访问性偏离）────────────
 assert.match(
   tokens,
-  /'--dsw-focus-ring-color': '#0b7fff'/,
-  '焦点环令牌亮色必须保持 #0b7fff（ZCode asar --color-terminal-blue light 段；provenance 见 zcode-tokens.ts:187 注释）',
+  /'--dsw-focus-ring-color': 'var\(--dsw-alias-terminal-blue\)'/,
+  '焦点环令牌亮色必须引用 terminal-blue（插件有意的可访问性偏离，不是 ZCode icon-blue）',
 )
 assert.match(
   tokens,
-  /'--dsw-focus-ring-color': '#4099ff'/,
-  '焦点环令牌暗色必须保持 #4099ff（ZCode asar --color-terminal-blue dark 段；provenance 见 zcode-tokens.ts:418 注释）',
+  /'--dsw-focus-ring-color': 'var\(--dsw-alias-terminal-blue\)'/,
+  '焦点环令牌暗色必须引用 terminal-blue（插件有意的可访问性偏离，不是 ZCode icon-blue）',
+)
+assert.match(
+  tokens,
+  /'--dsw-alias-icon-blue': '#0066dd'/,
+  'ZCode 4.1.2 icon-blue 亮色必须是 #0066dd，不能与焦点环混角色',
+)
+assert.match(
+  tokens,
+  /'--dsw-alias-icon-blue': '#80beff'/,
+  'ZCode 4.1.2 icon-blue 暗色必须是 #80beff，不能与焦点环混角色',
 )
 assert.match(
   tokens,

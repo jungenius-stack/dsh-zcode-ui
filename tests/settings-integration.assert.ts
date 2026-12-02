@@ -86,7 +86,7 @@ assert.match(settingsStyles, /\.dcu-plugin-config \[data-plugin-panel\]>header h
 assert.match(settingsPageSource, /parentElement === document.body && element.getAttribute\('role'\) === 'alert'/, '设置隔离只放行 body 上的官方 toast，不得按任意 role=alert 放行')
 assert.match(settingsPageSource, /body > \[data-dsh-pet-overlay\], body > \[role=alert\]/, '焦点陷阱必须把 body 上的官方 toast 和 pet 一样列入允许根')
 assert.match(settingsStyles, /body:has\(\.dcu-settings-page\) > \[role=alert\]\{visibility:visible!important\}/, '设置页打开时必须仍能看见官方启用失败 toast')
-assert.match(settingsStyles, /\.dcu-settings-page\{[^}]*font:14px\/1\.5 var\(--dsw-font-family\)/, '设置页 portal 到 body 后也必须使用宿主字体')
+assert.match(settingsStyles, /\.dcu-settings-page\{[^}]*font:var\(--dsw-font-size-base\)\/1\.5 var\(--dsw-font-family\)/, '设置页 portal 到 body 后也必须使用宿主字体与动态 base 字号')
 assert.doesNotMatch(settingsStyles, /--dcu-font/, '设置页不得再定义 --dcu-font')
 assert.doesNotMatch(settingsStyles, /\.dcu-settings-inner:has\(\.dcu-plugin-config\)\{width:100%/, '插件配置不得撑满主栏，必须沿用常规页宽度')
 assert.match(sidebar, /selectSection\(t\('sidebar\.connectors'\)\)/, '连接器菜单必须直达设置内的连接器页')
@@ -208,7 +208,7 @@ assert.match(locales, /'sessions\.moveRollbackFailed': 'The conversation could n
 assert.doesNotMatch(visualSources, /--dsw-alias-text-l[123]/, '不得使用宿主未提供的文字色令牌')
 assert.match(visualSources, /--dcu-sidebar-primary/, '界面主文字必须使用侧栏自己的语义文字色')
 assert.match(workspaceBrowser, /color:var\(--dcu-sidebar-primary\)/, '工作区树主文字必须继承侧栏的柔和主文字色')
-assert.match(sidebar, /font:14px\//, '桌面侧栏基础字号必须达到 14px')
+assert.match(sidebar, /font:var\(--dsw-font-size-base\)\//, '桌面侧栏基础字号必须消费动态 base（默认 14px）')
 assert.match(sidebar, /place-items:center start/, '导航图标必须左对齐到设置图标列')
 // 2026-10-12 更新：ZCode 间距刻度用 px-2（8px），导航与页脚共用同一条内衬规则，图标列仍与设置入口对齐。
 // 2026-10-30（夜审批次 2）：内边距按 03b-sidebar §1 #14 双端 CDP 实测由 8px 改为 10px。

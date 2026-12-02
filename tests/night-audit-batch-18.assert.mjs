@@ -18,8 +18,8 @@
 // 8. 开关 36×20 胶囊 + role=switch。证据：asar Lln 开关 `` h-5 w-9 ``（=36×20）+ rounded-full
 //    + `role:"switch","aria-checked"`。
 // 9. 模态输入 36 高 / r8 / 14px、底部按钮右对齐。证据：03j-dialog.md A5 复测（2026-10-28 活体）。
-// 10. 行内归档两步确认，确认钮红底。证据：archive-confirm.ts:5-11 引 ZCode TaskListItem.tsx
-//    （3.15.1）「普通归档按钮换成 destructive 的确认按钮；二次点击才执行」。
+// 10. 归档必须走模态确认，确认钮红底。证据：archive-confirm.ts 头注记录 ZCode
+//    TaskListItem 调用现场；实际文案消费本仓 sessions.archiveConfirm* 本地键。
 //
 // 为什么用文本断言：这些是「常量必须是这个值、分支必须在这个位置」的事实；渲染验证需活宿主。
 import assert from 'node:assert/strict'

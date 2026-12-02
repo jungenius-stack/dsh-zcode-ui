@@ -181,7 +181,7 @@ html[data-dcu-classic-scrollbar] [data-conversation-scroll]:not(:has([data-conve
    不是 user 行。ZCode 活页  .history-message > .group/user-row （CDP 实测，2026-10-28）：
      容器   display:flex / flex-direction:column / align-items:flex-end（右对齐）
      气泡   [data-v4-user-input-bubble]
-              bg       --color-surface → 深色 #ffffff0d（白 5%）/ 浅色 #0d0d0d08（黑 3%）
+              bg       --color-surface → 深色 #ffffff14（白 8%）/ 浅色 #0d0d0d0d（黑 5%）
               border   1px solid --color-border（10% 前景：#ffffff1a / #0d0d0d1a）
               radius   12px 2px 12px 12px（rounded-xl + rounded-tr-xs，右上 2px 是「尾巴」角）
               padding  12px 16px（px-4 py-3）
@@ -195,7 +195,9 @@ html[data-dcu-classic-scrollbar] [data-conversation-scroll]:not(:has([data-conve
 [data-conversation-scroll] .icaHSq_column .IzP3Va_userStack{align-items:flex-end}
 [data-conversation-scroll] .icaHSq_column .IzP3Va_userRow{gap:4px}
 [data-conversation-scroll] .icaHSq_column .IzP3Va_userStack{max-width:576px}
-[data-conversation-scroll] .icaHSq_column .IzP3Va_bubble{
+[data-conversation-scroll] [data-v4-user-input-bubble]{
+  align-self:flex-end;
+  max-width:min(576px,100%);
   border:1px solid var(--dsw-alias-border-l2,rgba(255,255,255,.1));
   /* 右上角 2px = ZCode 的 rounded-tr-xs（气泡「尾巴」），其余 12px = rounded-xl */
   border-radius:var(--dsw-radius-xl) var(--dsw-radius-xs) var(--dsw-radius-xl) var(--dsw-radius-xl);
@@ -207,7 +209,7 @@ html[data-dcu-classic-scrollbar] [data-conversation-scroll]:not(:has([data-conve
    列级 0.025em（① :314）不应波及气泡文本；(0,3,0) 胜 :314 的 (0,2,0)。
    气泡内容是 span(display:contents) 直挂正文（见 user-bubble-collapse.spec.ts），
    无 p 后代，:315 的 0.35px 不会从气泡内再次命中。 */
-[data-conversation-scroll] .icaHSq_column .IzP3Va_bubble{letter-spacing:normal}
+[data-conversation-scroll] [data-v4-user-input-bubble]{letter-spacing:normal}
 
 /* ── G18 用户气泡长文本折叠（2026-10-28，ZCode asar + 9224 实测）──────
    ZCode 真实参数：内容 max-height 120（溢出阈 121）；展开 max(scrollHeight,120)；
@@ -218,13 +220,13 @@ html[data-dcu-classic-scrollbar] [data-conversation-scroll]:not(:has([data-conve
    位置（DSH 适配）：宿生气泡内自带常驻动作行（28px，图标左对齐）。折叠态把钮放在
    该行右侧空位，避免像 ZCode 那样压在渐隐的正文上（实测三种压字位置都会挡字）；
    展开态独占一行居中。ZCode 无此动作行，故此项与 ZCode 有意不同。 */
-[data-conversation-scroll] .icaHSq_column .IzP3Va_bubble{position:relative}
-[data-conversation-scroll] .icaHSq_column .IzP3Va_bubble > :first-child{display:block}
-[data-conversation-scroll] .icaHSq_column .IzP3Va_bubble[data-dcu-bubble-overflow] > :first-child{
+[data-conversation-scroll] [data-v4-user-input-bubble]{position:relative}
+[data-conversation-scroll] [data-v4-user-input-bubble] > :first-child{display:block}
+[data-conversation-scroll] [data-v4-user-input-bubble][data-dcu-bubble-overflow] > :first-child{
   overflow:hidden;
   transition:max-height var(--dcu-motion-collapse-duration) var(--dcu-motion-collapse-ease);
 }
-[data-conversation-scroll] .icaHSq_column .IzP3Va_bubble[data-dcu-bubble-overflow][data-dcu-bubble-state="collapsed"] > :first-child{
+[data-conversation-scroll] [data-v4-user-input-bubble][data-dcu-bubble-overflow][data-dcu-bubble-state="collapsed"] > :first-child{
   -webkit-mask-image:linear-gradient(to bottom,black 0%,black 70%,transparent 100%);
   mask-image:linear-gradient(to bottom,black 0%,black 70%,transparent 100%);
 }

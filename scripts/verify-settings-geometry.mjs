@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { chromium } from 'playwright'
+import { fixtureTokenStyle } from './fixture-tokens.mjs'
 
 const source = readFileSync(new URL('../src/client/settings-page-styles.ts', import.meta.url), 'utf8')
 // 按变量名定位模板串，不能用 indexOf('`')——文件头 JSDoc 里的反引号会把切片带偏。
@@ -13,12 +14,24 @@ const browser = await chromium.launch({ headless: true })
 
 try {
   const page = await browser.newPage({ viewport: { width: 1600, height: 900 }, reducedMotion: 'reduce' })
-  await page.setContent(`<html data-platform="darwin" style="--dsh-frame-top-clearance:48px"><head><style>${styles}</style></head><body>
+  await page.setContent(`<html data-platform="darwin" style="--dsh-frame-top-clearance:48px"><head><style>${fixtureTokenStyle('light')}${styles}</style></head><body>
     <div class="dcu-settings-page"><nav class="dcu-settings-nav"><button class="dcu-settings-back">返回应用</button>
     <label class="dcu-settings-search"><input type="search" placeholder="搜索设置"></label></nav>
-    <main class="dcu-settings-main"><div class="dcu-settings-inner" data-settings-section="general"></div></main></div>
+    <main class="dcu-settings-main"><div class="dcu-settings-inner" data-settings-section="general">
+      <header class="dcu-settings-heading"><h1>常规</h1></header>
+    </div></main></div>
   </body></html>`)
 
+  const title = page.locator('.dcu-settings-heading h1')
+  const titleMetrics = () => title.evaluate(element => {
+    const style = getComputedStyle(element)
+    return { fontSize: style.fontSize, lineHeight: style.lineHeight, fontWeight: style.fontWeight, letterSpacing: style.letterSpacing }
+  })
+  assert.deepEqual(await titleMetrics(), { fontSize: '30px', lineHeight: '36px', fontWeight: '600', letterSpacing: '-0.75px' }, '宽屏设置标题必须对齐 4.1.2：30/36/600/-0.75')
+  await page.setViewportSize({ width: 800, height: 900 })
+  assert.deepEqual(await titleMetrics(), { fontSize: '24px', lineHeight: '32px', fontWeight: '600', letterSpacing: '-0.6px' }, '窄屏设置标题必须对齐 4.1.2：24/32/600/-0.6')
+
+  await page.setViewportSize({ width: 1600, height: 900 })
   const top = () => page.locator('.dcu-settings-back').evaluate(element => element.getBoundingClientRect().top)
   assert.equal(await top(), 56, 'macOS 普通窗口的返回按钮必须低于原生标题栏')
   await page.locator('html').evaluate(element => { element.setAttribute('data-fullscreen', '') })

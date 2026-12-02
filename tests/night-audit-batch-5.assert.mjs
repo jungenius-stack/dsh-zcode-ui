@@ -150,20 +150,28 @@ assert.equal(valueOf(darkBlock, '--dsw-alias-state-warn-primary'), '#ff8a30',
 // 03h-detail-sweep.md:32 与 07-delivery-ledger.md:55 均确记 #0b7fff。
 assert.equal(valueOf(lightBlock, '--dsw-alias-link'), '#0b7fff',
   'light 链接色必须是 ZCode --color-terminal-blue 的 #0b7fff')
-assert.equal(valueOf(lightBlock, '--dsw-focus-ring-color'), '#0b7fff',
-  'light 焦点环必须与链接同走 brand 口径 #0b7fff（03h:32 / 07:55 确记）')
+assert.equal(valueOf(lightBlock, '--dsw-alias-terminal-blue'), '#0b7fff',
+  'light terminal-blue 必须独立映射，不能与 icon-blue 混角色')
+assert.equal(valueOf(lightBlock, '--dsw-alias-icon-blue'), '#0066dd',
+  'light icon-blue 必须是 ZCode 4.1.2 的 #0066dd')
+assert.equal(valueOf(lightBlock, '--dsw-focus-ring-color'), 'var(--dsw-alias-terminal-blue)',
+  'light 焦点环必须引用 terminal-blue（插件有意的可访问性偏离）')
 assert.equal(valueOf(darkBlock, '--dsw-alias-link'), '#4099ff',
   'dark 链接色必须是 ZCode --color-terminal-blue 的 #4099ff')
-assert.equal(valueOf(darkBlock, '--dsw-focus-ring-color'), '#4099ff',
-  'dark 焦点环必须随主题切到 #4099ff')
+assert.equal(valueOf(darkBlock, '--dsw-alias-terminal-blue'), '#4099ff',
+  'dark terminal-blue 必须独立映射，不能与 icon-blue 混角色')
+assert.equal(valueOf(darkBlock, '--dsw-alias-icon-blue'), '#80beff',
+  'dark icon-blue 必须是 ZCode 4.1.2 的 #80beff')
+assert.equal(valueOf(darkBlock, '--dsw-focus-ring-color'), 'var(--dsw-alias-terminal-blue)',
+  'dark 焦点环必须引用 terminal-blue（插件有意的可访问性偏离）')
 
 // ── 7. 字号刻度：基准 14px + calc 相对档（zcode-tokens.ts:551-560）──────────
 // ZCode DESIGN.md 把 --text-ui-* 七档列为最高优先级约束；基准 --ui-font-size
 // =14px，档位相对基准 calc（asar：2xs-5/xs-4/sm-2/caption-1/lg+2/xl+4）。
 // design-language/03n-typography.md:10-11 A1/A2 背书。扩展三档是 2026-10-13
 // 制度化补档（值与原例外 20/22/34px 逐一对齐），只许用于页面标题与 hero。
-assert.equal(valueOf(structuralBlock, '--dsw-font-size-base'), '14px',
-  '基准字号必须是 14px（ZCode --ui-font-size，03n A1）')
+assert.equal(valueOf(structuralBlock, '--dsw-font-size-base'), 'var(--ui-font-size,14px)',
+  '基准字号必须消费 --ui-font-size，缺省回退 14px（ZCode 4.1.2 动态字号）')
 assert.equal(valueOf(structuralBlock, '--dsw-font-size-2xs'), 'calc(var(--dsw-font-size-base) - 5px)',
   '2xs 档必须是 -5px 的 calc 同构（ZCode --text-ui-* delta）')
 assert.equal(valueOf(structuralBlock, '--dsw-font-size-xs'), 'calc(var(--dsw-font-size-base) - 4px)',
@@ -175,7 +183,11 @@ assert.equal(valueOf(structuralBlock, '--dsw-font-size-caption'), 'calc(var(--ds
 assert.equal(valueOf(structuralBlock, '--dsw-font-size-lg'), 'calc(var(--dsw-font-size-base) + 2px)',
   'lg 档必须是 +2px 的 calc 同构（14+2=16，03n A2）')
 assert.equal(valueOf(structuralBlock, '--dsw-font-size-xl'), 'calc(var(--dsw-font-size-base) + 4px)',
-  'xl 档必须是 +4px 的 calc 同构（14+4=18，03n A2）')
+  'xl 档必须是 +4px 的 calc 同构（14+4=18，03n A2；不得被设置标题覆盖）')
+assert.equal(valueOf(structuralBlock, '--dsw-font-size-settings-title'), 'calc(var(--dsw-font-size-base) + 10px)',
+  '设置标题窄屏档必须是 base+10（默认 24px）')
+assert.equal(valueOf(structuralBlock, '--dsw-font-size-settings-title-lg'), 'calc(var(--dsw-font-size-base) + 16px)',
+  '设置标题宽屏档必须是 base+16（默认 30px）')
 assert.equal(valueOf(structuralBlock, '--dsw-font-size-display'), 'calc(var(--dsw-font-size-base) + 20px)',
   'display 扩展档必须是 +20px（原例外 34px=14+20，逐一对齐收归）')
 assert.equal(valueOf(structuralBlock, '--dsw-font-size-headline'), 'calc(var(--dsw-font-size-base) + 8px)',

@@ -215,8 +215,8 @@ assert.match(
 )
 assert.match(
   layout,
-  /\.IzP3Va_bubble\{\n  border:1px solid var\(--dsw-alias-border-l2,rgba\(255,255,255,\.1\)\);/,
-  '气泡必须有 1px border-l2 边框（宿主默认无边框，这是 G17 补的差之一）',
+  /\[data-v4-user-input-bubble\]\{\n  align-self:flex-end;\n  max-width:min\(576px,100%\);\n  border:1px solid var\(--dsw-alias-border-l2,rgba\(255,255,255,\.1\)\);/,
+  'v4 气泡必须有 1px border-l2 边框、右对齐与 576px 限宽',
 )
 assert.match(
   layout,
@@ -233,6 +233,9 @@ assert.match(
   /line-height:calc\(21px \+ var\(--dsh-content-font-delta,0px\)\);/,
   '气泡行高必须 21px + delta：ZCode text-ui-base 1.5 倍，delta 保住宿主字号缩放',
 )
+assert.doesNotMatch(layout, /\.IzP3Va_bubble/, '不得再锁定 4.1.2 已移除的旧气泡类名')
+assert.match(tokens, /'--dsw-specific-bubble': 'rgba\(13, 13, 13, 0\.05\)'/, '浅色 v4 气泡必须是 5% 黑')
+assert.match(tokens, /'--dsw-specific-bubble': 'rgba\(255, 255, 255, 0\.08\)'/, '暗色 v4 气泡必须是 8% 白')
 assert.match(
   tokens,
   /'--dsw-radius-xs': '2px',/,

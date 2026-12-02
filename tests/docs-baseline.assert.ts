@@ -150,7 +150,7 @@ const RULES: Rule[] = [
   {
     file: 'docs/KNOWN-ISSUES.md',
     where: '§1 断言套件现状 · 脚本总数',
-    pattern: /(\d+) 个脚本；通过 \/ 跳过 \/ 失败数与跳过清单以实跑为准/g,
+    pattern: /(\d+) 个脚本；通过 \/ 不适用 \/ 失败数与不适用清单以实跑为准/g,
     expected: baseline => [baseline.counts.assertScripts],
     hits: 1,
   },

@@ -16,7 +16,7 @@ type TurnNavigatorProps = Omit<PropsRuntime<'conversation.session.header.utiliti
 }
 
 const stylesheet = `
-.dcu-turn-navigator{position:fixed;z-index:20;top:50%;left:var(--dcu-turn-left,288px);transform:translateY(-50%);width:16px;max-height:calc(100vh - 120px);overflow:visible;pointer-events:none}
+.dcu-turn-navigator{position:fixed;z-index:20;top:50%;left:var(--dcu-turn-left,288px);transform:translateY(-50%);width:24px;max-height:calc(100vh - 120px);overflow:visible;pointer-events:none}
 /* 侧栏开合期间与内容列同步位移（2026-10-19）。
    背景：内容列的滑动是「伪造」的——轨道宽度一帧就切到目标，视觉位移由内容列自己的
    transform 补齐。本索引栏是 position:fixed，按 .dcu-root 的真实几何定位，不吃那段
@@ -27,12 +27,12 @@ const stylesheet = `
    translateY(-50%) 是垂直居中，必须保留，不能被位移覆盖。 */
 .dcu-turn-navigator[data-dcu-rail-sync]{transform:translateY(-50%) translateX(var(--dcu-rail-sync-shift,0px));transition:transform var(--dcu-motion-move-duration) var(--dcu-motion-move-ease)}
 @media (prefers-reduced-motion:reduce){.dcu-turn-navigator[data-dcu-rail-sync]{transition:none}}
-.dcu-turn-scroll{width:16px;max-height:inherit;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;pointer-events:none}
+.dcu-turn-scroll{width:24px;max-height:inherit;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;pointer-events:none}
 .dcu-turn-scroll::-webkit-scrollbar{display:none}
-.dcu-turn-list{display:grid;gap:0;margin:0;padding:4px 0;list-style:none;width:16px;pointer-events:none}
-.dcu-turn-link{pointer-events:auto;position:relative;display:flex;align-items:center;justify-content:flex-start;width:36px;height:10px;overflow:visible;padding:0;border:0;border-radius:var(--dsw-radius-sm);background:transparent;color:var(--dsw-alias-label-tertiary);font:13px/18px var(--dsw-font-family);text-align:left;cursor:pointer;transition:color var(--dcu-motion-feedback-duration) var(--dcu-motion-feedback-ease)}
-.dcu-turn-link::before{width:var(--dcu-tick-w,12px);height:var(--dcu-tick-h,2px);flex:0 0 var(--dcu-tick-w,12px);border-radius:var(--dsw-radius-full,999px);background:currentcolor;content:'';transform-origin:0 50%;opacity:var(--dcu-tick-op,.58);transition:width var(--dcu-motion-feedback-duration) var(--dcu-motion-feedback-ease),height var(--dcu-motion-feedback-duration) var(--dcu-motion-feedback-ease),flex-basis var(--dcu-motion-feedback-duration) var(--dcu-motion-feedback-ease),opacity var(--dcu-motion-feedback-duration) var(--dcu-motion-feedback-ease),background-color var(--dcu-motion-feedback-duration) var(--dcu-motion-feedback-ease)}
-.dcu-turn-summary{position:absolute;left:16px;top:var(--dcu-summary-top,50%);transform:translateY(-50%);box-sizing:border-box;width:max-content;max-width:240px;height:32px;padding:0 12px;border-radius:var(--dsw-radius-2xl);background:#3a3d3c;color:#e8ebe9;box-shadow:0 8px 24px rgba(0,0,0,.28);pointer-events:none;z-index:2;display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:32px}
+.dcu-turn-list{display:grid;gap:0;margin:0;padding:4px 0;list-style:none;width:24px;pointer-events:none}
+.dcu-turn-link{pointer-events:auto;position:relative;display:flex;align-items:center;justify-content:flex-start;width:24px;height:10px;overflow:visible;padding:0;border:0;border-radius:var(--dsw-radius-sm);background:transparent;color:var(--dsw-alias-label-tertiary);font:13px/18px var(--dsw-font-family);text-align:left;cursor:pointer;transition:color var(--dcu-motion-feedback-duration) var(--dcu-motion-feedback-ease)}
+.dcu-turn-link::before{width:var(--dcu-tick-w,8px);height:var(--dcu-tick-h,2px);flex:0 0 var(--dcu-tick-w,8px);border-radius:var(--dsw-radius-full,999px);background:currentcolor;content:'';transform-origin:0 50%;opacity:var(--dcu-tick-op,.58);transition:width var(--dcu-motion-feedback-duration) var(--dcu-motion-feedback-ease),height var(--dcu-motion-feedback-duration) var(--dcu-motion-feedback-ease),flex-basis var(--dcu-motion-feedback-duration) var(--dcu-motion-feedback-ease),opacity var(--dcu-motion-feedback-duration) var(--dcu-motion-feedback-ease),background-color var(--dcu-motion-feedback-duration) var(--dcu-motion-feedback-ease)}
+.dcu-turn-summary{position:absolute;left:24px;top:var(--dcu-summary-top,50%);transform:translateY(-50%);box-sizing:border-box;width:max-content;max-width:240px;height:32px;padding:0 12px;border-radius:var(--dsw-radius-2xl);background:#3a3d3c;color:#e8ebe9;box-shadow:0 8px 24px rgba(0,0,0,.28);pointer-events:none;z-index:2;display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:32px}
 .dcu-turn-link[data-active=true]{color:var(--dsw-alias-label-primary)}
 .dcu-turn-link[aria-current=true]{color:var(--dsw-alias-label-primary)}
 .dcu-turn-link[aria-current=true]::before{width:var(--dcu-tick-w,5px);flex-basis:var(--dcu-tick-w,5px);height:var(--dcu-tick-h,1px)}
@@ -44,17 +44,15 @@ const stylesheet = `
 `
 
 /**
- * 刻度尺寸：按 ZCode 3.16.3 的**离散缩放表**复刻（2026-10-26 CDP 实测）。
+ * 刻度尺寸：对齐 ZCode 4.1.2 fallback（2026-12-02 静态规格）。
  *
- * ZCode 的 hover 不是连续高斯曲线，而是一张只有四档的表，且只影响 ±2 条：
- *   距离 0 → scaleX 2.6 / opacity 1.00   （12px × 2.6 = 31.2px）
- *   距离 1 → scaleX 1.7 / opacity 0.86   （20.4px）
- *   距离 2 → scaleX 1.25 / opacity 0.72  （15px）
- *   距离 ≥3 → scaleX 1   / opacity 0.58  （静息 12px）
- * 静息态：12 × 2px，圆角 full，transform-origin 左侧。
- * 实测数据见 优化UI插件区/ZCODE-INDEX-SPEC.md。
+ * 静息 8×2px，命中区 24×10px；hover 仍按四档离散缩放，只影响 ±2 条：
+ *   距离 0 → scaleX 2.6 / opacity 1.00   （8px × 2.6 = 20.8px）
+ *   距离 1 → scaleX 1.7 / opacity 0.86   （13.6px）
+ *   距离 2 → scaleX 1.25 / opacity 0.72  （10px）
+ *   距离 ≥3 → scaleX 1   / opacity 0.58  （静息 8px）
  */
-const ZCODE_TICK_BASE_W = 12
+const ZCODE_TICK_BASE_W = 8
 const ZCODE_TICK_BASE_H = 2
 const ZCODE_HOVER_SCALE = [2.6, 1.7, 1.25] as const
 const ZCODE_HOVER_OPACITY = [1, 0.86, 0.72] as const

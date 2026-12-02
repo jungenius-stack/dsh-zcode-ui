@@ -53,7 +53,7 @@ assert.match(navigator, /prefers-reduced-motion/, '轮次跳转必须遵循减�
 assert.match(navigator, /top:50%;left:var\(--dcu-turn-left,288px\).*transform:translateY\(-50%\)/, '轮次刻度必须在侧栏右侧、会话左侧')
 assert.match(navigator, /ResizeObserver/, '侧栏宽度变化时轮次导航必须重新定位')
 assert.match(navigator, /getBoundingClientRect\(\)\.right\) \+ 16/, '轮次刻度必须贴在侧栏右缘外侧 16px')
-assert.match(navigator, /left:16px/, '悬停气泡必须出现在刻度右边')
+assert.match(navigator, /left:24px/, '悬停气泡必须出现在 24px 命中区右边')
 assert.doesNotMatch(sidebar, /TurnNavigator\.module\.css/, '不得依赖宿主私有 CSS 注入标记判断官方导航')
 assert.doesNotMatch(sidebar, /:has\(>\[data-chat-flow\]\)>:first-child>nav/, '不得依赖宿主会话子树层级定位官方导航')
 assert.match(sidebar, /html\[data-dcu-official-turn-navigator-supported=true\] \.dcu-turn-navigator/, '已知运行时支持官方导航时必须独立隐藏旧版刻度')
@@ -94,12 +94,10 @@ assert.match(navigator, /max-width:240px/, '长摘要必须限制胶囊宽度并
 assert.match(navigator, /\.dcu-turn-summary\{[^}]*height:32px/, '悬停气泡高度必须是 Codex 的 32px 胶囊')
 assert.match(navigator, /\.dcu-turn-summary\{position:absolute/, '悬停摘要必须是独立胶囊，刻度不得拉成白条')
 assert.doesNotMatch(navigator, /\.dcu-turn-link:hover,.dcu-turn-link:focus-visible\{height:32px/, '悬停不得把刻度行拉高成白条')
-/* 2026-10-26 更新：自绘轨（dcu-turn-navigator）在宿主官方轮次导航挂载后已被
-   `html:has([data-dcu-official-turn-navigator]) .dcu-turn-navigator{display:none}` 隐藏，
-   改由官方轨承担显示。因此这三条从「宿主未提供时的兜底规格」改为「与 ZCode 实测一致」：
-   命中区 36×10、刻度 12×2、pitch 10（见 ZCODE-INDEX-SPEC.md）。 */
-assert.match(navigator, /width:36px;height:10px/, '轮次导航命中区必须紧凑（ZCode 36x10）')
-assert.match(navigator, /--dcu-tick-w,12px/, '轮次导航默认刻度必须与 ZCode 一致（12px）')
+/* 2026-12-02 更新：自绘轨在宿主官方轮次导航挂载后隐藏；fallback 本身
+   对齐 ZCode 4.1.2：命中区 24×10、刻度 8×2、pitch 10。 */
+assert.match(navigator, /width:24px;height:10px/, '轮次导航命中区必须紧凑（ZCode 4.1.2 24x10）')
+assert.match(navigator, /--dcu-tick-w,8px/, '轮次导航默认刻度必须与 ZCode 4.1.2 一致（8px）')
 assert.match(navigator, /\.dcu-turn-list\{display:grid;gap:0/, '刻度默认间距必须收紧（ZCode 靠 10px 行高实现，gap 为 0）')
 // 2026-10-12 更新：ZCode 改造后折叠轨不再靠根节点 `width:100%` 撑满，而是紧凑外壳自身固定 56px
 // （`.dcu-compact-shell{display:none;width:56px}` + 折叠态切换到它）。意图不变：窄轨必须正好填满宿主 56px 列。
@@ -304,7 +302,7 @@ assert.doesNotMatch(sidebar, /\.dcu-foot\{[^}]*border-top/, '底栏不得用分�
 assert.match(sidebar, /dcu-workspaces-tabs\{padding-top:0\}/, '有页签时不得再叠加顶部内衬')
 // 2026-10-30（夜审批次 2）：03i §A A3 实测 ZCode 行高基准是 14×1.5 = 21px（全视图统一），
 // 侧栏行高由 20px 对齐至 21px；字体族仍必须跟随宿主令牌。
-assert.match(sidebar, /\.dcu-root\{[^}]*font:14px\/21px var\(--dsw-font-family\)/, '侧栏必须跟随宿主 --dsw-font-family，且行高基准为 21px（ZCode 14×1.5）')
+assert.match(sidebar, /\.dcu-root\{[^}]*font:var\(--dsw-font-size-base\)\/1\.5 var\(--dsw-font-family\)/, '侧栏必须跟随宿主 --dsw-font-family，行高为动态 base 的 1.5 倍（默认 21px）')
 assert.doesNotMatch(sidebar, /--dcu-font/, '侧栏不得再定义 --dcu-font')
 assert.doesNotMatch(sidebar, /Inter,ui-sans-serif/, '侧栏不得再写死 Inter 栈')
 // 2026-10-12 更新：设置入口现由宿主插槽渲染（`[data-slot="settings.trigger"]`），取侧栏语义主色；
@@ -316,14 +314,14 @@ assert.match(navigator, /TURN_SUMMARY_LIMIT = 72/, '轮次摘要必须截断到 
 assert.match(navigator, /slice\(0, TURN_SUMMARY_LIMIT\)/, '轮次摘要必须真正应用截断')
 assert.match(navigator, /dcu-turn-scroll\{[^}]*overflow-y:auto/, '长会话刻度必须恢复纵向滚动，不得溢出遮挡输入区')
 assert.match(navigator, /dcu-turn-summary\{[^}]*background:#3a3d3c/, '轮次气泡必须用实色胶囊，不能被滚动容器裁掉')
-/* 2026-10-26 更新为 ZCode 3.16.3 实测值（CDP 采自 [data-testid=v4-turn-navigator]）：
-   静息 12x2 / opacity .58；hover 递进 2.6 / 1.7 / 1.25，只影响 ±2 条。
-   规格见 优化UI插件区/ZCODE-INDEX-SPEC.md */
-assert.deepEqual(tickMarkSize(2, null, true), { width: 12, height: 2, opacity: 0.58 })
-assert.deepEqual(tickMarkSize(2, null, false), { width: 12, height: 2, opacity: 0.58 })
-assert.ok(tickMarkSize(2, 2, true).width > 30, '悬停当前条必须明显拉长（ZCode d0 = 2.6x = 31.2px）')
+/* 2026-12-02 更新为 ZCode 4.1.2 fallback：命中区 24×10、刻度 8×2、pitch 10。 */
+assert.match(navigator, /width:24px;height:10px/, '轮次导航命中区必须紧凑（ZCode 4.1.2 24x10）')
+assert.match(navigator, /--dcu-tick-w,8px/, '轮次导航默认刻度必须与 ZCode 4.1.2 一致（8px）')
+assert.deepEqual(tickMarkSize(2, null, true), { width: 8, height: 2, opacity: 0.58 })
+assert.deepEqual(tickMarkSize(2, null, false), { width: 8, height: 2, opacity: 0.58 })
+assert.equal(tickMarkSize(2, 2, true).width, 20.8, '悬停当前条必须按 2.6x 拉长（ZCode 4.1.2 fallback）')
 assert.ok(tickMarkSize(3, 2, false).width > tickMarkSize(5, 2, false).width, '邻近刻度必须比远处更长')
-assert.ok(tickMarkSize(2, 5, true).width <= 12, '悬停其他条时，原来的选中刻度必须收回到静息值')
+assert.ok(tickMarkSize(2, 5, true).width <= 8, '悬停其他条时，原来的选中刻度必须收回到静息值')
 assert.match(navigator, /data-hovering/, '轨道悬停时必须进入仅高亮悬停条的状态')
 assert.match(navigator, /\[data-hovering=true\] \.dcu-turn-link\[aria-current=true\]/, '悬停时不得继续强调原来的选中刻度')
 // 2026-10-30（夜审批次 14）：asar 原文 `transition-[height,opacity] duration-150 ease-out`

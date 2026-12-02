@@ -274,7 +274,7 @@ try {
   checks.push('真实长消息无展开覆盖、官方轮次导航预览向右并保留动画')
   }
   await page.mouse.move(700, 100)
-  const more = page.getByRole('button', { name: '更多操作', exact: true })
+  const more = page.locator('button[aria-haspopup="menu"][aria-label="更多操作"]')
   await more.click()
   const download = page.getByRole('menuitem', { name: '下载 Session 日志', exact: true })
   await download.waitFor()

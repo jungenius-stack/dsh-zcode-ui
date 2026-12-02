@@ -107,7 +107,7 @@ const useLegacyPanelInfo = <T,>(selector: (info: { activePanelId: string | null 
 const stylesheet = `
 .dcu-global-panel[aria-current=page]{background:var(--dcu-sidebar-selected);font-weight:500}
 
-.dcu-root{width:100%;height:100%;min-width:0;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;background:var(--dcu-sidebar-background);color:var(--dcu-sidebar-primary);font:14px/21px var(--dsw-font-family)}
+.dcu-root{width:100%;height:100%;min-width:0;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;background:var(--dcu-sidebar-background);color:var(--dcu-sidebar-primary);font:var(--dsw-font-size-base)/1.5 var(--dsw-font-family)}
 /* 宿主侧栏列自带 40% 不透明的底色，而它上方整条链（html/body/#root/frame）都是
    rgba(0,0,0,0)。静止时 .dcu-root 铺满整列把 40% 盖住，看不出问题；
    但侧栏开合动画期间，中心列用 transform 压进侧栏区间（实测 cc.left 最小 186.8，
