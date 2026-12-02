@@ -4,6 +4,18 @@
 
 Releases of **dsh-zcode-ui**. This package is a fork of [dsh-codex-ui](https://github.com/MichengAI/dsh-codex-ui)@1.1.34; the full upstream history up to that version lives in [docs/UPSTREAM-CHANGELOG.md](docs/UPSTREAM-CHANGELOG.md).
 
+## 2.3.11 - 2026-12-02
+
+**ZCode 4.1.2 alignment is now backed by a versioned semantic baseline and live evidence.**
+
+- Added `docs/baselines/zcode-4.1.2.json`: 90 semantic roles with version, asar SHA, source, scope, raw/computed values, evidence grade and consumers.
+- Corrected the 2026-12-02 live report: the original `zcode-settings.json` is the command palette, not the plugin page. Re-captured the real plugin page plus General and Appearance settings; all three use `30px / 36px / 600 / -0.75px` titles.
+- Aligned settings titles, toast foreground, v4 user-message bubbles, icon-blue and turn-rail fallback geometry. Focus rings deliberately retain the plugin's high-contrast terminal-blue as a documented accessibility deviation.
+- Base typography now consumes `--ui-font-size` with a 14px fallback; 12/14/16/20px layouts were checked for overflow.
+- Gate fixes: removed the vitest TDZ, switched bundle freshness to content SHA, removed a machine-specific path, and made critical SKIP results fail while fork-only checks report `NOT_APPLICABLE`.
+- Added complete host-selector registration for CSS Module hash prefixes, a live host-anchor check, and AST-based theme assertions that no longer depend on line numbers.
+- Added read-only ZCode/DSH capture comparison tooling. The pre-patch live comparison correctly reports the title gap; the foreground role already matches.
+
 ## 2.3.10 - 2026-11-30
 
 **Turn rail now centers exactly where ZCode centers: the session panel's midpoint.**

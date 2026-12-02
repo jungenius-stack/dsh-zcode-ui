@@ -90,11 +90,11 @@ const header = read('conversation-header.ts')
 const dock = read('InputHistoryDock.tsx')
 const sidebar = read('CodexSidebar.tsx')
 
-// ── 1. TurnNavigator.tsx：刻度静息几何 12×2 / 按钮 36×10 / pitch 10px ───────
+// ── 1. TurnNavigator.tsx：刻度静息几何 8×2 / 按钮 24×10 / pitch 10px ───────
 assert.match(
   nav,
-  /const ZCODE_TICK_BASE_W = 12\b/,
-  '刻度静息宽变了：ZCode w-3 = 12px（ZCODE-INDEX-SPEC §二 实测）',
+  /const ZCODE_TICK_BASE_W = 8\b/,
+  '刻度静息宽变了：ZCode 4.1.2 fallback w-2 = 8px',
 )
 assert.match(
   nav,
@@ -103,8 +103,8 @@ assert.match(
 )
 assert.match(
   nav,
-  /\.dcu-turn-link\{[^}]*width:36px;height:10px;overflow:visible;padding:0;/,
-  '刻度按钮必须 36×10 且 padding:0（ZCode h-2.5 w-9 = 36×10、无 padding）；加内距会改掉 pitch',
+  /\.dcu-turn-link\{[^}]*width:24px;height:10px;overflow:visible;padding:0;/,
+  '刻度按钮必须 24×10 且 padding:0（ZCode 4.1.2 fallback h-2.5 w-6）；加内距会改掉 pitch',
 )
 assert.match(
   nav,
@@ -156,7 +156,7 @@ assert.match(
 assert.match(
   nav,
   /width: Number\(\(ZCODE_TICK_BASE_W \* scale\)\.toFixed\(1\)\)/,
-  '宽度必须由 12×scale 派生（12×2.6=31.2）：这是"scaleX 换算成宽"的等价实现，写死像素会与档位表脱钩',
+  '宽度必须由 8×scale 派生（8×2.6=20.8）：这是"scaleX 换算成宽"的等价实现，写死像素会与档位表脱钩',
 )
 
 // ── 3. TurnNavigator.tsx：reduced-motion 把过渡归零（两条规则都要）──────────

@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import ts from 'typescript'
 import { readFileSync, readdirSync } from 'node:fs'
+import { HOST_ANCHOR_GROUPS, UNCHECKED_HOST_ANCHORS } from '../src/client/host-anchor-contract.ts'
+import { extractHostSelectorAnchors, normalizeHostSelectorAnchor } from '../src/client/host-selector-scan.ts'
 
 /**
  * 设计系统断言（2026-10-13 新增）。
@@ -51,6 +53,9 @@ for (const [token, offset] of [['display', 20], ['headline', 8], ['title', 6]] a
     `展示档 ${token} 必须以 calc 相对基准表达（基准 +${offset}px），否则「改一处即整体缩放」的性质会在版面层失效`,
   )
 }
+assert.match(tokens, /'--dsw-font-size-base': 'var\(--ui-font-size,14px\)'/, 'base 必须消费 ZCode --ui-font-size，缺省回退 14px')
+assert.match(tokens, /'--dsw-font-size-settings-title': 'calc\(var\(--dsw-font-size-base\) \+ 10px\)'/, '设置标题窄屏档必须独立于通用 xl')
+assert.match(tokens, /'--dsw-font-size-settings-title-lg': 'calc\(var\(--dsw-font-size-base\) \+ 16px\)'/, '设置标题宽屏档必须独立于通用 xl')
 
 // ── 2. 界面代码里不得再有刻度外字号 ──────────────────────────────────────────
 // 允许的例外只有一种：CSS `font:` 简写内的字号（见 docs/ZCODE-DESIGN.md §3.1，
@@ -162,21 +167,17 @@ assert.match(
 // 上游哈希类名改了不会报错，界面只是悄悄少一块（详见 docs/ZCODE-DESIGN.md §12）。
 // 这里强制「源码里出现的每个锚点都必须登记」——新增锚点的人必须显式回答一次
 // 「它能不能自检」，而不是默默加一个没人盯着的选择器。
-const anchorContract = read('host-anchor-contract.ts')
-const bareName = (selector: string): string | undefined => selector.match(/(_[A-Za-z][A-Za-z0-9]*)/)?.[1]
-
-const ANCHOR_IN_SOURCE = /\[class[*^$|]?=?("|')?(_[A-Za-z][A-Za-z0-9]*)/g
 const anchorsInSource = new Set<string>()
 for (const { name, text } of clientFiles) {
-  if (name === 'host-anchor-contract.ts') continue
-  for (const match of text.matchAll(ANCHOR_IN_SOURCE)) anchorsInSource.add(match[2])
+  if (name === 'host-anchor-contract.ts' || name === 'host-selector-scan.ts') continue
+  for (const anchor of extractHostSelectorAnchors(text)) anchorsInSource.add(anchor)
 }
 
 const checkedAnchors = new Set(
-  [...anchorContract.matchAll(/'(?=\[class)([^']+)'/g)].map(match => bareName(match[1])).filter((v): v is string => v !== undefined),
+  HOST_ANCHOR_GROUPS.flatMap(group => group.anchors.flatMap(extractHostSelectorAnchors)),
 )
 const uncheckedAnchors = new Set(
-  [...anchorContract.matchAll(/\{ anchor: '(_[A-Za-z][A-Za-z0-9]*)'/g)].map(match => match[1]),
+  UNCHECKED_HOST_ANCHORS.map(entry => normalizeHostSelectorAnchor(entry.anchor)),
 )
 
 assert.ok(checkedAnchors.size >= 4, `运行时自检的锚点太少（${checkedAnchors.size} 个），契约形同虚设`)
@@ -263,7 +264,7 @@ assert.deepEqual(
 assert.match(
   tokens,
   /'--dsw-radius-panel': '(12|16)px'/,
-  '必须保留对宿主 --dsw-radius-panel 的覆盖（删除等于把宿主对话框/面板放回 28px），取值限 12px（一级容器）或 16px（对话框）',
+  '必须保留对宿主 --dsw-radius-panel 的覆盖（删除等于把宿主对话框/面板放回 28px），内容面板取 16px；原生窗口外框 6/12px 不归此令牌管',
 )
 
 // ── 10. 焦点环不得被清掉（2026-10-13 新增）────────────────────────────────────
@@ -271,8 +272,14 @@ assert.match(
 // 不能照抄。本插件改的是焦点环消费的变量，所以必须始终留得下可见焦点。
 const skin = read('zcode-skin.ts')
 assert.doesNotMatch(skin, /outline:\s*(none|0)\b/, '皮肤层不得清掉焦点环——那会让键盘用户失去位置感')
-assert.match(tokens, /'--dsw-focus-ring-color': '#0b7fff'/, '亮色焦点环必须取 ZCode icon-blue')
-assert.match(tokens, /'--dsw-focus-ring-color': '#4099ff'/, '暗色焦点环必须取 ZCode icon-blue')
+assert.match(tokens, /'--dsw-focus-ring-color': 'var\(--dsw-alias-terminal-blue\)'/, '亮色焦点环必须引用 terminal-blue，保留插件有意的可访问性偏离')
+assert.match(tokens, /'--dsw-focus-ring-color': 'var\(--dsw-alias-terminal-blue\)'/, '暗色焦点环必须引用 terminal-blue，保留插件有意的可访问性偏离')
+assert.match(tokens, /'--dsw-alias-icon-blue': '#0066dd'/, '亮色 icon-blue 必须是 ZCode 4.1.2 的 #0066dd，不能冒充焦点环')
+assert.match(tokens, /'--dsw-alias-icon-blue': '#80beff'/, '暗色 icon-blue 必须是 ZCode 4.1.2 的 #80beff，不能冒充焦点环')
+assert.match(tokens, /'--dsw-alias-terminal-blue': '#0b7fff'/, '亮色 terminal-blue 必须独立于 icon-blue')
+assert.match(tokens, /'--dsw-alias-terminal-blue': '#4099ff'/, '暗色 terminal-blue 必须独立于 icon-blue')
+assert.match(tokens, /'--dsw-alias-toast-label': '#171717'/, '亮色 toast 文字必须跟随 4.1.2 foreground')
+assert.match(tokens, /'--dsw-alias-toast-label': '#f5f5f5'/, '暗色 toast 文字必须跟随 4.1.2 foreground')
 
 // ── 11. 减少动态效果必须停掉无限装饰动画（2026-10-13 新增）────────────────────
 // 时长令牌归零管不到 `infinite` 动画：波浪与旋转会继续动。ZCode 的做法是「停静止帧」——
@@ -427,8 +434,8 @@ assert.match(
 )
 const extractedStructure = skin.match(/const STRUCTURE_CSS = `([\s\S]*?)`/)?.[1] ?? ''
 assert.ok(
-  extractedStructure.includes(':root:root body{color-scheme:light}'),
-  'STRUCTURE_CSS 的抽取内容必须含 color-scheme 规则——被截断时该规则静默消失',
+  extractedStructure.includes(':root:root body{color-scheme:light;font-size:var(--dsw-font-size-base)}'),
+  'STRUCTURE_CSS 的抽取内容必须含 color-scheme 与动态 base 字号规则——被截断时该规则静默消失',
 )
 assert.ok(
   extractedStructure.trimEnd().endsWith(':root:root body[data-ds-dark-theme]{color-scheme:dark}'),

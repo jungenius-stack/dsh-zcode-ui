@@ -94,7 +94,7 @@ assert.deepEqual(
   ['9px', '10px', '12px', '13px', '14px', '16px', '18px', '20px', '22px', '34px'],
   '字号刻度十档（界面七档 9/10/12/13/14/16/18 + 展示三档 20/22/34）必须与 zcode-tokens.ts:551-560 逐档相等',
 )
-assert.match(tokensSource, /'--dsw-font-size-base': '14px'/, '字号基准 base=14px 漂移（ZCode --ui-font-size:14px，十档刻度全部由它派生）')
+assert.match(tokensSource, /'--dsw-font-size-base': 'var\(--ui-font-size,14px\)'/, '字号基准必须消费 --ui-font-size（默认 14px），十档刻度全部由它派生')
 
 // ── 4. DesktopNavigationControls.tsx：按钮 28×28 ────────────────────────────
 const navSource = read('DesktopNavigationControls.tsx')

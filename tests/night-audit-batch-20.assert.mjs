@@ -132,22 +132,18 @@ assert.match(
   '正文变化后必须回到折叠态（asar useEffect(()=>{d(!1)},[t,n])）；否则流式追加会让气泡停在展开高度',
 )
 
-// ── 5. 只认 .IzP3Va_userStack 内的气泡（G18b 收口）───────────────────────
+// ── 5. 只认 [data-v4-user-input-bubble] 气泡（4.1.2 选择器迁移）────────────
 assert.match(
   bubble,
-  /const USER_STACK_SELECTOR = '\.IzP3Va_userStack'/,
-  '用户栈选择器字面量必须保持 .IzP3Va_userStack；上游改名即需重新实测',
+  /const BUBBLE_SELECTOR = '\[data-conversation-scroll\] \[data-v4-user-input-bubble\]'/,
+  '气泡定位必须使用 v4 数据属性并限定在会话滚动容器内，收敛扫描面',
 )
 assert.match(
   bubble,
-  /if \(bubble\.closest\(USER_STACK_SELECTOR\) === null\) return/,
-  '必须用 closest 做前置守卫：缺了它，旧版「应答尾部被标成用户气泡」会重演',
+  /if \(!bubble\.matches\('\[data-v4-user-input-bubble\]'\)\) return/,
+  '必须用 v4 数据属性做前置守卫：它不会误把应答尾部标成用户气泡',
 )
-assert.match(
-  bubble,
-  /const BUBBLE_SELECTOR = '\[data-conversation-scroll\] \.icaHSq_column \.IzP3Va_bubble'/,
-  '气泡定位必须限定在会话滚动容器内的 .IzP3Va_bubble，收敛扫描面',
-)
+assert.doesNotMatch(bubble, /IzP3Va_(?:bubble|userStack)/, '不得再依赖 4.1.2 已移除的旧气泡类名')
 
 // ── 6. 侧栏行内图标 16×16（03b-sidebar.md:112 左槽规格）───────────────────
 assert.match(
@@ -214,8 +210,8 @@ assert.match(
 )
 assert.match(
   skin,
-  /:root:root body\{color-scheme:light\}/,
-  '浅色档必须声明 color-scheme:light（滚动条、输入光标、表单默认外观跟随皮肤）',
+  /:root:root body\{color-scheme:light;font-size:var\(--dsw-font-size-base\)\}/,
+  '浅色档必须声明 color-scheme:light 并消费动态 base 字号（滚动条、输入光标、表单默认外观跟随皮肤）',
 )
 assert.match(
   skin,

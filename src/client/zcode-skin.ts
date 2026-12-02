@@ -38,8 +38,9 @@ import { renderTokenBlock, ZCODE_DARK, ZCODE_LIGHT, ZCODE_STRUCTURAL } from './z
  * 菜单/浮层密度按宪章 §Menus 对齐（壳 lg + 项 md + p-1 + gap-0.5）。
  * 这三项都改变了样式表产出的声明，实机若仍挂着旧版可从 `data-dsh-zcode-skin` 一眼看出。
  * 2026-10-21 → 1.5.1：归档图标定位回到 right:8px，另含侧栏面的 clip-path 滑动规则。
+ * 2026-12-02 → 1.6.0：4.1.2 设置标题、语义蓝、toast、v4 气泡与动态字号令牌。
  */
-export const SKIN_VERSION = '1.5.1'
+export const SKIN_VERSION = '1.6.0'
 
 /** 注入到 `<html>` 上的标记属性，用于确认皮肤已激活。 */
 export const SKIN_ATTRIBUTE = 'data-dsh-zcode-skin'
@@ -79,15 +80,15 @@ const DARK_SELECTOR = ':root:root body[data-ds-dark-theme]'
  * ZCode 的主题里没有 focus-ring 专令牌（tokens.json 231 个变量无 ring 键）。
  * 2026-11-03（night2 surface-7 #1 复核更正）：`--color-input-border-focused` 只在
  * `:root`/`.dark` 基档 = var(--color-brand)；zai-light/zai-dark 覆盖档 =
- * var(--color-border-hover)（浅 #0d0d0d26 / 深 #ffffff26，15% 中性）——zai 档在后、实际生效，
- * 「最近的参照是 brand 蓝」的说法按基档理解才成立。
- * 本仓库的 `--dsw-focus-ring-color`（#0b7fff / #4099ff）是 DSH 侧取值，
- * 消费点都写成 `var(--dsw-focus-ring-color, var(--dcu-focus))` —— 属**有据可依的近似，不是实测继承**。
+ * var(--color-border-hover)（浅 #0d0d0d26 / 深 #ffffff26，15% 中性）——zai 档在后、实际生效。
+ * 2026-12-02（4.1.2 阶段3）：ZCode icon-blue 已确认是 #0066dd / #80beff；
+ * 本仓库的 `--dsw-focus-ring-color`（#0b7fff / #4099ff）保留 terminal-blue 高对比方案，
+ * 是**有意可访问性偏离**，不再描述成 icon-blue 的实测继承。
  */
 const STRUCTURE_CSS = `
 /* 让原生控件（滚动条、输入框光标、选中高亮、表单默认外观）跟随皮肤，
    而不是跟随操作系统。两个选择器都带 :root:root 前缀以保证优先级。 */
-:root:root body{color-scheme:light}
+:root:root body{color-scheme:light;font-size:var(--dsw-font-size-base)}
 :root:root body[data-ds-dark-theme]{color-scheme:dark}
 `.trim()
 

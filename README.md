@@ -47,7 +47,7 @@ this skin feels less like a theme and more like the interface DeepSeek Harness w
 ---
 
 > [!NOTE]
-> **Stable since 2.0.0 — current source version 2.3.10 ([![npm](https://img.shields.io/npm/v/dsh-zcode-ui.svg)](https://www.npmjs.com/package/dsh-zcode-ui)).** Every visual value in this skin is traceable to a live measurement of ZCode (CDP computed styles or extracted source), guarded by 68 contract assertions, 58 unit/integration test files and 23 real-browser layout checks — `npm run gate` runs them all, and the `pre-push` hook runs the same gate before anything lands on GitHub. Known limitations are still listed openly in [`docs/KNOWN-ISSUES.md`](docs/KNOWN-ISSUES.md).
+> **Stable since 2.0.0 — current source version 2.3.11 ([![npm](https://img.shields.io/npm/v/dsh-zcode-ui.svg)](https://www.npmjs.com/package/dsh-zcode-ui)).** Every visual value in this skin is traceable to a live measurement of ZCode (CDP computed styles or extracted source), guarded by 69 contract assertions, 58 unit/integration test files and 23 real-browser layout checks — `npm run gate` runs them all, and the `pre-push` hook runs the same gate before anything lands on GitHub. Known limitations are still listed openly in [`docs/KNOWN-ISSUES.md`](docs/KNOWN-ISSUES.md).
 > Corrections and improvement suggestions are genuinely welcome — please open an [issue](https://github.com/jungenius-stack/dsh-zcode-ui/issues). The most useful report is short: what you expected, what happened, and a screenshot if the problem is visual.
 
 DSH ZCode UI repaints the DSH Web interface in ZCode's (Zhipu / Zai) visual language: the sidebar, the workspace session tree, the header search, and the composer all adopt ZCode geometry, palette, and iconography — in both light and dark themes.
@@ -113,7 +113,7 @@ Collapsed rail — icon-only, with tooltips on hover:
 
 This fork keeps upstream's interaction scaffolding and data layer, and adds:
 
-- **The ZCode skin itself** — 178 `--dsw-*` tokens per theme (light and dark) plus 23 structural tokens, 201 unique token names in total. Every token consumed anywhere in `src/` is covered by the maps; the `token-coverage` assertion fails the build if that ever stops being true.
+- **The ZCode skin itself** — 179 `--dsw-*` tokens per theme (light and dark) plus 25 structural tokens, 204 unique token names in total. Every token consumed anywhere in `src/` is covered by the maps; the `token-coverage` assertion fails the build if that ever stops being true.
 - **Theme single-source-of-truth** — the host attribute is the only signal. No `prefers-color-scheme` fallback, which used to split the sidebar and the content area when the host was light but the OS was dark.
 - **Fixes found by looking at the real interface**, not by reading code: session hover card trimmed to the title only, send button rendered in the real primary colour (`--dcu-primary` is now defined at `:root` so the composer — which lives outside `.dcu-root` — can resolve it), a "back to conversation" entry when a global panel is open, self-drawn sidebar separator lines removed, marquee title clipping, footer separation, and shorter empty-state cards.
 - **A verification stack that actually runs on this machine** — see [Verification](#verification). Upstream's browser-based layout scripts had never been executed here before (the Chromium binary was missing), which is how five stale assertions stayed hidden.
@@ -251,7 +251,7 @@ Four layers, all runnable locally. `npm run gate` chains them and the `pre-push`
 | --- | --- | --- |
 | Types | `npm run typecheck` | `tsc --noEmit` over `src` and `tests` |
 | Unit / integration | `npm run test:unit` | 58 files (test count: see [`docs/BASELINE.md`](docs/BASELINE.md)) |
-| Contract assertions | `node tests/run-assertions.mjs` | 68 scripts (pass/skip: see [`docs/BASELINE.md`](docs/BASELINE.md)) |
+| Contract assertions | `node tests/run-assertions.mjs` | 69 scripts (pass/skip: see [`docs/BASELINE.md`](docs/BASELINE.md)) |
 | Real-browser layout | `npm run test:layout` | 23 Chromium scripts measuring real geometry, interaction, contrast and overflow |
 
 `npm run gate:host` is the heavy tier: it packs the plugin, installs it into an isolated `DSH_HOME`, starts a real `dsh web`, and runs three live-host scripts (about 1–2 minutes). Use it when you touch slots, injection, or the install flow.

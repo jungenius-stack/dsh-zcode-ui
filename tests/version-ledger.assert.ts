@@ -47,6 +47,8 @@ const KNOWN_NO_TAG: Record<string, string> = {
   '1.15.0': '漏打 tag：版本号与 CHANGELOG 都已写入，唯独没有对应的 tag',
   // 2.3.1 曾因「B1 提交顺带 bump、无 tag 无章节」登记在案（2026-11-07 night15）；
   // 2026-11-07 晨间补发 v2.3.1 tag（指向 6ce2d6f）并补 CHANGELOG 章节，按 §6 从本表删除。
+  // 2.3.11 已完成本地对齐但尚未发布/tag；发布时必须补 tag 并删除本条例外。
+  '2.3.11': '未发布：ZCode 4.1.2 对齐已落地，等待发布审批与 tag',
 }
 
 /** 登记在案、明确「CHANGELOG 里没有章节」的版本。 */

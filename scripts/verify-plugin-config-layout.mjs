@@ -43,7 +43,8 @@ const official = `
 `
 
 const fixture = `<!doctype html><html data-platform="darwin" style="--dsh-frame-top-clearance:48px;
-  --dsw-font-size-xl:20px;--dsw-font-size-sm:13px;--dsw-font-size-caption:12px;--dsw-font-family:system-ui;
+  --dsw-font-size-base:14px;--dsw-font-size-settings-title:24px;--dsw-font-size-settings-title-lg:30px;
+  --dsw-font-size-sm:13px;--dsw-font-size-caption:12px;--dsw-font-family:system-ui;
   --sp-bg:#fff;--sp-text:#0d0d0d;--sp-border:#e5e5e5;--sp-muted:#666">
 <head><style>${official}${skin}</style></head><body>
 <div class="dcu-settings-page">

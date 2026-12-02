@@ -161,8 +161,8 @@ assert.match(
 const tokensSource = read('zcode-tokens.ts')
 assert.match(
   tokensSource,
-  /'--dsw-font-size-base': '14px',/,
-  '字号基准 base=14px 漂移（zcode-tokens.ts:554，HD3 页签字号的令牌依据）',
+  /'--dsw-font-size-base': 'var\(--ui-font-size,14px\)',/,
+  '字号基准必须消费 --ui-font-size（默认 14px），HD3 页签随动态字号缩放',
 )
 
 // ── 6. conversation-header.ts：HD5 顶栏图标按钮 28×28 + radius-lg（:100-108）──

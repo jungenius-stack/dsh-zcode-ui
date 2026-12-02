@@ -111,7 +111,7 @@ assert.match(
 )
 
 // ── 10. 基准字号 ───────────────────────────────────────────────────────────
-assert.match(styles, /\.dcu-settings-page\{[^}]*font:14px\/1\.5 /, '设置页基准字号必须 14px/1.5（--ui-font-size:14px）')
+assert.match(styles, /\.dcu-settings-page\{[^}]*font:var\(--dsw-font-size-base\)\/1\.5 /, '设置页基准字号必须消费 --ui-font-size（默认 14px）/1.5')
 
 // ── 11. 会话标题纯 ellipsis，跑马灯不得回潮 ─────────────────────────────────
 assert.doesNotMatch(titleScroll, /export function titleOverflowPx|export function titleScrollDurationMs/, '跑马灯机制不得回潮（04 实测两端同裁不可读）')

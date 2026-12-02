@@ -8,19 +8,17 @@
  *   展开钮仅在溢出时出现，aria-expanded / aria-label=展开|收起，图标 16px；
  *   正文变化后回到折叠态。
  *
- * 宿主结构（9223 实测 9/9 一致）：
- *   .IzP3Va_userStack > .IzP3Va_bubble > span.B0oWoG_root(display:contents) > 正文
+ * 宿主结构（4.1.2 v4 契约）：[data-v4-user-input-bubble] > 内容节点 > 正文。
  * 根节点是 display:contents，没有盒子可限高 —— 由 conversation-layout 的 CSS 把它
  * 变成块盒（只改属性）。本模块只写 inline max-height、注入一个按钮、维护
  * data-dcu-bubble-* 状态；不隐藏、不搬移、不拆分宿主任何节点。
  *
  * 历史教训：旧版「用户卡片 + 长文本展开」因改写气泡结构、且把 data 标记误打到
  * 应答尾部而被撤回（见 conversation-bubbles.ts 与 tests/conversation-bubbles.assert.ts）。
- * 因此这里只认 .IzP3Va_userStack 内的气泡，且不碰附件/引用节点。
+ * 因此这里只认 v4 数据属性标记的气泡，不碰附件/引用节点。
  */
 
-const BUBBLE_SELECTOR = '[data-conversation-scroll] .icaHSq_column .IzP3Va_bubble'
-const USER_STACK_SELECTOR = '.IzP3Va_userStack'
+const BUBBLE_SELECTOR = '[data-conversation-scroll] [data-v4-user-input-bubble]'
 /** 侧栏开合动画期间的标记（与 official-turn-navigator / sidebar-width 共用同一属性名）。 */
 const SIDEBAR_MOTION_ATTRIBUTE = 'data-dcu-sidebar-motion'
 const TOGGLE_CLASS = 'dcu-bubble-toggle'
@@ -108,11 +106,11 @@ function apply(bubble: HTMLElement, state: BubbleState): void {
 }
 
 /**
- * 同步单个气泡的折叠状态。只处理用户轮（.IzP3Va_userStack 内），
+ * 同步单个 v4 用户气泡的折叠状态。数据属性是用户轮的充分判据，
  * 避免旧版那样把应答尾部误判成用户提问。
  */
 export function syncUserBubble(bubble: HTMLElement): void {
-  if (bubble.closest(USER_STACK_SELECTOR) === null) return
+  if (!bubble.matches('[data-v4-user-input-bubble]')) return
   const content = contentOf(bubble)
   if (content === null) return
 

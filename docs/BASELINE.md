@@ -8,16 +8,16 @@
 
 | 指标 | 值 | 口径 |
 | --- | --- | --- |
-| 断言脚本 | 68 | `tests/*.assert.{ts,mjs}` |
-| ├ TypeScript | 41 | `tests/*.assert.ts` |
+| 断言脚本 | 69 | `tests/*.assert.{ts,mjs}` |
+| ├ TypeScript | 42 | `tests/*.assert.ts` |
 | └ ES Module | 27 | `tests/*.assert.mjs` |
 | vitest 文件 | 58 | `tests/*.spec.ts` |
 | 真机布局脚本 | 23 | `scripts/gate.mjs` 的 LAYOUT（与 package.json test:layout 交叉校验） |
-| 令牌 · 明 | 178 | `ZCODE_LIGHT` 键数 |
-| 令牌 · 暗 | 178 | `ZCODE_DARK` 键数 |
-| 令牌 · 结构 | 26（其中 `--dsw-` 23） | `ZCODE_STRUCTURAL` 键数 |
-| 令牌 · 并集 | 204 | 三份映射表的唯一令牌名 |
-| 令牌 · `--dsw-` | 201 | 并集中 `--dsw-` 前缀的数量（README 的构词口径） |
+| 令牌 · 明 | 179 | `ZCODE_LIGHT` 键数 |
+| 令牌 · 暗 | 179 | `ZCODE_DARK` 键数 |
+| 令牌 · 结构 | 28（其中 `--dsw-` 25） | `ZCODE_STRUCTURAL` 键数 |
+| 令牌 · 并集 | 207 | 三份映射表的唯一令牌名 |
+| 令牌 · `--dsw-` | 204 | 并集中 `--dsw-` 前缀的数量（README 的构词口径） |
 
 ## 结构债
 
@@ -29,7 +29,9 @@
 
 ## 实跑快照
 
-尚未采集。运行 `node --import tsx scripts/baseline.mjs --run` 采集一次。
+| 项 | 结果 | 退出码 |
+| --- | --- | --- |
+| 断言套件 | 66 PASS / 0 SKIP / 3 NOT_APPLICABLE / 0 FAIL（共 69 个脚本） | 0 |
+| vitest | 426 passed \| 1 skipped (427) | 0 |
 
-注意：这一节是**观察值**，会随工作树变化，因此不被任何断言锁定；
-把它写成固定数字就是 CODE-040（把当时的实现值写成契约）。
+采集于 2026-12-02T11:01:15.271Z。

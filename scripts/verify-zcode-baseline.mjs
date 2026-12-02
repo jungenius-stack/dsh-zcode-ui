@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { computeBaseline } from './baseline.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const read = path => readFileSync(resolve(root, path), 'utf8')
@@ -13,12 +14,12 @@ const counts = json('docs/baseline.json').counts
 const pkg = json('package.json')
 const required = ['version', 'asarSha', 'source', 'scope', 'raw', 'computed', 'evidence', 'consumedBy']
 
-assert.equal(pkg.version, '2.3.10')
+assert.match(pkg.version, /^\d+\.\d+\.\d+$/)
 assert.equal(baseline.version, manifest.version)
 assert.equal(baseline.asarSha, manifest.asar.sha256)
 assert.equal(manifest.counts.files, 31903)
 assert.equal(manifest.counts.bytes, 379469029)
-assert.deepEqual([counts.assertScripts, counts.specFiles, counts.layoutScripts], [68, 58, 23])
+assert.deepEqual(counts, computeBaseline().counts)
 
 const categories = ['colors', 'typography', 'spacing', 'radii', 'motion', 'components']
 let roleCount = 0
@@ -73,8 +74,8 @@ assert.deepEqual(
 )
 for (const file of ['README.md', 'README.zh-CN.md']) {
   const text = read(file)
-  assert.ok(text.includes('2.3.10'), `${file} 缺少当前版本`)
-  assert.ok(text.includes('68 contract assertions') || text.includes('68 个契约断言'), `${file} 断言数未同步`)
+  assert.ok(text.includes(pkg.version), `${file} 缺少当前版本`)
+  assert.ok(text.includes(`${counts.assertScripts} contract assertions`) || text.includes(`${counts.assertScripts} 个契约断言`), `${file} 断言数未同步`)
   assert.ok(text.includes('58 unit/integration test files') || text.includes('58 个单元/集成测试文件'), `${file} spec 数未同步`)
   assert.ok(text.includes('23 real-browser layout checks') || text.includes('23 个真机布局脚本'), `${file} 布局数未同步`)
   assert.ok(text.includes('docs/baselines/zcode-4.1.2.json'), `${file} 缺少基线链接`)

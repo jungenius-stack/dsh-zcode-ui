@@ -33,6 +33,8 @@ const sheets = [
   pick('src/client/CodexWorkspaceBrowser.tsx', 'stylesheet'),
   pick('src/client/CodexWorkspaceBrowser.tsx', 'typographyStyles'),
   pick('src/client/CodexWorkspaceBrowser.tsx', 'collectionLayoutStyles'),
+  pick('src/client/conversation-layout.ts', 'CONVERSATION_LAYOUT_STYLE'),
+  pick('src/client/composer-visuals.ts', 'COMPOSER_VISUALS_CSS'),
   pick('src/client/new-conversation-style.ts', 'NEW_CONVERSATION_STYLE'),
   pick('src/client/AboutSection.tsx', 'stylesheet'),
   pick('src/client/settings-page-styles.ts', 'settingsPageStyles'),
@@ -267,6 +269,63 @@ try {
     assert.ok(dot.ratio >= 3, `${dark ? '暗色' : '亮色'}: 待处理指示点 ${dot.ratio}:1（${dot.color}）低于 WCAG AA 非文字内容的 3:1`)
     console.log(`  ${dark ? '暗色' : '亮色'}状态色文字 ≥4.5:1、指示点 ≥3:1 ✔（${STATE_TEXT_SELECTORS.length} 处）`)
   }
+
+  // ---- 1c) toast 文字对比度（明 / 暗，WCAG AA）----
+  for (const dark of [false, true]) {
+    await page.setContent(`<!doctype html><html><head><style>html,body{margin:0}</style></head><body>
+      <div class="dcu-toast" style="padding:12px;background:var(--dsw-alias-toast-bg);color:var(--dsw-alias-toast-label)">操作完成</div>
+    </body></html>`)
+    await page.addStyleTag({ content: cssFor(dark ? 'dark' : 'light') })
+    await page.evaluate(MEASURE)
+    const toast = await page.evaluate(() => window.__contrast('.dcu-toast'))
+    assert.ok(toast && toast.ratio >= 4.5, `${dark ? '暗色' : '亮色'}: toast 文字对比度 ${toast?.ratio ?? 'missing'}:1 低于 AA`)
+    console.log(`  ${dark ? '暗色' : '亮色'} toast 文字对比度 ${toast.ratio}:1 ≥4.5:1 ✔`)
+  }
+
+  // ---- 1d) 动态字号 12/14/16/20：核心页面无横向溢出 ----
+  const fontFixture = `
+  <div class="dcu-root" id="font-sidebar" style="width:240px">
+    <nav class="dcu-menu"><button class="dcu-footer-link">扩展管理</button><button class="dcu-footer-link">定时任务</button></nav>
+    <div class="dcu-wb"><div class="dcu-wb-section-body" data-open="true"><div>
+      <div class="dcu-wb-project"><button class="dcu-wb-project-head"><span class="dcu-wb-project-title">动态字号工作区</span></button></div>
+      <div class="dcu-wb-session"><span class="dcu-wb-session-title">动态字号回归会话标题</span></div>
+    </div></div></div>
+  </div>
+  <div class="dcu-settings-page" id="font-settings" style="position:static;display:block">
+    <div class="dcu-settings-nav"><button class="dcu-settings-link">常规</button></div>
+    <main class="dcu-settings-main"><div class="dcu-settings-inner">
+      <header class="dcu-settings-heading"><h1>常规</h1></header>
+      <div class="dcu-settings-card"><div class="dcu-settings-row"><button>保存设置</button></div></div>
+    </div></main>
+  </div>
+  <main data-conversation-scroll id="font-conversation"><div class="icaHSq_column">
+    <p>动态字号回归：这是一段足够长的中文正文，用于验证十二到二十像素字号下不会产生横向溢出。</p>
+    <div data-v4-user-input-bubble style="background:var(--dsw-specific-bubble)">用户气泡动态字号回归</div>
+    <div data-composer-card id="font-composer"><button>发送</button></div>
+  </div></main>
+  <div class="dcu-wb-tip" id="font-overlay" style="position:static"><span class="dcu-wb-tip-title-main">浮层动态字号回归</span></div>`
+  for (const size of [12, 14, 16, 20]) {
+    await page.setViewportSize({ width: 520, height: 900 })
+    await page.setContent(`<!doctype html><html style="--ui-font-size:${size}px"><head><style>html,body{margin:0}body{font-size:var(--dsw-font-size-base)}#font-composer button{height:32px}</style></head><body>${fontFixture}</body></html>`)
+    await page.addStyleTag({ content: cssFor('light') })
+    const measured = await page.evaluate(() => {
+      const selectors = ['#font-sidebar', '#font-settings', '.dcu-settings-main', '#font-conversation', '.icaHSq_column', '#font-composer', '#font-overlay']
+      return {
+        base: getComputedStyle(document.body).fontSize,
+        title: getComputedStyle(document.querySelector('.dcu-settings-heading h1')).fontSize,
+        overflow: selectors.flatMap(selector => {
+          const el = document.querySelector(selector)
+          return el && el.scrollWidth > el.clientWidth + 1 ? [`${selector}:${el.scrollWidth}/${el.clientWidth}`] : []
+        }),
+        targets: [...document.querySelectorAll('.dcu-settings-link,.dcu-footer-link,#font-composer button')].map(el => Math.round(el.getBoundingClientRect().height)),
+      }
+    })
+    assert.equal(measured.base, `${size}px`, `base 必须跟随 --ui-font-size=${size}px`)
+    assert.equal(measured.title, `${size + 10}px`, '窄屏设置标题必须随 base 缩放')
+    assert.deepEqual(measured.overflow, [], `${size}px 字号下核心页面横向溢出：${measured.overflow.join(', ')}`)
+    assert.ok(measured.targets.every(height => height >= 24), `${size}px 字号下点击区域不得缩小到 24px 以下`)
+  }
+  console.log('  动态字号 12/14/16/20px：设置页、侧栏、会话、输入区、浮层无横向溢出 ✔')
 
   // ---- 2) 建议卡标签不得截断 ----
   await page.setContent(`<!doctype html><html><head><style>html,body{margin:0}body{font-family:system-ui,-apple-system,sans-serif}</style></head><body>${cardsFixture}</body></html>`)

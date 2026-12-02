@@ -7,12 +7,11 @@ interface Fixture {
   content: HTMLElement
 }
 
-/** 宿主结构：.IzP3Va_userStack > .IzP3Va_bubble > span(display:contents) > 正文。 */
-function fixture(text: string, scrollHeight: number, stack = true): Fixture {
+/** 宿主 4.1.2 v4 结构：[data-v4-user-input-bubble] > 内容节点 > 正文。 */
+function fixture(text: string, scrollHeight: number, userBubble = true): Fixture {
   const holder = document.createElement('div')
-  if (stack) holder.className = 'IzP3Va_userStack'
   const bubble = document.createElement('div')
-  bubble.className = 'IzP3Va_bubble'
+  if (userBubble) bubble.setAttribute('data-v4-user-input-bubble', '')
   const content = document.createElement('span')
   content.textContent = text
   Object.defineProperty(content, 'scrollHeight', { configurable: true, get: () => scrollHeight })
@@ -79,7 +78,7 @@ test('溢出阈值是 120+1：121 折叠，120 不折叠', () => {
   expect(over2.bubble.hasAttribute('data-dcu-bubble-overflow')).toBe(true)
 })
 
-test('只处理用户轮：应答尾部（无 userStack）不折叠、不标记', () => {
+test('只处理 v4 用户气泡：无数据属性的应答尾部不折叠、不标记', () => {
   const { bubble, content } = fixture('回答尾部', 1580, false)
   syncUserBubble(bubble)
   expect(bubble.hasAttribute('data-dcu-bubble-overflow')).toBe(false)

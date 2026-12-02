@@ -7,11 +7,15 @@ import { NS } from './locales.ts'
  *
  * ZCode 的实际行为（asar 调用现场，2026-10-30 提取）：
  *   await L({
- *     title:   `confirmDialog.taskArchiveTitle`           → 「归档这个任务？」
- *     description: `confirmDialog.taskArchiveDescription` → 「任务“{taskTitle}”会移入归档列表，之后仍可恢复。」
- *     confirmLabel: `taskList.archive`                    → 「归档任务」
+ *     title:   confirmDialog.taskArchiveTitle           → 「归档这个任务？」
+ *     description: confirmDialog.taskArchiveDescription → 「任务“{taskTitle}”会移入归档列表，之后仍可恢复。」
+ *     confirmLabel: taskList.archive                    → 「归档任务」
  *   }) && archiveTask(...)
  * 即：点击归档 → 弹出确认对话框 → 用户确认后才执行。
+ *
+ * 本插件不依赖 ZCode 运行时或宿主 confirmDialog 命名空间；上面是行为来源，
+ * 实际文案安全消费本仓 locales.ts 的 sessions.archiveConfirmTitle /
+ * sessions.archiveConfirmDescription / sessions.archive / sessions.cancel。
  *
  * 历史更正：本模块此前的实现是「行内两步确认」（按钮换成红色确认钮、再点一次），
  * 当时引的依据是我们自己代码里的注释，属循环论证。批次 11 从 asar 挖到调用现场后改回弹窗。

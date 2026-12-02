@@ -189,7 +189,7 @@ export const ZCODE_LIGHT: TokenMap = {
   '--dsw-alias-state-idle-primary': '#a2a2a2',
 
   // ── 链接与强调 ────────────────────────────────────────────────────
-  // ZCode: --color-terminal-blue #0b7fff
+  // ZCode: --color-terminal-blue #0b7fff；--color-icon-blue 是另一角色 #0066dd。
   '--dsw-static-deepseek-500': '#0b7fff',
   '--dsw-static-deepseek-450': '#0b7fff',
   '--dsw-static-deepseek-400': '#0b7fff',
@@ -200,6 +200,7 @@ export const ZCODE_LIGHT: TokenMap = {
   '--dsw-static-deepseek-200': 'rgba(11, 127, 255, 0.16)',
   '--dsw-static-deepseek-300': 'rgba(11, 127, 255, 0.24)',
   '--dsw-alias-link': '#0b7fff',
+  '--dsw-alias-terminal-blue': '#0b7fff',
   '--dsw-alias-label-deep-diving': '#0b7fff',
   '--dsw-alias-label-deep-diving-shimmer': 'rgba(11, 127, 255, 0.3)',
   '--dsw-static-blue-500': '#0b7fff',
@@ -249,10 +250,10 @@ export const ZCODE_LIGHT: TokenMap = {
 
   // ── 浮层 / 提示 ───────────────────────────────────────────────────
   // ZCode: --color-toast / --color-tooltip / --color-tag
-  // toast-label 更正（night2 surface-4 M4）：toast 文字类是 text-foreground
-  // （theme-zai-light = neutral-800 = #262626），此前误取 tooltip-foreground 的 #0d0d0d。
+  // toast-label 使用 ZCode 4.1.2 的 text-foreground：亮 neutral-900 #171717，
+  // 暗 neutral-100 #f5f5f5；与各自 toast 底的 AA 对比度由 a11y 布局脚本实测。
   '--dsw-alias-toast-bg': '#fff',
-  '--dsw-alias-toast-label': '#262626',
+  '--dsw-alias-toast-label': '#171717',
   '--dsw-alias-tooltip-bg': '#f0f0f0',
   '--dsw-alias-tooltip-label': '#0d0d0d',
   '--dsw-alias-tooltip-key-bg': '#e6e6e6',
@@ -266,18 +267,17 @@ export const ZCODE_LIGHT: TokenMap = {
   '--dsw-alias-onboarding-checkbox-border': 'rgba(13, 13, 13, 0.15)',
 
   // ── 组件补漏（消费点引用、原先未映射导致换肤静默失效）─────────────
-  // ZCode: --color-icon-blue（focus 环）/ --color-input / --color-menu-hover
-  '--dsw-focus-ring-color': '#0b7fff',
-  // ZCode --color-icon-blue：LIVE_CSS 亮色 = #0b7fff（与 focus-ring 同值）。
-  // 2026-11-05 night13 补映射：权限 chip 的「工作区内修改」档用这个蓝，此前只有注释没值，
-  // 导致只能写字面色（R3 需要）。
-  '--dsw-alias-icon-blue': '#0b7fff',
+  // 焦点环保留插件高对比 terminal-blue 方案（亮 #0b7fff / 暗 #4099ff），
+  // 这是有意的可访问性偏离：ZCode 4.1.2 的 icon-blue 为 #0066dd / #80beff，
+  // 不得把焦点环保冒充成 icon-blue 的逐值复刻。
+  '--dsw-focus-ring-color': 'var(--dsw-alias-terminal-blue)',
+  // ZCode --color-icon-blue：权限 chip「工作区内修改」档消费；与 terminal-blue 分角色。
+  '--dsw-alias-icon-blue': '#0066dd',
   '--dsw-specific-input-major': '#ffffff',
   '--dsw-specific-menu-item-hover': '#f0f0f0',
-  // ZCode: --color-surface = color-mix(in oklab, --color-neutral-950 3%, transparent)
-  //   消费点：会话用户气泡（宿主 .IzP3Va_bubble 读这个令牌）。
-  //   宿主原值是不透明灰，与 ZCode 的「前景 3% 叠加」不同源，浅色下会灰得发闷。
-  '--dsw-specific-bubble': 'rgba(13, 13, 13, 0.03)',
+  // ZCode: --color-surface = 黑色 5% 叠加（浅色 v4 用户气泡）。
+  //   消费点：会话用户气泡（宿主 [data-v4-user-input-bubble] 读这个令牌）。
+  '--dsw-specific-bubble': 'rgba(13, 13, 13, 0.05)',
 }
 
 /**
@@ -432,7 +432,7 @@ export const ZCODE_DARK: TokenMap = {
   '--dsw-alias-state-idle-primary': '#5c5c5c',
 
   // ── 链接与强调 ────────────────────────────────────────────────────
-  // ZCode Zai Dark: --color-terminal-blue #4099ff
+  // ZCode Zai Dark: --color-terminal-blue #4099ff；--color-icon-blue #80beff。
   '--dsw-static-deepseek-500': '#4099ff',
   '--dsw-static-deepseek-450': '#4099ff',
   '--dsw-static-deepseek-400': '#4099ff',
@@ -443,6 +443,7 @@ export const ZCODE_DARK: TokenMap = {
   '--dsw-static-deepseek-200': 'rgba(64, 153, 255, 0.2)',
   '--dsw-static-deepseek-300': 'rgba(64, 153, 255, 0.3)',
   '--dsw-alias-link': '#4099ff',
+  '--dsw-alias-terminal-blue': '#4099ff',
   '--dsw-alias-label-deep-diving': '#4099ff',
   '--dsw-alias-label-deep-diving-shimmer': 'rgba(64, 153, 255, 0.3)',
   '--dsw-static-blue-500': '#4099ff',
@@ -487,9 +488,9 @@ export const ZCODE_DARK: TokenMap = {
   '--dsw-alias-scrollbar-hover-l2': 'rgba(212, 212, 212, 0.3)',
 
   // ── 浮层 / 提示 ───────────────────────────────────────────────────
-  // toast-label 暗色 = text-foreground（neutral-300 = #d4d4d4），同 surface-4 M4 更正。
+  // toast-label 暗色 = ZCode 4.1.2 text-foreground（neutral-100 = #f5f5f5）。
   '--dsw-alias-toast-bg': '#2b2b2b',
-  '--dsw-alias-toast-label': '#d4d4d4',
+  '--dsw-alias-toast-label': '#f5f5f5',
   '--dsw-alias-tooltip-bg': '#2b2b2b',
   '--dsw-alias-tooltip-label': '#f8f8f8',
   '--dsw-alias-tooltip-key-bg': '#363636',
@@ -503,15 +504,15 @@ export const ZCODE_DARK: TokenMap = {
   '--dsw-alias-onboarding-checkbox-border': 'rgba(255, 255, 255, 0.2)',
 
   // ── 组件补漏（消费点引用、原先未映射导致换肤静默失效）─────────────
-  // ZCode: --color-icon-blue（focus 环）/ --color-input / --color-menu-hover
-  '--dsw-focus-ring-color': '#4099ff',
-  // ZCode --color-icon-blue：LIVE_CSS 暗色 = #4099ff（与 focus-ring 同值）。
-  '--dsw-alias-icon-blue': '#4099ff',
+  // 焦点环保留插件高对比 terminal-blue 方案（暗 #4099ff），作为有意可访问性偏离；
+  // ZCode 4.1.2 icon-blue 暗色是 #80beff，两者不是同一角色。
+  '--dsw-focus-ring-color': 'var(--dsw-alias-terminal-blue)',
+  '--dsw-alias-icon-blue': '#80beff',
   '--dsw-specific-input-major': '#2b2b2b',
   '--dsw-specific-menu-item-hover': '#363636',
-  // ZCode: --color-surface = color-mix(in oklab, --color-white 5%, transparent)（深色）
-  //   消费点：会话用户气泡（宿主 .IzP3Va_bubble 读这个令牌）。
-  '--dsw-specific-bubble': 'rgba(255, 255, 255, 0.05)',
+  // ZCode: --color-surface = 白色 8% 叠加（暗色 v4 用户气泡）。
+  //   消费点：会话用户气泡（宿主 [data-v4-user-input-bubble] 读这个令牌）。
+  '--dsw-specific-bubble': 'rgba(255, 255, 255, 0.08)',
 }
 
 /**
@@ -536,6 +537,8 @@ export const ZCODE_STRUCTURAL: TokenMap = {
   //   取值 12px（一级容器）而非宿主的 28px：与卡片/控件同一语言，且相对上一版 10px 只 +2px。
   // 2026-10-28 03j：ZCode 弹层家族实测全部 rounded-2xl=16px（创建项目对话框/⌘K 浮层/搜索浮层一致），
   //   原 12px 是早期估值。Modal/设置面板/反馈弹窗/浮动面板随此值统一抬到 16。
+  //   平台窗口外框的 6px/12px 圆角属于原生窗口层，不由这个宿主 CSS 令牌控制；
+  //   本插件不渲染窗口外框，也不把 6/12px 规则误套到内容面板上。
   '--dsw-radius-panel': '16px',
   // 白名单大圆角（宪章仅允许：主聊天输入壳 / 会话状态浮层 / Toast / 品牌图标底盘）
   '--dsw-radius-2xl': '16px',
@@ -563,7 +566,12 @@ export const ZCODE_STRUCTURAL: TokenMap = {
   // preferences」。基准 --ui-font-size = 14px，其余各档相对基准计算；界面缩放只改
   // 基准，不动根字号，且图标/间距/圆角不随字号缩放。
   // 这里用 calc 相对 --dsw-font-size-base 表达，保留「改一处即可整体缩放」的性质。
+  // base 消费 ZCode 的 --ui-font-size；宿主未提供时回退 14px。
   // 2xs(9px) 一并纳入以保持刻度完整，但 ZCode 限定其仅用于图表坐标轴，界面不消费。
+  //
+  // 设置页标题是独立角色，不覆盖通用 xl：窄屏 base+10，宽屏 base+16。
+  // 思考滑块与数据可视化六色板不在本插件渲染范围内（无对应组件/消费点），
+  // 因此不新增 track/thumb 几何或图表色板；将来接入组件时再按 4.1.2 证据补令牌。
   //
   // ── 展示档（2026-10-13 补）──────────────────────────────────────────────
   // ZCode 的七档刻度只覆盖界面排版（10–18px），页面级大字（设置页标题、关于页主标题、
@@ -576,7 +584,9 @@ export const ZCODE_STRUCTURAL: TokenMap = {
   '--dsw-font-size-display': 'calc(var(--dsw-font-size-base) + 20px)',
   '--dsw-font-size-headline': 'calc(var(--dsw-font-size-base) + 8px)',
   '--dsw-font-size-title': 'calc(var(--dsw-font-size-base) + 6px)',
-  '--dsw-font-size-base': '14px',
+  '--dsw-font-size-base': 'var(--ui-font-size,14px)',
+  '--dsw-font-size-settings-title': 'calc(var(--dsw-font-size-base) + 10px)',
+  '--dsw-font-size-settings-title-lg': 'calc(var(--dsw-font-size-base) + 16px)',
   '--dsw-font-size-xl': 'calc(var(--dsw-font-size-base) + 4px)',
   '--dsw-font-size-lg': 'calc(var(--dsw-font-size-base) + 2px)',
   '--dsw-font-size-caption': 'calc(var(--dsw-font-size-base) - 1px)',

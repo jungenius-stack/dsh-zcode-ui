@@ -4,6 +4,18 @@
 
 **dsh-zcode-ui** 的发布日志。本包 fork 自 [dsh-codex-ui](https://github.com/MichengAI/dsh-codex-ui)@1.1.34，上游在该版本之前的完整历史见 [docs/UPSTREAM-CHANGELOG.zh-CN.md](docs/UPSTREAM-CHANGELOG.zh-CN.md)。
 
+## 2.3.11 - 2026-12-02
+
+**ZCode 4.1.2 对齐现在有版本化语义基线和活体证据托底。**
+
+- 新增 `docs/baselines/zcode-4.1.2.json`：90 个语义角色，逐条记录版本、asar SHA、来源、作用域、原始/计算值、证据等级和消费点。
+- 修正 12-02 活体报告：旧 `zcode-settings.json` 实际是命令面板，不是插件页。已补采真正的插件页、常规页、外观页；三处标题均为 `30px / 36px / 600 / -0.75px`。
+- 对齐设置标题、toast 前景、v4 用户气泡、icon-blue 与轮次导航 fallback 几何。焦点环保留插件的高对比 terminal-blue，并明确登记为可访问性偏离。
+- 基础字号改为消费 `--ui-font-size`，缺省 14px；12/14/16/20px 四档均检查过溢出。
+- 门禁修复：消除 vitest TDZ；产物新鲜度改为内容 SHA；移除写死本机路径；关键 SKIP 改为失败，fork 专属检查明确为 `NOT_APPLICABLE`。
+- 补齐 CSS Module 完整哈希前缀登记，新增活宿主锚点检查和不再依赖行号的 AST 主题断言。
+- 新增只读 ZCode/DSH 采集对比工具。对齐前实测能正确报出标题差距；前景角色已一致。
+
 ## 2.3.10 - 2026-11-30
 
 **轮次索引栏现在精确居中在 ZCode 的居中点上：会话面板的中心。**
