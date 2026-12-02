@@ -4,7 +4,7 @@
     "assertScriptsTs": 41,
     "assertScriptsMjs": 27,
     "specFiles": 58,
-    "layoutScripts": 22,
+    "layoutScripts": 23,
     "tokens": {
       "light": 178,
       "dark": 178,
@@ -22,12 +22,12 @@
     "zcodeAsarStyles": {
       "files": [
         {
-          "path": "/out/renderer/assets/styles-DoQBb7i7.css",
-          "size": 491148,
-          "sha256": "124fa3de47a5bc4e1284915656072e5b22d7f0b3fd7abf72ae2367edda43021d"
+          "path": "/out/renderer/assets/styles-BBAJDbtu.css",
+          "size": 493689,
+          "sha256": "3cd9d32fc96e44e49b9879a2142f55d1533217171245f0fbc139bb753ddf6745"
         }
       ],
-      "asarMtime": "2026-11-22T11:39:28.000Z"
+      "asarMtime": "2026-11-30T13:17:10.000Z"
     }
   }
 }

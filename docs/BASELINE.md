@@ -12,7 +12,7 @@
 | ├ TypeScript | 41 | `tests/*.assert.ts` |
 | └ ES Module | 27 | `tests/*.assert.mjs` |
 | vitest 文件 | 58 | `tests/*.spec.ts` |
-| 真机布局脚本 | 22 | `scripts/gate.mjs` 的 LAYOUT（与 package.json test:layout 交叉校验） |
+| 真机布局脚本 | 23 | `scripts/gate.mjs` 的 LAYOUT（与 package.json test:layout 交叉校验） |
 | 令牌 · 明 | 178 | `ZCODE_LIGHT` 键数 |
 | 令牌 · 暗 | 178 | `ZCODE_DARK` 键数 |
 | 令牌 · 结构 | 26（其中 `--dsw-` 23） | `ZCODE_STRUCTURAL` 键数 |

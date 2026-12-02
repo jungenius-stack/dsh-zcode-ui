@@ -271,6 +271,8 @@ body[data-ds-dark-theme],.theme-zai-dark{--dcu-sidebar-background:#161616}
      那是另一个令牌；正确基色必须是 foreground 本身。 */
   /* G14 终版（2026-10-27；night2 surface-14 #3 更正身份）：#404040 是基底层 foreground（neutral-700），
      运行时 zai-light --color-foreground = neutral-800（#262626）；取基底层 L 身份，alpha 抬升的 AA 理由独立。
+     2026-12-01 复测（ZCode 4.1.2）：运行时已升到 neutral-900（oklch 20.5%）；#404040 仍是基底层
+     neutral-700，本行取值未改——是跟到 900 还是保持基底层，需要活体比色后再裁决，别照着旧注释改。
      为什么必须抬 alpha：ZCode 自己的 oklab(0.371/0.6) 在它的 #fbfbfb 上也只有 3.29:1
      （本就不达 AA），而 DSH 背景 #f0f0f0 更暗，同样 alpha 掉到 3.19:1。
      实测解：alpha 0.85 / 0.75 → 6.05:1 / 4.61:1，双档过 AA 且 ΔL*(s-t)=7.4 可分辨。 */
@@ -329,7 +331,9 @@ body[data-ds-dark-theme] .dcu-root,body[data-ds-dark-theme] .dcu-settings-page,b
      基色必须是 foreground 本身（L=0.87），不是 foreground-subtle。 */
   /* G14 终版：基色 #d4d4d4 就是 ZCode 的 --color-foreground（oklab L=0.8699），
      secondary 渲染为 oklab(0.87/0.68) —— L 与 ZCode 完全一致（差 0.00006），
-     只把 alpha 从 0.6 提到 0.68，让 tertiary 也过 AA（4.58:1）并保住三档 ΔL* 8.9。 */
+     只把 alpha 从 0.6 提到 0.68，让 tertiary 也过 AA（4.58:1）并保住三档 ΔL* 8.9。
+     2026-12-01 复测（ZCode 4.1.2）：.theme-zai-dark 的 --color-foreground 已变为 neutral-100
+     （oklch 97%），#d4d4d4 是 neutral-300（oklch 87%）。本行未改，同样等活体比色裁决。 */
   --dcu-sidebar-secondary:color-mix(in oklab,#d4d4d4 68%,transparent);
   --dcu-sidebar-tertiary:color-mix(in oklab,#d4d4d4 56%,transparent);--dcu-sidebar-navigation:#d4d4d4;
   /* 暗色侧 icon 同属「图标色」身份（见亮色侧说明）。实测 #a3a3a3 on #161616 = 7.17:1。

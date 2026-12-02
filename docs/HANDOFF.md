@@ -192,3 +192,75 @@ design-language/                           设计语言知识库（**不在 git 
 > 下一步按 HANDOFF 第四节：P0 是 7 条目检（需要人看），P1 是补采（设置页下拉聚焦态、码块内边距、浅色逐项）。
 > 要采集就按 `design-language/night2/live-readonly.mjs` 的只读模式起步；需要弹菜单时先确认用户空闲。
 > 硬规则：不重启 ZCode、断言用 .mjs、改代码前先查断言是否锁着旧值。
+
+---
+
+## 八、2026-12-01：全量继承到新工作区（本节之后的路径以本仓库根为准）
+
+ZCode 侧的工作根是 `~/Downloads/优化UI插件区/`，它同时装着三样东西：仓库本体 `uiplug/`、
+设计语言知识库 `design-language/`、以及夜跑产物。现在这个仓库根**就是**新的工作根，
+三样东西按"谁被代码引用"重新落位：
+
+| 落点 | 内容 | 状态 |
+|---|---|---|
+| `design-language/`（仓库根） | 985 文件 / 40MB，**自带独立 git 仓库**，`night15/night15.workflow.ts` 为未提交修改 | 已 `.gitignore` |
+| `cdp-capture/`（仓库根） | 49 文件 CDP 实测数据，被 `sidebar-width.ts` / `zcode-theme.ts` / 多个断言按相对路径引用 | 已 `.gitignore` |
+| `zcode-lab/` | 89 份报告 + 458 个 workflow 脚本 + 截图录屏证据，映射表见 `zcode-lab/INDEX.md` | 已 `.gitignore` |
+
+逐文件 sha256 校验：三处均"缺失 0 / 多出 0 / 内容不同 0"。`uiplug/`（本仓库副本）与
+`.cache/`（100MB Swift 缓存）按设计未继承，理由同上表所在文档。
+
+### 8.1 继承后第一次体检的结论（2026-12-01 实跑）
+
+| 项 | 结果 | 命令 |
+|---|---|---|
+| 类型检查 | 通过，零输出 | `npx tsc --noEmit` |
+| 断言套件 | **64 通过 / 3 跳过 / 1 失败**（68 脚本） | `node tests/run-assertions.mjs` |
+| 失败项 | `docs-baseline.assert.ts` | — |
+| 构建产物新鲜度 | 通过（部署位是软链，与仓库同源） | `node scripts/verify-bundle-freshness.mjs` |
+| DSH 宿主指向 | `~/.dsh/profiles/desktop/package.json` 的 `link:` 已指向本仓库 | — |
+
+### 8.2 唯一失败项的根因：ZCode 已从 3.17.2 升到 4.1.2
+
+`docs-baseline` 比对的不是代码，是**装机 ZCode 的编译样式表指纹**。本机 ZCode 已于
+2026-11-30 升级到 **4.1.2**（asar 387,827,873 字节），样式表随之变化：
+
+```
+基线登记：styles-DoQBb7i7.css  491,148 B  sha256 124fa3de…
+磁盘实况：styles-BBAJDbtu.css  493,689 B  sha256 3cd9d32f…   asarMtime 2026-11-30T13:17:10Z
+```
+
+这条红是**哨兵按设计工作**，不是继承弄坏了仓库。处置顺序按 HANDOFF 第四节的老规矩：
+先对照上游变化 → 再决定是否重定基线。**不要直接跑 `baseline.mjs` 把红刷绿**，那等于
+把"未复核的上游漂移"盖章成新真值。
+
+漂移量已量化（旧快照 `design-language/night2/zcode-live-styles.css` vs 新 asar 抽取）：
+
+| 口径 | 数值 |
+|---|---|
+| CSS 变量总数 | 589 → 599 |
+| 共有变量 | 587 |
+| 值发生变化 | **11** |
+| 新增变量 | **12**（含 `--zcode-enter-duration: .26s`、`--zcode-reveal-ease: ease-out`、`--conversation-inset: 16px/48px`、`--v4-message-inline-padding: 0px`） |
+| 仅旧版有 | 2 |
+
+值变化的 11 个里，与皮肤相关的主要是前景色三兄弟：`--color-foreground`（neutral-800/300 →
+neutral-900/100）、`--color-foreground-subtle`（neutral-800 60% → neutral-900 70%）、
+`--color-foreground-subtlest`（同上 40% → 70%）。其余为 `--font-mono` 多语言字体栈、
+`--tw-*` 内部量。**核心底色未变**（`--color-background` 浅色仍 `#f8f8f8`）。
+
+结论：这是"局部复核"级别的漂移，不是"全量重做"。但**下一步任何 UI 对齐都必须以 4.1.2 为准**，
+不要继续引用 3.16.3/3.17.x 的账本数值（第 29 号报告早已把这条列为头号真坑）。
+
+### 8.3 已收口（2026-12-01 当晚）
+
+上面那条红已经处理完，处置过程与证据见 `docs/PLUGIN-CONFIG-2026-12-01.md`：
+
+- 主文字色跟到 4.1.2（浅 `#171717` / 暗 `#f5f5f5`），依据是同内容比色的 ΔL\* 7.4 / 11.6；
+  ZCode 同时调整的 α 阶梯**没有跟**——暗色跟进去会把 secondary 压到 5.10:1、subtlest 压到 2.21:1，
+  本仓按 AA 保持原 α，已登记为可解释偏离。
+- `docs/baseline.json` 已重定（asar 哨兵换成 `styles-BBAJDbtu.css` / `3cd9d32f…`），
+  前提是 11 处变值已逐个查过消费点（全部是注释，零运行时影响）。
+- 插件设置区版式一并修好（说明左缘 +320px→0、头部死空 76px→0、标题到分组 162px→54px），
+  新增 `scripts/verify-plugin-config-layout.mjs` 并接进 `gate.mjs` 的 LAYOUT（布局项 22→23）。
+- `pnpm run gate` **全绿**：断言 0 失败、vitest 全过、布局 23/23、上游哨兵通过。

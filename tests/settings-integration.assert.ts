@@ -77,7 +77,12 @@ assert.match(sidebar, /openSettingsSection\(settingsSeat.current, \[t\('sidebar.
 assert.doesNotMatch(sidebar, /openPluginsEntry|hasPluginsPanel|selectPanel\('plugins'\)/, '侧栏插件不得再打开官方主栏插件面板')
 assert.match(globalPanels, /options.id === OFFICIAL_PLUGINS_PANEL_ID/, '官方顶栏插件入口必须隐藏，扩展管理已有入口')
 assert.match(settingsPageSource, /active\?\.id === 'plugin-config' \? t\('settings.pluginConfig'\)/, '插件配置必须使用和常规一样的自有标题')
-assert.match(settingsStyles, /\.dcu-plugin-config \[data-plugin-panel\]>header :is\(h1,p\)\{display:none\}/, '插件配置必须隐藏官方页自带标题，避免和设置壳标题重复')
+/* 2026-12-01 更正锁定值：旧断言锁的是 `:is(h1,p)`，但官方页的说明文字是 span（不是 p），
+   那条选择器里的 p 从来没有命中过任何元素；同一段里的 justify-content:flex-end 反而把
+   「说明 + 工具」一起推到右边（夹具实测说明左缘偏 320px）。现在只锁 h1，并新增几何断言
+   在 scripts/verify-plugin-config-layout.mjs（左缘/右缘/上内边距/标题到分组间距四项）。
+   意图不变：官方页自带标题必须隐藏，避免和设置壳标题重复。 */
+assert.match(settingsStyles, /\.dcu-plugin-config \[data-plugin-panel\]>header h1\{display:none\}/, '插件配置必须隐藏官方页自带标题，避免和设置壳标题重复')
 assert.match(settingsPageSource, /parentElement === document.body && element.getAttribute\('role'\) === 'alert'/, '设置隔离只放行 body 上的官方 toast，不得按任意 role=alert 放行')
 assert.match(settingsPageSource, /body > \[data-dsh-pet-overlay\], body > \[role=alert\]/, '焦点陷阱必须把 body 上的官方 toast 和 pet 一样列入允许根')
 assert.match(settingsStyles, /body:has\(\.dcu-settings-page\) > \[role=alert\]\{visibility:visible!important\}/, '设置页打开时必须仍能看见官方启用失败 toast')
