@@ -28,3 +28,19 @@ scripts/fixtures/real-session-messages.json
 # tsdown 构建中间产物：sync-dist 只负责把它拷进 lib/（见 scripts/sync-dist.mjs），
 # 宿主加载与回滚用的都是 lib/，dist/ 随时可由 npm run build 重建，不入库。
 dist/
+
+# ─── ZCode 继承资产（2026-12-01 全量继承，源：~/Downloads/优化UI插件区）───────────
+# 三块都不属于插件运行时代码，不入库：
+#   design-language/  设计语言知识库，**自带独立 git 仓库**
+#                     （remote: jungenius-stack/dsh-zcode-design-language），版本控制由它自己管；
+#                     放仓库根是为了让 src/ 与 tests/ 注释里大量 `design-language/xxx.md`
+#                     相对引用能真实解析（此前它们指向 uiplug 的上一级，从仓库内点不开）。
+#   cdp-capture/      CDP 实测数据（json/png/mjs），被 src/client/*.ts 注释按相对路径引用。
+#   zcode-lab/        夜跑与踩坑历史产物：89 份报告 + 458 个 workflow 脚本 + 截图/录屏证据，
+#                     目录映射见 zcode-lab/INDEX.md。
+design-language/
+cdp-capture/
+zcode-lab/
+
+# 本机 AI 助手的工作记忆（WorkBuddy 会话日志），含本机路径，不入库。
+.workbuddy-ai/
