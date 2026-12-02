@@ -1,7 +1,7 @@
 # 交接文档：dsh-zcode-ui 的 ZCode 继承工程
 
 > 面向：下一个对话里的自己（或接手的人）。
-> 写于 2026-11-03，仓库 `uiplug` @ `2ebf2c4`，版本 2.2.1。
+> 初写于 2026-11-03；2026-12-02 更新。分支 `align/zcode-4.1.2`，版本 **2.3.10**（本地未提交阶段 1 文档/采集器修正）。
 > 本文是**唯一入口**：目标、现状、废弃路线、下一步、硬规则，都在这里。
 
 ---
@@ -13,7 +13,7 @@
 展开成三条可判定的判据：
 
 1. **可追溯**：任何视觉决策背后要么是 CDP 活体读数，要么是 asar 里的源码/样式原文，要么是设计语言文档里的实测记录（带章节号）。**不允许"感觉像"。**
-2. **可验证**：已对齐的点写成断言（当前 65 个脚本 / 62 通过），改坏立刻报红；结构性差异写成文档登记，不靠记忆。
+2. **可验证**：已对齐的点写成断言（当前 68 个脚本 / 65 通过 / 3 跳过），改坏立刻报红；结构性差异写成文档登记，不靠记忆。
 3. **可解释的偏离**：凡是与 ZCode 不同之处，必须能回答"为什么不同"（宿主约束 / 无障碍 / 性能 / 结构差异），并登记在册。
 
 **采集 ZCode 的手段（按可信度排序）**：
@@ -31,12 +31,14 @@
 
 | 项 | 当前值 |
 |---|---|
-| 版本 | **2.2.1**（tag = HEAD = `2ebf2c4`，GitHub Release 已建） |
-| Git | 本地 = 远端 `main`，工作区干净 |
-| 断言 | **65 个脚本 / 62 通过 / 3 跳过 / 0 失败** |
-| 布局检查 | **22 项全过**（含上游 asar 哈希哨兵） |
-| 门禁 | `node scripts/gate.mjs` **exit 0** |
-| 设计语言文档 | 63 份（`design-language/`） |
+| 版本 | **2.3.10**（`package.json`；当前在 `align/zcode-4.1.2` 做未提交的阶段 1 修正） |
+| Git | 当前分支 `align/zcode-4.1.2`；阶段 1 只改允许的文档、采集器与新增基线/测试，不提交 |
+| 断言 | **68 个脚本 / 65 通过 / 3 跳过 / 0 失败**（41 TS + 27 MJS） |
+| 单元 / 集成 | **58 个 spec 文件**（`docs/baseline.json` 口径） |
+| 布局检查 | **23 项全过**（含上游 asar 哈希哨兵与插件配置布局） |
+| 门禁 | 2026-12-01 完整 `pnpm run gate` **exit 0**；本轮改动后结果见阶段 1 交付说明 |
+| 设计语言文档 | 旧记录 63 份；`design-language/` 另有 harvest 全量采集与 analysis 报告，不并入该旧计数 |
+| 4.1.2 全量采集 | **31,903 文件 / 379,469,029 字节**（`harvest/4.1.2-272b576b-full/manifest.json`，不是早期 dry-run 的 5,417 文件） |
 
 ### 2.2 已完成的扫描规模
 
@@ -76,11 +78,11 @@
 
 | 坑 | 表现 | 解法 |
 |---|---|---|
-| **ZCode 调试端口** | 传 9224 无效 | **内置强制 9229**，须设 `ZCODE_DISABLE_FIXED_REMOTE_DEBUGGING_PORT=1`；且该构建**禁用 HTTP `/json/*`**；`open -n` 会被单实例锁踢掉（表现为"5 秒死"） |
+| **ZCode 调试端口** | 传 9224 无效 | **内置强制 9229**，须设 `ZCODE_DISABLE_FIXED_REMOTE_DEBUGGING_PORT=1`；旧记录称该构建禁用 HTTP `/json/*`，**2026-12-02 本次实跑已返回 200，不再把禁用当现行结论**（端口生命周期仍受单实例锁影响）；`open -n` 会被单实例锁踢掉（表现为"5 秒死"） |
 | **判断端口是否活着** | 查日志里的 `DevTools listening` 行 | 日志是历史记录，进程退了还留着 → **必须查 `lsof -iTCP:9224` 真实监听** |
 | **工作流用 `Date.now()`** | 秒挂 | 沙盒要求可复现，禁用 |
 | **`world.run('sleep',['300'])`** | 撞默认 300s 超时自杀 | 不要阻塞等待外部条件 |
-| **门禁在高负载下假红** | 22 项布局全崩、vitest "无法判定" | 14 子代理 + 22 浏览器检查并发导致；**复跑即绿**，别据此回退代码 |
+| **门禁在高负载下假红** | 22 项布局全崩、vitest "无法判定" | 14 子代理 + 22 浏览器检查并发导致（历史规模）；**复跑即绿**，别据此回退代码 |
 | **`scrollbar-gutter:stable`** | 永久吃 15px，Pro 设置页不再随主栏伸展 | 回退为 `scrollbar-width:thin` |
 | **`.assert.ts` 过不了 tsc** | 612 条断言被门禁全撤 | 断言文件一律 **`.assert.mjs`**（纯 JS，无类型标注） |
 | **断言锁了错值** | 正确代码反被拦 | 发现旧断言写着"实测"但值是猜的 → 必须连证据一起更正 |
@@ -167,8 +169,8 @@ uiplug/                                    插件仓库（公开：jungenius-sta
 │   ├── settings-page-styles.ts            设置页样式
 │   ├── archive-confirm.ts                 归档确认弹窗
 │   └── locales.ts                         文案表（中英）
-├── tests/*.assert.mjs                     回归断言（65 个）
-├── scripts/gate.mjs                       门禁（tsc → 断言 → vitest → 22 项布局 → 上游哨兵）
+├── tests/*.assert.(mjs|ts)                 回归断言（68 个：27 MJS + 41 TS）
+├── scripts/gate.mjs                       门禁（tsc → 断言 → vitest → 23 项布局 → 上游哨兵）
 └── docs/BASELINE.md                       基线数字
 
 design-language/                           设计语言知识库（**不在 git 里**，最脆弱）
@@ -188,7 +190,7 @@ design-language/                           设计语言知识库（**不在 git 
 ## 七、新对话开场（直接粘）
 
 > 接手 `dsh-zcode-ui` 的 ZCode 继承工程。先读 `docs/HANDOFF.md`（就是本文），它写了总目标、现状、废弃路线和硬规则。
-> 当前版本 2.2.1 @ `2ebf2c4`，门禁 exit 0，断言 62 过 / 65 脚本。
+> 当前版本 2.3.10，分支 `align/zcode-4.1.2`；最近完整门禁 exit 0，断言 65 过 / 3 跳过 / 68 脚本，58 spec，23 布局。
 > 下一步按 HANDOFF 第四节：P0 是 7 条目检（需要人看），P1 是补采（设置页下拉聚焦态、码块内边距、浅色逐项）。
 > 要采集就按 `design-language/night2/live-readonly.mjs` 的只读模式起步；需要弹菜单时先确认用户空闲。
 > 硬规则：不重启 ZCode、断言用 .mjs、改代码前先查断言是否锁着旧值。
@@ -246,7 +248,7 @@ ZCode 侧的工作根是 `~/Downloads/优化UI插件区/`，它同时装着三�
 
 值变化的 11 个里，与皮肤相关的主要是前景色三兄弟：`--color-foreground`（neutral-800/300 →
 neutral-900/100）、`--color-foreground-subtle`（neutral-800 60% → neutral-900 70%）、
-`--color-foreground-subtlest`（同上 40% → 70%）。其余为 `--font-mono` 多语言字体栈、
+`--color-foreground-subtlest`（Zai 覆盖层：亮色 neutral-900 **40%** / 暗色 neutral-300 **30%**；旧句「40% → 70%」把不同上下文混读了，已更正）。其余为 `--font-mono` 多语言字体栈、
 `--tw-*` 内部量。**核心底色未变**（`--color-background` 浅色仍 `#f8f8f8`）。
 
 结论：这是"局部复核"级别的漂移，不是"全量重做"。但**下一步任何 UI 对齐都必须以 4.1.2 为准**，
@@ -264,3 +266,17 @@ neutral-900/100）、`--color-foreground-subtle`（neutral-800 60% → neutral-9
 - 插件设置区版式一并修好（说明左缘 +320px→0、头部死空 76px→0、标题到分组 162px→54px），
   新增 `scripts/verify-plugin-config-layout.mjs` 并接进 `gate.mjs` 的 LAYOUT（布局项 22→23）。
 - `pnpm run gate` **全绿**：断言 0 失败、vitest 全过、布局 23/23、上游哨兵通过。
+
+## 九、2026-12-02：阶段 1 证据与基线修正（未提交）
+
+- `docs/baselines/zcode-4.1.2.json` 按语义角色登记 4.1.2 的 colors / typography / spacing / radii / motion / components；
+  每条包含 `version`、`asarSha`、`source`、`scope`、`raw`、`computed`、`evidence`、`consumedBy`、`verifiedOn`。
+  数据只取自 `design-language/harvest/4.1.2-272b576b-full/analysis/*-r2.md`，不把 catalog 的第三方高频值当 ZCode 规格。
+- `scripts/zcode-design-mine.mjs` 已修：`.15s` 不再截成 `15s`；屏蔽 SVG path 的 `d` 属性；标题从 manifest 动态读版本；
+  每个信号按来源拆 `zcode` / `thirdParty` / `mixed`，每值记录完整命中来源分类，避免把 node_modules 或打包第三方库混进宿主规格。
+- **活体证据更正**：`zcode-settings.json` 是命令面板，`[data-plugin-panel] found=0`；其中插件页旧结论已撤回。
+  真正的插件页已补采为 `zcode-plugins-live.json` + `.png`：可见 H2「插件」30px/36px/600/-0.75px（y=53）、
+  H3「已安装 4」（y=181）、开关 32×18；常规页与外观页补采也均为相同 class 与 30px/36px/600/-0.75px，
+  三页支持 lg 视口下设置页标题全局一致（活体 + 静态双证；窄屏 24px 仍待活体）。ZCode 没有 `[data-plugin-panel]`，
+  正确页面标记是可见标题文本 + class + 几何；页内搜索仍待补。详见 `docs/LIVE-COMPARE-2026-12-02.md`。
+- 解析器最小测试：`node tests/zcode-design-mine.test.mjs`。阶段 1 不改 `src/`、`package.json`、`scripts/gate.mjs` 或 `tests/run-assertions.mjs`。
