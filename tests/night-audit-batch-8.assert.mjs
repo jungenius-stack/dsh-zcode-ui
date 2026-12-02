@@ -60,7 +60,13 @@ import { fileURLToPath } from 'node:url'
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const source = readFileSync(resolve(root, 'src/client/zcode-theme.ts'), 'utf8')
 const lines = source.split('\n')
-/** 取第 n 行（1 起）；越界时返回占位文本，让断言以清晰的 diff 失败而非 TypeError。 */
+/** 取第 n 行（1 起）；越界时返回占位文本，让断言以清晰的 diff 失败而非 TypeError。
+ *
+ * 2026-12-01 行号批量更正：zcode-theme.ts 在浅色/暗色两处 foreground 注释里各补了 2 行
+ * （记录 ZCode 4.1.2 把运行时 --color-foreground 从 neutral-800/300 提到 neutral-900/100，
+ * 见 docs/PLUGIN-CONFIG-2026-12-01.md）。因此：注释之后的浅色行号 +2（288→290、310→312、
+ * 311→313），暗色段再 +2 共 +4（339→343、353→357、354→358）。取值本身一个字未改。
+ * 这类「按绝对行号取内容」的断言会随任何注释增删而失效，是已知债。 */
 const line = (n) => lines[n - 1] ?? `<zcode-theme.ts 不足 ${n} 行>`
 
 // ── 1. 主色双主题：浅黑白、暗反色（asar --color-primary/--color-primary-foreground 逐字）──
@@ -116,36 +122,36 @@ assert.equal(
 
 // ── 4. 行 hover/选中底四值（asar #f0f0f0 同块 --color-hover/-selected:#0d0d0d0d；暗 #ffffff0d/#ffffff1a）──
 assert.equal(
-  line(288).trim(),
+  line(290).trim(),
   '--dcu-sidebar-hover:rgba(13,13,13,.05);--dcu-sidebar-selected:rgba(13,13,13,.05);',
   '浅色行 hover/选中底漂移：ZCode 浅色两值相同（0x0d alpha ≈ 5.1%）',
 )
 assert.equal(
-  line(339).trim(),
+  line(343).trim(),
   '--dcu-sidebar-hover:rgba(255,255,255,.05);--dcu-sidebar-selected:rgba(255,255,255,.1);',
   '暗色行 hover/选中底漂移：ZCode 暗色 hover 5%、selected 10%（0x1a ≈ 10.2%）',
 )
 
 // ── 5. 侧栏边线（asar --color-border:#0d0d0d1a / 暗 #ffffff1a）───────────────────────────
 assert.match(
-  line(310).trim(),
+  line(312).trim(),
   /^--dcu-sidebar-border:rgba\(13,13,13,\.1\);/,
   '浅色侧栏边线漂移：ZCode --color-border:#0d0d0d1a（黑 10% alpha）',
 )
 assert.match(
-  line(353).trim(),
+  line(357).trim(),
   /^--dcu-sidebar-border:rgba\(255,255,255,\.1\);/,
   '暗色侧栏边线漂移：ZCode 暗色 #ffffff1a（白 10% alpha，活体 resolved 同值）',
 )
 
 // ── 6. surface 叠加（03b-sidebar.md:138 定案 #0d0d0d08；暗 #ffffff0d）─────────────────────
 assert.equal(
-  line(311).trim(),
+  line(313).trim(),
   '--dcu-surface:rgba(13,13,13,.03);',
   '浅色 surface 漂移：ZCode --color-surface:#0d0d0d08（黑 3% alpha）',
 )
 assert.equal(
-  line(354).trim(),
+  line(358).trim(),
   '--dcu-surface:rgba(255,255,255,.05);',
   '暗色 surface 漂移：ZCode 暗色 #ffffff0d（白 5% alpha，活体 resolved 同值）',
 )
@@ -192,12 +198,12 @@ assert.match(
 
 // ── 9. 设置页导航项（03f-settings.md S1：ZCode 16px/r12 vs 旧 14px/r8）────────────────────
 assert.equal(
-  line(302).trim(),
+  line(304).trim(),
   '--dcu-settings-nav-size:16px;',
   '设置页导航项字号漂移：ZCode 实测 16px/400（DSH 原 14px）',
 )
 assert.equal(
-  line(303).trim(),
+  line(305).trim(),
   '--dcu-settings-nav-radius:12px;',
   '设置页导航项圆角漂移：ZCode 实测 r12（DSH 原 r8）',
 )

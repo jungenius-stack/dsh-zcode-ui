@@ -186,10 +186,18 @@ body:has(.dcu-settings-page) :is([data-dcu-settings-isolated],[data-dcu-settings
 body:has(.dcu-settings-page) > [role=alert]{visibility:visible!important}
 html[data-dsh-native-backdrop=mica] .dcu-settings-page,html[data-dsh-native-backdrop=mica] body:has(.dcu-settings-page) .dcu-root{background:transparent}
 
-.dcu-plugin-config [data-plugin-panel]{height:auto;padding:0;overflow:visible;align-items:stretch;gap:24px}
+/* 2026-12-01 插件区版式修复（实测见 scripts/verify-plugin-config-layout.mjs）：
+   官方页头部结构是 header.pageHead > div.pageHeading(h1 + div.pageIntro>span + 信息钮) + div.toolbar，
+   说明文字是 span 不是 p。旧规则 :is(h1,p) 只隐藏了标题，justify-content:flex-end 又把
+   「说明 + 工具」一起推到右边（实测说明左缘偏 320px）；pageHead 的 padding-top 还留着
+   28px + macOS 顶部安全区 = 76px，与皮肤自己画的标题重复留白，标题到第一个分组实测 162px。
+   现在：标题仍由皮肤画（与其它分区一致），官方页只留「说明靠左 + 工具靠右」一行，
+   头部上内边距归零，标题与说明按宿主原本的 title/intro 关系收紧到 8px。 */
+.dcu-plugin-config [data-plugin-panel]{height:auto;padding:0;overflow:visible;align-items:stretch;gap:16px}
 .dcu-plugin-config [data-plugin-panel]>*{max-width:none}
-.dcu-plugin-config [data-plugin-panel]>header :is(h1,p){display:none}
-.dcu-plugin-config [data-plugin-panel]>header{justify-content:flex-end}
+.dcu-plugin-config [data-plugin-panel]>header{padding-top:0;align-items:center}
+.dcu-plugin-config [data-plugin-panel]>header h1{display:none}
+.dcu-settings-inner[data-settings-section=plugin-config] .dcu-settings-heading{margin-bottom:8px}
 @media(prefers-reduced-motion:reduce){.dcu-settings-trigger,.dcu-settings-trigger-content svg,.dcu-settings-back,.dcu-settings-link{transition:none}.dcu-settings-trigger:hover svg,.dcu-settings-trigger:active{transform:none}.dcu-settings-page,.dcu-settings-nav,.dcu-settings-inner{animation:none}}
 .dcu-settings-page [data-slot="settings.section"]{min-width:0}
 .dcu-settings-inner:has(.dcu-connector-frame){height:100%;display:flex;flex-direction:column}

@@ -85,24 +85,27 @@ assert.equal(valueOf(darkBlock, '--dsw-alias-bg-base'), '#161616',
   'dark 画布底必须是 ZCode --color-background 的 #161616（asar .theme-zai-dark 亲读）')
 
 // ── 2. 前景主色 --dsw-alias-label-primary（zcode-tokens.ts:99/332）─────────
-// ZCode --color-foreground 是 oklch 中性阶：neutral-800(26.9%)/neutral-300(87%)，
-// OKLab→sRGB 独立复算闭合 #262626/#d4d4d4，换算链亲自闭合过。
-assert.equal(valueOf(lightBlock, '--dsw-alias-label-primary'), '#262626',
-  'light 前景主色必须是 neutral-800(oklch 26.9%) 换算后的 #262626')
-assert.equal(valueOf(darkBlock, '--dsw-alias-label-primary'), '#d4d4d4',
-  'dark 前景主色必须是 neutral-300(oklch 87%) 换算后的 #d4d4d4')
+// ZCode --color-foreground 是 oklch 中性阶：4.1.2 起 light=neutral-900(20.5%)、
+// dark=neutral-100(97%)（此前是 800/300）。OKLab→sRGB 独立复算闭合 #171717/#f5f5f5，
+// 换算链亲自闭合过。取证：装机 asar 编译 CSS 的 .theme-zai-light/.theme-zai-dark 两条声明。
+assert.equal(valueOf(lightBlock, '--dsw-alias-label-primary'), '#171717',
+  'light 前景主色必须是 neutral-900(oklch 20.5%) 换算后的 #171717')
+assert.equal(valueOf(darkBlock, '--dsw-alias-label-primary'), '#f5f5f5',
+  'dark 前景主色必须是 neutral-100(oklch 97%) 换算后的 #f5f5f5')
 
 // ── 3. 前景弱化阶梯：secondary 60%，dimmed light 40% / dark 30% ────────────
 // （zcode-tokens.ts:102/104/109/337/340）ZCode alpha 十六进制双证：
 // #…99=60%、#…66=40%、#…4d=30%，--lucide-subtlest-opacity .4/.3 各 2 处。
 // dimmed 是分主题值（dark 30% / light 40%）：改回「两套同值」会让浅色工具行/
 // 时间戳淡一档（zcode-tokens.ts:107-108 注释实录的教训）。
-assert.equal(valueOf(lightBlock, '--dsw-alias-label-primary-dimmed'), 'rgba(38, 38, 38, 0.6)',
-  'light primary-dimmed 必须是 60%（ZCode foreground #26262699）')
-assert.equal(valueOf(lightBlock, '--dsw-alias-label-secondary'), 'rgba(38, 38, 38, 0.6)',
-  'light secondary 必须是 60%（ZCode foreground-subtle #26262699）')
-assert.equal(valueOf(lightBlock, '--dsw-alias-label-dimmed'), 'rgba(38, 38, 38, 0.4)',
-  'light dimmed(subtlest) 必须是 40%（#26262666 + lucide .4 双证；写成 30% 浅色淡一档）')
+// 2026-12-01：浅色基色随 foreground 平移到 #171717（23,23,23），α 仍取 0.6——
+// ZCode 4.1.2 把 light subtle 的 α 提到了 0.7，本仓不跟（见 docs/PLUGIN-CONFIG-2026-12-01.md）。
+assert.equal(valueOf(lightBlock, '--dsw-alias-label-primary-dimmed'), 'rgba(23, 23, 23, 0.6)',
+  'light primary-dimmed 必须是 60%（基色 #171717，α 沿用本仓 0.6）')
+assert.equal(valueOf(lightBlock, '--dsw-alias-label-secondary'), 'rgba(23, 23, 23, 0.6)',
+  'light secondary 必须是 60%（基色 #171717，α 沿用本仓 0.6）')
+assert.equal(valueOf(lightBlock, '--dsw-alias-label-dimmed'), 'rgba(23, 23, 23, 0.4)',
+  'light dimmed(subtlest) 必须是 40%（基色 #171717；写成 30% 浅色淡一档）')
 assert.equal(valueOf(darkBlock, '--dsw-alias-label-secondary'), 'rgba(212, 212, 212, 0.6)',
   'dark secondary 必须是 60%（ZCode foreground-subtle #d4d4d499）')
 assert.equal(valueOf(darkBlock, '--dsw-alias-label-dimmed'), 'rgba(212, 212, 212, 0.3)',

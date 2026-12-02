@@ -40,8 +40,8 @@
  *    复核注：evidence 举例 '.border-[#4099FF]' 实测 0 处，实际存在的是
  *    .text-[#4099ff]/.bg-[#4099FF] 等工具类——类名举例不准但「工具类存在」成立，
  *    不影响色值锁定。
- *  - 图标色：--dsw-alias-menu-icon 恰为 label-primary 的 60% α
- *    （亮 #262626 → rgba(38,38,38,.6)，暗 #d4d4d4 → rgba(212,212,212,.6)）；
+ *  - 图标色：--dsw-alias-menu-icon 恰为前景主色的 60% α
+ *    （亮 #171717 → rgba(23,23,23,.6)，暗降档基色仍 #d4d4d4 → rgba(212,212,212,.6)）；
  *    ZCode tokens.json 的彩色键全部是状态/git/terminal/usage/数据可视化等功能语境，
  *    无多彩装饰色相组；旧四色 #27aaff/#a478e8/#44bd83/#f48235 全仓仅存于组件头注释
  *    （设计审计 P0-1 记录）。
@@ -189,23 +189,23 @@ assert.match(
 )
 assert.match(
   tokens,
-  /'--dsw-alias-menu-icon': 'rgba\(38, 38, 38, 0\.6\)'/,
-  'menu-icon 亮色必须保持 label-primary(#262626) 的 60% α 形态（ZCode 语义：图标 = 前景降档，不是独立彩色）',
+  /'--dsw-alias-menu-icon': 'rgba\(23, 23, 23, 0\.6\)'/,
+  'menu-icon 亮色必须保持 label-primary(#171717) 的 60% α 形态（ZCode 语义：图标 = 前景降档，不是独立彩色）',
 )
 assert.match(
   tokens,
   /'--dsw-alias-menu-icon': 'rgba\(212, 212, 212, 0\.6\)'/,
-  'menu-icon 暗色必须保持 label-primary(#d4d4d4) 的 60% α 形态（与亮色档同一推导）',
+  'menu-icon 暗色必须保持 #d4d4d4 的 60% α 形态（4.1.2 里暗色降档文字仍挂在 neutral-300，只有主文字提到 100）',
 )
 assert.match(
   tokens,
-  /'--dsw-alias-label-primary': '#262626'/,
-  '亮色 label-primary 必须保持 #262626：menu-icon 的 60% α 以它为基（基色漂移则图标色跟着漂）',
+  /'--dsw-alias-label-primary': '#171717'/,
+  '亮色 label-primary 必须保持 #171717（4.1.2 的 neutral-900）：menu-icon 的 60% α 以它为基（基色漂移则图标色跟着漂）',
 )
 assert.match(
   tokens,
-  /'--dsw-alias-label-primary': '#d4d4d4'/,
-  '暗色 label-primary 必须保持 #d4d4d4：menu-icon 暗档的 60% α 以它为基',
+  /'--dsw-alias-label-primary': '#f5f5f5'/,
+  '暗色 label-primary 必须保持 #f5f5f5（4.1.2 的 neutral-100）',
 )
 // 旧四高饱和色（设计审计 P0-1 移除）只允许以注释形式留档，出现在代码行即为回归。
 const suggestionLines = suggestions.split('\n').map((text, index) => ({ line: index + 1, text: text.trim() }))

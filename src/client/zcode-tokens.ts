@@ -96,23 +96,27 @@ export const ZCODE_LIGHT: TokenMap = {
   '--dsw-alias-separator-primary': 'rgba(13, 13, 13, 0.1)',
 
   // ── 文字层级 ──────────────────────────────────────────────────────
-  // ZCode: --color-foreground(neutral-800) 及其 subtle / subtlest 派生
-  '--dsw-alias-label-primary': '#262626',
+  // ZCode 4.1.2：zai-light 的 --color-foreground 已从 neutral-800 提到 neutral-900
+  // （oklch 20.5% ≈ #171717），且 subtle/subtlest 一并改挂 neutral-900（α 0.7 / 0.4）。
+  // 本仓 2026-12-01 跟到 900：主文字 #262626 → #171717，各档 α 派生同基色平移，
+  // α 数值保持本仓既有取值（ZCode 的 0.7 会让浅色 secondary 变深，暗色则相反——
+  // 见 zcode-theme.ts 同处注释与 docs/PLUGIN-CONFIG-2026-12-01.md 的对比度表）。
+  '--dsw-alias-label-primary': '#171717',
   '--dsw-alias-label-primary-foreground': '#ffffff',
   '--dsw-alias-label-primary-inverted': '#ffffff',
-  '--dsw-alias-label-primary-dimmed': 'rgba(38, 38, 38, 0.6)',
+  '--dsw-alias-label-primary-dimmed': 'rgba(23, 23, 23, 0.6)',
   '--dsw-alias-label-primary-bluish': '#262626',
-  '--dsw-alias-label-secondary': 'rgba(38, 38, 38, 0.6)',
-  '--dsw-alias-label-tertiary': 'rgba(38, 38, 38, 0.5)',
-  '--dsw-alias-label-caption': 'rgba(38, 38, 38, 0.4)',
+  '--dsw-alias-label-secondary': 'rgba(23, 23, 23, 0.6)',
+  '--dsw-alias-label-tertiary': 'rgba(23, 23, 23, 0.5)',
+  '--dsw-alias-label-caption': 'rgba(23, 23, 23, 0.4)',
   // ZCode 的 foreground-subtlest 是**分主题**的：dark 30% / light 40%（9224 活体 + asar 双证）。
   // 之前两套都写 30%，浅色下工具行/时间戳/列表点比 ZCode 淡一档。
-  '--dsw-alias-label-dimmed': 'rgba(38, 38, 38, 0.4)',
-  '--dsw-alias-label-quaternary': 'rgba(38, 38, 38, 0.35)',
+  '--dsw-alias-label-dimmed': 'rgba(23, 23, 23, 0.4)',
+  '--dsw-alias-label-quaternary': 'rgba(23, 23, 23, 0.35)',
   '--dsw-alias-label-error': '#e03131',
   '--dsw-alias-label-shimmer': 'rgba(13, 13, 13, 0.3)',
   '--dsw-alias-label-document-preview': '#5c5c5c',
-  '--dsw-alias-menu-icon': 'rgba(38, 38, 38, 0.6)',
+  '--dsw-alias-menu-icon': 'rgba(23, 23, 23, 0.6)',
 
   // ── 品牌 ──────────────────────────────────────────────────────────
   // ZCode: --color-brand / --color-primary = #000000（中性黑，非蓝色）
@@ -338,8 +342,11 @@ export const ZCODE_DARK: TokenMap = {
   '--dsw-alias-separator-primary': 'rgba(255, 255, 255, 0.1)',
 
   // ── 文字层级 ──────────────────────────────────────────────────────
-  // ZCode: --color-foreground = neutral-300 #d4d4d4
-  '--dsw-alias-label-primary': '#d4d4d4',
+  // ZCode 4.1.2：zai-dark 的 --color-foreground 从 neutral-300 提到 neutral-100
+  // （oklch 97% ≈ #f5f5f5），但 subtle/subtlest 仍挂在 neutral-300 上（α 0.6 / 0.3）。
+  // 2026-12-01 跟到 100：只动主文字 #d4d4d4 → #f5f5f5；各档 α 派生的基色仍是 #d4d4d4，
+  // 与 ZCode 一致（暗色的降档文字没有跟着提到 100）。
+  '--dsw-alias-label-primary': '#f5f5f5',
   '--dsw-alias-label-primary-foreground': '#000000',
   '--dsw-alias-label-primary-inverted': '#262626',
   '--dsw-alias-label-primary-dimmed': 'rgba(212, 212, 212, 0.6)',

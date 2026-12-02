@@ -51,6 +51,9 @@ const LAYOUT = [
   ['scripts/verify-hero-width.mjs', []],
   ['scripts/verify-settings-backdrop.mjs', []],
   ['scripts/verify-settings-geometry.mjs', []],
+  // 2026-12-01：插件设置区版式（标题唯一 / 说明靠左 / 工具靠右 / 头部无死空 / 标题到分组 ≤60px）。
+  // 夹具里的官方页样式抄自装机 asar，不是照记忆重写；官方改版后需重抄，见脚本头注释。
+  ['scripts/verify-plugin-config-layout.mjs', []],
   ['scripts/verify-upstream-style-regressions.mjs', []],
   // 2026-10-27：dsh-zcode-ui 改为实体目录部署后，仓库 lib/ 与部署目录是两份拷贝。
   // 本脚本逐字节比对，防止只写一份导致漂移（软链形态会自动跳过）。
