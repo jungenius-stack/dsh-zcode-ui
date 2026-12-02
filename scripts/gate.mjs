@@ -123,10 +123,10 @@ const vitest = run(
 )
 // 环境错（用错 Node 导致原生绑定被 macOS 签名拦住）必须显式拦下，不能当"通过"。
 const vitestEnvBroken = /Cannot find native binding|different Team IDs/.test(vitest.output)
+const vitestFailedFiles = [...new Set([...vitest.output.matchAll(/^\s*FAIL\s+(tests\/\S+\.spec\.ts)/gm)].map(match => match[1]))]
 // 只读文件系统 / 受限沙箱：vitest 连配置都没加载完就退，一个用例都没跑。
 // 与"负载超时"是完全不同的病因，必须分开报，否则会把人引去调 worker 数（无效处方）。
 const vitestEnvUnwritable = /EPERM|EACCES|EROFS|read-only file system/.test(vitest.output) && vitestFailedFiles.length === 0
-const vitestFailedFiles = [...new Set([...vitest.output.matchAll(/^\s*FAIL\s+(tests\/\S+\.spec\.ts)/gm)].map(match => match[1]))]
 const newVitestFailures = vitestFailedFiles.filter(file => !KNOWN_RED_VITEST_FILES.includes(file))
 const vitestGreen = KNOWN_RED_VITEST_FILES.filter(file => !vitestFailedFiles.includes(file))
 // 同上一处：EPERM / OOM / 配置报错等**未列入白名单**的启动崩溃，进程非零退出但解析不到 FAIL 文件，
@@ -154,6 +154,9 @@ console.log('\n== 上游哨兵 ==')
 // 本机没装 ZCode（CI）时脚本自跳过（exit 0），不挡 CI。哨兵红没有 KNOWN_RED 豁免：
 // 它是行动信号（需要全量重对照），不是可以挂着等修的存量债。
 const asarSentinel = run(['scripts/verify-asar-freshness.mjs'], 'verify-asar-freshness')
+// verify-asar-freshness 的既有无 ZCode 分支输出 SKIP；汇总时明确标为 NOT_APPLICABLE。
+const asarNotApplicable = asarSentinel.ok && (/^NOT_APPLICABLE\b/m.test(asarSentinel.output)
+  || /^SKIP verify-asar-freshness.*未装 ZCode/m.test(asarSentinel.output))
 
 console.log('\n== 汇总 ==')
 console.log(`类型检查：${typecheck.ok ? '通过' : '失败'}`)
@@ -170,7 +173,7 @@ console.log(vitestEnvBroken
         ? 'vitest：全部通过'
         : `vitest：${vitestFailedFiles.length} 个文件失败（已登记 ${vitestFailedFiles.filter(file => KNOWN_RED_VITEST_FILES.includes(file)).length} 个）/ 新增 ${newVitestFailures.length} 个`)
 console.log(`布局检查：${layoutPassed} 通过 / ${KNOWN_RED_LAYOUT.length} 已登记红项 / ${newLayoutFailures.length} 新增失败（共 ${LAYOUT.length} 项）`)
-console.log(`上游哨兵：${asarSentinel.ok ? '通过' : '失败'}（装机 asar styles 哈希 vs 基线）`)
+console.log(`上游哨兵：${asarNotApplicable ? 'NOT_APPLICABLE（本机未装 ZCode）' : asarSentinel.ok ? '通过' : '失败'}（装机 asar styles 哈希 vs 基线）`)
 console.log('未纳入本档：三个需要活宿主的脚本（verify-compat-host / verify-settings-exit / verify-session-features-host）—— 它们由重型档 npm run gate:host 覆盖，见 docs/KNOWN-ISSUES.md §10.3')
 
 const blocked = !typecheck.ok || vitestEnvBroken || vitestEnvUnwritable || assertUndecided || vitestUndecided || newAssertFailures.length > 0

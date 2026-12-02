@@ -22,15 +22,21 @@
  * 副作用：只读。
  */
 import { readFileSync, existsSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, dirname } from 'node:path'
 import { homedir } from 'node:os'
+import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
 
-const REPO = '/Users/m1/WorkBuddy AI/2026-10-12-11-04-56/dsh-zcode-ui'
+const REPO = join(dirname(fileURLToPath(import.meta.url)), '..')
+const DEPLOY_ROOT = join(homedir(), '.dsh/profiles/desktop/node_modules/dsh-zcode-ui')
 const CANDIDATES = [
-  join(REPO, 'lib', 'client.js'),
-  join(homedir(), '.dsh/profiles/desktop/node_modules/dsh-zcode-ui/lib/client.js'),
+  // 仓库部署态是关键产物，始终要求存在。
+  { file: join(REPO, 'lib', 'client.js'), required: true },
 ]
+// 未安装部署目录时不适用；一旦安装，该产物也属于关键检查，缺失必须失败。
+if (existsSync(DEPLOY_ROOT)) {
+  CANDIDATES.push({ file: join(DEPLOY_ROOT, 'lib', 'client.js'), required: true })
+}
 
 /** 本轮事故涉及的符号（与 `scroll-anim.ts` 导出对应）。 */
 const REQUIRED = [
@@ -53,9 +59,14 @@ const isDefined = (src, name) => {
 let checked = 0
 let failed = false
 
-for (const file of CANDIDATES) {
+for (const { file, required } of CANDIDATES) {
   if (!existsSync(file)) {
-    console.log(`· 跳过（不存在）：${file.replace(homedir(), '~')}`)
+    if (required) {
+      failed = true
+      console.error(`✗ 缺少关键产物：${file.replace(homedir(), '~')}`)
+    } else {
+      console.log(`· 跳过（不存在）：${file.replace(homedir(), '~')}`)
+    }
     continue
   }
   const src = readFileSync(file, 'utf8')
@@ -71,13 +82,13 @@ for (const file of CANDIDATES) {
 }
 
 if (checked === 0) {
-  console.log('· 未找到任何产物文件，跳过完整性检查')
-  process.exit(0)
+  console.error('✗ 未找到任何产物文件，关键完整性检查不能跳过')
+  assert.fail('产物完整性检查未运行：缺少关键产物，请先构建并同步')
 }
 
 if (failed) {
   console.error('\n修复：删掉 dist 后重新完整构建并同步')
-  console.error('  rm -rf dist && npm run build:sync')
+  console.error('  rm -rf dist && pnpm run build:sync')
   assert.fail('产物残缺：源码定义了符号，但部署产物里找不到它们的定义')
 }
 
