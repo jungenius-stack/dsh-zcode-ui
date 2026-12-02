@@ -47,7 +47,7 @@ this skin feels less like a theme and more like the interface DeepSeek Harness w
 ---
 
 > [!NOTE]
-> **Stable since 2.0.0 — [![npm](https://img.shields.io/npm/v/dsh-zcode-ui.svg)](https://www.npmjs.com/package/dsh-zcode-ui).** Every visual value in this skin is traceable to a live measurement of ZCode (CDP computed styles or extracted source), guarded by 67 contract assertions, 58 unit/integration test files and 23 real-browser layout checks — `npm run gate` runs them all, and the `pre-push` hook runs the same gate before anything lands on GitHub. Known limitations are still listed openly in [`docs/KNOWN-ISSUES.md`](docs/KNOWN-ISSUES.md).
+> **Stable since 2.0.0 — current source version 2.3.10 ([![npm](https://img.shields.io/npm/v/dsh-zcode-ui.svg)](https://www.npmjs.com/package/dsh-zcode-ui)).** Every visual value in this skin is traceable to a live measurement of ZCode (CDP computed styles or extracted source), guarded by 68 contract assertions, 58 unit/integration test files and 23 real-browser layout checks — `npm run gate` runs them all, and the `pre-push` hook runs the same gate before anything lands on GitHub. Known limitations are still listed openly in [`docs/KNOWN-ISSUES.md`](docs/KNOWN-ISSUES.md).
 > Corrections and improvement suggestions are genuinely welcome — please open an [issue](https://github.com/jungenius-stack/dsh-zcode-ui/issues). The most useful report is short: what you expected, what happened, and a screenshot if the problem is visual.
 
 DSH ZCode UI repaints the DSH Web interface in ZCode's (Zhipu / Zai) visual language: the sidebar, the workspace session tree, the header search, and the composer all adopt ZCode geometry, palette, and iconography — in both light and dark themes.
@@ -275,7 +275,7 @@ This plugin would not exist without these projects:
 | Project | Role here |
 | --- | --- |
 | [MichengAI/dsh-codex-ui](https://github.com/MichengAI/dsh-codex-ui) (Apache-2.0) | Fork parent — the sidebar, workspace session tree, search, turn navigation, settings skeleton, test tooling, and data-layer approach all come from here. This fork is `1.1.34` of it, plus the ZCode skin and the fixes listed above. |
-| [zai-org/ZCode](https://github.com/zai-org/ZCode) (Apache-2.0) | Design source — palette, geometry, icon choices, and motion values were extracted from it (cross-checked against v3.15.1). |
+| [zai-org/ZCode](https://github.com/zai-org/ZCode) (Apache-2.0) | Design source — palette, geometry, icon choices, and motion values were extracted from it. The current static role baseline is [ZCode 4.1.2](docs/baselines/zcode-4.1.2.json), extracted from the full asar harvest and `analysis/*-r2.md` reports; live-only claims remain separately labelled. |
 | [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) | The host application this plugin plugs into. |
 | [Lucide](https://lucide.dev/) | Icon set used for the sidebar. |
 

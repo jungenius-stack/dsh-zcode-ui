@@ -1,0 +1,932 @@
+{
+  "schemaVersion": 1,
+  "version": "4.1.2",
+  "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+  "harvest": "design-language/harvest/4.1.2-272b576b-full",
+  "verifiedOn": "2026-12-02",
+  "basis": {
+    "static": "design-language/harvest/4.1.2-272b576b-full/analysis/*-r2.md",
+    "live": "zcode-lab/live-2026-12-02/zcode-plugins-live.json; zcode-settings-常规-live.json; zcode-settings-外观-live.json",
+    "rules": [
+      "只记录 r2 报告明确给出的角色，不用 catalog 第三方高频值推导宿主规格。",
+      "computed 是基于静态规则的换算，除非 evidence 含 live，否则不是浏览器实测。",
+      "rem 几何以浏览器默认根字号 16px 为前提；ui-font-size 默认 14px，可设置到 12–20px。",
+      "consumedBy 记录当前插件消费点或候选角色；不表示该角色已经对齐，也不授权修改 src。",
+      "scope 区分 Zai 亮/暗覆盖层、:root 基底、组件私有档和启动页独立标度。"
+    ]
+  },
+  "roles": {
+    "colors": {
+      "background": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "Zai light / dark",
+        "raw": { "light": "#f8f8f8", "dark": "#161616" },
+        "computed": { "light": "#f8f8f8", "dark": "#161616" },
+        "evidence": { "status": "static", "refs": ["analysis/colors-r2.md §2.1"] },
+        "consumedBy": ["src/client/zcode-tokens.ts ZCODE_LIGHT/ZCODE_DARK background aliases", "docs/ZCODE-DESIGN.md"]
+      },
+      "sidebar": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "Zai light / dark",
+        "raw": { "light": "#f0f0f0", "dark": "#161616" },
+        "computed": { "light": "#f0f0f0", "dark": "#161616" },
+        "evidence": { "status": "static", "refs": ["analysis/colors-r2.md §2.1"] },
+        "consumedBy": ["src/client/zcode-tokens.ts ZCODE_LIGHT/ZCODE_DARK sidebar aliases"]
+      },
+      "panel": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "Zai light / dark",
+        "raw": { "light": "#fff", "dark": "#202020" },
+        "computed": { "light": "#ffffff", "dark": "#202020" },
+        "evidence": { "status": "static", "refs": ["analysis/colors-r2.md §2.1"] },
+        "consumedBy": ["src/client/zcode-tokens.ts panel aliases"]
+      },
+      "card": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "Zai light / dark",
+        "raw": { "light": "#fff", "dark": "#2b2b2b" },
+        "computed": { "light": "#ffffff", "dark": "#2b2b2b" },
+        "evidence": { "status": "static", "refs": ["analysis/colors-r2.md §2.1"] },
+        "consumedBy": ["src/client/zcode-tokens.ts card aliases"]
+      },
+      "input": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "Zai light / dark",
+        "raw": { "light": "#fff", "dark": "#2b2b2b" },
+        "computed": { "light": "#ffffff", "dark": "#2b2b2b" },
+        "evidence": { "status": "static", "refs": ["analysis/colors-r2.md §2.1"] },
+        "consumedBy": ["src/client/zcode-tokens.ts input aliases"]
+      },
+      "menu": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "Zai light / dark",
+        "raw": { "light": "#fff", "dark": "#2b2b2b" },
+        "computed": { "light": "#ffffff", "dark": "#2b2b2b" },
+        "evidence": { "status": "static", "refs": ["analysis/colors-r2.md §2.1"] },
+        "consumedBy": ["src/client/zcode-tokens.ts --dsw-specific-menu", "src/client/zcode-theme.ts --dcu-tip-bg"]
+      },
+      "tooltip": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "Zai light / dark",
+        "raw": { "light": "#f0f0f0", "dark": "#2b2b2b" },
+        "computed": { "light": "#f0f0f0", "dark": "#2b2b2b" },
+        "evidence": { "status": "static", "refs": ["analysis/colors-r2.md §2.1, D9"] },
+        "consumedBy": ["src/client/zcode-tokens.ts tooltip aliases", "src/client/zcode-theme.ts --dcu-tip-bg"]
+      },
+      "tooltipForeground": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "Zai light / dark",
+        "raw": { "light": "#0d0d0d", "dark": "#f8f8f8" },
+        "computed": { "light": "#0d0d0d", "dark": "#f8f8f8" },
+        "evidence": { "status": "static", "refs": ["analysis/colors-r2.md §2.1, D9"] },
+        "consumedBy": ["src/client/zcode-tokens.ts --dsw-alias-tooltip-label"]
+      },
+      "foreground": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "Zai light / dark",
+        "raw": { "light": "var(--color-neutral-900)", "dark": "var(--color-neutral-100)" },
+        "computed": { "lightApprox": "#171717", "darkApprox": "#f5f5f5" },
+        "evidence": { "status": "live+static", "refs": ["analysis/colors-r2.md §2.1–2.2", "zcode-plugins-live.json headings H2 插件", "zcode-settings.json items .text-foreground（命令面板）", "docs/LIVE-COMPARE-2026-12-02.md §二"] },
+        "consumedBy": ["src/client/zcode-tokens.ts foreground aliases", "src/client/settings-page-styles.ts"]
+      },
+      "foregroundSubtle": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "Zai light / dark",
+        "raw": { "light": "#171717b3 / color-mix(in oklab, var(--color-neutral-900) 70%, transparent)", "dark": "#d4d4d499 / color-mix(in oklab, var(--color-neutral-300) 60%, transparent)" },
+        "computed": { "lightAlpha": 0.7, "darkAlpha": 0.6, "lightLive": "rgba(23,23,23,0.702)", "darkLive": null },
+        "evidence": { "status": "static+live-light-only", "refs": ["analysis/colors-r2.md §2.1", "zcode-settings.json items .text-foreground-subtle（命令面板）"] },
+        "consumedBy": ["src/client/zcode-tokens.ts secondary aliases", "docs/LIVE-COMPARE-2026-12-02.md §二"]
+      },
+      "foregroundSubtlest": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "Zai light / dark（不是 :root 基底的 40%/30%，也不是旧文档误写的 70%）",
+        "raw": { "light": "#17171766 / color-mix(in oklab, var(--color-neutral-900) 40%, transparent)", "dark": "#d4d4d44d / color-mix(in oklab, var(--color-neutral-300) 30%, transparent)" },
+        "computed": { "lightAlpha": 0.4, "darkAlpha": 0.3, "lightLive": "rgba(22,22,22,0.400)", "darkLive": null },
+        "evidence": { "status": "static+live-light-only", "refs": ["analysis/colors-r2.md §2.1", "zcode-settings.json items .text-foreground-subtlest（命令面板）"] },
+        "consumedBy": ["src/client/zcode-tokens.ts subtlest aliases", "docs/HANDOFF.md §8.2", "docs/LIVE-COMPARE-2026-12-02.md §二"]
+      },
+      "brand": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "Zai light / dark",
+        "raw": { "light": "#000", "dark": "#fff" },
+        "computed": { "light": "#000000", "dark": "#ffffff" },
+        "evidence": { "status": "static", "refs": ["analysis/colors-r2.md §2.1"] },
+        "consumedBy": ["src/client/zcode-tokens.ts --dcu-primary mapping"]
+      },
+      "primary": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "Zai light / dark",
+        "raw": { "light": "#000", "dark": "#fff" },
+        "computed": { "light": "#000000", "dark": "#ffffff" },
+        "evidence": { "status": "static", "refs": ["analysis/colors-r2.md §2.1"] },
+        "consumedBy": ["src/client/zcode-tokens.ts --dcu-primary mapping"]
+      },
+      "border": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "Zai light / dark",
+        "raw": { "light": "#0d0d0d1a", "dark": "#ffffff1a" },
+        "computed": { "light": "rgba(13,13,13,0.102)", "dark": "rgba(255,255,255,0.102)" },
+        "evidence": { "status": "static", "refs": ["analysis/colors-r2.md §2.1, D10"] },
+        "consumedBy": ["src/client/zcode-tokens.ts border/scrollbar aliases"]
+      },
+      "borderHover": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "Zai light / dark",
+        "raw": { "light": "#0d0d0d26", "dark": "#ffffff26" },
+        "computed": { "light": "rgba(13,13,13,0.149)", "dark": "rgba(255,255,255,0.149)" },
+        "evidence": { "status": "static", "refs": ["analysis/colors-r2.md §2.1, D1"] },
+        "consumedBy": ["src/client/zcode-tokens.ts hover border aliases", "src/client/zcode-tokens.ts --dsw-focus-ring-color"]
+      },
+      "selected": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "Zai light / dark",
+        "raw": { "light": "#0d0d0d0d", "dark": "#ffffff1a" },
+        "computed": { "lightAlpha": 0.051, "darkAlpha": 0.102 },
+        "evidence": { "status": "static", "refs": ["analysis/colors-r2.md §2.1"] },
+        "consumedBy": ["src/client/zcode-tokens.ts selected aliases"]
+      },
+      "surface": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "Zai light / dark",
+        "raw": { "light": "#0d0d0d08", "dark": "#ffffff0d" },
+        "computed": { "lightAlpha": 0.031, "darkAlpha": 0.051 },
+        "evidence": { "status": "static", "refs": ["analysis/colors-r2.md §2.1, D4"] },
+        "consumedBy": ["src/client/zcode-tokens.ts surface aliases", "src/client/zcode-tokens.ts --dsw-specific-bubble"]
+      },
+      "userMessageBubble": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "Zai light / dark；v4 属性选择器，不是 --color-surface",
+        "raw": { "light": "#0d0d0d0d", "dark": "#ffffff14" },
+        "computed": { "lightAlpha": 0.051, "darkAlpha": 0.078 },
+        "evidence": { "status": "static", "refs": ["analysis/colors-r2.md §2.1, D4", "analysis/components-r2.md §4.6"] },
+        "consumedBy": ["src/client/zcode-tokens.ts --dsw-specific-bubble（当前为 3%/5%，已登记偏离）"]
+      },
+      "success": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "Zai light / dark；状态填充档",
+        "raw": { "light": "#1e8a3e", "dark": "#46bf72" },
+        "computed": { "light": "#1e8a3e", "dark": "#46bf72" },
+        "evidence": { "status": "static", "refs": ["analysis/colors-r2.md §2.1, D6"] },
+        "consumedBy": ["src/client/zcode-tokens.ts state success fill", "src/client/zcode-theme.ts state success text（AA 偏离另记）"]
+      },
+      "warning": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "Zai light / dark；状态填充档",
+        "raw": { "light": "#e07b00", "dark": "#ff8a30" },
+        "computed": { "light": "#e07b00", "dark": "#ff8a30" },
+        "evidence": { "status": "static", "refs": ["analysis/colors-r2.md §2.1, D6"] },
+        "consumedBy": ["src/client/zcode-tokens.ts state warning fill", "src/client/zcode-theme.ts state warning text（AA 偏离另记）"]
+      },
+      "destructive": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "Zai light / dark；状态填充档",
+        "raw": { "light": "#e03131", "dark": "#ff5c5c" },
+        "computed": { "light": "#e03131", "dark": "#ff5c5c" },
+        "evidence": { "status": "static", "refs": ["analysis/colors-r2.md §2.1, D6"] },
+        "consumedBy": ["src/client/zcode-tokens.ts state destructive fill", "src/client/zcode-theme.ts state error text（AA 偏离另记）"]
+      },
+      "terminalBlue": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "Zai light / dark；不是 --color-icon-blue",
+        "raw": { "light": "#0b7fff", "dark": "#4099ff" },
+        "computed": { "light": "#0b7fff", "dark": "#4099ff" },
+        "evidence": { "status": "static", "refs": ["analysis/colors-r2.md §2.1, D1–D2"] },
+        "consumedBy": ["src/client/zcode-tokens.ts --dsw-focus-ring-color", "src/client/zcode-theme.ts --dcu-focus（宿主最大宗焦点角色另为 border-hover）"]
+      },
+      "iconBlue": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "Zai light / dark；--color-icon-blue = --color-terminal-bright-blue",
+        "raw": { "light": "#06d", "dark": "#80beff" },
+        "computed": { "light": "#0000dd", "dark": "#80beff" },
+        "evidence": { "status": "static", "refs": ["analysis/colors-r2.md §2.1, D2"] },
+        "consumedBy": ["src/client/zcode-tokens.ts --dsw-alias-icon-blue（当前误取 terminal-blue）"]
+      }
+    },
+    "typography": {
+      "uiFontSizeBase": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css", "out/renderer/assets/styles-CcuRr74i.js"],
+        "scope": "界面全局可调基准，默认值",
+        "raw": "--ui-font-size:14px；JS 夹到 [12,20]",
+        "computed": { "defaultPx": 14, "minPx": 12, "maxPx": 20 },
+        "evidence": { "status": "static", "refs": ["analysis/typography-r2.md §2.2"] },
+        "consumedBy": ["src/client/zcode-tokens.ts --dsw-font-size-base（当前固定 14px，不跟随宿主）"]
+      },
+      "fontSans": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": ":root,:host 基档",
+        "raw": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+        "computed": { "runtimeFamily": null },
+        "evidence": { "status": "static", "refs": ["analysis/typography-r2.md §2.1, D5"] },
+        "consumedBy": ["src/client/zcode-tokens.ts --dsw-font-family"]
+      },
+      "fontMono": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": ":root,:host 基档；ja/ko 有覆盖",
+        "raw": "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", \"PingFang SC\", \"Noto Sans CJK SC\", monospace",
+        "computed": { "runtimeFamily": null },
+        "evidence": { "status": "static", "refs": ["analysis/typography-r2.md §2.1, D5"] },
+        "consumedBy": ["src/client/zcode-tokens.ts --dsh-font-family-code-default"]
+      },
+      "fontSize2xs": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "text-ui 七档",
+        "raw": "calc(var(--ui-font-size) - 5px)",
+        "computed": { "base14Px": 9, "base12Px": 7, "base20Px": 15 },
+        "evidence": { "status": "static", "refs": ["analysis/typography-r2.md §2.2"] },
+        "consumedBy": ["src/client/zcode-tokens.ts --dsw-font-size-2xs"]
+      },
+      "fontSizeXs": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "text-ui 七档",
+        "raw": "calc(var(--ui-font-size) - 4px)",
+        "computed": { "base14Px": 10, "base12Px": 8, "base20Px": 16 },
+        "evidence": { "status": "static", "refs": ["analysis/typography-r2.md §2.2"] },
+        "consumedBy": ["src/client/zcode-tokens.ts --dsw-font-size-xs"]
+      },
+      "fontSizeSm": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "text-ui 七档",
+        "raw": "calc(var(--ui-font-size) - 2px)",
+        "computed": { "base14Px": 12, "base12Px": 10, "base20Px": 18 },
+        "evidence": { "status": "static", "refs": ["analysis/typography-r2.md §2.2"] },
+        "consumedBy": ["src/client/zcode-tokens.ts --dsw-font-size-sm"]
+      },
+      "fontSizeCaption": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "text-ui 七档",
+        "raw": "calc(var(--ui-font-size) - 1px)",
+        "computed": { "base14Px": 13, "base12Px": 11, "base20Px": 19 },
+        "evidence": { "status": "static", "refs": ["analysis/typography-r2.md §2.2"] },
+        "consumedBy": ["src/client/zcode-tokens.ts --dsw-font-size-caption"]
+      },
+      "fontSizeBase": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "text-ui 七档",
+        "raw": "var(--ui-font-size)",
+        "computed": { "base14Px": 14, "base12Px": 12, "base20Px": 20 },
+        "evidence": { "status": "static", "refs": ["analysis/typography-r2.md §2.2"] },
+        "consumedBy": ["src/client/zcode-tokens.ts --dsw-font-size-base"]
+      },
+      "fontSizeLg": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "text-ui 七档",
+        "raw": "calc(var(--ui-font-size) + 2px)",
+        "computed": { "base14Px": 16, "base12Px": 14, "base20Px": 22 },
+        "evidence": { "status": "static", "refs": ["analysis/typography-r2.md §2.2"] },
+        "consumedBy": ["src/client/zcode-tokens.ts --dsw-font-size-lg"]
+      },
+      "fontSizeXl": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "text-ui 七档",
+        "raw": "calc(var(--ui-font-size) + 4px)",
+        "computed": { "base14Px": 18, "base12Px": 16, "base20Px": 24 },
+        "evidence": { "status": "static", "refs": ["analysis/typography-r2.md §2.2"] },
+        "consumedBy": ["src/client/zcode-tokens.ts --dsw-font-size-xl", "src/client/settings-page-styles.ts 当前设置页标题（18px）"]
+      },
+      "settingsTitle": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css", "out/renderer/assets/styles-CcuRr74i.js"],
+        "scope": "设置页 H2；lg 断点以上；14px 基准",
+        "raw": "font-size:calc(var(--ui-font-size) + 10px);line-height:calc(4/3);font-weight:600;letter-spacing:-.025em",
+        "computed": { "base14Px": 24, "lineHeightPx": 32, "fontWeight": 600, "letterSpacingPx": -0.6 },
+        "evidence": { "status": "static", "refs": ["analysis/typography-r2.md §2.2–2.3, D3, D7"] },
+        "consumedBy": ["src/client/settings-page-styles.ts .dcu-settings-heading h1（缺失该档）"]
+      },
+      "settingsTitleLg": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css", "out/renderer/assets/styles-CcuRr74i.js"],
+        "scope": "设置页 H2；lg 断点以上；14px 基准",
+        "raw": "font-size:calc(var(--ui-font-size) + 16px);line-height:1.2;font-weight:600;letter-spacing:-.025em",
+        "computed": { "base14Px": 30, "lineHeightPx": 36, "fontWeight": 600, "letterSpacingPx": -0.75 },
+        "evidence": { "status": "live+static", "refs": ["analysis/typography-r2.md §2.2–2.3", "zcode-plugins-live.json headings H2 插件", "zcode-settings-常规-live.json:670 起 H2 常规", "zcode-settings-外观-live.json:670 起 H2 外观", "docs/LIVE-COMPARE-2026-12-02.md §三"] },
+        "consumedBy": ["src/client/settings-page-styles.ts .dcu-settings-heading h1（当前 18px/26px/-0.2px，已登记差异）"]
+      },
+      "fontWeightNormal": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "全局字重令牌",
+        "raw": "400",
+        "computed": { "weight": 400 },
+        "evidence": { "status": "static", "refs": ["analysis/typography-r2.md §2.3"] },
+        "consumedBy": ["src/client font-weight:400 declarations"]
+      },
+      "fontWeightMedium": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "全局字重令牌",
+        "raw": "500",
+        "computed": { "weight": 500 },
+        "evidence": { "status": "static", "refs": ["analysis/typography-r2.md §2.3"] },
+        "consumedBy": ["src/client font-weight:500 declarations"]
+      },
+      "fontWeightSemibold": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "全局字重令牌",
+        "raw": "600",
+        "computed": { "weight": 600 },
+        "evidence": { "status": "static", "refs": ["analysis/typography-r2.md §2.3"] },
+        "consumedBy": ["src/client font-weight:600 declarations", "settingsTitleLg"]
+      },
+      "fontWeightBold": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "全局字重令牌；宿主用量低",
+        "raw": "700",
+        "computed": { "weight": 700 },
+        "evidence": { "status": "static", "refs": ["analysis/typography-r2.md §2.3, D6"] },
+        "consumedBy": ["当前 src/client 无 700 声明，差异已登记"]
+      },
+      "trackingTight": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "全局字距令牌",
+        "raw": "-.025em",
+        "computed": { "at14Px": -0.35, "at30Px": -0.75 },
+        "evidence": { "status": "static+live-at30", "refs": ["analysis/typography-r2.md §2.3", "zcode-plugins-live.json H2 插件 letterSpacing=-0.75px"] },
+        "consumedBy": ["settingsTitleLg", "src/client/conversation-layout.ts 0.025em wide 对应角色"]
+      },
+      "trackingNormal": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "全局字距令牌",
+        "raw": "0em",
+        "computed": { "at14Px": 0 },
+        "evidence": { "status": "static", "refs": ["analysis/typography-r2.md §2.3"] },
+        "consumedBy": ["src/client letter-spacing:0/normal declarations"]
+      },
+      "trackingWide": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "全局字距令牌",
+        "raw": ".025em",
+        "computed": { "at14Px": 0.35 },
+        "evidence": { "status": "static", "refs": ["analysis/typography-r2.md §2.3, D7"] },
+        "consumedBy": ["src/client/conversation-layout.ts letter-spacing:0.025em"]
+      },
+      "leadingTight": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "全局行高令牌",
+        "raw": "1.25",
+        "computed": { "ratio": 1.25 },
+        "evidence": { "status": "static", "refs": ["analysis/typography-r2.md §2.3"] },
+        "consumedBy": ["src/client 行高以 px 为主，未建立对应令牌"]
+      },
+      "leadingSnug": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "全局行高令牌",
+        "raw": "1.375",
+        "computed": { "ratio": 1.375 },
+        "evidence": { "status": "static", "refs": ["analysis/typography-r2.md §2.3"] },
+        "consumedBy": ["src/client 行高以 px 为主，未建立对应令牌"]
+      },
+      "leadingNormal": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "全局行高令牌",
+        "raw": "1.5",
+        "computed": { "ratio": 1.5, "at14Px": 21 },
+        "evidence": { "status": "static", "refs": ["analysis/typography-r2.md §2.3, D4"] },
+        "consumedBy": ["src/client/conversation-layout.ts 21px（换算一致，px 不随字号缩放）"]
+      },
+      "leadingRelaxed": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "全局行高令牌",
+        "raw": "1.625",
+        "computed": { "ratio": 1.625, "at14Px": 22.75 },
+        "evidence": { "status": "static", "refs": ["analysis/typography-r2.md §2.3"] },
+        "consumedBy": ["src/client 局部 line-height:1.625"]
+      },
+      "proseLineHeight": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": ".prose 富文本；14px 基准",
+        "raw": "1.75",
+        "computed": { "ratio": 1.75, "at14Px": 24.5 },
+        "evidence": { "status": "static", "refs": ["analysis/typography-r2.md §2.3, §5.1（24.5px 另有历史活体记录）"] },
+        "consumedBy": ["src/client/conversation-layout.ts 24.5px / ZCODE_LINE_HEIGHT"]
+      }
+    },
+    "spacing": {
+      "base": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "Tailwind 间距基数；rem 按 16px 根字号换算",
+        "raw": ".25rem",
+        "computed": { "px": 4, "varRefs": 933, "calcMultiplierDeclarations": 849, "distinctMultipliers": 69 },
+        "evidence": { "status": "static", "refs": ["analysis/geometry-r2.md §3–4.2"] },
+        "consumedBy": ["src/client/zcode-theme.ts --dcu-space-1/2/3/4/6 = 4/8/12/16/24px"]
+      },
+      "half": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "calc(var(--spacing) * N) 高频乘数",
+        "raw": "calc(var(--spacing) * .5)",
+        "computed": { "px": 2 },
+        "evidence": { "status": "static", "refs": ["analysis/geometry-r2.md §4.2"] },
+        "consumedBy": ["src/client 2px 光学/发丝级间距"]
+      },
+      "one": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "calc(var(--spacing) * N) 高频乘数",
+        "raw": "calc(var(--spacing) * 1)",
+        "computed": { "px": 4 },
+        "evidence": { "status": "static", "refs": ["analysis/geometry-r2.md §4.2"] },
+        "consumedBy": ["src/client/zcode-theme.ts --dcu-space-1"]
+      },
+      "oneAndHalf": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "calc(var(--spacing) * N) 高频乘数",
+        "raw": "calc(var(--spacing) * 1.5)",
+        "computed": { "px": 6 },
+        "evidence": { "status": "static", "refs": ["analysis/geometry-r2.md §4.2"] },
+        "consumedBy": ["src/client 6px 间距（如键帽 px-1.5）"]
+      },
+      "two": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "calc(var(--spacing) * N) 高频乘数",
+        "raw": "calc(var(--spacing) * 2)",
+        "computed": { "px": 8 },
+        "evidence": { "status": "static", "refs": ["analysis/geometry-r2.md §4.2"] },
+        "consumedBy": ["src/client/zcode-theme.ts --dcu-space-2"]
+      },
+      "three": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "calc(var(--spacing) * N) 高频乘数",
+        "raw": "calc(var(--spacing) * 3)",
+        "computed": { "px": 12 },
+        "evidence": { "status": "static", "refs": ["analysis/geometry-r2.md §4.2"] },
+        "consumedBy": ["src/client/zcode-theme.ts --dcu-space-3"]
+      },
+      "four": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "calc(var(--spacing) * N) 高频乘数",
+        "raw": "calc(var(--spacing) * 4)",
+        "computed": { "px": 16 },
+        "evidence": { "status": "static", "refs": ["analysis/geometry-r2.md §4.2"] },
+        "consumedBy": ["src/client/zcode-theme.ts --dcu-space-4"]
+      },
+      "six": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "calc(var(--spacing) * N) 高频乘数",
+        "raw": "calc(var(--spacing) * 6)",
+        "computed": { "px": 24 },
+        "evidence": { "status": "static", "refs": ["analysis/geometry-r2.md §4.2"] },
+        "consumedBy": ["src/client/zcode-theme.ts --dcu-space-6"]
+      },
+      "conversationInset": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "会话列响应式内缩；运行时变量",
+        "raw": "--conversation-inset:16px；@min-[800px]/conversation 下 48px",
+        "computed": { "basePx": 16, "min800Px": 48 },
+        "evidence": { "status": "static", "refs": ["analysis/geometry-r2.md §3"] },
+        "consumedBy": ["src/client/conversation-layout.ts 会话列宽度/内距候选角色"]
+      }
+    },
+    "radii": {
+      "xs": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "全局圆角令牌；16px 根字号",
+        "raw": ".125rem",
+        "computed": { "px": 2 },
+        "evidence": { "status": "static", "refs": ["analysis/geometry-r2.md §3"] },
+        "consumedBy": ["src/client/zcode-tokens.ts --dsw-radius-xs"]
+      },
+      "sm": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "全局圆角令牌；16px 根字号",
+        "raw": ".25rem",
+        "computed": { "px": 4 },
+        "evidence": { "status": "static", "refs": ["analysis/geometry-r2.md §3"] },
+        "consumedBy": ["src/client/zcode-tokens.ts --dsw-radius-sm", "src/client/CodexSidebar.tsx .dcu-menu-kbd"]
+      },
+      "md": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "全局圆角令牌；16px 根字号",
+        "raw": ".375rem",
+        "computed": { "px": 6 },
+        "evidence": { "status": "static", "refs": ["analysis/geometry-r2.md §3"] },
+        "consumedBy": ["src/client/zcode-tokens.ts --dsw-radius-md"]
+      },
+      "lg": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "全局圆角令牌；16px 根字号",
+        "raw": ".5rem",
+        "computed": { "px": 8 },
+        "evidence": { "status": "static", "refs": ["analysis/geometry-r2.md §3"] },
+        "consumedBy": ["src/client/zcode-tokens.ts --dsw-radius-lg"]
+      },
+      "xl": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "全局圆角令牌；16px 根字号",
+        "raw": ".75rem",
+        "computed": { "px": 12 },
+        "evidence": { "status": "static", "refs": ["analysis/geometry-r2.md §3", "analysis/components-r2.md §4.6"] },
+        "consumedBy": ["src/client/zcode-tokens.ts --dsw-radius-xl", "userBubble 默认类"]
+      },
+      "2xl": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "全局圆角令牌；16px 根字号",
+        "raw": "1rem",
+        "computed": { "px": 16 },
+        "evidence": { "status": "static", "refs": ["analysis/geometry-r2.md §3", "analysis/components-r2.md §4.1"] },
+        "consumedBy": ["src/client/zcode-tokens.ts --dsw-radius-2xl", "src/client/archive-confirm.ts"]
+      },
+      "3xl": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css", "out/renderer/index.html"],
+        "scope": "全局圆角令牌 + 启动徽标；16px 根字号",
+        "raw": "1.5rem；.startup-logo-shell border-radius:24px",
+        "computed": { "px": 24 },
+        "evidence": { "status": "static", "refs": ["analysis/geometry-r2.md §3, §5.1, D1"] },
+        "consumedBy": ["src/client/startup-splash.ts .dcu-splash-badge（字面量 24px）", "当前无 --dsw-radius-3xl 令牌"]
+      },
+      "full": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css", "out/plugin-sandbox/visualize.css"],
+        "scope": "全圆形状；不同上下文字面量不同",
+        "raw": { "mainCss": "3.40282e38px", "visualizeCss": "9999px" },
+        "computed": { "visualIntent": "pill/circle", "numericEquivalence": false },
+        "evidence": { "status": "static", "refs": ["analysis/geometry-r2.md §2, §4, D6"] },
+        "consumedBy": ["src/client switch 999px", "src/client/CodexSidebar.tsx 搜索胶囊 9999px"]
+      },
+      "workspacePanel": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-CcuRr74i.js"],
+        "scope": "运行时 --workspace-panel-radius；平台分支，不是面板令牌",
+        "raw": "Windows 6px；macOS>=26 12px；其它 macOS 6px；非桌面 12px",
+        "computed": { "windowsPx": 6, "macOS26PlusPx": 12, "macOSOlderPx": 6, "nonDesktopPx": 12 },
+        "evidence": { "status": "static", "refs": ["analysis/geometry-r2.md §5.3, D3"] },
+        "consumedBy": ["src/client/zcode-tokens.ts --dsw-radius-panel（16px，0 消费点，注释所称宿主 28px 未复现）"]
+      },
+      "shadowSm": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "全局阴影声明；CSS 无 var 引用，实际同效果走 .shadow-sm 类",
+        "raw": "0 1px 3px 0 #0000001a, 0 1px 2px -1px #0000001a",
+        "computed": { "alphaApprox": 0.102 },
+        "evidence": { "status": "static", "refs": ["analysis/geometry-r2.md §3, D4"] },
+        "consumedBy": ["src/client/zcode-theme.ts --dcu-tip-shadow 对应 .shadow-md，不是本档"]
+      },
+      "shadowMd": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "普通 dialog 使用 .shadow-md",
+        "raw": "0 4px 6px -1px #0000001a, 0 2px 4px -2px #0000001a",
+        "computed": { "alphaApprox": 0.102 },
+        "evidence": { "status": "static", "refs": ["analysis/geometry-r2.md §3, §6.3", "analysis/components-r2.md §4.1"] },
+        "consumedBy": ["src/client/zcode-theme.ts --dcu-tip-shadow（几何与 alpha 等价）"]
+      },
+      "shadow2xl": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "alert-dialog 使用 .shadow-2xl",
+        "raw": "0 25px 50px -12px #00000040",
+        "computed": { "alphaApprox": 0.251 },
+        "evidence": { "status": "static", "refs": ["analysis/geometry-r2.md §6.3", "analysis/components-r2.md §4.1"] },
+        "consumedBy": ["src/client/archive-confirm.ts rgba(0,0,0,.25)（近似等价）"]
+      },
+      "startupBadgeShadow": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/index.html"],
+        "scope": "启动页 96×96 徽标；独立于应用内圆角标度",
+        "raw": "0 20px 25px -5px rgb(0 0 0 / 0.2), 0 8px 10px -6px rgb(0 0 0 / 0.2)",
+        "computed": { "alpha": 0.2 },
+        "evidence": { "status": "static", "refs": ["analysis/geometry-r2.md §5.1, §6.3"] },
+        "consumedBy": ["src/client/startup-splash.ts .dcu-splash-badge（规范化后逐字一致）"]
+      }
+    },
+    "motion": {
+      "defaultTransition": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": ":root,:host 通用过渡；.transition* 引用 34 次",
+        "raw": { "duration": ".15s", "timingFunction": "cubic-bezier(.4, 0, .2, 1)" },
+        "computed": { "durationMs": 150, "timingFunction": "cubic-bezier(0.4,0,0.2,1)" },
+        "evidence": { "status": "static", "refs": ["analysis/motion-r2.md §0 #2, §2.2"] },
+        "consumedBy": ["src/client/zcode-theme.ts --dcu-motion-feedback-duration/ease"]
+      },
+      "easeOut": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "全局位移曲线；不是 --ease-in-out",
+        "raw": "cubic-bezier(0, 0, .2, 1)",
+        "computed": { "timingFunction": "cubic-bezier(0,0,0.2,1)" },
+        "evidence": { "status": "static", "refs": ["analysis/motion-r2.md §2.2, D.2"] },
+        "consumedBy": ["src/client/zcode-theme.ts --dcu-motion-move-ease"]
+      },
+      "move": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css", "out/renderer/assets/styles-CcuRr74i.js", "out/plugin-sandbox/visualize.css"],
+        "scope": "duration-200 + ease-out；侧栏 JS 与 switch 沙箱旁证",
+        "raw": { "duration": ".2s", "easing": "cubic-bezier(0,0,.2,1)" },
+        "computed": { "durationMs": 200 },
+        "evidence": { "status": "static", "refs": ["analysis/motion-r2.md §0 #5, §2.2, §2.5"] },
+        "consumedBy": ["src/client/zcode-theme.ts --dcu-motion-move-duration/ease", "src/client/CodexWorkspaceBrowser.tsx disclosure duration/ease"]
+      },
+      "collapse": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "[data-zcode-collapsible-animate-close=true]；CSS 关键字 ease-in-out",
+        "raw": { "duration": ".3s", "easing": "ease-in-out" },
+        "computed": { "durationMs": 300, "browserDefaultEasing": "cubic-bezier(.42,0,.58,1)" },
+        "evidence": { "status": "static", "refs": ["analysis/motion-r2.md §2.2, §3.1"] },
+        "consumedBy": ["src/client/zcode-theme.ts --dcu-motion-collapse-duration/ease"]
+      },
+      "duration100": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css", "out/renderer/assets/styles-CcuRr74i.js"],
+        "scope": "dialog 独立 duration-100 类 + data-closed:animate-out；不是连写变体",
+        "raw": ".1s",
+        "computed": { "durationMs": 100 },
+        "evidence": { "status": "static", "refs": ["analysis/components-r2.md §0 #1, §4.1", "analysis/motion-r2.md §2.2"] },
+        "consumedBy": ["src/client/archive-confirm.ts ARCHIVE_EXIT_MS=100（数值一致，旧注释写法待修）"]
+      },
+      "zcodeEnter": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "流式文字/聊天加载私有族，不是插件通用 enter 档",
+        "raw": { "duration": ".26s", "ease": "cubic-bezier(.16, 1, .3, 1)" },
+        "computed": { "durationMs": 260, "varRefsEach": 2 },
+        "evidence": { "status": "static", "refs": ["analysis/motion-r2.md §2.3"] },
+        "consumedBy": ["src/client/zcode-theme.ts --dcu-motion-enter 为 150ms/.2,0,0,1，已裁决不机械跟随"]
+      },
+      "zcodeReveal": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "流式 reveal 私有族",
+        "raw": { "duration": ".3s", "ease": "ease-out" },
+        "computed": { "durationMs": 300, "varRefsEach": 2 },
+        "evidence": { "status": "static", "refs": ["analysis/motion-r2.md §2.3"] },
+        "consumedBy": ["当前 src/client 无同名消费；作为宿主角色存档"]
+      },
+      "workflowMotion": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": ".wf-motion 工作流组件私有档",
+        "raw": { "fast": ".12s", "base": ".16s", "enter": ".2s", "ink": ".32s", "ease": "cubic-bezier(.22, .61, .36, 1)", "beat": "1.6s" },
+        "computed": { "fastMs": 120, "baseMs": 160, "enterMs": 200, "inkMs": 320, "beatMs": 1600, "easeVarRefs": 53 },
+        "evidence": { "status": "static", "refs": ["analysis/motion-r2.md §2.3"] },
+        "consumedBy": ["当前 src/client 未复刻 wf-* 组件族"]
+      },
+      "turnNavigatorEnter": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
+        "scope": "轮次导航单组件；prefers-reduced-motion:no-preference",
+        "raw": ".18s ease-out zcode-turn-navigator-enter",
+        "computed": { "durationMs": 180 },
+        "evidence": { "status": "static", "refs": ["analysis/components-r2.md §4.3"] },
+        "consumedBy": ["src/client/TurnNavigator.tsx 当前无 enter 动画，差异已登记"]
+      },
+      "reducedMotion": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css", "out/renderer/assets/styles-CcuRr74i.js"],
+        "scope": "CSS 逐组件停动画 + JS matchMedia 取消动画；不是全局 0ms 令牌",
+        "raw": "22 段 prefers-reduced-motion（16 reduce / 6 no-preference）；JS 4 文件 28 处",
+        "computed": { "cssBlocks": 22, "jsOccurrences": 28 },
+        "evidence": { "status": "static", "refs": ["analysis/motion-r2.md §0 #4, §2.4, §2.5"] },
+        "consumedBy": ["src/client/zcode-theme.ts 全局时长归零 + animation:none（实现不同、目标一致）"]
+      }
+    },
+    "components": {
+      "settingsTitle": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css", "out/renderer/assets/styles-CcuRr74i.js"],
+        "scope": "设置页 H2；插件/常规/外观三页 lg 活体",
+        "raw": "text-ui-settings-title font-semibold tracking-tight text-foreground lg:text-ui-settings-title-lg",
+        "computed": { "fontSizePx": 30, "lineHeightPx": 36, "fontWeight": 600, "letterSpacingPx": -0.75, "color": "oklch(0.205 0 0)", "liveViewport": [1728, 1084] },
+        "evidence": { "status": "live+static", "refs": ["analysis/typography-r2.md §2.2–2.3", "analysis/components-r2.md §6.2", "zcode-plugins-live.json headings H2 插件 x574.5 y53 w59.164 h36", "zcode-settings-常规-live.json:670 起", "zcode-settings-外观-live.json:670 起"] },
+        "consumedBy": ["src/client/settings-page-styles.ts .dcu-settings-heading h1（18px/26px/-0.2px，差异待阶段 3）"]
+      },
+      "pluginPageMarker": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/index.html"],
+        "scope": "ZCode 设置 → 插件页活体识别；不是 data-plugin-panel",
+        "raw": "可见 H2 文本=插件 + class=text-ui-settings-title … lg:text-ui-settings-title-lg + geom x574.5 y53 w59.164 h36",
+        "computed": { "selector": "h2.text-ui-settings-title", "requiresVisibleText": "插件", "zcodeHasDataPluginPanel": false },
+        "evidence": { "status": "live", "refs": ["zcode-plugins-live.json headings/bodyText/buttons", "docs/LIVE-COMPARE-2026-12-02.md §一"] },
+        "consumedBy": ["zcode-lab 活体采集脚本/后续选择器登记；不得套用 DSH [data-plugin-panel]"]
+      },
+      "installedGroupHeading": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/index.html"],
+        "scope": "ZCode 插件页分组标题",
+        "raw": "H3 文本=已安装\\n4；class=flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+        "computed": { "fontSizePx": 14, "lineHeightPx": 21, "fontWeight": 500, "heightPx": 28, "gapPx": 6, "y": 181 },
+        "evidence": { "status": "live+static", "refs": ["zcode-plugins-live.json headings H3 已安装 4", "analysis/components-r2.md §6.2"] },
+        "consumedBy": ["src/client/settings-page-styles.ts 插件分组标题候选对照"]
+      },
+      "switchDefault": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css", "out/renderer/assets/styles-CcuRr74i.js", "out/renderer/index.html"],
+        "scope": "data-size=default；插件页活体",
+        "raw": "h-[18px] w-[32px] p-px；thumb size-4=16px；checked translate-x-[calc(100%-2px)]",
+        "computed": { "widthPx": 32, "heightPx": 18, "paddingPx": 1, "thumbPx": 16, "checkedTravelPx": 14 },
+        "evidence": { "status": "live+static", "refs": ["analysis/components-r2.md §6.2", "zcode-plugins-live.json switches BUTTON geom 32×18"] },
+        "consumedBy": ["src/client/settings-page-styles.ts .dcu-settings-switch（已对齐）"]
+      },
+      "dialog": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css", "out/renderer/assets/styles-CcuRr74i.js"],
+        "scope": "普通 dialog content",
+        "raw": "max-w-[calc(100%-2rem)] gap-4 rounded-2xl border border-popover-border bg-popover p-4 text-ui-base/relaxed shadow-md duration-100",
+        "computed": { "radiusPx": 16, "paddingPx": 16, "gapPx": 16, "fontSizePx": 14, "lineHeightPx": 22.75, "exitMs": 100 },
+        "evidence": { "status": "static", "refs": ["analysis/components-r2.md §4.1"] },
+        "consumedBy": ["src/client 对话框/归档确认设计对照"]
+      },
+      "alertDialog": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css", "out/renderer/assets/styles-CcuRr74i.js"],
+        "scope": "alert-dialog content",
+        "raw": "sm:max-w-md gap-5 rounded-2xl border-none bg-popover/98 p-5 ring-border shadow-2xl duration-100 data-closed:zoom-out-95",
+        "computed": { "maxWidthPx": 448, "paddingPx": 20, "gapPx": 20, "radiusPx": 16, "exitMs": 100, "backgroundAlpha": 0.98 },
+        "evidence": { "status": "static", "refs": ["analysis/components-r2.md §4.1, §6.2, §7 #3–4"] },
+        "consumedBy": ["src/client/archive-confirm.ts width/padding/radius/shadow/duration 已对齐；底色 100% vs 98% 待活体"]
+      },
+      "userBubble": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css", "out/renderer/assets/styles-CcuRr74i.js"],
+        "scope": "v4 用户气泡；JSX 与后续 CSS 分支竞争，运行时终态未查证",
+        "raw": "JSX rounded-xl rounded-tr-xs border px-4 py-3 gap-2；后续 [data-v4-user-input-bubble] corner-shape:squircle;border-radius:24px;border-width:0;border-top-right-radius:12px，支持分支 24px",
+        "computed": { "defaultRadiusPx": 12, "defaultTailRadiusPx": 2, "squircleRadiusPx": 24, "paddingXPx": 16, "paddingYPx": 12, "gapPx": 8, "maxWidthPx": 576 },
+        "evidence": { "status": "static-runtime-unverified", "refs": ["analysis/geometry-r2.md §5.2, D2", "analysis/components-r2.md §4.6"] },
+        "consumedBy": ["src/client/user-bubble-collapse.ts 折叠交互", "src/client/conversation-layout.ts 气泡几何（旧 .IzP3Va_bubble 证据待更新）"]
+      },
+      "turnNavigatorItem": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css", "out/renderer/assets/styles-CcuRr74i.js"],
+        "scope": "宿主官方 v4-turn-navigator；data-testid 仍存在",
+        "raw": "h-2.5 w-6 rounded-sm focus-visible:ring-2 ring-input-border-focused ring-offset-2；内层 h-0.5 w-2 duration-150 ease-out",
+        "computed": { "itemWidthPx": 24, "itemHeightPx": 10, "tickWidthPx": 8, "tickHeightPx": 2, "radiusPx": 4, "focusRingPx": 2, "focusOffsetPx": 2, "tickDurationMs": 150 },
+        "evidence": { "status": "static", "refs": ["analysis/components-r2.md §4.3, §6.2, §7 #7"] },
+        "consumedBy": ["src/client/official-turn-navigator.ts 锚点", "src/client/TurnNavigator.tsx 自绘轨道（36×10/12×2，差异已登记）"]
+      },
+      "kbd": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-CcuRr74i.js"],
+        "scope": "ZCode 实际 kbd 变体，不是 shadcn 默认",
+        "raw": "rounded-md h-4 inline-flex shrink-0 items-center bg-tooltip-tag px-1.5 text-ui-xs font-medium text-tooltip-tag-foreground",
+        "computed": { "heightPx": 16, "radiusPx": 6, "paddingXPx": 6, "fontSizePx": 10, "fontWeight": 500 },
+        "evidence": { "status": "static", "refs": ["analysis/components-r2.md §4.7", "tests/design-system.assert.ts 菜单行键帽注释"] },
+        "consumedBy": ["src/client/CodexSidebar.tsx .dcu-menu-kbd（几何对齐；min-width 16px 为插件自设）"]
+      },
+      "startupBadge": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/index.html"],
+        "scope": "启动页独立标度",
+        "raw": "96×96;border-radius:24px;box-shadow:0 20px 25px -5px rgb(0 0 0 / 0.2), 0 8px 10px -6px rgb(0 0 0 / 0.2)",
+        "computed": { "widthPx": 96, "heightPx": 96, "radiusPx": 24, "shadowAlpha": 0.2 },
+        "evidence": { "status": "static", "refs": ["analysis/geometry-r2.md §5.1, §6.3"] },
+        "consumedBy": ["src/client/startup-splash.ts .dcu-splash-badge"]
+      },
+      "composerThoughtSlider": {
+        "version": "4.1.2",
+        "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+        "source": ["out/renderer/assets/styles-BBAJDbtu.css", "out/renderer/assets/styles-CcuRr74i.js"],
+        "scope": "宿主 composer 组件；插件未实现，不判缺陷",
+        "raw": "track h-6；thumb size-7；fill width calc(14px + (100% - 28px) * p)；thumb left calc((100% - 28px) * p)；input h-8",
+        "computed": { "trackHeightPx": 24, "thumbPx": 28, "inputHeightPx": 32, "inlineInsetPx": 14 },
+        "evidence": { "status": "static", "refs": ["analysis/components-r2.md §4.2, §6.2"] },
+        "consumedBy": ["当前 src/client thought 零命中；产品范围待裁决"]
+      }
+    }
+  }
+}
