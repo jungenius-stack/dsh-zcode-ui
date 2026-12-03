@@ -23,7 +23,7 @@
 
 ## 阶段 1：发布与测量纠错
 
-- [ ] 1.1 文档矛盾修正（治理文档已在 `3efc303` 入库，不重复提交）
+- [x] 1.1 文档矛盾修正（治理文档已在 `3efc303` 入库，不重复提交）— DONE
 - [ ] 1.2 部署位解耦与脚本拆分（停在 dry-run 审批点）
 - [ ] 1.3 修 `gate:host` 旧包假绿
 - [ ] 1.4 包级产物 manifest
@@ -32,7 +32,20 @@
 - [ ] 1.7 统一跳过语义
 - [ ] 1.8 CI 与干净构建
 
-**验收证据**：
+**1.1 验收证据**：
+
+```text
+命令：npm run typecheck；npm run test:tools；node tests/run-assertions.mjs；
+      node --import tsx tests/docs-baseline.assert.ts；grep 复查残留
+输出：typecheck 通过；test:tools # fail 0；
+      断言 66 PASS / 0 SKIP / 3 NOT_APPLICABLE / 0 FAIL（69 脚本）；
+      docs-baseline 26 条规则 / 20 处数字一致；
+      README 中 784 / 0.1.6-alpha.2 / pnpm gate / safe-sync 残留均为 0。
+未执行项：npm run test:unit（本次仅文档与注释，无 src 逻辑变更）；layout；gate:host。
+回滚点：本提交（1.1）。
+```
+
+**阶段 1 汇总证据**（待全部完成后填写）：
 
 ```text
 命令：

@@ -244,10 +244,12 @@ DSH 侧截图显示顶栏右侧有一个彩色方块按钮，原判断「像是�
       返回 404，裸包名未被占用。
 - [x] **确认 `publishConfig`** —— 已完成：当前为 `access: public` + 官方 registry
       （`https://registry.npmjs.org/`），与本条记录一致；若改为私有需另行调整。
-- [x] **发布渠道定为 GitHub 直装（2026-10-13 决定）** —— 不发布到 npm，README 的安装方式改为
+- [x] **发布渠道定为 GitHub 直装（2026-10-13 决定）** —— 支持渠道为 GitHub 直装，README 的安装方式为
       `dsh plugin --profile web add github:jungenius-stack/dsh-zcode-ui`。依据：`dsh plugin`
       把参数原样转发给 `pnpm`，pnpm 原生支持 `github:<owner>/<repo>`；本包没有 `prepare` 脚本，
-      且 `lib/` 已随仓库提交，所以安装过程不触发编译。上面两条 npm 相关的核对结果保留作历史记录，
+      且 `lib/` 已随仓库提交，所以安装过程不触发编译。
+      **事实更正（2026-12-03）**：npm registry 上存在截至 `2.3.10` 的历史构建（最后更新 2026-11-30），
+      按包名安装会落后于源码，不作为支持渠道。上面两条 npm 相关的核对结果保留作历史记录，
       `publishConfig` 也仍然保留，日后若要改发 npm 可直接沿用。
 - [x] **公开前的隐私清理（2026-10-13）** —— 仓库由私有转为公开前完成：
       (a) README 顶部两张展示图用演示数据重截（原图会暴露本机真实项目名、会话标题与账户余额）；
