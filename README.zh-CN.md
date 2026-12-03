@@ -184,7 +184,7 @@ $OutputEncoding = [System.Text.Encoding]::UTF8
 git clone https://github.com/jungenius-stack/dsh-zcode-ui.git
 Set-Location .\dsh-zcode-ui
 pnpm install --frozen-lockfile
-pnpm build
+npm run build:sync   # 构建并同步 lib/（宿主加载的是 lib/，不是 dist/）
 dsh plugin --profile web add .
 dsh --profile web --dump-config
 ```
@@ -259,7 +259,7 @@ localStorage.removeItem('dcu-virtual-skip')      // 关掉（回到默认）
 | 契约断言 | `node tests/run-assertions.mjs` | 69 个脚本（通过 / 跳过见 [`docs/BASELINE.md`](docs/BASELINE.md)） |
 | 真机布局 | `npm run test:layout` | 23 个 Chromium 脚本，量真实几何、交互、对比度与溢出 |
 
-`npm run gate:host` 是重型档：把插件打包、装进一个隔离的 `DSH_HOME`、起真实的 `dsh web`，再跑三个活宿主脚本（约 1–2 分钟）。改动插槽、注入或安装流程时用它。
+`npm run gate:host` 是重型档：把插件打包、装进一个隔离的 `DSH_HOME`、起真实的 `dsh web`，再跑四个活宿主脚本（约 1–2 分钟）。改动插槽、注入或安装流程时用它。
 
 布局脚本需要一次性安装 Playwright 自带的 Chromium：`./node_modules/.bin/playwright install chromium`。
 
@@ -286,6 +286,8 @@ localStorage.removeItem('dcu-virtual-skip')      // 关掉（回到默认）
 
 仓库内值得一读的存档：
 
+- [`AGENTS.md`](AGENTS.md) —— 每个 Agent 会话必须先读的入口规则。
+- [`docs/CHARTER.md`](docs/CHARTER.md) —— 以后所有优化、测试、发布与部署的最高总纲。
 - [`docs/ZCODE-DESIGN.md`](docs/ZCODE-DESIGN.md) —— 从 ZCode 提取的完整设计规范。
 - [`docs/KNOWN-ISSUES.md`](docs/KNOWN-ISSUES.md) —— 已知问题、跳过的断言、环境遗留、发布前检查清单。
 - [`docs/UPSTREAM-CHANGELOG.md`](docs/UPSTREAM-CHANGELOG.md) —— fork 点之前的上游更新日志。
@@ -304,14 +306,17 @@ localStorage.removeItem('dcu-virtual-skip')      // 关掉（回到默认）
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm build          # tsc --noEmit && tsdown  → lib/
-pnpm gate           # 类型 + 断言 + vitest + 23 个浏览器脚本
-pnpm gate:host      # 隔离真实宿主的兼容性重型档
+npm run build          # tsc --noEmit && tsdown  → dist/
+npm run build:sync     # 构建并原子同步到 lib/ 与桌面 profile
+npm run gate           # 类型 + 断言 + vitest + 23 个浏览器脚本
+npm run gate:host      # 隔离真实宿主的兼容性重型档
 ```
 
-所有脚本都是 `package.json` 里的普通条目，用 `npm run build` / `npm run gate` 效果完全一致。
+本仓库是插件，不是独立 App：没有 `dev` / `start` 脚本。要看到界面，必须由宿主加载：`dsh web --no-open --port <n>`。基线检查是 `npm run typecheck` + `npm run test:unit`；`npm run gate` 是推荐的本地门禁，`npm run gate:host` 会打包插件并启动隔离真实宿主。
 
-改完 `src` 要先构建再安装或提交。新功能应复用 DSH 既有插槽与公共服务，不要依赖宿主私有 DOM，也不要写会话记录。
+改完 `src` 要先构建并同步，再安装或提交。新功能应复用 DSH 既有插槽与公共服务，不要依赖宿主私有 DOM，也不要写会话记录。
+
+所有脚本都是 `package.json` 里的普通条目，`pnpm run build` / `pnpm run gate` 与之等价。本机 `pnpm` 不能直接用，所以文档里的命令统一写 `npm run` / `node`。
 
 ## License
 

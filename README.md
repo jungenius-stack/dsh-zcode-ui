@@ -186,7 +186,7 @@ $OutputEncoding = [System.Text.Encoding]::UTF8
 git clone https://github.com/jungenius-stack/dsh-zcode-ui.git
 Set-Location .\dsh-zcode-ui
 pnpm install --frozen-lockfile
-pnpm build
+npm run build:sync   # build and sync lib/ (the host loads lib/, not dist/)
 dsh plugin --profile web add .
 dsh --profile web --dump-config
 ```
@@ -237,8 +237,8 @@ Two inherited features *do* touch files, but only when you explicitly use them: 
 **Can I use it next to other DSH plugins?**
 Yes. It coexists with the other plugins in your profile. Note that four interface issues reported from real use turned out to belong to the cost-meter and context-pilot plugins rather than this one — they are documented in [`docs/KNOWN-ISSUES.md`](docs/KNOWN-ISSUES.md).
 
-**Why are three assertions skipped?**
-They validate the upstream monorepo's release contracts (`packages/`, `.github/workflows/`), which do not exist in this single-package fork. The files are kept with an explicit `SKIP` block instead of being deleted — see [Known limitations](#known-limitations).
+**Why do three assertions not run?**
+They validate the upstream monorepo's release contracts (`packages/`, `.github/workflows/`), which do not exist in this single-package fork. The files are kept with an explicit `SKIP` block instead of being deleted, and the assertion runner reports them as `NOT_APPLICABLE` — see [Known limitations](#known-limitations).
 
 **Is this an official plugin?**
 No. It is a personal project with no endorsement from anyone (see the notice at the top).
@@ -254,7 +254,7 @@ Four layers, all runnable locally. `npm run gate` chains them and the `pre-push`
 | Contract assertions | `node tests/run-assertions.mjs` | 69 scripts (pass/skip: see [`docs/BASELINE.md`](docs/BASELINE.md)) |
 | Real-browser layout | `npm run test:layout` | 23 Chromium scripts measuring real geometry, interaction, contrast and overflow |
 
-`npm run gate:host` is the heavy tier: it packs the plugin, installs it into an isolated `DSH_HOME`, starts a real `dsh web`, and runs three live-host scripts (about 1–2 minutes). Use it when you touch slots, injection, or the install flow.
+`npm run gate:host` is the heavy tier: it packs the plugin, installs it into an isolated `DSH_HOME`, starts a real `dsh web`, and runs four live-host scripts (about 1–2 minutes). Use it when you touch slots, injection, or the install flow.
 
 The layout scripts need Playwright's Chromium once: `./node_modules/.bin/playwright install chromium`.
 
@@ -262,7 +262,7 @@ The layout scripts need Playwright's Chromium once: `./node_modules/.bin/playwri
 
 Recorded honestly in [`docs/KNOWN-ISSUES.md`](docs/KNOWN-ISSUES.md) — the file is the source of truth, and everything below is expanded there:
 
-- **Three assertions are skipped on purpose.** They validate the upstream monorepo's release contracts (`packages/`, `.github/workflows/`), which do not exist in this single-package fork. The files are kept with an explicit `SKIP` block rather than deleted, so "test missing" and "problem solved" stay distinguishable.
+- **Three assertions are `NOT_APPLICABLE` on purpose.** They validate the upstream monorepo's release contracts (`packages/`, `.github/workflows/`), which do not exist in this single-package fork. The files are kept with an explicit `SKIP` block rather than deleted, so "test missing" and "problem solved" stay distinguishable; the runner labels them `NOT_APPLICABLE` instead of counting them as passes.
 - **Compatibility boundary: built on 0.2.0-rc.2, run daily on 0.2.1-rc.2.** `engines.dsh` and the 11 peers all start at `>=0.2.0-rc.2`, because `devDependencies` are pinned there and this repo has never compiled against an earlier host. The upper bound stays `<0.3.0-0` on purpose: the author uses the plugin on 0.2.1-rc.2 every day, and narrowing it would lock real users out through the DSH version gate — but 0.2.1 has not entered the build or the gate. That difference is stated here rather than hidden inside a range that looks generous.
 - **Four of the seven interface issues reported from real use are not this plugin's.** They were traced to the cost-meter and context-pilot plugins (duplicate cost display, cramped status bar) and to a host-built-in control; they are documented, not silently ignored.
 - **Two upstream issues ([#40](https://github.com/MichengAI/dsh-codex-ui/issues/40), [#41](https://github.com/MichengAI/dsh-codex-ui/issues/41)) were probed and did not reproduce** at four window sizes on macOS. Neither is still open: upstream closed both as `completed` on 2026-10-13 (re-checked 2026-10-18). Non-macOS platforms, real display scaling, and full-screen/split-screen remain untested.
@@ -281,6 +281,8 @@ This plugin would not exist without these projects:
 
 In-repo archives worth reading:
 
+- [`AGENTS.md`](AGENTS.md) — mandatory entry instructions for every agent session.
+- [`docs/CHARTER.md`](docs/CHARTER.md) — the highest project charter for all future optimization, testing, release, and deployment work.
 - [`docs/ZCODE-DESIGN.md`](docs/ZCODE-DESIGN.md) — the design specification extracted from ZCode.
 - [`docs/KNOWN-ISSUES.md`](docs/KNOWN-ISSUES.md) — known issues, skipped assertions, environment leftovers, release checklist.
 - [`docs/UPSTREAM-CHANGELOG.md`](docs/UPSTREAM-CHANGELOG.md) — the upstream changelog up to the fork point.
@@ -299,14 +301,17 @@ This is a **beta** maintained by one person, so feedback is the main way it impr
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm build          # tsc --noEmit && tsdown  → lib/
-pnpm gate           # typecheck + assertions + vitest + 23 browser scripts
-pnpm gate:host      # isolated real-host compatibility tier
+npm run build          # tsc --noEmit && tsdown  → dist/
+npm run build:sync     # build + atomic sync to lib/ and the desktop profile
+npm run gate           # typecheck + assertions + vitest + 23 browser scripts
+npm run gate:host      # isolated real-host compatibility tier
 ```
 
-Every script is a plain `package.json` entry, so `npm run build` / `npm run gate` behave identically.
+This repository is a plugin, not a standalone app: it has no `dev`/`start` script. To see the interface, the host must load it with `dsh web --no-open --port <n>`. The baseline checks are `npm run typecheck` and `npm run test:unit`; `npm run gate` is the recommended local gate, and `npm run gate:host` packs the plugin and boots an isolated real host.
 
-After changing `src`, rebuild before installing or committing. New features should reuse existing DSH slots and public services; do not depend on private host DOM or write conversation records.
+After changing `src`, rebuild and sync before installing or committing. New features should reuse existing DSH slots and public services; do not depend on private host DOM or write conversation records.
+
+Every script is a plain `package.json` entry, so `pnpm run build` / `pnpm run gate` work identically. On this machine `pnpm` is not directly usable, so the documented commands use `npm run` / `node`.
 
 ## License
 
