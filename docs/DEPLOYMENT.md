@@ -4,20 +4,17 @@
 > 适用：`dsh-zcode-ui` 注入 DSH 宿主的部署位
 > 状态：迁移方案已就绪，**尚未切换活动 profile**
 
-## 1. 现状（2026-12-03 实测）
+## 1. 现状（2026-12-03 16:23 迁移后）
 
-活动部署位：
+活动部署位已是**实体目录**（24 文件，部署指纹 `d596f7f8…`）：
 
 ```text
-~/.dsh/profiles/desktop/node_modules/dsh-zcode-ui
-  -> /Users/m1/WorkBuddy AI/2026-10-12-11-04-56/dsh-zcode-ui
+~/.dsh/profiles/desktop/node_modules/dsh-zcode-ui/                 # 实体目录
+~/.dsh/profiles/desktop/node_modules/dsh-zcode-ui.symlink-2026-12-03T08-23-05-675Z       # 原软链备份
+~/.dsh/profiles/desktop/node_modules/dsh-zcode-ui.symlink-2026-12-03T08-23-05-675Z.txt   # 原指向记录
 ```
 
-它是一个**指向仓库的软链**。后果：
-
-- 写仓库 `lib/` 等于写部署位，宿主下次启动即加载新代码；
-- “构建 / 同步”与“部署”在物理上无法区分；
-- 无法在不影响活动宿主的前提下验证仓库产物。
+迁移前它是指向仓库的软链。后果：写仓库 `lib/` **不再**直达部署位；部署必须显式 `deploy`。
 
 ## 2. 目标形态（用户裁决 A2）
 
@@ -53,7 +50,10 @@
 
 dry-run 不创建、不修改目标路径；`--json` 输出同一组字段（含 `diff.changedFiles` / `addedFiles` / `removedFiles`），便于脚本校验。
 
-## 5. 迁移步骤（待用户批准后执行）
+## 5. 迁移步骤（已于 2026-12-03 执行一次；再次迁移仍需批准）
+
+> 注意：用 npm 传参必须写 `npm run deploy -- --apply ...`。直接写
+> `npm run deploy --apply ...` 时 npm 会吞掉 `--apply`，脚本只跑 dry-run 并以 0 退出。
 
 1. `npm run build`，确认 `dist/` 为当前源码构建。
 2. `npm run deploy --migrate-symlink`（dry-run），核对目标路径、旧/新指纹与差异。
