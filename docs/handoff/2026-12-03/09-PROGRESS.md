@@ -25,7 +25,7 @@
 
 - [x] 1.1 文档矛盾修正（治理文档已在 `3efc303` 入库，不重复提交）— DONE
 - [x] 1.2 部署位解耦与脚本拆分（dry-run 已出，活动 profile 未切换）— DONE
-- [ ] 1.3 修 `gate:host` 旧包假绿
+- [x] 1.3 修 `gate:host` 旧包假绿 — DONE
 - [ ] 1.4 包级产物 manifest
 - [ ] 1.5 语义基线修复并入 gate（B2 证据）
 - [ ] 1.6 分离批准基线与本机观测
@@ -105,6 +105,25 @@
 回滚（两步）：
   mv <目标> <目标>.failed-2026-12-03T08-23-05-675Z
   mv <目标>.symlink-2026-12-03T08-23-05-675Z <目标>
+```
+
+**1.3 验收证据**：
+
+```text
+命令：node --test tests/gate-host-staging.test.mjs；npm run test:tools；
+      DCU_EXPECT_MARKER=dcu-gate-marker-1.3-2026-12-03 npm run gate:host
+输出：gate-host-staging 1/1（tarball 取 dist 标记，不取 lib 标记）；test:tools # fail 0；
+      临时改源码标记、不运行 sync:repo：dist marker=1、lib marker=0；
+      gate:host：tarball 容器 1b4ad501…；dist/client.js 与 tarball 内 client.js
+      均为 ffab7aa9…（一致）；
+      ✓ 安装包包含标记：dcu-gate-marker-1.3-2026-12-03；
+      ✓ 活宿主 DOM 包含标记：dcu-gate-marker-1.3-2026-12-03；exit 0；
+      隔离证据目录：/private/var/.../T/dcu-compat-host-mKb5EW；
+      还原标记并重建后 dist/lib marker 均为 0。
+附带修复：run-compat-host 的 `--version` 解析改为扫全部行（Electron 垫片会追加 ERROR 行，
+          取最后一行会误判宿主版本）。
+未执行：无（gate:host 已真实执行）。
+回滚点：本提交。
 ```
 
 ## 阶段 2：统一设计语言模型
