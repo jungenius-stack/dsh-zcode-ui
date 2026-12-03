@@ -9,7 +9,8 @@
  *     关键跳过数为 0 才显示「通过」。
  *
  * 覆盖 lane：类型检查、断言套件、vitest（含 skipped 用例）、布局脚本、
- * 语义基线、产物 manifest、上游哨兵。活宿主门禁是独立重型档（npm run gate:host）。
+ * 语义基线、产物 manifest、干净构建、上游哨兵。活宿主门禁是独立重型档（npm run gate:host）。
+ * 干净构建默认启用；本地可用 `npm run gate -- --skip-clean-build` 跳过那一次构建，CI 不得跳过。
  *
  * 未纳入的检查及原因见 docs/KNOWN-ISSUES.md §6：
  *   - 需要活宿主的四个脚本（verify-compat-host / verify-settings-exit /
@@ -35,6 +36,7 @@ import {
 
 const NODE = process.execPath
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const skipCleanBuild = process.argv.includes('--skip-clean-build')
 
 const LAYOUT = [
   ['scripts/verify-workspace-drop-layout.mjs', ['--run']],
@@ -101,11 +103,11 @@ function parseJsonOutput(text) {
   try { return JSON.parse(lines[lines.length - 1]) } catch { return null }
 }
 
-console.log('== 1/7 类型检查 ==')
+console.log('== 1/8 类型检查 ==')
 const typecheck = run(['node_modules/typescript/bin/tsc', '--noEmit'], 'tsc --noEmit')
 add('typecheck', 'tsc --noEmit', typecheck.ok ? STATUS.PASS : STATUS.FAIL, typecheck.ok ? 'ok' : lastLines(typecheck.output))
 
-console.log('\n== 2/7 断言套件（tests/run-assertions.mjs）==')
+console.log('\n== 2/8 断言套件（tests/run-assertions.mjs）==')
 const assertions = run(['tests/run-assertions.mjs', '--json'], 'run-assertions')
 const assertionReport = parseJsonOutput(assertions.output)
 if (assertionReport === null) {
@@ -118,7 +120,7 @@ if (assertionReport === null) {
   }
 }
 
-console.log('\n== 3/7 vitest（tests/**/*.spec.ts）==')
+console.log('\n== 3/8 vitest（tests/**/*.spec.ts）==')
 // 用 JSON reporter 拿逐用例状态：skipped 用例必须进汇总，不能只靠汇总行的数字。
 // `--configLoader runner` 与只读文件系统兼容；worker 数上限原因见 KNOWN-ISSUES §5/§6。
 const vitestDir = mkdtempSync(join(tmpdir(), 'dcu-gate-vitest-'))
@@ -162,7 +164,7 @@ if (vitestReport === null) {
 }
 rmSync(vitestDir, { recursive: true, force: true })
 
-console.log('\n== 4/7 真浏览器布局检查 ==')
+console.log('\n== 4/8 真浏览器布局检查 ==')
 for (const [script, extra] of LAYOUT) {
   const result = run([script, ...extra], script)
   if (!result.ok) {
@@ -176,7 +178,7 @@ for (const [script, extra] of LAYOUT) {
   }
 }
 
-console.log('\n== 5/7 语义基线 ==')
+console.log('\n== 5/8 语义基线 ==')
 const zcodeBaseline = run(['scripts/verify-zcode-baseline.mjs'], 'verify-zcode-baseline')
 add(
   'semantic-baseline',
@@ -185,7 +187,15 @@ add(
   zcodeBaseline.ok ? 'ok' : lastLines(zcodeBaseline.output),
 )
 
-console.log('\n== 6/7 产物 manifest ==')
+console.log('\n== 6/8 产物 manifest ==')
+// 干净检出没有 dist/（gitignore）；产物 manifest 与干净构建都需要它，先补一次构建。
+if (!existsSync(join(root, 'dist', 'client.js'))) {
+  console.log('· dist/ 不存在，先构建一次（npm run build）…')
+  const bootstrap = spawnSync('npm', ['run', 'build'], { cwd: root, stdio: 'inherit' })
+  if (bootstrap.status !== 0) {
+    add('artifact-manifest', 'dist-bootstrap', STATUS.FAIL, `npm run build 退出 ${bootstrap.status ?? 'unknown'}`)
+  }
+}
 const artifactManifest = run(['scripts/verify-artifact-manifest.mjs', '--no-files'], 'verify-artifact-manifest')
 add(
   'artifact-manifest',
@@ -196,7 +206,20 @@ add(
     : lastLines(artifactManifest.output),
 )
 
-console.log('\n== 7/7 上游哨兵 ==')
+console.log('\n== 7/8 干净构建 ==')
+if (skipCleanBuild) {
+  console.log('· --skip-clean-build：跳过隔离构建（CI 必须启用，不传该参数）')
+} else {
+  const cleanBuild = run(['scripts/verify-clean-build.mjs'], 'verify-clean-build')
+  add(
+    'clean-build',
+    'verify-clean-build',
+    cleanBuild.ok ? STATUS.PASS : STATUS.FAIL,
+    cleanBuild.ok ? 'ok' : lastLines(cleanBuild.output),
+  )
+}
+
+console.log('\n== 8/8 上游哨兵 ==')
 const asarSentinel = run(['scripts/verify-asar-freshness.mjs'], 'verify-asar-freshness')
 if (asarSentinel.ok && /^NOT_APPLICABLE\b/m.test(asarSentinel.output)) {
   add('sentinel', 'no-zcode', STATUS.NOT_APPLICABLE, firstLine(asarSentinel.output))
@@ -218,5 +241,6 @@ try {
 }
 
 const summary = summarize(results, { allowlist })
+if (skipCleanBuild) console.log('· 干净构建 lane 未执行（--skip-clean-build）；CI 必须启用。')
 console.log(formatSummary(summary))
 process.exit(summary.exitCode)

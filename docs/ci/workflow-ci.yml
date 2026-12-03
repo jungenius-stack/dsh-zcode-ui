@@ -1,8 +1,12 @@
-# 全量门禁（类型 → 断言 → vitest → 17 个布局脚本）在每次 push / PR 上自动执行。
+# 全量门禁（类型 → 断言 → vitest → 布局脚本 → 语义基线 → 产物 manifest → 干净构建 → 上游哨兵）
+# 在每次 push / PR 上自动执行。
 #
 # 为什么是这一条命令：scripts/gate.mjs 是本仓唯一的质量入口，发布前 pre-push 钩子
 # 跑的也是它——CI 里跑同一份，保证「本地绿 == CI 绿 == 发布绿」三态一致。
 # 活宿主门禁（gate-host.mjs）需要真实 DSH 应用，GitHub 托管环境没有，因此不在 CI 内。
+#
+# 干净构建：gate 内含隔离构建 lane；下面另有显式 `pnpm run build` + `--dist dist` 比对，
+# 确保提交的 lib/ 与一次干净构建逐文件一致（只允许 client.js.sha 的 builtAt 差异）。
 #
 # pnpm 版本不写死在 action 里：pnpm/action-setup 读取 package.json 的 packageManager
 # 字段（pnpm@11.28.5），与 client-module-contract.assert.ts 的固定断言同源，改版本只需动一处。
@@ -31,5 +35,11 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Install Playwright Chromium
         run: pnpm exec playwright install --with-deps chromium
-      - name: Full gate (types, assertions, vitest, layout scripts)
+      - name: Build (dist)
+        run: pnpm run build
+      - name: Full gate (types, assertions, vitest, layout, baselines, clean build)
         run: node scripts/gate.mjs
+      - name: Tool self-tests
+        run: pnpm run test:tools
+      - name: Clean build parity (dist vs committed lib)
+        run: node scripts/verify-clean-build.mjs --dist dist
