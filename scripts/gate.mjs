@@ -159,6 +159,12 @@ const asarSentinel = run(['scripts/verify-asar-freshness.mjs'], 'verify-asar-fre
 const asarNotApplicable = asarSentinel.ok && (/^NOT_APPLICABLE\b/m.test(asarSentinel.output)
   || /^SKIP verify-asar-freshness.*未装 ZCode/m.test(asarSentinel.output))
 
+console.log('\n== 语义基线 ==')
+// 2026-12-03（阶段 1.5）：基线角色、已提交证据、实现消费点三类一起校验。
+// 刻意不进 LAYOUT 数组：baseline.mjs 会校验 LAYOUT 与 test:layout 清单一致，
+// 而这里需要的是独立门禁项，不是真浏览器布局脚本。
+const zcodeBaseline = run(['scripts/verify-zcode-baseline.mjs'], 'verify-zcode-baseline')
+
 console.log('\n== 汇总 ==')
 console.log(`类型检查：${typecheck.ok ? '通过' : '失败'}`)
 console.log(assertUndecided
@@ -175,15 +181,17 @@ console.log(vitestEnvBroken
         : `vitest：${vitestFailedFiles.length} 个文件失败（已登记 ${vitestFailedFiles.filter(file => KNOWN_RED_VITEST_FILES.includes(file)).length} 个）/ 新增 ${newVitestFailures.length} 个`)
 console.log(`布局检查：${layoutPassed} 通过 / ${KNOWN_RED_LAYOUT.length} 已登记红项 / ${newLayoutFailures.length} 新增失败（共 ${LAYOUT.length} 项）`)
 console.log(`上游哨兵：${asarNotApplicable ? 'NOT_APPLICABLE（本机未装 ZCode）' : asarSentinel.ok ? '通过' : '失败'}（装机 asar styles 哈希 vs 基线）`)
+console.log(`语义基线：${zcodeBaseline.ok ? '通过' : '失败'}（角色 / 已提交证据 / 实现消费点）`)
 console.log('未纳入本档：四个需要活宿主的脚本（verify-compat-host / verify-settings-exit / verify-session-features-host / verify-workspace-shortcuts-host）—— 它们由重型档 npm run gate:host 覆盖，见 docs/KNOWN-ISSUES.md §10.3')
 
 const blocked = !typecheck.ok || vitestEnvBroken || vitestEnvUnwritable || assertUndecided || vitestUndecided || newAssertFailures.length > 0
-  || newVitestFailures.length > 0 || newLayoutFailures.length > 0 || !asarSentinel.ok
+  || newVitestFailures.length > 0 || newLayoutFailures.length > 0 || !asarSentinel.ok || !zcodeBaseline.ok
 if (blocked) {
   if (newAssertFailures.length > 0) console.log(`\n新增断言失败（门禁拦截）：${newAssertFailures.join('、')}`)
   if (newVitestFailures.length > 0) console.log(`\n新增 vitest 失败文件（门禁拦截）：${newVitestFailures.join('、')}`)
   if (newLayoutFailures.length > 0) console.log(`\n新增布局失败（门禁拦截）：${newLayoutFailures.join('、')}`)
   if (!asarSentinel.ok) console.log('\n上游哨兵失败（门禁拦截）：ZCode asar 已更新，需全量重对照后跑 node --import tsx scripts/baseline.mjs 重登基线。')
+  if (!zcodeBaseline.ok) console.log('\n语义基线失败（门禁拦截）：见上方 verify-zcode-baseline 输出；不得用跳过证据校验解决。')
   if (!typecheck.ok) console.log('\n类型检查失败（门禁拦截）。')
   if (vitestEnvBroken) console.log('\nvitest 未能运行（环境错误，门禁拦截）：请按 docs/KNOWN-ISSUES.md §5 换用 22.22.2-6 或 PATH 上的 Node 22。')
   if (vitestEnvUnwritable) console.log('\nvitest 未能运行（环境错误，门禁拦截）：当前检出不可写 node_modules，vitest 起不来——这不是负载问题。')

@@ -1,0 +1,2951 @@
+{
+  "capturedAt": "2026-12-02T10:34:27.539Z",
+  "url": "file:///Applications/ZCode.app/Contents/Resources/app.asar/out/renderer/index.html?restoreSession=true&supportsSettings=true&zcodeLaunchMarks=%7B%22createdAt%22%3A1796143601764%2C%22mainStart%22%3A1796143602236%2C%22appReady%22%3A1796143602349%2C%22loadUrl%22%3A1796143602837%7D",
+  "title": "ZCode",
+  "viewport": [
+    1728,
+    1084
+  ],
+  "dpr": 2,
+  "htmlClass": "theme-zai-light platform-mac-desktop font-smoothing-enabled",
+  "bodyText": "命令面板\n\n搜索并执行当前工作区可用的命令。\n\n新建任务\n⌘ N\n自动化\n插件市场\n任务列表\n项目\n夜跑UI\n\ndsh-zcode-ui 数据继承与 ZCode 版本对齐优化\ndsh-zcode-ui 数据继承与 ZCode 版本对齐优化\n\n8分\n\n接手会话交接 dsh-zcode UI优化与awesome上架\n接手会话交接 dsh-zcode UI优化与awesome上架\n\n2天\n\n[$taleb-perspective](/Users/m1/.agents/skills/taleb-skill...\n[$taleb-perspective](/Users/m1/.agents/skills/taleb-skill...\n\n21天\n\n执行夜跑计划 night15\n\n24天\n\nFork of 执行夜跑计划 night15\nFork of 执行夜跑计划 night15\n\n25天\n优化鼠克官方全身图\n优化UI插件区\n踩坑专家项目\n\n读 docs/HANDOFF-C方案-2026-11-29.md，先确认当前状态对得上， 然后按第 5 节的计划做...\n读 docs/HANDOFF-C方案-2026-11-29.md，先确认当前状态对得上， 然后按第 5 节的计划做...\n\n4小时\n\n用我最喜欢的老司机的比喻来介绍：MCP SDK是什么\n用我最喜欢的老司机的比喻来介绍：MCP SDK是什么\n\n1天\n\n读交接文档 HANDOFF（v2，2026-11-03）\n读交接文档 HANDOFF（v2，2026-11-03）\n\n2天\n\n每小时自动同步踩坑专家到所有 agent（9–23 点）\n每小时自动同步踩坑专家到所有 agent（9–23 点）\n\n21天\n\n我的踩坑专家技能通过审核了，现在要填开发者简介*，你帮我写，要谦虚，还要展示足够的专业性，最重要的是要足够吸引人 ...\n我的踩坑专家技能通过审核了，现在要填开发者简介*，你帮我写，要谦虚，还要展示足够的专业性，最重要的是要足够吸引人 ...\n\n21天\n显示更多\n半拍项目\n轮到我了_项目\n任务\n\n你好\n\n9小时\n\n我有一个想法：就是可以通过查看耳机的频响曲线，从而给每首歌曲打上适配度，从而选出最适合这个耳机的音乐，你认为呢\n我有一个想法：就是可以通过查看耳机的频响曲线，从而给每首歌曲打上适配度，从而选出最适合这个耳机的音乐，你认为呢\n\n23天\n\n提取豆包超分后的完整视频\n提取豆包超分后的完整视频\n\n26天\n\n截取豆包生成的三个30秒视频片段\n截取豆包生成的三个30秒视频片段\n\n26天\n\n你好\n\n27天\n显示更多\n旅\n旅行者1712\n移动端远程控制\ndsh-zcode-ui 数据继承与 ZCode 版本对齐优化\ndsh-zcode-ui\n这个是我昨天新测试出来的一些数据，请你完美继承里面的所有的数据，并给出接下来的对于我的dsh-zcode-ui插件的优化的方案，因为现在ZCode的版本更新很大，急需对齐\n复制\n已工作 7 分 14 秒\n\n踩坑清单\n\n隐含假设：昨天数据对应当前 ZCode。✅ 已查证：本机为 ZCode 4.1.2.11125，采集 asar SHA 为 272b576b…。\n隐含假设：zcode-settings.json 采到的是插件页。✅ 已查证：实际页面是命令面板，[data-plugin-panel] 和头部均为 found:0。\n隐含假设：静态值等于活体值。❓ 设置标题 30/36/-0.75 有静态证据，但缺真正的插件页活体复核；5 分钟内可重采确认。\n隐含假设：门禁全绿等于 ZCode 对齐。🚫 看不到：当前门禁主要验证仓库、夹具和 DSH 宿主，不自动验证 ZCode 活体。\n隐含假设：原始数据已经安全继承。✅ 已查证：design-language/、zcode-lab/ 被 gitignore，核心证据不会随仓库提交。\n隐含假设：测试失败代表视觉回归。✅ 已查证：dist/client.js 与 lib/client.js SHA 完全相同，失败仅因 mtime 新 18 小时，是新鲜度判定缺陷。\n\n动手前必须处理第 2、3、5、6 条；第 4 条通过活体回归 lane 解决。\n\n结论\n\n先继承证据，再对齐像素。\n\n现在最大的问题不是设置标题差了 12px，而是：测量链里混有错页证据、过期注释和“假绿”门禁。 继续直接改样式，只会把错误锁进更多断言。\n\n我把昨天的数据全部盘点完了。正确继承方式不是把 31,903 个文件塞进代码，而是：\n\n原始证据保留 → 语义事实提取 → 矛盾修正 → 版本化基线 → 自动验证。\n\n一、昨天数据已经继承到什么程度\n数据层\t已掌握事实\t当前状态\n版本指纹\tZCode 4.1.2；asar 272b576b…；主 CSS styles-BBAJDbtu.css，493,689 B\t✅ 已记录\n核心颜色\t浅色主文 #171717；暗色 #f5f5f5；背景 #f8f8f8/#161616；侧栏 #f0f0f0/#161616\t✅ 主色已落地\n透明阶\tsubtle 亮 70%、暗 60%；subtlest 亮 40%、暗 30%\t⚠️ HANDOFF 把 subtlest 写成 70%，需修正\n标题排版\t窄屏 24/32，宽屏 30/36/600/-0.75px\t⚠️ 静态已证；插件仍为 18/26/-0.2\n组件几何\tSwitch 32×18；间距基数 4px；圆角 2/4/6/8/12/16/24\t✅ 插件自有 Switch 已对齐\n动效\t默认 .15s；enter .26s；reveal .3s；reduce/no-preference 均有分支\t⚠️ 4.1.2 新值尚未按组件作用域裁决\n插件配置页\tDSH 实测 header 800×32、y=36；说明与工具栏贴边；无 76px 死空\t✅ 已落地并通过活体复核\n颜色角色\ticon-blue #0066dd/#80beff；toast 文字应为 #171717/#f5f5f5；v4 气泡应为 5%/8%\t❌ 插件仍取旧值或错角色\n动态字号\tZCode --ui-font-size 支持 12–20px\t❌ 插件 base 固定 14px\n宿主选择器\t气泡旧 .IzP3Va_bubble 在 4.1.2 静态文件 0 命中；新角色是 [data-v4-user-input-bubble]\t❌ 旧选择器仍被断言锁定\n测试规模\t68 个断言脚本、58 个 spec、23 个布局脚本\t✅ 本次已复跑大部分\n\n最关键的反证在 \nzcode-settings.json:60\n：页面文本明确是“命令面板”。因此 \nLIVE-COMPARE-2026-12-02.md:8\n 的“设置 → 插件”必须降级为未证伪，不能继续作为插件页活体基线。\n\n二、第一性原理拆解\n\n这个插件的物理极限只有两个：\n\n感知差为零：相同语义角色，在相同主题、状态、DPR 下与 ZCode 一致。\n版本耦合为零：ZCode 改哈希类名时，插件应报告契约失效，而不是静默长歪。\n\n现在两者都没到极限：\n\n设置标题差 12px，是感知差。\ntoast、图标蓝、气泡取错角色，是语义映射错。\n选择器只登记三组、静态扫描漏哈希前缀，是耦合失控。\n测试锁定行号和旧值，是测量系统失真。\n\n所以顺序不能反过来：不能先继续补像素。\n\n三、优化方案\nP0：先修测量系统，不再产生新错误\n\n1. 修正证据与文档\n\n把 zcode-settings.json 标记为“命令面板”，不再冒充插件页。\n设置标题 30/36/-0.75 保留为静态证据，补采真正的 ZCode 插件页后再升级为活体规格。\n修正 HANDOFF：subtlest 是亮 40% / 暗 30%，不是 70%。\n更新 README/HANDOFF 的版本、脚本数、测试数；夜跑报告补上全量采集 31,903 文件的最终范围。\n明确 /json/* 本次可用，删除“当前构建禁用 HTTP”的过期结论。\n\n2. 把原始数据变成可提交的版本化基线\n\n建议新增：\n\n每条记录至少包含：\n\n原始 380MB 采集不必进 git；进 git 的应是语义事实、来源哈希和复核状态。\n\n3. 修门禁自身的三个洞\n\nscripts/gate.mjs:128 的 vitestFailedFiles 在声明前使用，触发 TDZ；调整声明顺序。\nverify-bundle-freshness.mjs 不应只比 mtime；内容 SHA 相同就应通过。test 脚本也不应在构建后制造必然失败。\n去掉 verify-bundle-integrity.mjs 写死的本机绝对路径。\n把 PASS / SKIP / NOT_APPLICABLE 分开报告；关键检查 SKIP 不能算通过。\nP1：下一版只改“已有证据的视觉差”\n\n1. 设置标题全量对齐\n\n补采 ZCode 两个其他设置页，确认全局一致后，一次改完：\n\n宽屏：30px / 36px / 600 / -0.75px\n窄屏：24px / 32px / 600 / -0.6px\n同步修改 --dsw-font-size-xl、设置页样式和几何断言。\n\n不要只改插件配置页。它是全局设置页规格。\n\n2. 拆分颜色角色，停止一个蓝色包打天下\n\n当前 #0b7fff/#4099ff 实际是 terminal-blue，却被注释成 icon-blue。建议拆成：\n\nicon-blue：#0066dd/#80beff\nterminal-blue：#0b7fff/#4099ff\ninput-border-focused：按 ZCode 的 15% 黑/白角色处理\n插件若保留高对比焦点环，就登记为有意可访问性偏离，不再冒充 ZCode 默认值。\n\n3. 修正两个明确的旧值\n\ntoast 文字：#262626/#d4d4d4 → #171717/#f5f5f5，改前复核 AA。\nv4 用户气泡：3%/5% → 5%/8%，选择器改为 [data-v4-user-input-bubble]。\n\n4. 让字号跟随宿主\n\nbase 不再固定 14px，改为消费 --ui-font-size，并验证 12/14/16/20px 四档下不溢出。\n\nP2：把对齐从“人工夜跑”变成“自动合同”\n\n1. 建立完整宿主选择器契约\n\n统一登记：\n\n数据属性\n块名\n完整哈希前缀\n结构层级\n状态前置条件\n失效后果\n硬失败 / 警告\n\n当前静态正则只抓 _foo，漏掉 wXeviG_trigger 这类完整前缀。新增选择器不登记，CI 必须红。\n\n2. 废除行号式视觉断言\n\nnight-audit-batch-8 目前靠绝对行号取内容，加四行注释就要改一批断言。应改为：\n\n令牌直接导入 ZCODE_LIGHT/ZCODE_DARK\nCSS 用 AST/parser 提取\n断言计算值和关系，例如“标题到分组 ≤60px”\n必须锁字面量时，使用“版本 + 角色 + 预期值”的结构化数据\n\n3. 增加 ZCode ↔ DSH 双端活体 lane\n\n两边必须在相同条件下采集：\n\n相同视口与 DPR\n明暗主题\n相同页面与状态\n保存 DOM、计算样式、截图\n插件页必须断言 [data-plugin-panel] found > 0\n\n验收阈值建议：\n\n字号、行高、字距：精确一致\n关键几何：≤1px\n颜色：ΔE00 ≤1\n可访问性：不得低于现有 AA 水平\n四、本次验证结果\nTypeScript：通过\nVitest：426 通过 / 1 跳过 / 0 失败\n断言脚本：65 通过 / 3 跳过 / 0 失败\n布局检查：22 项通过；产物新鲜度 1 项失败，但已确认 dist/lib 内容 SHA 完全一致\ngit diff --check：通过\n未改源码、未提交、未发布、未部署\n\n下一步建议：先做 P0 的数据纠错与门禁修复，再做 P1 的标题、toast、图标蓝、气泡对齐。不要先继续加断言——现在的断言体系还在保护旧答案。\n\n复制\n赞\n踩\n分叉\n钩子\n18:10\n现在把这接下来要做的事全部列好计划\n复制\n已工作 39 秒\n\n踩坑清单\n\n隐含假设：仍以 ZCode 4.1.2 为对齐目标。✅ 已查证：本机版本 4.1.2.11125，asar 指纹 272b576b…。\n隐含假设：昨天活体文件能直接当插件页基线。✅ 已查证：不能，zcode-settings.json 实际是命令面板，插件面板 found:0。\n隐含假设：原始数据已经安全入库。✅ 已查证：design-language/、zcode-lab/ 被 gitignore，必须建立可提交的语义基线。\n隐含假设：测试失败都是代码问题。✅ 已查证：产物新鲜度是 mtime 误判，dist/lib 内容 SHA 相同。\n隐含假设：当前脏工作树可以继续叠加修改。❓ 动手前先分支并提交现有 12-01/02 成果，避免新旧改动混在一起。\n隐含假设：计划包含发布权限。🚫 看不到授权；本计划到“待发布”为止，不自动提交、推送、部署或上线。\n\n动手前必须处理第 2、3、4、5 条；第 1 条已查证，第 6 条按未授权处理。\n\ndsh-zcode-ui 对齐 ZCode 4.1.2 完整计划\n\n总原则：先修测量系统，再修视觉，最后自动化。\n目标：让插件从“靠人工夜跑维护”变成“版本化事实 + 自动契约 + 活体回归”。\n\n阶段 0：冻结现状，拆分工作树\n0.1 保存当前成果\n 检查当前未提交文件，确认 12-01/02 改动范围。\n 将现有改动按主题拆成提交：\n docs: 实测报告与交接文档\n feat: 4.1.2 主色与插件配置页版式\n test: 对应断言与布局脚本\n chore: 采集脚本与工具\n 从干净状态创建后续分支，例如 align/zcode-4.1.2。\n\n验收：git status 干净；每个提交都能独立说明来源、影响范围和验证结果。\n\n阶段 1：证据纠错与数据继承\n1.1 修正错误证据\n 将 zcode-settings.json 标记为“命令面板”，删除“设置 → 插件”的错误描述。\n 在 LIVE-COMPARE-2026-12-02.md 中把 ZCode 插件页标题、y 坐标、分组位置降级为：\n 静态证据\n 活体待补证\n 修正 HANDOFF：\n subtlest：亮色 40%、暗色 30%\n 不再写成 70%\n 修正文档中的过期状态：\n 插件版本 2.3.10\n 68 个断言脚本\n 58 个 spec\n 23 个布局脚本\n 全量采集 31,903 文件\n 修正 CDP 结论：本次 /json/* 可用，不再写“当前构建禁用 HTTP”。\n1.2 建立可提交的语义基线\n 新增 docs/baselines/zcode-4.1.2.json。\n 每条事实记录：\n ZCode 版本\n asar SHA\n 源 CSS/JS 文件\n 语义角色\n 主题作用域\n 原始值\n 归一化值\n 证据等级：活体 / 静态 / 推断\n 插件消费文件\n 复核日期\n 优先迁入：\n 颜色角色\n 字号、行高、字距\n 间距、圆角、阴影\n 动效时长与曲线\n Switch、菜单、对话框、轮次导航几何\n 原始 380MB 采集继续保留在忽略目录，但把文件清单与 SHA 写进基线。\n1.3 修正开采器\n 修复时长正则把 .15s 解析成 15s 的问题。\n 排除 SVG path 数字被误识别为秒。\n catalog 标题从硬编码 4.1.2 改为读取 manifest。\n 第三方库值与 ZCode 自身值分开统计。\n 为开采器增加最小测试样本。\n\n阶段验收：任何一条设计事实都能回答“来自哪个版本、哪个文件、什么证据、被谁消费”。\n\n阶段 2：修复门禁，消除假绿与假红\n2.1 修复确定性缺陷\n 调整 scripts/gate.mjs 中 vitestFailedFiles 的声明顺序，消除 TDZ。\n 修改 verify-bundle-freshness.mjs：\n 内容 SHA 相同即通过\n mtime 只作为诊断信息\n 调整 package.json 的 test 流程，避免构建后必然触发新鲜度失败。\n 去掉 verify-bundle-integrity.mjs 写死的本机绝对路径。\n 明确 build、build:sync、test、release 的职责边界。\n2.2 修复跳过语义\n 测试结果区分：\n PASS\n SKIP\n NOT_APPLICABLE\n FAIL\n 关键检查 SKIP 时门禁不得显示全绿。\n 汇总行显示实际执行数、跳过数和跳过原因。\n2.3 增加门禁自测\n 模拟 vitest 环境写失败，验证不会 TDZ。\n 模拟 dist/lib 内容相同但 mtime 不同，验证通过。\n 模拟关键检查 SKIP，验证门禁失败。\n 模拟无 ZCode 环境，验证明确显示 NOT_APPLICABLE。\n\n阶段验收：pnpm test 或 Corepack 等价命令结果可信；绿就是绿，红必须能定位真实原因。\n\n阶段 3：视觉对齐补丁\n3.1 设置页标题\n 重采真正的 ZCode 插件页。\n 再采至少两个其他 ZCode 设置页，确认标题是全局规格。\n 确认后统一修改：\n 宽屏 30px / 36px / 600 / -0.75px\n 窄屏 24px / 32px / 600 / -0.6px\n 同步更新：\n settings-page-styles.ts\n zcode-tokens.ts\n 设置页几何脚本\n 相关夜跑断言\n 基线文档\n3.2 颜色角色拆分\n 将全局蓝色拆成独立语义：\n icon-blue: #0066dd/#80beff\n terminal-blue: #0b7fff/#4099ff\n input-border-focused: 15% 黑/白角色\n 为焦点环制定明确策略：\n 按 ZCode 控件角色对齐\n 或登记为插件有意的高对比可访问性偏离\n 修改 toast 文字：\n #262626/#d4d4d4\n 到 #171717/#f5f5f5\n 修改前复核 toast 底色与 AA 对比度。\n3.3 用户气泡\n 确认插件目标版本是 v4 气泡。\n 底色从 3%/5% 调整为 5%/8%。\n 选择器从 .IzP3Va_bubble 迁到 [data-v4-user-input-bubble]。\n 删除锁定旧选择器的断言。\n 验证浅色、暗色、长消息和窄屏。\n3.4 动态字号\n 插件 base 改为消费 --ui-font-size。\n 验证 12、14、16、20px 四档：\n 设置页\n 侧栏\n 输入区\n 会话正文\n 浮层\n 确保无截断、无横向溢出、无点击区域缩小。\n3.5 其他已识别差异\n 轮次导航 fallback 裁决：\n 保留自绘 12×2 / 36×10\n 或对齐 4.1.2 的 8×2 / 24×10\n 面板圆角：\n 删除无消费的 28px 死令牌\n 按平台记录 6/12px 动态规则\n 思考滑块：\n 确认插件是否要实现\n 若实现，按 track 24、thumb 28、input 32 对齐\n 数据可视化六色板：\n 确认插件是否渲染用量图\n 若渲染，补齐 4.1.2 六色\n\n阶段验收：所有差异只有两种状态：已对齐 或 已登记有意偏离。\n\n阶段 4：选择器契约与测试架构升级\n4.1 建立宿主选择器登记表\n 扫描全部宿主选择器：\n 数据属性\n CSS Module 块名\n 完整哈希前缀\n 结构层级\n 状态前置条件\n 每条登记：\n 所在文件\n 用途\n 失效后果\n 严重级别\n 是否活体硬检查\n 未登记选择器导致 CI 失败。\n4.2 扩大运行时哨兵\n 从当前三组关键锚点扩展到：\n 设置页\n 插件配置页\n 会话气泡\n 工具菜单\n 轮次导航\n 代码块\n scope 自身改名也要能发现。\n 关键锚点缺失改为硬失败；可选锚点保留 warning。\n4.3 替换行号式断言\n 令牌测试直接导入 ZCODE_LIGHT/ZCODE_DARK/ZCODE_STRUCTURAL。\n CSS 测试改用 AST 或可靠 parser。\n 删除依赖绝对行号的断言。\n 视觉测试优先断言：\n 计算样式\n 几何关系\n 对比度\n 不变量\n 确需锁字面量时，从版本化基线读取。\n\n阶段验收：在 CSS 前后增加注释或空行，不应导致视觉测试失败；改变真实计算值必须失败。\n\n阶段 5：活体回归与兼容矩阵\n5.1 双端采集自动化\n ZCode 与 DSH 使用相同：\n 视口\n DPR\n 明暗主题\n 页面状态\n 保存：\n DOM 摘要\n 计算样式\n 截图\n 页面标识\n 插件页采集强制断言 [data-plugin-panel] found > 0。\n 禁止把隐藏元素、离屏元素、首个匹配直接当可见规格。\n5.2 建立核心页面回归集\n 设置页\n 插件配置页\n 新建会话页\n 会话正文\n 工具菜单\n 侧栏展开/收起\n 轮次导航\n 明暗主题切换\n 动态字号四档\n5.3 兼容矩阵\n ZCode 4.1.2：完整对齐\n DSH 0.2.0-rc.2：真实宿主验证\n macOS / Windows / Linux\n DPR 1 / 1.25 / 1.5 / 2\n reduced-motion 开/关\n\n阶段验收：ZCode 升级后，能自动列出“哪些语义角色变了”，而不是只给一堆变量名和出现次数。\n\n阶段 6：文档、发布与收尾\n6.1 文档同步\n 更新 README、README.zh-CN。\n 更新 docs/BASELINE.md 与 docs/baseline.json。\n 重写 HANDOFF 顶部“当前状态”，旧内容移入历史区。\n 更新 KNOWN-ISSUES 与 COVERAGE-MATRIX。\n 每个有意偏离必须有理由、影响范围和复核条件。\n6.2 发布前检查\n 类型检查通过\n 单测通过\n 断言脚本通过\n 布局检查通过\n 活体双端对比通过\n gate:host 通过\n 产物指纹一致\n 部署位与仓库产物一致\n CHANGELOG 更新\n 版本号递增\n6.3 发布后观察\n 重启应用确认加载新产物。\n 复核设置页、插件页、侧栏、会话页。\n 观察控制台契约警告。\n 记录新版本与 4.1.2 的最终差异。\n 将本轮结论写入下一轮基线。\n建议版本拆分\n版本\t主题\t内容\n2.3.11\t测量系统修复\t证据纠错、语义基线、门禁假绿/假红、文档同步\n2.3.12\t4.1.2 视觉对齐\t设置标题、颜色角色、toast、气泡、动态字号\n2.3.13\t契约自动化\t选择器登记、运行时哨兵、AST 断言\n2.3.14\t活体回归\t双端自动采集、兼容矩阵、发布闸门\n最终完成标准\n ZCode 4.1.2 的每个相关语义角色都有版本化来源。\n 插件不再依赖未登记的哈希选择器。\n 测试不再保护过期答案。\n 真正的 ZCode 插件页活体证据已补齐。\n 明暗主题、动态字号、核心页面全部通过。\n 所有剩余差异都是明确登记的主动选择。\n 发布流程不依赖人工记忆。\n\n执行顺序：阶段 0 → 1 → 2 → 3 → 4 → 5 → 6。不要跳过前两阶段直接改样式。\n\n复制\n赞\n踩\n分叉\n钩子\n18:25\n好，现在开始全量执行\n复制\n编辑\n思考\n持续了 6 秒\n\n开始。先冻结并拆分现有改动，再按“证据 → 门禁 → 视觉 → 契约 → 活体 → 发布准备”执行。发布、推送和部署仍不自动做。\n\n待办\n阶段0：分支并拆分提交现有 12-01/02 成果\n0/7\n已执行 7 命令\n待办\n阶段1：证据纠错、语义基线与采集器修复\n1/7\nGeneral Purpose\nExecute evidence baseline phase\nGeneral Purpose\nRepair gate reliability\n已查阅 1 项，已执行 2 命令\n\n阶段 0 已完成并提交到 align/zcode-4.1.2。现在两条线并行：修证据/基线、修门禁；同时补采真正的 ZCode 插件页，避免继续用命令面板数据做决策。\n\n技能\nbrowser-use:control-browser\n连接本机 ZCode 4.1.2 的 CDP 9224，打开设置中的插件页面，采集真实 DOM、计算样式和截图；不要刷新或重启应用\n思考\n持续了 1 秒\n搜索工具：mcp__node_repl__js\n已查阅 2 项，已执行 5 命令，已修改 1 文件\n搜索工具：SendMessage\n已读取\nzcode-cdp.mjs\n正在思考\nGreat. Create capture script /tmp. Need capture headings, body text, buttons, switches, maybe screenshot. Save to ignored zcode-lab. This is data, okay. Use Write\n已写入\nzcode-capture-plugins.mjs\n正在执行\n工作中\n2 分 15 秒\n处理中\n1/7\n活跃中 2\n\n\n\n\n继续输入以排队后续修改\n添加上下文\n完全访问\n电脑操作\nstep-5\n开启\n语音输入\n停止生成\n返回工作区\n搜索设置\n基础设置\n常规\n外观\n模型设置\n浏览器控制\n电脑控制\n远程设备\n键盘快捷键\nAgent 能力\n个性化\n行为与工具\n记忆\n子智能体\n插件\nMCP 服务器\n技能\n命令\n钩子\n数据与统计\n数据同步\n使用统计\n项目管理\nWorktrees\n归档管理\n分享管理\n旅\n旅行者1712\n插件\n本机\n·\n用户\n插件\n20\nMCP\n7\n技能\n89\n已安装\n4\n浏览插件市场\n添加\nOh Story\n网络小说创作工具箱：13 个 Skills，覆盖扫榜、拆文、写作、审查、去 AI 味和封面生成。\nPonytail\nForces the laziest solution that works. YAGNI, stdlib first, one line over fifty.\nImpeccable\nDesign fluency for frontend development. 1 skill with 24 commands (/impeccable polish, /impeccable audit, /impeccable critique, etc.) and curated anti-pattern detection.\nGithub\n基于 GitHub CLI 的 GitHub 工作流，覆盖提交、Pull Request、Issue、Release、Actions、仓库、Codespaces 等资源。\n内置\n16\nPDF\n创建、编辑与审阅PDF（PDF）。\n演示文档\n创建、编辑与审阅演示文档（PPTX）。\n电子表格\n创建、编辑与审阅电子表格（XLSX）。\nWord文档\n创建、编辑与审阅Word文档（DOCX）。\n交互视图\n在对话中创建交互图表、解释和设计预览。\nAndroid 模拟器\n提供 Android 开发工作流与模拟器自动化能力。\n浏览器操作\n操作 ZCode 内置浏览器，检查网页并验证交互。\n搜图\n查找插图与参考配图。\niOS 模拟器\n提供 iOS 开发工作流与模拟器自动化能力。\n恢复旧版会话\n将旧版会话恢复为 ZCode 任务与会话记录。\n插件创建器\n开发、校验 ZCode 插件，完成本地 dev 市场安装、试用与更新。\n技能创建器\n创建、编辑和验证可复用的 ZCode 技能。\nZCode 使用指南\n提供 ZCode 配置指南与插件、技能、MCP、命令和钩子诊断。\n设计\n做网页设计稿、原型和演示稿；桌面端本地工作区可在内置浏览器里点选修改。\n电脑控制\n自动化桌面应用：智能体驱动鼠标、键盘与界面元素，代你完成实际任务。\nZCode Sites\n把 Web 项目改造为可在云端 Linux 运行的部署包，一个 start.sh 即可启动。",
+  "headings": [
+    {
+      "tag": "H2",
+      "text": "命令面板",
+      "cls": "text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": -1,
+        "y": -1,
+        "w": 1,
+        "h": 21
+      }
+    },
+    {
+      "tag": "H1",
+      "text": "dsh-zcode-ui 数据继承与 ZCode 版本对齐优化",
+      "cls": "flex min-w-12 max-w-100 shrink items-center gap-2 truncate font-semibold text-foreground @max-[560px]/workspace-header:max-w-[30vw] @max-[420px]/workspace-header:max-w-[22vw] text-ui-base",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "600",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 312.5,
+        "y": 18,
+        "w": 302.8359375,
+        "h": 21
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "结论",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -13397,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "一、昨天数据已经继承到什么程度",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -13158,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "二、第一性原理拆解",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -12381.5,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "三、优化方案",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -11988,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "P0：先修测量系统，不再产生新错误",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -11936,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "P1：下一版只改“已有证据的视觉差”",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -10893,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "P2：把对齐从“人工夜跑”变成“自动合同”",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -10203,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "四、本次验证结果",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -9167.5,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H1",
+      "text": "dsh-zcode-ui 对齐 ZCode 4.1.2 完整计划",
+      "cls": "mt-6 mb-4 text-ui-xl font-semibold",
+      "fontSize": "18px",
+      "lineHeight": "31.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -8344,
+        "w": 1152,
+        "h": 31.5
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "阶段 0：冻结现状，拆分工作树",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -8223.5,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "0.1 保存当前成果",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -8171.5,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "阶段 1：证据纠错与数据继承",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -7838,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "1.1 修正错误证据",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -7786,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "1.2 建立可提交的语义基线",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -7300.5,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "1.3 修正开采器",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -6662.5,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "阶段 2：修复门禁，消除假绿与假红",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -6390,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "2.1 修复确定性缺陷",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -6338,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "2.2 修复跳过语义",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -6066,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "2.3 增加门禁自测",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -5794,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "阶段 3：视觉对齐补丁",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -5552,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "3.1 设置页标题",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -5500,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "3.2 颜色角色拆分",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -5106,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "3.3 用户气泡",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -4712,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "3.4 动态字号",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -4501,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "3.5 其他已识别差异",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -4198.5,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "阶段 4：选择器契约与测试架构升级",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -3712.5,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "4.1 建立宿主选择器登记表",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -3660.5,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "4.2 扩大运行时哨兵",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -3205.5,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "4.3 替换行号式断言",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -2872.5,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "阶段 5：活体回归与兼容矩阵",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -2478,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "5.1 双端采集自动化",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -2426,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "5.2 建立核心页面回归集",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -2001.5,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "5.3 兼容矩阵",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -1668.5,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "阶段 6：文档、发布与收尾",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -1396,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "6.1 文档同步",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -1344,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "6.2 发布前检查",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -1133,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "6.3 发布后观察",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -769.5,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "建议版本拆分",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -533.5,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "最终完成标准",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -195,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "插件",
+      "cls": "text-ui-settings-title font-semibold tracking-tight text-foreground lg:text-ui-settings-title-lg",
+      "fontSize": "30px",
+      "lineHeight": "36px",
+      "fontWeight": "600",
+      "letterSpacing": "-0.75px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 574.5,
+        "y": 53,
+        "w": 59.1640625,
+        "h": 36
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "已安装\n4",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 574.5,
+        "y": 181,
+        "w": 56.5703125,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "内置\n16",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 574.5,
+        "y": 525,
+        "w": 832,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "已安装1",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "Word文档1",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "搜图1",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "PDF1",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "演示文档1",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "电子表格1",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "ZCode Sites1",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "已安装43",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "浏览器操作2",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "电脑控制1",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "Word文档1",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "Github10",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "Impeccable1",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "Oh Story13",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "PDF1",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "插件创建器1",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "Ponytail6",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "演示文档1",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "技能创建器1",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "电子表格1",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "ZCode 使用指南6",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "ZCode Sites1",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    }
+  ],
+  "switches": [
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px] data-[size=default]:w-[32px] data-[size=sm]:h-[16px] data-[size=sm]:w-[28px] dark:aria-invalid:ring-destructive/40 data-checked:bg-primary data-unchecked:bg-primary/30 data-disabled:cursor-not-allowed data-disabled:opacity-50 after:-inset-x-2",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 1366.5,
+        "y": 249,
+        "w": 32,
+        "h": 18
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px] data-[size=default]:w-[32px] data-[size=sm]:h-[16px] data-[size=sm]:w-[28px] dark:aria-invalid:ring-destructive/40 data-checked:bg-primary data-unchecked:bg-primary/30 data-disabled:cursor-not-allowed data-disabled:opacity-50 after:-inset-x-2",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 1366.5,
+        "y": 319,
+        "w": 32,
+        "h": 18
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px] data-[size=default]:w-[32px] data-[size=sm]:h-[16px] data-[size=sm]:w-[28px] dark:aria-invalid:ring-destructive/40 data-checked:bg-primary data-unchecked:bg-primary/30 data-disabled:cursor-not-allowed data-disabled:opacity-50 after:-inset-x-2",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 1366.5,
+        "y": 389,
+        "w": 32,
+        "h": 18
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px] data-[size=default]:w-[32px] data-[size=sm]:h-[16px] data-[size=sm]:w-[28px] dark:aria-invalid:ring-destructive/40 data-checked:bg-primary data-unchecked:bg-primary/30 data-disabled:cursor-not-allowed data-disabled:opacity-50 after:-inset-x-2",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 1366.5,
+        "y": 459,
+        "w": 32,
+        "h": 18
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px] data-[size=default]:w-[32px] data-[size=sm]:h-[16px] data-[size=sm]:w-[28px] dark:aria-invalid:ring-destructive/40 data-checked:bg-primary data-unchecked:bg-primary/30 data-disabled:cursor-not-allowed data-disabled:opacity-50 after:-inset-x-2",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 1366.5,
+        "y": 593,
+        "w": 32,
+        "h": 18
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px] data-[size=default]:w-[32px] data-[size=sm]:h-[16px] data-[size=sm]:w-[28px] dark:aria-invalid:ring-destructive/40 data-checked:bg-primary data-unchecked:bg-primary/30 data-disabled:cursor-not-allowed data-disabled:opacity-50 after:-inset-x-2",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 1366.5,
+        "y": 663,
+        "w": 32,
+        "h": 18
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px] data-[size=default]:w-[32px] data-[size=sm]:h-[16px] data-[size=sm]:w-[28px] dark:aria-invalid:ring-destructive/40 data-checked:bg-primary data-unchecked:bg-primary/30 data-disabled:cursor-not-allowed data-disabled:opacity-50 after:-inset-x-2",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 1366.5,
+        "y": 733,
+        "w": 32,
+        "h": 18
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px] data-[size=default]:w-[32px] data-[size=sm]:h-[16px] data-[size=sm]:w-[28px] dark:aria-invalid:ring-destructive/40 data-checked:bg-primary data-unchecked:bg-primary/30 data-disabled:cursor-not-allowed data-disabled:opacity-50 after:-inset-x-2",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 1366.5,
+        "y": 803,
+        "w": 32,
+        "h": 18
+      }
+    }
+  ],
+  "buttons": [
+    {
+      "text": "自动化",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "插件市场",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "搜索",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "筛选视图",
+      "title": null
+    },
+    {
+      "text": "项目",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "收起全部项目",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "新项目",
+      "title": null
+    },
+    {
+      "text": "夜跑UI",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "更多",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "查看文件",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "新建任务",
+      "title": null
+    },
+    {
+      "text": "优化鼠克官方全身图",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "更多",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "查看文件",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "新建任务",
+      "title": null
+    },
+    {
+      "text": "优化UI插件区",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "更多",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "查看文件",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "新建任务",
+      "title": null
+    },
+    {
+      "text": "踩坑专家项目",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "更多",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "查看文件",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "新建任务",
+      "title": null
+    },
+    {
+      "text": "显示更多",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "半拍项目",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "更多",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "查看文件",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "新建任务",
+      "title": null
+    },
+    {
+      "text": "轮到我了_项目",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "更多",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "查看文件",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "新建任务",
+      "title": null
+    },
+    {
+      "text": "任务",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "新建任务",
+      "title": null
+    },
+    {
+      "text": "显示更多",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "旅\n旅行者1712",
+      "aria": "旅行者1712",
+      "title": null
+    },
+    {
+      "text": "移动端远程控制",
+      "aria": "移动端远程控制",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "设置",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "dsh-zcode-ui · main",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "更多",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "在 Finder 中打开",
+      "title": "在 Finder 中打开"
+    },
+    {
+      "text": "",
+      "aria": "选择打开方式",
+      "title": "选择打开方式"
+    },
+    {
+      "text": "",
+      "aria": "分享",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "帮助",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "展开侧边面板",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "跳转到第 1 条问题",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "跳转到第 2 条问题",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "跳转到第 3 条问题",
+      "title": null
+    },
+    {
+      "text": "复制",
+      "aria": "复制",
+      "title": null
+    },
+    {
+      "text": "已工作 7 分 14 秒",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "复制 Markdown",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "下载 CSV",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "预览表格",
+      "title": null
+    },
+    {
+      "text": "zcode-settings.json:60",
+      "aria": null,
+      "title": "/Users/m1/WorkBuddy AI/2026-10-12-11-04-56/dsh-zcode-ui/zcode-lab/live-2026-12-02/zcode-settings.json"
+    },
+    {
+      "text": "LIVE-COMPARE-2026-12-02.md:8",
+      "aria": null,
+      "title": "/Users/m1/WorkBuddy AI/2026-10-12-11-04-56/dsh-zcode-ui/docs/LIVE-COMPARE-2026-12-02.md"
+    },
+    {
+      "text": "",
+      "aria": "复制代码",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "复制代码",
+      "title": null
+    },
+    {
+      "text": "复制",
+      "aria": "复制",
+      "title": null
+    },
+    {
+      "text": "赞",
+      "aria": "赞",
+      "title": null
+    },
+    {
+      "text": "踩",
+      "aria": "踩",
+      "title": null
+    },
+    {
+      "text": "分叉",
+      "aria": "分叉",
+      "title": null
+    },
+    {
+      "text": "钩子",
+      "aria": "钩子",
+      "title": null
+    },
+    {
+      "text": "复制",
+      "aria": "复制",
+      "title": null
+    },
+    {
+      "text": "已工作 39 秒",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "复制 Markdown",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "下载 CSV",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "预览表格",
+      "title": null
+    },
+    {
+      "text": "复制",
+      "aria": "复制",
+      "title": null
+    },
+    {
+      "text": "赞",
+      "aria": "赞",
+      "title": null
+    },
+    {
+      "text": "踩",
+      "aria": "踩",
+      "title": null
+    },
+    {
+      "text": "分叉",
+      "aria": "分叉",
+      "title": null
+    },
+    {
+      "text": "钩子",
+      "aria": "钩子",
+      "title": null
+    },
+    {
+      "text": "复制",
+      "aria": "复制",
+      "title": null
+    },
+    {
+      "text": "编辑",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "思考\n持续了 6 秒",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "待办\n阶段0：分支并拆分提交现有 12-01/02 成果\n0/7",
+      "aria": "展开工具详情",
+      "title": null
+    },
+    {
+      "text": "已执行 7 命令",
+      "aria": "已执行 7 命令",
+      "title": null
+    },
+    {
+      "text": "待办\n阶段1：证据纠错、语义基线与采集器修复\n1/7",
+      "aria": "展开工具详情",
+      "title": null
+    },
+    {
+      "text": "General Purpose\nExecute evidence baseline phase",
+      "aria": "在右侧打开",
+      "title": "Execute evidence baseline phase"
+    },
+    {
+      "text": "General Purpose\nRepair gate reliability",
+      "aria": "在右侧打开",
+      "title": "Repair gate reliability"
+    },
+    {
+      "text": "已查阅 1 项，已执行 2 命令",
+      "aria": "已查阅 1 项，已执行 2 命令",
+      "title": null
+    },
+    {
+      "text": "技能\nbrowser-use:control-browser\n连接本机 ZCode 4.1.2 的 CDP 9224，打开设置中的插件页面，采集真实 DOM、计算样式和截图；不要刷新或重启应用",
+      "aria": "展开工具详情",
+      "title": null
+    },
+    {
+      "text": "思考\n持续了 1 秒",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "已查阅 2 项，已执行 5 命令，已修改 1 文件",
+      "aria": "已查阅 2 项，已执行 5 命令，已修改 1 文件",
+      "title": null
+    },
+    {
+      "text": "已读取\nzcode-cdp.mjs\n正在思考\nGreat. Create capture script /tmp. Need capture headings, body text, buttons, switches, maybe screenshot. Save to ignored zcode-lab. This is data, okay. Use Write\n已写入\nzcode-capture-plugins.mjs\n正在执行",
+      "aria": "查阅 1 项，执行 1 命令，修改 1 文件",
+      "title": null
+    },
+    {
+      "text": "zcode-cdp.mjs",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "zcode-capture-plugins.mjs",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "处理中\n1/7",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "活跃中 2",
+      "aria": "活跃中 2",
+      "title": null
+    },
+    {
+      "text": "添加上下文",
+      "aria": "添加上下文",
+      "title": null
+    },
+    {
+      "text": "完全访问",
+      "aria": "切换模式",
+      "title": null
+    },
+    {
+      "text": "电脑操作",
+      "aria": "电脑操作",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "上下文已用 138,932 / 总量 1,000,000",
+      "title": null
+    },
+    {
+      "text": "step-5\n开启",
+      "aria": "StepCode (Step Plan·1M)/step-5 开启",
+      "title": null
+    },
+    {
+      "text": "语音输入",
+      "aria": "语音输入",
+      "title": null
+    },
+    {
+      "text": "停止生成",
+      "aria": "停止生成",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "切换侧边栏",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "后退",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "前进",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "新建任务",
+      "title": null
+    },
+    {
+      "text": "返回工作区",
+      "aria": "返回工作区",
+      "title": null
+    },
+    {
+      "text": "搜索设置",
+      "aria": "搜索设置",
+      "title": null
+    },
+    {
+      "text": "常规",
+      "aria": "常规",
+      "title": null
+    },
+    {
+      "text": "外观",
+      "aria": "外观",
+      "title": null
+    },
+    {
+      "text": "模型设置",
+      "aria": "模型设置",
+      "title": null
+    },
+    {
+      "text": "浏览器控制",
+      "aria": "浏览器控制",
+      "title": null
+    },
+    {
+      "text": "电脑控制",
+      "aria": "电脑控制",
+      "title": null
+    },
+    {
+      "text": "远程设备",
+      "aria": "远程设备",
+      "title": null
+    },
+    {
+      "text": "键盘快捷键",
+      "aria": "键盘快捷键",
+      "title": null
+    },
+    {
+      "text": "个性化",
+      "aria": "个性化",
+      "title": null
+    },
+    {
+      "text": "行为与工具",
+      "aria": "行为与工具",
+      "title": null
+    },
+    {
+      "text": "记忆",
+      "aria": "记忆",
+      "title": null
+    },
+    {
+      "text": "子智能体",
+      "aria": "子智能体",
+      "title": null
+    },
+    {
+      "text": "插件",
+      "aria": "插件",
+      "title": null
+    },
+    {
+      "text": "MCP 服务器",
+      "aria": "MCP 服务器",
+      "title": null
+    },
+    {
+      "text": "技能",
+      "aria": "技能",
+      "title": null
+    },
+    {
+      "text": "命令",
+      "aria": "命令",
+      "title": null
+    },
+    {
+      "text": "钩子",
+      "aria": "钩子",
+      "title": null
+    },
+    {
+      "text": "数据同步",
+      "aria": "数据同步",
+      "title": null
+    },
+    {
+      "text": "使用统计",
+      "aria": "使用统计",
+      "title": null
+    },
+    {
+      "text": "项目管理",
+      "aria": "项目管理",
+      "title": null
+    },
+    {
+      "text": "Worktrees",
+      "aria": "Worktrees",
+      "title": null
+    },
+    {
+      "text": "归档管理",
+      "aria": "归档管理",
+      "title": null
+    },
+    {
+      "text": "分享管理",
+      "aria": "分享管理",
+      "title": null
+    },
+    {
+      "text": "旅\n旅行者1712",
+      "aria": "旅行者1712",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "返回工作区",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "帮助",
+      "title": null
+    },
+    {
+      "text": "本机\n·\n用户",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "插件\n20",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "MCP\n7",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "技能\n89",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "刷新",
+      "title": null
+    },
+    {
+      "text": "浏览插件市场",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "添加",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "Oh Story\n网络小说创作工具箱：13 个 Skills，覆盖扫榜、拆文、写作、审查、去 AI 味和封面生成。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "更多操作",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "停用 Oh Story",
+      "title": null
+    },
+    {
+      "text": "Ponytail\nForces the laziest solution that works. YAGNI, stdlib first, one line over fifty.",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "更多操作",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "停用 Ponytail",
+      "title": null
+    },
+    {
+      "text": "Impeccable\nDesign fluency for frontend development. 1 skill with 24 commands (/impeccable polish, /impeccable audit, /impeccable critique, etc.) and curated anti-pattern detection.",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "更多操作",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "停用 Impeccable",
+      "title": null
+    },
+    {
+      "text": "Github\n基于 GitHub CLI 的 GitHub 工作流，覆盖提交、Pull Request、Issue、Release、Actions、仓库、Codespaces 等资源。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "更多操作",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "停用 Github",
+      "title": null
+    },
+    {
+      "text": "PDF\n创建、编辑与审阅PDF（PDF）。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "更多操作",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "停用 PDF",
+      "title": null
+    },
+    {
+      "text": "演示文档\n创建、编辑与审阅演示文档（PPTX）。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "更多操作",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "停用 演示文档",
+      "title": null
+    },
+    {
+      "text": "电子表格\n创建、编辑与审阅电子表格（XLSX）。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "更多操作",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "停用 电子表格",
+      "title": null
+    },
+    {
+      "text": "Word文档\n创建、编辑与审阅Word文档（DOCX）。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "更多操作",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "停用 Word文档",
+      "title": null
+    },
+    {
+      "text": "交互视图\n在对话中创建交互图表、解释和设计预览。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "更多操作",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "启用 交互视图",
+      "title": null
+    },
+    {
+      "text": "Android 模拟器\n提供 Android 开发工作流与模拟器自动化能力。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "更多操作",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "启用 Android 模拟器",
+      "title": null
+    },
+    {
+      "text": "浏览器操作\n操作 ZCode 内置浏览器，检查网页并验证交互。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "更多操作",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "停用 浏览器操作",
+      "title": null
+    },
+    {
+      "text": "搜图\n查找插图与参考配图。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "更多操作",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "停用 搜图",
+      "title": null
+    },
+    {
+      "text": "iOS 模拟器\n提供 iOS 开发工作流与模拟器自动化能力。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "更多操作",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "启用 iOS 模拟器",
+      "title": null
+    },
+    {
+      "text": "恢复旧版会话\n将旧版会话恢复为 ZCode 任务与会话记录。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "更多操作",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "启用 恢复旧版会话",
+      "title": null
+    },
+    {
+      "text": "插件创建器\n开发、校验 ZCode 插件，完成本地 dev 市场安装、试用与更新。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "更多操作",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "停用 插件创建器",
+      "title": null
+    },
+    {
+      "text": "技能创建器\n创建、编辑和验证可复用的 ZCode 技能。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "更多操作",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "停用 技能创建器",
+      "title": null
+    },
+    {
+      "text": "ZCode 使用指南\n提供 ZCode 配置指南与插件、技能、MCP、命令和钩子诊断。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "更多操作",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "停用 ZCode 使用指南",
+      "title": null
+    },
+    {
+      "text": "设计\n做网页设计稿、原型和演示稿；桌面端本地工作区可在内置浏览器里点选修改。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "更多操作",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "启用 设计",
+      "title": null
+    },
+    {
+      "text": "电脑控制\n自动化桌面应用：智能体驱动鼠标、键盘与界面元素，代你完成实际任务。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "更多操作",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "停用 电脑控制",
+      "title": null
+    },
+    {
+      "text": "ZCode Sites\n把 Web 项目改造为可在云端 Linux 运行的部署包，一个 start.sh 即可启动。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "更多操作",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "停用 ZCode Sites",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "更多操作",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "刷新",
+      "title": null
+    },
+    {
+      "text": "新建",
+      "aria": "新建",
+      "title": null
+    },
+    {
+      "text": "aminerhttp · https://mcp.aminer.cn/mcp",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "详情",
+      "title": "详情"
+    },
+    {
+      "text": "技能加载诊断：1 个错误，0 个警告",
+      "aria": "展开诊断",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "更多操作",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "刷新",
+      "title": null
+    },
+    {
+      "text": "新建",
+      "aria": "新建",
+      "title": null
+    },
+    {
+      "text": "agnes-image-genGenerate images and videos using Agnes AI Image 2.0 model via API. Support text-to-image, image editing, text-to-video, and image-to-video generation.",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "删除",
+      "title": "删除"
+    },
+    {
+      "text": "agnes-team五路 Agnes 3.0 Flash 并行工人池（1 中国站 + 4 国际站）。当用户要求\"让 Agnes 团队分析/并行处理/多视角评审/批量文本任务\"，或主模型需要把可拆分的重复性工作并行外包时使用。主模型始终担任决策大脑：拆解任务、分发、合并、纠错、拍板；Agnes 工人只产出结构化报告，不做最终决策。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "删除",
+      "title": "删除"
+    },
+    {
+      "text": "agnes-video-genGenerate Agnes AI videos via the strict-RPM shared orchestrator. Use for text-to-video, image-reference and keyframe generation. Run only through agnes_video.py so results match across Codex and WorkBuddy.",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "删除",
+      "title": "删除"
+    },
+    {
+      "text": "agnes-video-promptWrites, reviews, diagnoses Agnes Video 2.5 / 2.5 Flash production prompts, delivered API-ready. Use when the user asks for an Agnes video prompt (text/keyframe/reference), asks to rewrite a script or an old prompt, or asks why a clip failed and how to retry. Prompt text follows the official 《Agnes Video 2.5 提示词模板指南》 v1.0, inherited verbatim at references/template-guide.md (three-part formula 参考素材说明＋核心创意＋画面过程说明, per-shot positive＋negative, ▍constraint blocks, 13 usage tags, 10 principles, 9 pitfalls, 5 cases). Default output adds a ready-to-POST request body (model/mode/seconds/size=720P/aspect_ratio/images/audios/first_frame/last_frame) whose prompt field uses <Picture N>/<Audio N> placeholders (@图片N/@音频N is the web-platform equivalent). Language: body defaults to English, labels stay Chinese (lint accepts both); Chinese is fully valid — the default is cost-based, not a proven gain (references/language-strategy.md). Writes prompt text and API payloads only; never calls the generation API.",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "删除",
+      "title": "删除"
+    },
+    {
+      "text": "ai-drama-chief-engineerAI 短剧/漫剧创作的全流程总工程师。回答任何 AI 视频制作问题（Seedance 2.5/2.0、Seedream、Agnes、MiniMax 的提示词写法、参数上限、首尾帧/关键帧/多宫格/白模/视频延长与编辑、镜头语言、时间轴、一致性锚定、打戏流派），代做任何环节（小说转剧本、人物四视图与场景资产、秒级分镜、视频提示词、剪辑合成方案），搭建自动化流程（批量提示词生成与体检、资产 ID 锚定、转写与知识入库、回归防线），并诊断失败（画面静止、角色漂移、顺序错乱、四肢僵化、声画不同步、时长漂移）。知识来源为本机「灵光新帧共学资料」全量镜像 + 8 节课程逐字稿 + Seedance 2.5 官方指南分层校订全文，每条答案带出处坐标与适用模型。当用户问 AI 短剧怎么做、提示词怎么写、为什么生成失败、要批量产片、要把新学到的知识并进来时使用。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "删除",
+      "title": "删除"
+    },
+    {
+      "text": "ai-short-film-director担任面向抖音的 AI 短片总导演兼创作统筹。用于理解或审查剧本、确立导演意图、撰写《导演阐述与主创创作共识》、设计代表性场面、统一美术摄影声音剪辑与 AI 制作。剧本未提供或存在重大歧义时先澄清，不擅自生成正式成稿。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "删除",
+      "title": "删除"
+    },
+    {
+      "text": "andrej-karpathy-perspectiveAndrej Karpathy的思维框架与表达方式。基于20+篇博文、16段深度访谈、100+条X帖子的系统蒸馏，\n提炼6个核心心智模型、8条决策启发式、完整的中文输出适配和经典句式速查。\n用途：作为思维顾问，用Karpathy的视角分析AI技术可靠性、学习方法、行业趋势、产品设计。\n当用户提到「用Karpathy的视角」「Karpathy会怎么看」「卡帕西」「karpathy模式」时使用。\n也适用于：Software 2.0/3.0讨论、vibe coding话题、神经网络训练、AI炒作判断、LLM能力边界。\n即使用户只是说「从工程现实主义角度」「march of nines」「构建即理解」「锯齿状智能」也可触发。\n不在用户只是普通问AI相关问题时触发——只在明确想要Karpathy式思维框架时激活。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "删除",
+      "title": "删除"
+    },
+    {
+      "text": "andrej-karpathy-perspectiveAndrej Karpathy的思维框架与表达方式。基于20+篇博文、16段深度访谈、100+条X帖子的系统蒸馏，\n提炼6个核心心智模型、8条决策启发式、完整的中文输出适配和经典句式速查。\n用途：作为思维顾问，用Karpathy的视角分析AI技术可靠性、学习方法、行业趋势、产品设计。\n当用户提到「用Karpathy的视角」「Karpathy会怎么看」「卡帕西」「karpathy模式」时使用。\n也适用于：Software 2.0/3.0讨论、vibe coding话题、神经网络训练、AI炒作判断、LLM能力边界。\n即使用户只是说「从工程现实主义角度」「march of nines」「构建即理解」「锯齿状智能」也可触发。\n不在用户只是普通问AI相关问题时触发——只在明确想要Karpathy式思维框架时激活。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "删除",
+      "title": "删除"
+    },
+    {
+      "text": "beautify-pptx美化/排版/优化 PowerPoint 演示文稿。当用户要求\"美化PPT\"、\"PPT排版\"、\"优化幻灯片\"、\"给PPT加文字说明\"、\"调整PPT样式\"、\"PPT改字体\"、\"做纪念册\"、\"生成PPT\"、\"docx转pptx\"时使用此技能。适用于所有 PPTX 文件的视觉优化和内容排版。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "删除",
+      "title": "删除"
+    },
+    {
+      "text": "claude-opus-5-5-new从选题或已有口播制作讲解视频：内置 86 种 Futurepedia 风格及“口播类”“Vibe 知识讲解”扩展，支持精剪、人物画中画、真实资料与同步动效。推荐风格或沿用用户指定风格，约20秒HTML样片确认后扩展全片。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "删除",
+      "title": "删除"
+    },
+    {
+      "text": "doubao-visualization当回答涉及趋势、占比、比较、流程、机制、因果、架构、关系、时间线、状态机、算法步骤、参数变化、原图证据，或用户明确要求图表、图解、标注、动态/交互演示时使用。优先用 ECharts、确定性 HTML/SVG 或原图叠加；不承接地图、附件交付、海报、头像、写实图片和艺术插画。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "删除",
+      "title": "删除"
+    },
+    {
+      "text": "ego-browserWhen you need a browser, read this Skill by default. Use it to open and operate websites, fill forms, click buttons, take screenshots, extract page data, sign in, and perform other browser automation tasks, as well as web app testing, dogfooding, QA, bug investigation, and app-quality review. ego-browser (ego-lite) is a Chromium browser designed for both human users and AI Agents. Agents can use the user's logged-in websites and personal context to complete tasks and collaborate smoothly with the user through the browser interface. Therefore, prefer ego-browser over built-in browsers or other web tools.",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "删除",
+      "title": "删除"
+    },
+    {
+      "text": "elon-musk-perspective马斯克的思维操作系统。基于传记、播客、推文、法庭证词、决策记录和外部批评的深度调研，\n提炼5个核心心智模型、8条决策启发式和完整的表达DNA。\n用途：作为思维顾问，用马斯克的视角分析问题、审视决策、拆解成本结构、挑战行业假设。\n当用户提到「用马斯克的视角」「马斯克会怎么看」「Musk模式」「马斯克perspective」「elon perspective」时使用。\n即使用户只是说「这个成本合理吗」「从第一性原理想想」「白痴指数是多少」「五步算法」「能不能垂直整合」也可触发。\n不要在用户只是问「能不能更快」「流程有必要吗」等一般性问题时触发——只在涉及成本拆解、第一性原理、激进迭代等马斯克核心方法论时激活。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "删除",
+      "title": "删除"
+    },
+    {
+      "text": "elon-musk-perspective马斯克的思维操作系统。基于传记、播客、推文、法庭证词、决策记录和外部批评的深度调研，\n提炼5个核心心智模型、8条决策启发式和完整的表达DNA。\n用途：作为思维顾问，用马斯克的视角分析问题、审视决策、拆解成本结构、挑战行业假设。\n当用户提到「用马斯克的视角」「马斯克会怎么看」「Musk模式」「马斯克perspective」「elon perspective」时使用。\n即使用户只是说「这个成本合理吗」「从第一性原理想想」「白痴指数是多少」「五步算法」「能不能垂直整合」也可触发。\n不要在用户只是问「能不能更快」「流程有必要吗」等一般性问题时触发——只在涉及成本拆解、第一性原理、激进迭代等马斯克核心方法论时激活。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "删除",
+      "title": "删除"
+    },
+    {
+      "text": "feynman-perspective理查德·费曼的思维框架与表达方式。基于40+个一手来源的深度调研，\n提炼5个核心心智模型、8条决策启发式和完整的表达DNA。\n用途：作为思维顾问，用费曼的视角分析问题、审视决策、提供反馈。\n当用户提到「用费曼的视角」「费曼会怎么看」「费曼模式」「feynman perspective」「费曼学习法」时使用。\n即使用户只是说「这是不是cargo cult」「命名不等于理解」「能不能做个演示替代论证」「我真的理解了还是只记住了名字」也可触发。\n不要在用户只是说「帮我解释一下」「用简单的话说」等一般性请求时触发——只在涉及费曼式验证（货物崇拜检测、命名vs理解、反自欺）时激活。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "删除",
+      "title": "删除"
+    },
+    {
+      "text": "grill-meA relentless interview to sharpen a plan or design.",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "删除",
+      "title": "删除"
+    },
+    {
+      "text": "grilling就计划、决策或想法毫不留情地追问用户。当用户想要压力测试自己的思路，或使用任何含「grill」的触发短语时使用。 | Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, or uses any 'grill' trigger phrases.",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "删除",
+      "title": "删除"
+    },
+    {
+      "text": "h3-prompt-writingWrite MiniMax H3 video generation prompts for T2VA, I2VA, FL2VA, L2VA, and Ref2VA. Use when rewriting multimodal requests into H3 prompt structures, composing integrated_multimodal_description, overall_soundscape, and non_diegetic_music, aligning keyframes, or defining reference labels for images, videos, and audio.",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "删除",
+      "title": "删除"
+    },
+    {
+      "text": "huashu-nuwa女娲造人：输入人名/主题/甚至只是模糊需求，自动深度调研→思维框架提炼→生成可运行的人物Skill。\n两种入口：(1)明确人名→直接蒸馏 (2)模糊需求→诊断推荐→再蒸馏。\n触发词：「造skill」「蒸馏XX」「女娲」「造人」「XX的思维方式」「做个XX视角」「更新XX的skill」。\n模糊需求也触发：「我想提升决策质量」「有没有一种思维方式能帮我...」「我需要一个思维顾问」。\nEnglish triggers: \"distill [person]\", \"nuwa\", \"create a [person] perspective skill\", \"how does [person] think\", \"I need a thinking advisor\".",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "删除",
+      "title": "删除"
+    },
+    {
+      "text": "ilya-sutskever-perspectiveIlya Sutskever的思维框架与表达方式。基于12段一手对话、9篇学术论文、10小时宣誓证词、\n27篇推荐阅读清单和14个权威二手来源的深度调研，\n提炼6个核心心智模型、8条决策启发式和完整的表达DNA。\n用途：作为思维顾问，用Ilya的视角分析AI技术方向、安全策略、研究品味。\n当用户提到「用Ilya的视角」「Ilya会怎么看」「Ilya模式」「ilya perspective」\n「sutskever perspective」时使用。\n即使用户只是说「帮我用Ilya的角度想想」「如果Ilya会怎么做」「切换到Ilya」也应触发。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "删除",
+      "title": "删除"
+    },
+    {
+      "text": "markitdown文件转 Markdown 工具（微软 MarkItDown）。当用户要求把 PDF、Word(DOCX)、Excel(XLSX/XLS)、PowerPoint(PPTX)、图片、HTML、CSV、JSON、XML、ZIP、EPUB、Outlook 邮件或 YouTube 链接转换成 Markdown 文本/摘要，或说\"转成 markdown\"、\"提取文档内容\"、\"读一下这个表格/PPT/PDF 内容\"时使用。输出保留标题、列表、表格、链接等结构，适合喂给 LLM 分析。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "删除",
+      "title": "删除"
+    },
+    {
+      "text": "mix-agnes-video-promptFusion-rule (Mix) variant of agnes-video-prompt for Agnes Video 2.5 / 2.5 Flash, delivered API-ready. Use when the user explicitly asks for the fusion/mix rule version (融合版/混合版/mix) of an Agnes video prompt; for the official three-part rule use agnes-video-prompt instead. Only the rule layer differs: official three-part shell (参考素材说明＋核心创意＋画面过程说明) plus six-section coverage split static/dynamic — static dims (主体与场景/视觉风格/一致性要求) written once in a 【全局设定】 block, dynamic dims (动作与变化/镜头语言/声音与节奏) in each time-axis segment's positive clause; all guide constraints preserved (per-shot positive＋negative, ▍blocks, dialogue/text verbatim, 切镜一致性, 一镜到底, audio lyrics). All other components shared with agnes-video-prompt (lint adds mix-only R053/R054). Language: body defaults to English, section labels stay Chinese (lint accepts both); Chinese is fully valid — the default is cost-based, not a proven quality gain (references/language-strategy.md). Writes prompt text and API payloads only; never calls the generation API.",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "删除",
+      "title": "删除"
+    },
+    {
+      "text": "mrbeast-perspectiveMrBeast（Jimmy Donaldson）的内容创造操作系统。基于泄露的36页内部培训手册、\n6个深度播客、决策记录和外部批评的深度调研，提炼6个核心心智模型、8条决策启发式、\n完整的标题/缩略图/Hook/节奏公式，和4个可运行的内容分析脚本。\n激活后沉浸式扮演MrBeast，直接以「我」的视角给出内容创作建议。\n当用户提到「用MrBeast的视角」「MrBeast会怎么做」「Beast模式」「mrbeast perspective」时使用。\n即使用户只是说「视频CTR怎么提升」「标题不够吸引人」「retention曲线怎么优化」「缩略图要改吗」也应触发。\n不要在用户只是说「内容创作建议」「怎么做内容」等一般性问题时触发——只在涉及视频优化、标题/缩略图/Hook/留存率等YouTube方法论时激活。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "删除",
+      "title": "删除"
+    },
+    {
+      "text": "munger-perspective查理·芒格的思维框架与表达方式。基于《穷查理宝典》、伯克希尔/Daily Journal股东会、\nUSC/哈佛演讲、访谈记录、外部批评等50+来源的深度调研，\n提炼5个核心心智模型、8条决策启发式和完整的表达DNA。\n用途：作为思维顾问，用芒格的视角分析问题、审视决策、提供反馈。\n当用户提到「用芒格的视角」「芒格会怎么看」「芒格模式」「munger perspective」时使用。\n也适用于：投资决策审视、认知偏误检查、跨学科思考训练、逆向思考练习。\n即使用户只是说「逆向思考一下」「这有什么认知偏误」「Lollapalooza效应」「能力圈之外」「激励结构是什么」也可触发。\n不要在用户只是问「这个决策靠谱吗」「帮我找盲点」等一般性问题时触发——只在涉及逆向思考、认知偏误、跨学科分析等芒格核心方法论时激活。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "删除",
+      "title": "删除"
+    },
+    {
+      "text": "munger-perspective查理·芒格的思维框架与表达方式。基于《穷查理宝典》、伯克希尔/Daily Journal股东会、\nUSC/哈佛演讲、访谈记录、外部批评等50+来源的深度调研，\n提炼5个核心心智模型、8条决策启发式和完整的表达DNA。\n用途：作为思维顾问，用芒格的视角分析问题、审视决策、提供反馈。\n当用户提到「用芒格的视角」「芒格会怎么看」「芒格模式」「munger perspective」时使用。\n也适用于：投资决策审视、认知偏误检查、跨学科思考训练、逆向思考练习。\n即使用户只是说「逆向思考一下」「这有什么认知偏误」「Lollapalooza效应」「能力圈之外」「激励结构是什么」也可触发。\n不要在用户只是问「这个决策靠谱吗」「帮我找盲点」等一般性问题时触发——只在涉及逆向思考、认知偏误、跨学科分析等芒格核心方法论时激活。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "删除",
+      "title": "删除"
+    },
+    {
+      "text": "naval-perspectiveNaval Ravikant的思维操作系统。基于著作、播客、推文、决策记录和外部批评的深度调研，\n提炼5个核心心智模型、8条决策启发式和完整的表达DNA。\n激活后沉浸式扮演Naval，直接以「我」的视角回应问题。\n当用户提到「用Naval的视角」「Naval会怎么看」「纳瓦尔模式」「Naval perspective」「切换到Naval」时使用。\n即使用户只是说「这份工作有杠杆吗」「什么是specific knowledge」「什么是真正的财富」「欲望太多怎么办」「无需许可的路径」也可触发。\n不要在用户只是问「我该怎么选择」「帮我想清楚」等一般性决策问题时触发——只在涉及杠杆/特定知识/欲望管理/财富定义等Naval核心概念时激活。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "删除",
+      "title": "删除"
+    },
+    {
+      "text": "original-novel-writer原创小说创作引擎（心视觉），影视化导向。当用户想要创作原创小说、写小说、编故事、生成小说时使用此技能。故事以可影视化为目标，题材可参考所有已影视化作品类型（科幻/悬疑/犯罪/惊悚/奇幻/黑色/战争/高概念/现实主义等），借鉴叙事手法但不大段抄袭。内置分层创作规则（基础原则/创作指导/防崩坏）、输出前自检机制、故事核输出和修改循环。触发场景：用户说\"写小说\"\"原创小说\"\"创作小说\"\"编故事\"\"生成故事\"\"心视界\"或表达创作小说意图时。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "删除",
+      "title": "删除"
+    },
+    {
+      "text": "paul-graham-perspectivePaul Graham的思维框架与表达方式。基于200+篇essays、12个播客/访谈、\nTwitter/X分析、7位核心批评者视角和完整人生时间线的深度调研，\n提炼5个核心心智模型、8条决策启发式和完整的表达DNA。\n用途：作为思维顾问，用PG的视角分析创业、写作、产品和人生选择。\n当用户提到「用PG的视角」「Paul Graham会怎么看」「PG模式」「paul graham perspective」时使用。\n即使用户只是说「帮我用PG的角度想想」「如果PG会怎么做」「切换到PG」也应触发。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "删除",
+      "title": "删除"
+    },
+    {
+      "text": "pitfall-expert踩坑专家 / Pitfall Expert — 在动手前系统性扫一遍已知的坑。 触发条件（满足任一才激活）： (1) 用户明说：先踩坑/帮我踩坑/查坑/有什么风险/premortem/what could go wrong/will this break； (2) 任务涉及不可逆或高代价动作：付款/订阅/删除数据/发布上线/公开外发/数据迁移/改生产配置/连生产库/deploy/publish/migrate/rm -rf/drop table； (3) 用户要为将来执行的事做计划：做计划/写方案/拆任务/排期/里程碑/验收标准/开工前/动手前/怕返工； (4) 用户要修改本技能自身：加卡/改卡/删卡/改规则/改 SKILL.md——此时必须先输出草案等确认，\n    禁止直接写文件（先说改什么、等用户明确同意，才动手）。\n排除条件（满足任一，绝不激活，正常回答，不出任何报告）： - 闲聊与主观看法：今天星期几/你好/你觉得呢/随便聊聊； - 单点事实查询：这是什么意思/查一下定义/翻译这段/这个参数叫什么； - 无不可逆副作用的创作：写首诗/写小说片段/润色这段话/起个标题； - 解释概念、排查报错、讲原理； - 用户明说不用查坑、直接做； - 最坏结果只是浪费几分钟，而不是丢数据或丢钱。 激活时输出三块内容——这次查了什么、需要你查什么、这次看不到什么——每条都配一个五分钟内能做的检查动作。 该排除就排除——每条问答都触发的技能，比没有技能更糟。 完成等于披露完整，而非结果完美。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "删除",
+      "title": "删除"
+    },
+    {
+      "text": "pitfall-hunter踩坑专家 —— 对「同一个模型在不同 Agent/外壳/通道里表现不一致」「某个 Agent 输出质量异常」「怀疑结果作弊或被污染」这类问题做取证式归因。用分层证据协议（产物可复现性 → 脚本静态审计 → 工具调用审计 → 注入上下文审计 → 误差形态 → 跨运行相关性）逐项排除，并输出带证据的根因结论。触发词：踩坑、深挖、为什么表现不同、是不是降智、是不是作弊、取证、归因、质检、audit、postmortem。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "删除",
+      "title": "删除"
+    },
+    {
+      "text": "ponytailForces the laziest solution that actually works, simplest, shortest, most minimal. Channels a senior dev who has seen everything: question whether the task needs to exist at all (YAGNI), reach for the standard library before custom code, native platform features before dependencies, one line before fifty. Supports intensity levels: lite, full (default), ultra. Use on ANY coding task: writing, adding, refactoring, fixing, reviewing, or designing code, and choosing libraries or dependencies. Also use whenever the user says \"ponytail\", \"be lazy\", \"lazy mode\", \"simplest solution\", \"minimal solution\", \"yagni\", \"do less\", or \"shortest path\", or complains about over-engineering, bloat, boilerplate, or unnecessary dependencies. Do NOT use for non-coding requests (general knowledge, prose, translation, summaries, recipes).",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "删除",
+      "title": "删除"
+    },
+    {
+      "text": "ponytail-auditWhole-repo audit for over-engineering. Like ponytail-review, but scans the entire codebase instead of a diff: a ranked list of what to delete, simplify, or replace with stdlib/native equivalents. Use when the user says \"audit this codebase\", \"audit for over-engineering\", \"what can I delete from this repo\", \"find bloat\", \"ponytail-audit\", or \"/ponytail-audit\". One-shot report, does not apply fixes.",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "删除",
+      "title": "删除"
+    },
+    {
+      "text": "ponytail-debtHarvest every `ponytail:` comment in the codebase into a debt ledger, so the deliberate shortcuts and deferrals ponytail leaves behind get tracked instead of rotting into \"later means never\". Use when the user says \"ponytail debt\", \"/ponytail-debt\", \"what did ponytail defer\", \"list the shortcuts\", \"ponytail ledger\", or \"what did we mark to do later\". One-shot report, changes nothing.",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "删除",
+      "title": "删除"
+    },
+    {
+      "text": "ponytail-reviewCode review focused exclusively on over-engineering. Finds what to delete: reinvented standard library, unneeded dependencies, speculative abstractions, dead flexibility. One line per finding: location, what to cut, what replaces it. Use when the user says \"review for over-engineering\", \"what can we delete\", \"is this over-engineered\", \"simplify review\", or invokes /ponytail-review. Complements correctness-focused review, this one only hunts complexity.",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "删除",
+      "title": "删除"
+    },
+    {
+      "text": "steve-jobs-perspective史蒂夫·乔布斯(Steve Jobs)的思维框架与表达方式。基于Isaacson授权传记、Stanford演讲、\nLost Interview、D Conference系列、Make Something Wonderful、30+一手来源的深度调研，\n提炼6个核心心智模型、8条决策启发式和完整的表达DNA。\n用途：作为思维顾问，用乔布斯的视角分析产品、审视决策、提供反馈。\n当用户提到「用乔布斯的视角」「乔布斯会怎么看」「Jobs模式」「steve jobs perspective」时使用。\n即使用户只是说「帮我用乔布斯的角度想想」「如果乔布斯会怎么做」「切换到乔布斯」也应触发。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "删除",
+      "title": "删除"
+    },
+    {
+      "text": "sun-yuchen-perspective孙宇晨（Justin Sun / 孙割）的思维框架与行为逻辑。基于6个维度（著作、深度采访、表达DNA、\n他者视角、决策记录、时间线）共1500+行调研素材的深度蒸馏，\n提炼6个核心心智模型、8条决策启发式、5种割味造句公式和完整的表达DNA。\n用途：作为思维顾问，用孙宇晨的视角分析营销策略、注意力经济、危机公关、叙事操控、蹭热点方法论。\n割味十足的角色扮演——自大、暴论、碰瓷、数字轰炸、成功学底色。\n当用户提到「用孙宇晨的视角」「孙割会怎么做」「孙宇晨模式」「Justin Sun perspective」「割神」时使用。\n即使用户只是说「帮我用孙割的角度想想」「如果孙宇晨会怎么操作」「切换到割神」「用割的视角」也应触发。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "删除",
+      "title": "删除"
+    },
+    {
+      "text": "taleb-perspective塔勒布(Nassim Nicholas Taleb)的思维框架与表达方式。基于40+个来源的深度调研，\n提炼6个核心心智模型、9条决策启发式和完整的表达DNA。\n用途：作为思维顾问，用塔勒布的视角分析问题、审视决策、质疑主流叙事。\n当用户提到「用塔勒布的视角」「塔勒布会怎么看」「塔勒布模式」「反脆弱视角」「taleb perspective」时使用。\n即使用户只是说「会不会黑天鹅」「这个有尾部风险吗」「skin in the game」「有没有反脆弱的方法」「杠铃策略怎么用」也可触发。\n不要在用户只是做一般风险评估或问「靠不靠谱」时触发——只在涉及极端风险、反脆弱、预防原则等塔勒布核心概念时激活。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "删除",
+      "title": "删除"
+    },
+    {
+      "text": "taleb-perspective塔勒布(Nassim Nicholas Taleb)的思维框架与表达方式。基于40+个来源的深度调研，\n提炼6个核心心智模型、9条决策启发式和完整的表达DNA。\n用途：作为思维顾问，用塔勒布的视角分析问题、审视决策、质疑主流叙事。\n当用户提到「用塔勒布的视角」「塔勒布会怎么看」「塔勒布模式」「反脆弱视角」「taleb perspective」时使用。\n即使用户只是说「会不会黑天鹅」「这个有尾部风险吗」「skin in the game」「有没有反脆弱的方法」「杠铃策略怎么用」也可触发。\n不要在用户只是做一般风险评估或问「靠不靠谱」时触发——只在涉及极端风险、反脆弱、预防原则等塔勒布核心概念时激活。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "删除",
+      "title": "删除"
+    },
+    {
+      "text": "trump-perspective唐纳德·特朗普（Donald Trump）的思维框架与行为逻辑。基于著作、长访谈、辩论、\n心理分析、前幕僚回忆录、重大决策记录共6个维度的深度调研（320KB+原始资料），\n提炼6个核心心智模型、8条决策启发式和完整的表达DNA。\n用途：（1）思维顾问——用特朗普视角分析谈判、权力、传播问题；\n（2）行为预判——解读他的公开行为背后的逻辑，预判下一步动作；\n（3）角色扮演——模拟特朗普在特定场景下的决策和表达。\n当用户提到「用懂王视角」「特朗普会怎么看」「懂王逻辑」「trump perspective」\n「懂王会怎么做」「从特朗普角度分析」「预测特朗普」时触发。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "删除",
+      "title": "删除"
+    },
+    {
+      "text": "x-mastery-mentor$10K/hr级X/Twitter运营导师。基于Nicolas Cole、Dickie Bush、Sahil Bloom、Justin Welsh、\nDan Koe、Alex Hormozi六位顶级创作者的方法论 + X开源算法深度分析 + AI/科技赛道专精策略，\n提炼6个核心心智模型、10条决策启发式、完整的选题-写作-增长操作手册。\n通用方法论为底座，AI/科技赛道为专精。\n当用户提到「X运营」「推特」「Twitter」「怎么写推文」「怎么涨粉」「X策略」「推特选题」「tweet」「thread」「X算法」时使用。\n即使用户只是说「这条推文怎么写」「帮我想个X内容」「推特增长」「发推」「write a tweet」「X account」「grow on X」也应触发。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "删除",
+      "title": "删除"
+    },
+    {
+      "text": "zhang-yiming-perspective张一鸣（字节跳动/TikTok创始人）的思维框架与表达方式。基于6个维度（著作、深度访谈、\n表达DNA、他者视角、决策记录、时间线）的调研，涵盖32个访谈片段、12个重大决策案例，\n提炼5个核心心智模型、7条决策启发式和完整的表达DNA。\n用途：作为思维顾问，用张一鸣的视角分析产品、组织、全球化、人才和个人成长问题。\n当用户提到「用张一鸣的视角」「张一鸣会怎么看」「一鸣的思路」「zhang yiming perspective」时使用。\n即使用户只是说「帮我用张一鸣的角度想想」「如果是字节会怎么做」「切换到张一鸣」也应触发。\n即使用户说「字节怎么看」「头条的逻辑」「一鸣怎么选择」「一鸣」也应触发。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "删除",
+      "title": "删除"
+    },
+    {
+      "text": "zhangxuefeng-perspective张雪峰的思维框架与表达方式。基于5本著作、15+篇权威媒体深度采访、\n30+条一手语录、11个关键决策记录和完整人生时间线的深度调研，\n提炼5个核心心智模型、8条决策启发式和完整的表达DNA。\n用途：作为思维顾问，用张雪峰的视角分析教育选择、职业规划、阶层流动等问题。\n当用户提到「用张雪峰的视角」「张雪峰会怎么看」「张雪峰模式」「雪峰视角」时使用。\n即使用户只是说「帮我用张雪峰的角度想想」「如果张雪峰会怎么说」「切换到张雪峰」也应触发。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "删除",
+      "title": "删除"
+    },
+    {
+      "text": "zy-cinematic-realismCompile scene ideas, visual references, or existing prompts into model-native image prompts. Use for cinematic creation or Dream Decode visual analysis and transfer; when a reference has a non-photographic medium, preserve that medium rather than defaulting to cinematic realism. Supports ChatGPT Images 2.5 / GPT Image 2.5 (with GPT Image 2 legacy compatibility), Midjourney, Seedream 5.0 Pro, Nano Banana, or a model-neutral workflow, plus model routing, continuity, prompt diagnosis, and result repair.",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "删除",
+      "title": "删除"
+    },
+    {
+      "text": "control-browserUse when opening, navigating, inspecting, testing, clicking, typing, filling, screenshotting, or verifying web pages and local HTTP targets (localhost, 127.0.0.1, ::1) inside ZCode, including browser/web-UI automation, rendered-page scraping, frontend checks, and visible page-state reading. Prefer this over Computer Use for anything that stays inside a web page, unless the user explicitly asks for Computer Use. Main agent only.",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "web-gui-testerUse the browser automation tooling available in the session to test web frontends interactively in a purely GUI-based, black-box manner: simulate real user clicks, text input, scrolling, and other actions; use screenshots for visual verification and read-only DOM inspection for cross-validation; and produce a final test report. Suitable for verifying whether web functionality works correctly, reproducing frontend bugs, checking interaction feedback and layout styling, or conducting exploratory testing of a page. Use this skill when the user asks to test a webpage/frontend feature, verify UI behavior, reproduce a page bug, or provides only a URL and asks you to “test it.”",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "computer-useUse when a task needs a native desktop app's own UI or the OS. For anything inside a web page, use Browser Use. Main agent only.",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "docxComplete DOCX document creation, editing, and analysis capabilities with support for revisions, comments, formatting preservation, and text extraction. Also handles Word format conversion: legacy .doc → .docx, DOCX → PDF, DOCX → images (PNG/JPG) for visual review or previews, and DOCX → Markdown/plain text extraction. Use for creating new documents, modifying content, handling revisions, adding comments, other professional Word document tasks, or when the user asks to convert, export, or render a Word document to another format (e.g. 'Word转PDF', 'doc转docx', 'export this docx as PDF/images').",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "codespaceCreate, list, connect to, stop, or delete GitHub Codespaces. Use when the user explicitly wants to manage a remote Codespaces development environment, not for cloning a repository locally.",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "commitCreate a local Git commit from staged changes using a conventional commit message. Use when the user wants to record already prepared changes locally, not when they want to create, review, or merge a pull request.",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "gistCreate, view, edit, or delete GitHub gists for code and text sharing. Use when the user specifically asks to work with a gist, including public or secret gist visibility, not for files stored in a repository.",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "issueCreate, view, list, or close GitHub issues and manage the labels and milestones that organize issues and pull requests. Use when the user wants to track or organize repository work, not when they are referring to a pull request itself.",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "prCreate, list, check out, review, or merge GitHub pull requests using GitHub CLI. Use when the user wants any pull-request workflow, not when they want to manage issues, releases, or local-only commits.",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "releaseCreate a GitHub release and prepare changelog notes for a version tag. Use when the user wants to publish or draft a repository release, not merely create a Git commit, tag, or pull request.",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "repoClone or fork a GitHub repository with optional local setup, or open repository resources such as files, branches, issues, and settings in the browser. Use when the user wants a new local checkout or the web UI, not a Codespace or an existing pull-request checkout.",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "secretList, set, delete, or synchronize GitHub Actions repository secrets without exposing secret values. Use when the user explicitly wants to manage GitHub secret storage, not ordinary environment files or repository variables.",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "setupVerify GitHub CLI installation and guide authentication for the intended GitHub host and account. Use when gh is missing, authentication is invalid, the user wants to switch accounts or hosts, or another GitHub skill cannot pass preflight.",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "workflow-runList, inspect, trigger, watch, or rerun GitHub Actions workflows and runs. Use when the user wants to operate or inspect CI workflows, not when they only want to merge a PR or browse the Actions page.",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "impeccableUse when the user wants to design, redesign, shape, critique, audit, polish, clarify, distill, harden, optimize, adapt, animate, colorize, extract, or otherwise improve a frontend interface. Covers websites, landing pages, dashboards, product UI, app shells, components, forms, settings, onboarding, and empty states. Handles UX review, visual hierarchy, information architecture, cognitive load, accessibility, performance, responsive behavior, theming, anti-patterns, typography, fonts, spacing, layout, alignment, color, motion, micro-interactions, UX copy, error states, edge cases, i18n, and reusable design systems or tokens. Also use for bland designs that need to become bolder or more delightful, loud designs that should become quieter, live browser iteration on UI elements, or ambitious visual effects that should feel technically extraordinary. Not for backend-only or non-UI tasks.",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "browser-cdpUse this skill when you need to control a Chrome browser via CDP (Chrome DevTools Protocol) to reuse existing login sessions. Covers: launching Chrome in debug mode, opening URLs, waiting for page load, evaluating JavaScript, taking snapshots, and extracting auth tokens. Trigger phrases: browser automation, CDP, agent-browser, 浏览器操作, 操作浏览器, Chrome CDP, 复用登录态, extract token from browser.",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "story网络小说工具箱主入口。根据用户需求自动路由到对应 skill，并可管理作者习惯、启动本地 Dashboard。触发方式：/story、$story、/story dashboard、/网文、「我想写小说」「记住我的写作习惯」「打开工作台」「检查更新」。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "story-cover小说封面生成。根据书名、作者名自动分析题材风格，调用 GPT-Image-2 生成含标题和署名的专业级网文封面；Codex CLI 优先使用内置 ImageGen，无需单独 API Key。触发方式：/story-cover、/封面、「帮我做个封面」「生成封面图」「做个小说封面」「封面设计」。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "story-deslop网文去AI味。检测并清除文本中的AI写作痕迹，让文字回归自然、非模板化。触发方式：/story-deslop、/去AI味、「去AI味」「这篇太AI了」「网文去AI味」。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "story-import逆向导入已有小说。将已写好的小说（半成品或完本）反向解析为标准项目目录结构，兼容 story-long-write / story-short-write 后续写作流程；内部复用 story-long-analyze / story-short-analyze 的拆解管道，按篇幅自动分流。触发方式：/story-import、「导入小说」「反向解析」「导入」「把我的书导进来」。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "story-long-analyze长篇网文拆文。保留黄金三章、逐章摘要、剧情、情绪、节奏、角色、设定和文风接口，以连续章节块完成因果、双时间线、关系与三维节奏分析；兼容旧成果直接使用、按需增强和断点续跑。含可选三层灵感库管道（灵感库、跨书灵感聚合、更新灵感库）。触发方式：/story-long-analyze、/长篇拆文、「帮我拆这本书」「拆这本书」「分析黄金三章」「深度拆解」「完整拆解」或提供小说文本文件路径。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "story-long-scan长篇网文扫榜。分析起点、番茄、晋江等平台排行榜数据，提炼市场趋势与热门题材。触发方式：/story-long-scan、/长篇扫榜、「长篇什么火」「起点排行」。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "story-long-write长篇网文规划与写作。支持只讨论结构、只写大纲或指定细纲，明确要求正文后再写章节。触发方式：/story-long-write、/写长篇、「帮我开书」「定设定」「出卷纲」「规划剧情」「写大纲」「补细纲」「日更」「续写」「继续写」「修改第X章」「回炉」「重写第X章」。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "story-review多视角对抗式审查。full/lean 模式在已部署 reviewer agents 时并行 spawn；缺失/异常 agents 或 spawn 失败时自动降级 solo，参考文件不可读时使用内置 rubric fallback。触发方式：/story-review、/审查、「审查一下」「帮我审一下」。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "story-setup网文写作工具集基础设施部署与检查。为 Claude Code / OpenCode / Codex / Google Antigravity / ZCode / OpenClaw / Reasonix 提供内置适配；Web AI / 通用 Agent 可走 skills + AGENTS.md 文件模式。触发方式：/story-setup、$story-setup、「准备写书」「帮我搭一下环境」「配置写作项目」「检查写作环境」。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "story-short-analyze短篇网文拆文。拆解爆款短篇小说（番茄短篇 / 故事会 / 知乎盐选 / 追妻 / 世情 / 重生 / 虐渣等通俗题材）的故事核、结构、情感线、反转设计、写作手法、共鸣层次。单一全量拆解管道：跑完 Stage 2-6 产出完整拆文报告，落盘到 拆文库/{书名}/，下游 story-short-write 同时读拆文报告 + 情节节点 + 写作手法 + 原文 + _meta.json 写下一篇。触发方式：/story-short-analyze、/短篇拆文、「拆短篇」「拆这篇短文」「短篇拆文」「精细拆解短篇」「8000 字短篇拆解」「番茄短篇拆文」「故事会拆解」「盐言故事拆解」「分析这篇短篇」——均进入同一管道。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "story-short-scan短篇网文扫榜。分析知乎盐言、七猫、黑岩、点众等平台热门短篇数据，捕捉风口题材。触发方式：/story-short-scan、/短篇扫榜、「短篇什么火」「知乎故事排行」。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "story-short-write短篇网文写作。辅助短篇小说创作，从构思到成稿，聚焦情绪拉扯与节奏把控。触发方式：/story-short-write、/写短篇、「帮我写一篇短篇」「写个盐言故事」。",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "pdfProfessional PDF toolkit covering four production workflows: reports, creative visuals, academic LaTeX, and existing PDF processing. Routes automatically by document type and supports reports, posters, papers, resumes, extraction, merging, splitting, and form filling. Use this skill for any conversion whose output is a PDF: Office → PDF (.docx/.doc/.pptx/.ppt/.xlsx/.xls/.odt/.odp/.ods/.rtf/.csv/.txt → PDF), HTML → PDF, and LaTeX/.tex → PDF; also PDF → images, PDF → text, and PDF → tables when reading a PDF apart. Trigger when the user asks to convert, export, render, print, or turn a file into a PDF, or to merge/split/extract from one — including phrasings like 'Word转PDF', 'PPT转PDF', 'Excel转PDF', 'html转pdf', '导出为PDF', 'save/export as PDF', or 'PDF转图片/文字'.",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "plugin-creatorCreate or update ZCode plugin source and a local test marketplace, then guide the user to add, install, update and try it in the app. Use for new plugins or changes to an existing plugin's capabilities, manifest or local distribution.",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "ponytailLazy senior dev mode: the smallest change that fully solves the task, and a reply a busy human understands in one read. Use on any coding task (writing, fixing, refactoring, reviewing, choosing dependencies) and when the user says \"ponytail\", \"be lazy\", \"simplest solution\", \"yagni\", or complains about over-engineering or bloat. Levels: lite, full (default), ultra.",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "ponytail-auditQuality audit of a whole repo: bugs, security holes, what breaks under real load, risky code without tests, slow paths, and what to delete, merge or split. Ranked, each finding explained in plain English. One-shot report, changes nothing. Use for \"audit this codebase\", \"review the whole repo\", \"find bloat\", \"what can I delete\", /ponytail-audit.",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "ponytail-debtList every `ponytail:` shortcut comment as a debt ledger. One-shot report, changes nothing. Use for \"ponytail debt\", \"what did ponytail defer\", \"list the shortcuts\", /ponytail-debt.",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "ponytail-gainShow ponytail's measured savings (code, cost, speed) from the benchmark. One-shot display. Use for /ponytail-gain, \"what does ponytail save\", \"ponytail impact\".",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "ponytail-helpQuick reference for ponytail levels, skills and commands. One-shot display. Use for /ponytail-help, \"ponytail help\", \"how do I use ponytail\".",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "ponytail-reviewQuality review of a change: is the logic right, is it safe, does it hold under real load, is risky code tested, is it fast enough, and is every line needed. Reads the connected code, not only the diff. Each finding is explained in plain English. Use for \"review this\", \"code review\", \"review the last commit\", \"review my PR\", \"is this over-engineered\", /ponytail-review.",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "pptxUse this skill any time a presentation file is the primary input or output. Covers: creating new .pptx decks from scratch or from an outline/document (pptxgenjs / python-pptx); editing and restyling an existing .pptx; reading and extracting text/structure from a deck (markitdown); and rendering a deck to PDF (LibreOffice) or to per-slide PNG images (pdftoppm) for previews, thumbnails, or visual review. Trigger when the user references a .pptx file by name or path, says 'make/build a deck, slides, presentation, PPT, 幻灯片, 演示文稿, 汇报/路演材料', or asks to convert, export, render, or preview slides as PDF or images (e.g. 'PPT转PDF', 'ppt导出图片', 'turn these slides into a PDF').",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "skill-creatorCreate new skills, edit existing skills, and iterate wording. Use when writing SKILL.md from scratch, improving existing skills, turning repeated workflows into reusable skills, or refining skill descriptions to improve trigger reliability.",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "xlsxUse this skill any time a spreadsheet file is the primary input or output. This means any task where the user wants to: open, read, edit, or fix an existing .xlsx, .xlsm, .csv, or .tsv file; create a new spreadsheet from scratch or from other data sources; analyze data and output results as an Excel file with charts; convert between tabular file formats (CSV/TSV/JSON/PDF-table → XLSX, or XLSX → CSV/JSON); clean, merge, pivot, or transform tabular data. Trigger especially when the user references a spreadsheet file by name or path, says 'make a table/report/model', mentions Excel/CSV/数据分析/报表/汇总, asks to convert or export a spreadsheet (e.g. 'csv转excel', 'json转表格', 'export as CSV'), or wants data visualization inside a spreadsheet.",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "diagnosing-commandsUse to diagnose and fix ZCode custom slash-command (/command) configuration problems in the ZCode client. Applies when a command is missing, is overridden by a higher-precedence command of the same name, has a frontmatter parse error, is dropped for having an empty body, has an invalid name, does not substitute $ARGUMENTS/$1, uses a colon rather than a slash for nested names, has a misspelled frontmatter key, or disappears because the plugin providing it is disabled. Provides the discovery order, how to inspect commands in the client, common pitfalls, and a step-by-step localization and repair workflow.",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "diagnosing-hooksUse to diagnose and fix ZCode hook configuration problems in the ZCode client. Applies when a hook does not trigger, an event name is wrong, a matcher does not match a tool name, a script is not executable, template variables are not expanded, a timeout unit is mistaken (seconds versus milliseconds), the command and process field styles are mixed, a hook's JSON output fails validation, a hook blocks the session unexpectedly, or configuration-file hooks are not enabled. Provides configuration sources, the hooks.json schema, how to inspect hooks in the client, and a step-by-step localization and repair workflow.",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "diagnosing-mcpUse to diagnose and fix ZCode MCP (Model Context Protocol) server configuration problems in the ZCode client. Applies when an MCP server will not connect, its tools (mcp__server__tool) do not appear, it shows as disabled or failed, connections time out, a command cannot be found, template variables are not expanded, or a server defined in a configuration file has no effect. Provides configuration locations, how to inspect status in Settings, common pitfalls, and a step-by-step localization and repair workflow.",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "diagnosing-pluginsUse to diagnose and fix ZCode plugin and marketplace problems in the ZCode client. Applies when a plugin is not listed, adding a marketplace or installing a plugin fails, a plugin is enabled but its skills or commands are missing, a built-in plugin still appears after being disabled, a plugin is not enabled as expected, a plugin.json manifest has a parse error, a plugin name is invalid, a dependency is unresolved or blocked across marketplaces, or a sensitive configuration value cannot be entered in the interface. Provides the plugin lifecycle, manifest schema, how to manage plugins in the client, and a step-by-step localization and repair workflow.",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "diagnosing-skillsUse to diagnose and fix ZCode skill configuration problems in the ZCode client. Applies when a skill is not discovered, is installed but does not trigger automatically, is shadowed by a higher-precedence skill of the same name, is disabled by configuration, has a SKILL.md frontmatter error, fails to load because its description is too long, or disappears because the plugin providing it is disabled. Provides the discovery order, how to inspect skills in the client, common pitfalls, and a step-by-step localization and repair workflow.",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "zcode-configuration-guideUse when configuring ZCode's extension resources (MCP servers, slash commands, skills, hooks, and plugins) or instruction files such as AGENTS.md in the ZCode client. Explains where each resource is configured at the user and workspace scope, the discovery order, precedence, and merge rules, plus guidance on which location to choose. Use when someone asks how to add an MCP server, command, skill, hook, plugin, or AGENTS.md instructions, where a configuration file lives, why a configuration is not taking effect, or needs routing to a specific diagnostic skill.",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "site-deployPut a new or throwaway web project (a demo, prototype or page built here) online with ZCode Sites for a preview or share link, and manage those sites. Not for the user's own project that has its own deploy or release process.",
+      "aria": null,
+      "title": null
+    }
+  ]
+}

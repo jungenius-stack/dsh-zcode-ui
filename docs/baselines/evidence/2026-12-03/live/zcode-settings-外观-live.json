@@ -1,0 +1,733 @@
+{
+  "clicked": true,
+  "capturedAt": "2026-12-02T10:42:01.269Z",
+  "url": "file:///Applications/ZCode.app/Contents/Resources/app.asar/out/renderer/index.html?restoreSession=true&supportsSettings=true&zcodeLaunchMarks=%7B%22createdAt%22%3A1796143601764%2C%22mainStart%22%3A1796143602236%2C%22appReady%22%3A1796143602349%2C%22loadUrl%22%3A1796143602837%7D",
+  "viewport": [
+    1728,
+    1084
+  ],
+  "dpr": 2,
+  "htmlClass": "theme-zai-light platform-mac-desktop font-smoothing-enabled",
+  "headings": [
+    {
+      "tag": "H2",
+      "text": "命令面板",
+      "cls": "text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": -1,
+        "y": -1,
+        "w": 1,
+        "h": 21
+      }
+    },
+    {
+      "tag": "H1",
+      "text": "dsh-zcode-ui 数据继承与 ZCode 版本对齐优化",
+      "cls": "flex min-w-12 max-w-100 shrink items-center gap-2 truncate font-semibold text-foreground @max-[560px]/workspace-header:max-w-[30vw] @max-[420px]/workspace-header:max-w-[22vw] text-ui-base",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "600",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 312.5,
+        "y": 18,
+        "w": 302.8359375,
+        "h": 21
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "结论",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -14510,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "一、昨天数据已经继承到什么程度",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -14271,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "二、第一性原理拆解",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -13494.5,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "三、优化方案",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -13101,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "P0：先修测量系统，不再产生新错误",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -13049,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "P1：下一版只改“已有证据的视觉差”",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -12006,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "P2：把对齐从“人工夜跑”变成“自动合同”",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -11316,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "四、本次验证结果",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -10280.5,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H1",
+      "text": "dsh-zcode-ui 对齐 ZCode 4.1.2 完整计划",
+      "cls": "mt-6 mb-4 text-ui-xl font-semibold",
+      "fontSize": "18px",
+      "lineHeight": "31.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -9457,
+        "w": 1152,
+        "h": 31.5
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "阶段 0：冻结现状，拆分工作树",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -9336.5,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "0.1 保存当前成果",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -9284.5,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "阶段 1：证据纠错与数据继承",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -8951,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "1.1 修正错误证据",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -8899,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "1.2 建立可提交的语义基线",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -8413.5,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "1.3 修正开采器",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -7775.5,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "阶段 2：修复门禁，消除假绿与假红",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -7503,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "2.1 修复确定性缺陷",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -7451,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "2.2 修复跳过语义",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -7179,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "2.3 增加门禁自测",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -6907,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "阶段 3：视觉对齐补丁",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -6665,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "3.1 设置页标题",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -6613,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "3.2 颜色角色拆分",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -6219,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "3.3 用户气泡",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -5825,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "3.4 动态字号",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -5614,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "3.5 其他已识别差异",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -5311.5,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "阶段 4：选择器契约与测试架构升级",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -4825.5,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "4.1 建立宿主选择器登记表",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -4773.5,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "4.2 扩大运行时哨兵",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -4318.5,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "4.3 替换行号式断言",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -3985.5,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "阶段 5：活体回归与兼容矩阵",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -3591,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "5.1 双端采集自动化",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -3539,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "5.2 建立核心页面回归集",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -3114.5,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "5.3 兼容矩阵",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -2781.5,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "阶段 6：文档、发布与收尾",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -2509,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "6.1 文档同步",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -2457,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "6.2 发布前检查",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -2246,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "6.3 发布后观察",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -1882.5,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "建议版本拆分",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -1646.5,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "最终完成标准",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -1308,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "外观",
+      "cls": "text-ui-settings-title font-semibold tracking-tight text-foreground lg:text-ui-settings-title-lg",
+      "fontSize": "30px",
+      "lineHeight": "36px",
+      "fontWeight": "600",
+      "letterSpacing": "-0.75px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 574.5,
+        "y": 53,
+        "w": 59.1640625,
+        "h": 36
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "界面设置",
+      "cls": "text-ui-lg font-semibold text-foreground",
+      "fontSize": "16px",
+      "lineHeight": "24px",
+      "fontWeight": "600",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 574.5,
+        "y": 121,
+        "w": 832,
+        "h": 24
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "代码设置",
+      "cls": "text-ui-lg font-semibold text-foreground",
+      "fontSize": "16px",
+      "lineHeight": "24px",
+      "fontWeight": "600",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 574.5,
+        "y": 445.25,
+        "w": 832,
+        "h": 24
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "代码预览",
+      "cls": "text-ui-base font-semibold text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "600",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 574.5,
+        "y": 913,
+        "w": 832,
+        "h": 21
+      }
+    }
+  ]
+}
