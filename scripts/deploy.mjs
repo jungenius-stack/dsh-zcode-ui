@@ -71,10 +71,10 @@ function inspect(target) {
 
 function rollbackPlan(before) {
   if (before.kind === 'symlink') {
-    return `恢复软链：mv ${TARGET}.symlink-<时间戳> ${TARGET}（同时保留 ${TARGET}.symlink-<时间戳>.txt 记录原指向）`
+    return `回滚两步：1) mv ${TARGET} ${TARGET}.failed-<时间戳>；2) mv ${TARGET}.symlink-<时间戳> ${TARGET}（保留 .txt 记录原指向）`
   }
-  if (before.kind === 'directory') {
-    return `恢复备份：mv ${TARGET}.bak-<时间戳> ${TARGET}`
+  if (before.kind === 'directory' || before.kind === 'file') {
+    return `回滚两步：1) mv ${TARGET} ${TARGET}.failed-<时间戳>；2) mv ${TARGET}.bak-<时间戳> ${TARGET}`
   }
   return `目标原本不存在：rm -rf ${TARGET}`
 }
@@ -109,7 +109,14 @@ const report = {
     count: before.fingerprint?.count ?? 0,
   },
   after: { sha256: next.sha256, count: next.count },
-  diff: { added: diff.added.length, changed: diff.changed.length, removed: diff.removed.length },
+  diff: {
+    added: diff.added.length,
+    changed: diff.changed.length,
+    removed: diff.removed.length,
+    addedFiles: diff.added,
+    changedFiles: diff.changed,
+    removedFiles: diff.removed,
+  },
   rollback: rollbackPlan(before),
 }
 
@@ -122,6 +129,9 @@ if (JSON_OUT) {
   console.log(`  旧指纹：${before.fingerprint ? `sha256:${before.fingerprint.sha256.slice(0, 16)}…（${before.fingerprint.count} 文件）` : '（无）'}`)
   console.log(`  新指纹：sha256:${next.sha256.slice(0, 16)}…（${next.count} 文件）`)
   console.log(`  文件差异：+${diff.added.length} ~${diff.changed.length} -${diff.removed.length}`)
+  console.log(`  变更文件：${diff.changed.length ? diff.changed.join(', ') : '（无）'}`)
+  if (diff.added.length) console.log(`  新增文件：${diff.added.join(', ')}`)
+  if (diff.removed.length) console.log(`  删除文件：${diff.removed.join(', ')}`)
   console.log(`  回滚方式：${report.rollback}`)
   if (before.kind === 'symlink') {
     console.log('  ⚠ 目标是软链：写入 lib/ 会经软链直达活动 profile。迁移为实体副本需 --migrate-symlink 且用户批准。')
@@ -172,19 +182,34 @@ try {
   fail(`切换失败，已回滚原目标：${error.message}`)
 }
 
-const manifestPath = `${TARGET}.deploy-manifest-${stamp}.json`
-writeFileSync(manifestPath, JSON.stringify({
-  schemaVersion: 1,
-  deployedAt: new Date().toISOString(),
-  approval: APPROVAL,
-  profile: PROFILE,
-  target: TARGET,
-  previous: report.before,
-  deployed: report.after,
-  backupPath,
-  symlinkRecord,
-  rollback: report.rollback,
-}, null, 2) + '\n')
+const manifestPath = arg('--manifest')
+  ? resolve(arg('--manifest'))
+  : `${TARGET}.deploy-manifest-${stamp}.json`
+
+try {
+  writeFileSync(manifestPath, JSON.stringify({
+    schemaVersion: 1,
+    deployedAt: new Date().toISOString(),
+    approval: APPROVAL,
+    profile: PROFILE,
+    target: TARGET,
+    previous: report.before,
+    deployed: report.after,
+    backupPath,
+    symlinkRecord,
+    rollback: report.rollback,
+  }, null, 2) + '\n')
+} catch (error) {
+  const failedPath = `${TARGET}.failed-${stamp}`
+  try {
+    renameSync(TARGET, failedPath)
+    if (backupPath) renameSync(backupPath, TARGET)
+    rmSync(failedPath, { recursive: true, force: true })
+  } catch (rollbackError) {
+    fail(`清单写入失败，且自动回滚失败：${error.message}；回滚错误：${rollbackError.message}；新产物保留在 ${failedPath}`)
+  }
+  fail(`清单写入失败，已回滚切换（目标已恢复原状）：${error.message}`)
+}
 
 console.log(`✓ 已部署 ${next.count} 个文件到 ${TARGET}`)
 console.log(`  部署指纹 sha256:${next.sha256.slice(0, 16)}…`)

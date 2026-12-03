@@ -1,18 +1,23 @@
 /**
  * 1.2 拆分回归：sync:repo 只写 lib/，deploy 默认 dry-run、写入需审批、软链需显式迁移。
+ * 覆盖：changedFiles 输出、两步回滚、manifest 写失败自动回滚、pack-staging CLI 直跑。
  * 全部在临时目录执行，不触碰仓库 lib/ 与活动 profile。
  */
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import {
+  existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync,
+  readlinkSync, renameSync, rmSync, symlinkSync, writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 
 const REPO = dirname(dirname(fileURLToPath(import.meta.url)))
 const SYNC = join(REPO, 'scripts', 'sync-dist.mjs')
 const DEPLOY = join(REPO, 'scripts', 'deploy.mjs')
+const PACK = join(REPO, 'scripts', 'pack-staging.mjs')
 
 function temp(prefix) {
   return mkdtempSync(join(tmpdir(), `dcu-${prefix}-`))
@@ -62,18 +67,28 @@ test('sync-dist 拒绝语法错误的 client.js', () => {
   rmSync(repo, { recursive: true, force: true })
 })
 
-test('deploy 默认 dry-run：输出四项且不写盘', () => {
+test('deploy 默认 dry-run：输出四项、changedFiles 列表且不写盘', () => {
   const repo = makeRepo()
   const target = join(temp('target-parent'), 'dsh-zcode-ui')
-  const result = run(DEPLOY, ['--repo', repo, '--target', target, '--json'])
-  assert.equal(result.status, 0, result.stderr)
-  const report = JSON.parse(result.stdout)
+  write(join(target, 'lib', 'client.js'), 'export const marker = "old"\n')
+  write(join(target, 'package.json'), readFileSync(join(repo, 'package.json'), 'utf8'))
+
+  const text = run(DEPLOY, ['--repo', repo, '--target', target])
+  assert.equal(text.status, 0, text.stderr)
+  assert.match(text.stdout, /变更文件：lib\/client\.js/)
+  assert.match(text.stdout, /回滚两步/)
+
+  const json = run(DEPLOY, ['--repo', repo, '--target', target, '--json'])
+  assert.equal(json.status, 0, json.stderr)
+  const report = JSON.parse(json.stdout)
   assert.equal(report.mode, 'dry-run')
-  assert.equal(report.target, target)
-  assert.equal(report.before.kind, 'missing')
+  assert.equal(report.before.kind, 'directory')
   assert.match(report.after.sha256, /^[a-f0-9]{64}$/)
-  assert.ok(report.rollback.length > 0)
-  assert.ok(!existsSync(target), 'dry-run 不得创建目标')
+  assert.deepEqual(report.diff.changedFiles, ['lib/client.js'])
+  assert.ok(Array.isArray(report.diff.addedFiles))
+  assert.ok(Array.isArray(report.diff.removedFiles))
+  assert.ok(report.rollback.includes('failed-<时间戳>'))
+  assert.equal(readFileSync(join(target, 'lib', 'client.js'), 'utf8'), 'export const marker = "old"\n')
   rmSync(repo, { recursive: true, force: true })
 })
 
@@ -104,7 +119,7 @@ test('deploy apply 到不存在目标：创建实体目录与清单', () => {
   rmSync(repo, { recursive: true, force: true })
 })
 
-test('deploy apply 到已有实体目录：保留备份并可还原', () => {
+test('实体目录部署后：两步回滚恢复原目录，不产生嵌套备份', () => {
   const repo = makeRepo()
   const target = join(temp('target-parent'), 'dsh-zcode-ui')
   write(join(target, 'lib', 'client.js'), 'export const marker = "old"\n')
@@ -114,11 +129,20 @@ test('deploy apply 到已有实体目录：保留备份并可还原', () => {
   assert.equal(readFileSync(join(target, 'lib', 'client.js'), 'utf8'), 'export const marker = "new"\n')
   const backup = result.stdout.match(/^\s*备份：(.+)$/m)?.[1]?.trim()
   assert.ok(backup && existsSync(backup), '必须留下备份目录')
-  assert.equal(readFileSync(join(backup, 'lib', 'client.js'), 'utf8'), 'export const marker = "old"\n')
+
+  // 按 DEPLOYMENT.md 的两步回滚执行
+  const failed = `${target}.failed-test`
+  renameSync(target, failed)
+  renameSync(backup, target)
+
+  assert.equal(lstatSync(target).isDirectory(), true)
+  assert.equal(readFileSync(join(target, 'lib', 'client.js'), 'utf8'), 'export const marker = "old"\n')
+  assert.ok(!existsSync(join(target, basename(backup))), '目标内不得多一层备份目录')
+  rmSync(failed, { recursive: true, force: true })
   rmSync(repo, { recursive: true, force: true })
 })
 
-test('deploy 拒绝直接写软链，显式迁移后改为实体副本', () => {
+test('deploy 拒绝直接写软链；迁移后两步回滚恢复软链本身', () => {
   const repo = makeRepo()
   const linkTarget = temp('link-target')
   write(join(linkTarget, 'lib', 'client.js'), 'export const marker = "linked"\n')
@@ -135,8 +159,53 @@ test('deploy 拒绝直接写软链，显式迁移后改为实体副本', () => {
   assert.equal(migrated.status, 0, migrated.stderr)
   assert.equal(lstatSync(target).isDirectory(), true)
   assert.equal(readFileSync(join(target, 'lib', 'client.js'), 'utf8'), 'export const marker = "new"\n')
-  const record = migrated.stdout.match(/软链记录：(.+)/)?.[1]?.trim()
+
+  const linkBackup = migrated.stdout.match(/^\s*备份：(.+)$/m)?.[1]?.trim()
+  const record = migrated.stdout.match(/^\s*软链记录：(.+)$/m)?.[1]?.trim()
+  assert.ok(linkBackup && existsSync(linkBackup), '必须保留原软链')
   assert.ok(record && existsSync(record))
   assert.equal(readFileSync(record, 'utf8').trim(), linkTarget)
+
+  // 两步回滚：移走实体目录，再把软链本体移回目标
+  const failed = `${target}.failed-test`
+  renameSync(target, failed)
+  renameSync(linkBackup, target)
+
+  assert.equal(lstatSync(target).isSymbolicLink(), true)
+  assert.equal(readlinkSync(target), linkTarget)
+  assert.ok(!existsSync(join(linkTarget, basename(linkBackup))), '软链目标内不得多一层备份')
+  rmSync(failed, { recursive: true, force: true })
+  rmSync(repo, { recursive: true, force: true })
+})
+
+test('manifest 写入失败：自动回滚到原目标并报告', () => {
+  const repo = makeRepo()
+  const parent = temp('target-parent')
+  const target = join(parent, 'dsh-zcode-ui')
+  write(join(target, 'lib', 'client.js'), 'export const marker = "old"\n')
+  write(join(target, 'package.json'), '{}\n')
+  const manifestDir = join(parent, 'manifest-is-a-directory')
+  mkdirSync(manifestDir)
+
+  const result = run(DEPLOY, [
+    '--repo', repo, '--target', target, '--apply', '--approval', 'test-approval',
+    '--manifest', manifestDir,
+  ])
+  assert.equal(result.status, 2)
+  assert.match(result.stderr, /已回滚切换/)
+  assert.equal(readFileSync(join(target, 'lib', 'client.js'), 'utf8'), 'export const marker = "old"\n')
+  assert.ok(!existsSync(join(target, 'lib', 'index.mjs')), '新产物不得残留')
+  rmSync(repo, { recursive: true, force: true })
+})
+
+test('pack-staging CLI 直跑：主分支执行并产出 tarball', () => {
+  const repo = makeRepo()
+  const out = temp('pack-out')
+  const result = run(PACK, ['--repo', repo, '--out', out])
+  assert.equal(result.status, 0, result.stderr)
+  assert.match(result.stdout, /tarball:/)
+  const tarballs = readdirSync(out).filter(name => name.endsWith('.tgz'))
+  assert.equal(tarballs.length, 1)
+  assert.ok(existsSync(join(out, tarballs[0])))
   rmSync(repo, { recursive: true, force: true })
 })

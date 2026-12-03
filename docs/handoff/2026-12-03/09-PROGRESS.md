@@ -68,7 +68,24 @@
       tarball 内 lib/client.js SHA = dist/client.js SHA = e87be9ee…；含 lib/client.js.sha；
       integrity / freshness / parity 均通过（parity：软链同源）。
 未执行项：活动 profile 切换（A2 迁移，等待用户批准）；npm run gate 全量 layout；gate:host。
-回滚点：本提交（1.2）；若已迁移，按 docs/DEPLOYMENT.md 第 6 节重建软链。
+回滚点：本提交（1.2）；若已迁移，按 docs/DEPLOYMENT.md 第 6 节两步回滚。
+```
+
+**1.2 修订（2026-12-03，用户复核后）**：
+
+```text
+命令：node --test tests/deploy-split.test.mjs；npm run test:tools；npm run deploy -- --json
+输出：deploy-split 9/9；test:tools # fail 0；
+      dry-run changedFiles = ["lib/client.js.sha"]，addedFiles/removedFiles 均为空；
+      rollback 文本为两步（先移走当前目标，再恢复备份）。
+修复项：
+- rollbackPlan 与 docs/DEPLOYMENT.md 改为两步回滚；新增临时目录测试，确认恢复后是
+  软链/实体目录本身，目标内无嵌套备份。
+- manifest 写入失败自动恢复 backup 并报告“已回滚切换”；新增故障注入测试（--manifest 指向目录）。
+- dry-run 文本与 JSON 输出 addedFiles/changedFiles/removedFiles。
+- pack-staging CLI guard 改用 pathToFileURL 比较；新增直跑测试。
+未执行项：真实迁移（--apply）未执行。
+回滚点：本修订提交；不涉及部署位。
 ```
 
 ## 阶段 2：统一设计语言模型
