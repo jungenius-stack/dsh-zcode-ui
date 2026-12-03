@@ -26,7 +26,7 @@
 - [x] 1.1 文档矛盾修正（治理文档已在 `3efc303` 入库，不重复提交）— DONE
 - [x] 1.2 部署位解耦与脚本拆分（dry-run 已出，活动 profile 未切换）— DONE
 - [x] 1.3 修 `gate:host` 旧包假绿 — DONE
-- [ ] 1.4 包级产物 manifest
+- [x] 1.4 包级产物 manifest — DONE
 - [ ] 1.5 语义基线修复并入 gate（B2 证据）
 - [ ] 1.6 分离批准基线与本机观测
 - [ ] 1.7 统一跳过语义
@@ -124,6 +124,33 @@
           取最后一行会误判宿主版本）。
 未执行：无（gate:host 已真实执行）。
 回滚点：本提交。
+```
+
+**1.4 验收证据**：
+
+```text
+命令：node --test tests/artifact-manifest.test.mjs；npm run test:tools；
+      node scripts/verify-artifact-manifest.mjs；
+      node scripts/verify-deploy-parity.mjs；node scripts/verify-deploy-parity.mjs --require
+输出：artifact-manifest 13/13；test:tools 37 项 # fail 0；
+      manifest CLI exit 0：
+        [dist] / [repo] / [deploy] / [tarball] 各 24 文件，均输出逐文件 SHA 与聚合 SHA；
+        dist↔仓库：一致（1 个等价差异：lib/client.js.sha 的 builtAt）；
+        tarball↔dist：一致；
+        仓库↔部署：变更 1（package.json，部署位落后于 test:tools 变更），默认仅报告；
+      parity 默认 exit 0 并报告同一漂移；--require exit 1。
+覆盖：
+- 清单复用 runtime-files.mjs（DEPLOY_ENTRIES / listRuntimeFiles / deploySet），无第二套列表；
+- 四个位置：dist/、仓库根、部署实体目录、tarball 内 package/；
+- 判定：dist↔仓库失败（提示 npm run sync:repo）；tarball↔dist 失败；
+  仓库↔部署默认报告、--require 硬失败；
+- 回归：逐个篡改 dist 产物、仓库 lib/、部署位、tarball 内文件，13 项全部被发现；
+  client.js.sha 仅 builtAt 变化不判失败，sha256 变化判失败；
+- verify-deploy-parity 改为复用 manifest（24 文件），仓库路径由脚本位置推导，
+  支持 --repo / --deploy / --require。
+未执行：部署、发布、推送、打 tag；manifest CLI 未接入 npm run gate
+        （留待 1.8 / 发布 lane 决定是否启用 --require）。
+回滚点：本提交（1.4）。
 ```
 
 **1.2 补充：deploy 位置参数守卫（2026-12-03）**：
