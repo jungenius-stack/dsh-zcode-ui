@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "approvalId": "user-approved-2026-12-03-1.5-baseline",
   "approvedAt": "2026-12-03",
-  "approvedBy": "J管（1.5 复核通过）",
+  "approvedBy": "jungenius-stack（用户，1.5 复核通过）",
   "baseline": "docs/baselines/zcode-4.1.2.json",
   "baselineSha256": "f4c2dc412480a8b34f5c7f7f885511fbc35c1eb795323dea161d866c3ef9d4f8",
   "evidenceManifest": "docs/baselines/evidence/2026-12-03/evidence-manifest.json",

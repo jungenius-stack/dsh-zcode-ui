@@ -25,7 +25,7 @@
       "path": "docs/baselines/approvals/2026-12-03.json",
       "id": "user-approved-2026-12-03-1.5-baseline",
       "approvedAt": "2026-12-03",
-      "approvedBy": "J管（1.5 复核通过）"
+      "approvedBy": "jungenius-stack（用户，1.5 复核通过）"
     },
     "baseline": "docs/baselines/zcode-4.1.2.json",
     "version": "4.1.2",
