@@ -30,6 +30,8 @@
 **本仓库是插件，不是独立 App**：没有 `dev` / `start` 脚本，界面必须由宿主加载（`dsh web --no-open --port <n>`）。
 日常改动的基线验证是 `npm run typecheck` + `npm run test:unit`；提交前再跑 `npm run gate`。
 
+构建与部署是分开的：`npm run build` 只写 `dist/`；`npm run sync:repo` 只更新仓库 `lib/`；写活动部署位必须显式 `npm run deploy --apply --approval <记录>`（默认 dry-run，只输出目标路径、旧/新指纹与回滚方式）。
+
 `npm run gate` 的已知红项集中在 `scripts/gate.mjs` 的三张登记表里（当前**全空**）；
 某项转绿时门禁会提示把它从表里移除，别让登记表腐烂。
 

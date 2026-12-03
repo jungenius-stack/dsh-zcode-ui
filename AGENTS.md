@@ -82,7 +82,10 @@ design-language/ cdp-capture/ zcode-lab/   证据资产，gitignore
 | 快速门禁（推荐） | `npm run gate` |
 | 重型真实宿主 | `npm run gate:host` |
 | 构建（只写 dist） | `npm run build` |
-| 构建并原子同步到 lib | `npm run build:sync` |
+| 同步仓库 lib（不部署） | `npm run sync:repo` |
+| 部署（默认 dry-run，写入需审批） | `npm run deploy` |
+| 发布准备（构建+测试+打包，不部署） | `npm run release:prepare` |
+| 兼容别名（= build + sync:repo） | `npm run build:sync` |
 | 隔离宿主兼容 | `npm run test:compat` |
 | 活宿主锚点（需 DSH 已开 9223） | `npm run test:live-anchors` |
 
@@ -108,7 +111,7 @@ design-language/ cdp-capture/ zcode-lab/   证据资产，gitignore
 - `src/` 根：Host 侧插件逻辑、API、迁移、偏好。
 - `cordis.patch.yml`：只允许 `insert` 形态，不得禁用官方插件。
 - `tests/`、`scripts/`、`docs/`：按 CHARTER 的流程更新。
-- `lib/`：只能通过 `npm run build:sync` 生成，不手改。
+- `lib/`：只能通过 `npm run build && npm run sync:repo` 生成，不手改。
 
 ### 不可改（不可变源）
 

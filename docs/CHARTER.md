@@ -24,6 +24,7 @@
 - Agent 循环归宿主 `@deepseek-ai/dsh-subagent`；本仓库只渲染事件、注入服务，不重写循环。
 - 启动靠宿主：`dsh web --no-open --port <n>`；本仓库没有 `dev` / `start` 脚本。
 - 基线验证是 `npm run typecheck` + `npm run test:unit`；完整本地门禁是 `npm run gate`。
+- 构建与部署分离：`npm run build` 只写 `dist/`；`npm run sync:repo` 只更新仓库 `lib/`；写活动部署位必须显式 `npm run deploy --apply --approval <记录>`（默认 dry-run）；`npm run release:prepare` 只构建、测试、打包，不部署、不推送、不打 tag。
 
 详见根目录 [`AGENTS.md`](../AGENTS.md)。**不要把隔壁 `../ZCode/AGENTS.md` 的 monorepo 规则套到本仓库。**
 

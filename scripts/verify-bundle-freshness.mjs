@@ -45,29 +45,29 @@ const repoClient = join(REPO_LIB, 'client.js')
 const distClient = join(DIST, 'client.js')
 const deployClient = join(DEPLOY_LIB, 'client.js')
 const deploySha = join(DEPLOY_LIB, 'client.js.sha')
-const hasRepo = requireFile(repoClient, 'pnpm run build:sync')
+const hasRepo = requireFile(repoClient, 'npm run build && npm run sync:repo')
 const hasDist = requireFile(distClient, 'pnpm run build')
-const hasDeploy = requireFile(deployClient, 'pnpm run build:sync')
+const hasDeploy = requireFile(deployClient, 'npm run build && npm run sync:repo')
 
 // ① 部署目录的指纹必须自洽。
-if (!requireFile(deploySha, 'pnpm run build:sync')) {
+if (!requireFile(deploySha, 'npm run build && npm run sync:repo')) {
   // 缺指纹已经记失败，继续检查其余内容，一次报全。
 } else {
   try {
     const recorded = JSON.parse(readFileSync(deploySha, 'utf8'))
     if (typeof recorded.sha256 !== 'string' || !/^[a-f0-9]{64}$/i.test(recorded.sha256)) {
-      fail('client.js.sha 缺少有效的 sha256 字段', 'pnpm run build:sync')
+      fail('client.js.sha 缺少有效的 sha256 字段', 'npm run build && npm run sync:repo')
     } else if (hasDeploy) {
       const actual = sha(deployClient)
       if (actual !== recorded.sha256) {
         fail(`部署产物与指纹不符——页面加载的可能不是最新构建\n    指纹记录 ${recorded.sha256.slice(0, 16)}…（${recorded.builtAt}）\n    实际计算 ${actual.slice(0, 16)}…`,
-          'pnpm run build:sync  然后重启应用')
+          'npm run build && npm run sync:repo  然后重启应用')
       } else {
         console.log(`✓ 部署产物指纹自洽：${actual.slice(0, 16)}…（构建于 ${recorded.builtAt}）`)
       }
     }
   } catch (error) {
-    fail(`client.js.sha 无法读取：${error.message}`, 'pnpm run build:sync')
+    fail(`client.js.sha 无法读取：${error.message}`, 'npm run build && npm run sync:repo')
   }
 }
 
@@ -77,7 +77,7 @@ if (hasRepo && hasDist) {
   const distHash = sha(distClient)
   if (repoHash !== distHash) {
     fail(`dist/client.js 与 lib/client.js 内容不同（${distHash.slice(0, 16)}… vs ${repoHash.slice(0, 16)}…）`,
-      'pnpm run build:sync')
+      'npm run build && npm run sync:repo')
   } else {
     console.log(`✓ lib/ 与 dist/ 内容 SHA-256 一致：${repoHash.slice(0, 16)}…`)
   }
@@ -93,7 +93,7 @@ if (hasRepo && hasDeploy) {
   const deployHash = sha(deployClient)
   if (repoHash !== deployHash) {
     fail(`仓库 lib/ 与部署目录 client.js 不一致（${repoHash.slice(0, 16)}… vs ${deployHash.slice(0, 16)}…）`,
-      'pnpm run build:sync')
+      'npm run build && npm run sync:repo')
   } else {
     console.log(`✓ 仓库 lib/ 与部署目录内容 SHA-256 一致：${repoHash.slice(0, 16)}…`)
   }

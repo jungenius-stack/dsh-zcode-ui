@@ -31,10 +31,10 @@ npm run gate
 
 ```bash
 npm run build
-npm run build:sync
+npm run sync:repo
 ```
 
-**注意：当前 `build:sync` 会写活动部署位，阶段 1 必须拆掉这个副作用。** 在拆开之前，不要擅自运行它。
+同步只写仓库 `lib/`，不写部署位。写活动部署位必须显式 `npm run deploy --apply --approval <记录>`；默认 dry-run，只输出目标路径、旧/新指纹与回滚方式。
 
 ## 3. 真实宿主
 
@@ -109,7 +109,7 @@ dsh web --no-open --port <n>
   ./node_modules/.bin/playwright install chromium
   ```
 - 不要刷新活动 DSH 页面来验证插件；先构建同步，再重启应用。
-- 不要运行 `npm run release`，当前它会隐式部署。
+- `npm run release` 现在等于 `release:prepare`（构建 + 测试 + 打包），不部署、不推送、不打 tag。
 - 不要把 `design-language/`、`cdp-capture/`、`zcode-lab/` 加进 git。
 
 ## 8. 每个阶段的验证组合
