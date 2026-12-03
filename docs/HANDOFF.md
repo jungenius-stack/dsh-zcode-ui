@@ -34,10 +34,11 @@
 | 项 | 当前值 |
 |---|---|
 | 版本 | **2.3.11**（`package.json`；`align/zcode-4.1.2`） |
-| Git | 阶段 0–6 已提交到 `align/zcode-4.1.2`；最新提交 `3ebde64` |
+| Git | 阶段 1 提交在 `align/zcode-4.1.2`；最新提交见 `git log` |
 | 断言 | **69 个脚本 / 66 通过 / 3 不适用 / 0 失败**（42 TS + 27 MJS） |
 | 单元 / 集成 | **58 个 spec 文件 / 426 通过 / 1 跳过** |
-| 布局检查 | **21 项非部署检查全过**；`gate:host` 在 DSH 0.2.1-rc.2 隔离宿主通过 |
+| 布局检查 | **23 项非部署检查全过**；`gate:host` 在 DSH 0.2.1-rc.2 隔离宿主通过 |
+| CI | `.github/workflows/ci.yml` 已入库；远端实际运行 **BLOCKED**（未推送 / push 凭据缺 `workflow` scope） |
 | 门禁 | 2026-12-02 最终复验：类型、断言、单测、非部署布局、隔离宿主均通过；未同步活动部署目录 |
 | 设计语言文档 | 旧记录 63 份；`design-language/` 另有 harvest 全量采集与 analysis 报告，不并入该旧计数 |
 | 4.1.2 全量采集 | **31,903 文件 / 379,469,029 字节**（`harvest/4.1.2-272b576b-full/manifest.json`，不是早期 dry-run 的 5,417 文件） |
@@ -124,7 +125,7 @@
   → 写面报告（差异表 + 证据 + 分类 mechanical/deviation/needs-live）
   → 独立复核（另一双眼睛重跑提取）
   → 落地（只落 mechanical 且 verified）
-  → node tests/run-assertions.mjs  →  node scripts/gate.mjs
+  → node tests/run-assertions.mjs  →  node scripts/gate.mjs（含干净构建）
   → 门禁红了：git restore 该文件，不硬顶
   → 发版：package.json + 双 CHANGELOG + tag + GitHub Release
 ```
