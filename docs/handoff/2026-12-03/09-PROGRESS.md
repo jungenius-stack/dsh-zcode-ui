@@ -30,7 +30,7 @@
 - [x] 1.5 语义基线修复并入 gate（B2 证据）— DONE
 - [x] 1.6 分离批准基线与本机观测 — DONE
 - [x] 1.7 统一跳过语义 — DONE
-- [ ] 1.8 CI 与干净构建
+- [x] 1.8 CI 与干净构建 — DONE
 
 **1.1 验收证据**：
 
@@ -45,13 +45,20 @@
 回滚点：本提交（1.1）。
 ```
 
-**阶段 1 汇总证据**（待全部完成后填写）：
+**阶段 1 汇总证据（2026-12-03）**：
 
 ```text
-命令：
-输出：
-未执行项：
-回滚点：
+1.1–1.8 全部 DONE；本地快速门禁与活宿主门禁均通过。
+命令：npm run gate；npm run gate:host；npm run test:tools；npm run typecheck；
+      node scripts/verify-clean-build.mjs；node --import tsx tests/docs-baseline.assert.ts
+输出：gate：520 执行 / 520 PASS / 0 FAIL / 0 SKIP / 4 N/A / 0 BLOCKED，关键跳过 0；
+      gate:host：13 PASS + 1 N/A，关键跳过 0；
+      干净构建：5 个文件与提交的 lib/ 一致（仅 client.js.sha builtAt 等价）；
+      test:tools 72 项 # fail 0；typecheck / docs-baseline 通过。
+CI：仓库侧 workflow 已入库；远端实际运行 BLOCKED（未推送 + push 凭据缺 workflow scope）。
+未执行：推送、CI 远端运行、部署、发布、打 tag。
+阶段结论：本地测量链路已收口（构建/同步/部署/基线/证据/门禁/干净构建）；
+          远端 CI 仍需一次带 workflow scope 的推送，才能从 BLOCKED 转为实际运行。
 ```
 
 **1.2 验收证据**：
@@ -225,6 +232,28 @@
       run-compat-host 支持外部 DCU_E2E_REPORT。
 未执行：部署、发布、推送、打 tag。
 回滚点：本提交（1.7）。
+```
+
+**1.8 验收证据**：
+
+```text
+命令：node scripts/verify-clean-build.mjs；node scripts/verify-clean-build.mjs --dist dist；
+      npm run gate；npm run gate -- --skip-clean-build；
+      node --test tests/clean-build.test.mjs；npm run test:tools；npm run typecheck；
+      node --import tsx tests/docs-baseline.assert.ts
+输出：干净构建（隔离输出 + --dist）均 PASS：5 个文件与仓库 lib/ 一致；
+      gate exit 0：clean-build lane 1 PASS；TOTAL 520 执行 / 520 PASS / 0 SKIP / 4 N/A；
+      gate --skip-clean-build exit 0：clean-build lane 未执行，TOTAL 519；
+      clean-build 回归 6/6（builtAt 等价、篡改 lib 必红、改源码不同步必红、workflow 断言）；
+      test:tools 72 项 # fail 0；typecheck / docs-baseline 通过。
+CI：
+- .github/workflows/ci.yml 已创建，与 docs/ci/workflow-ci.yml 逐字节一致；
+- 步骤：pnpm install --frozen-lockfile → Playwright → pnpm run build → node scripts/gate.mjs
+  → pnpm run test:tools → node scripts/verify-clean-build.mjs --dist dist；
+- 头注释不再写死布局脚本数。
+- 远端实际运行：BLOCKED（本分支未推送；push 凭据缺 workflow scope；gh 未安装，无法验证）。
+未执行：推送、CI 远端运行、部署、发布、打 tag。
+回滚点：本提交（1.8）。
 ```
 
 **1.2 补充：deploy 位置参数守卫（2026-12-03）**：
