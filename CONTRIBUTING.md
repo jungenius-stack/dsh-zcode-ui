@@ -3,6 +3,8 @@
 本文件只讲**怎么把仓库跑起来并验证**。已知问题、环境遗留与设计变更登记都在
 [`docs/KNOWN-ISSUES.md`](docs/KNOWN-ISSUES.md)——动手前值得先扫一眼那一份。
 
+**最高执行规则是 [`docs/CHARTER.md`](docs/CHARTER.md)。** 所有代码、设计令牌、组件状态、宿主选择器、测试、发布与部署都必须遵守总纲；冲突时以总纲为准。
+
 ## 环境要求
 
 - **Node 22.22.x**（`package.json` 的 `engines` 是 `^22.19.0 || >=24.0.0`，但见下条）。
@@ -25,6 +27,9 @@
 | 真机布局 | `npm run test:layout` | 23 个 Chromium 脚本，量真实几何与交互（含可读性与溢出：对比度 ≥4.5:1、标签不得截断、折叠轨不得横向溢出） |
 | **快速门禁（推荐）** | `npm run gate` | 上面四层串成一条；耗时见 [`docs/BASELINE.md`](docs/BASELINE.md) 实跑快照（分钟级，不是几十秒） |
 
+**本仓库是插件，不是独立 App**：没有 `dev` / `start` 脚本，界面必须由宿主加载（`dsh web --no-open --port <n>`）。
+日常改动的基线验证是 `npm run typecheck` + `npm run test:unit`；提交前再跑 `npm run gate`。
+
 `npm run gate` 的已知红项集中在 `scripts/gate.mjs` 的三张登记表里（当前**全空**）；
 某项转绿时门禁会提示把它从表里移除，别让登记表腐烂。
 
@@ -36,8 +41,8 @@
 npm run gate:host
 ```
 
-它会自动打包插件 → 装进一个隔离 `DSH_HOME` → 起真实的 `dsh web` → 跑三个活宿主脚本
-（`verify-compat-host` / `verify-settings-exit` / `verify-session-features-host`），约 1～2 分钟。
+它会自动打包插件 → 装进一个隔离 `DSH_HOME` → 起真实的 `dsh web` → 跑四个活宿主脚本
+（`verify-compat-host` / `verify-settings-exit` / `verify-session-features-host` / `verify-workspace-shortcuts-host`），约 1～2 分钟。
 CLI 默认取 DSH 桌面版 App 内的那份，可用 `DCU_DSH_BIN` 覆盖；版本不写死，直接读 `dsh --version`。
 
 ## 提交

@@ -2,7 +2,9 @@
 
 > 面向：下一个对话里的自己（或接手的人）。
 > 初写于 2026-11-03；2026-12-02 更新。分支 `align/zcode-4.1.2`，版本 **2.3.11**（阶段 0–6 已执行，等待发布审批）。
-> 本文是**唯一入口**：目标、现状、废弃路线、下一步、硬规则，都在这里。
+> 本文是**状态与交接入口**：目标、现状、废弃路线、下一步、硬规则都在这里。
+> **最高执行规则是 [`CHARTER.md`](CHARTER.md)**；以后所有优化、测试、发布与部署都必须先读并遵守总纲。冲突时以总纲为准。
+> **真实架构、命令与禁止事项见根目录 [`AGENTS.md`](../AGENTS.md)**：本仓库是注入 DSH 宿主的换皮插件，不是独立 App，也没有 Tauri/`src-tauri`/`ChatView`。
 
 ---
 
@@ -159,19 +161,34 @@
 ## 六、关键文件地图
 
 ```
-uiplug/                                    插件仓库（公开：jungenius-stack/dsh-zcode-ui）
-├── src/client/                            全部实现（约 100 个模块）
-│   ├── zcode-theme.ts                     令牌真值源（双主题）
+dsh-zcode-ui/                              插件仓库（公开：jungenius-stack/dsh-zcode-ui）
+├── AGENTS.md                               Agent 入口（真实架构、命令、禁止事项）
+├── docs/CHARTER.md                         ★ 最高执行总纲（以后所有优化都按它）
+├── src/                                    Host 侧（Node，16 个文件）
+│   ├── index.ts                            Host 入口（cordis 插件）
+│   ├── business-api.ts                     Host HTTP 端点
+│   ├── dependency-manager.ts               依赖面板（运行 pnpm，能改写 node_modules）
+│   ├── session-migration.ts                会话跨工作区移动
+│   ├── workspace-groups.ts / workspace-preferences.ts   工作区分组与偏好
+│   └── session-title*.ts                   first-prompt 标题生命周期
+├── src/client/                             客户端侧（100 个文件）
+│   ├── zcode-theme.ts                     主题样式与同步
 │   ├── zcode-tokens.ts                    令牌映射表
 │   ├── CodexSidebar.tsx                   侧栏壳（菜单/搜索面板/页签）
+│   ├── session-tree.tsx                   会话树
 │   ├── CodexWorkspaceBrowser.tsx          工作区树（会话行/拖拽/悬停卡）
+│   ├── ChannelBrowser.tsx                 频道浏览（注意大小写）
 │   ├── conversation-layout.ts             会话区排版（码块/表格/气泡）
+│   ├── conversation-header.ts             会话顶栏
+│   ├── composer-tool-menus.ts             输入区工具菜单
+│   ├── TurnNavigator.tsx / turn-rail-zcode.ts   轮次导航
 │   ├── settings-page-styles.ts            设置页样式
-│   ├── archive-confirm.ts                 归档确认弹窗
-│   └── locales.ts                         文案表（中英）
-├── tests/*.assert.(mjs|ts)                 回归断言（69 个：27 MJS + 42 TS）
-├── scripts/gate.mjs                       门禁（tsc → 断言 → vitest → 23 项布局 → 上游哨兵）
-└── docs/BASELINE.md                       基线数字
+│   └── archive-confirm.ts / locales.ts    归档确认 / 文案表
+├── cordis.patch.yml                        注入清单（只允许 insert，不得 disabled）
+├── tests/                                  135 项：58 spec + 42 assert.ts + 27 assert.mjs + 工具测试
+├── scripts/                                73 个 .mjs；gate 的 LAYOUT 23 项
+├── lib/                                    构建产物（宿主实际加载这里）
+└── docs/BASELINE.md                        基线数字
 
 design-language/                           设计语言知识库（**不在 git 里**，最脆弱）
 ├── 01…08*.md                              63 份实测文档
