@@ -50,6 +50,37 @@ export function runAssertions({ directory = defaultDirectory } = {}) {
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href
 if (isMain) {
   const suite = runAssertions()
+
+  // 阶段 1.7：gate.mjs 用 JSON 取逐脚本结果，避免再从人类可读文本里反解析。
+  if (process.argv.includes('--json')) {
+    const reasonOf = ({ name, status, output }) => {
+      if (status === 'NOT_APPLICABLE') return NOT_APPLICABLE.get(name) ?? '不适用'
+      if (status === 'SKIP') {
+        return output.split('\n').map(line => line.trim()).find(line => line.startsWith('SKIP:')) ?? '关键检查被跳过'
+      }
+      if (status === 'FAIL') {
+        return output.split('\n').map(line => line.trim()).find(Boolean) ?? '失败'
+      }
+      return 'ok'
+    }
+    console.log(JSON.stringify({
+      lane: 'assertions',
+      results: suite.results.map(item => ({
+        check: item.name,
+        status: item.status,
+        reason: reasonOf(item),
+      })),
+      summary: {
+        total: suite.results.length,
+        pass: suite.passed.length,
+        skip: suite.skipped.length,
+        notApplicable: suite.notApplicable.length,
+        fail: suite.failed.length,
+      },
+    }))
+    process.exit(suite.blocked.length > 0 ? 1 : 0)
+  }
+
   for (const { name, output, status } of suite.results) {
     if (output.trim() !== '') process.stdout.write(output.trimEnd() + '\n')
     if (status === 'SKIP') console.log(`FAIL: ${name} 关键检查被 SKIP，门禁不接受跳过`)

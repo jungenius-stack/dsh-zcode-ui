@@ -29,21 +29,29 @@ const run = (script, root, extraEnv = {}) => spawnSync(process.execPath, [script
 test('vitest 环境错误应给出可诊断失败，不触发 TDZ', (t) => {
   const root = fixture(t)
   copyFileSync(join(REPO, 'scripts/gate.mjs'), join(root, 'scripts/gate.mjs'))
+  copyFileSync(join(REPO, 'scripts/lane-allowlist.json'), join(root, 'scripts/lane-allowlist.json'))
+  mkdirSync(join(root, 'scripts/lib'), { recursive: true })
+  copyFileSync(join(REPO, 'scripts/lib/lane-result.mjs'), join(root, 'scripts/lib/lane-result.mjs'))
   const gate = readFileSync(join(root, 'scripts/gate.mjs'), 'utf8')
   for (const match of gate.matchAll(/\['(scripts\/verify-[^']+\.mjs)'/g)) {
     write(join(root, match[1]), "console.log('PASS')\n")
   }
-  write(join(root, 'scripts/verify-asar-freshness.mjs'), "console.log('SKIP verify-asar-freshness：本机未装 ZCode')\n")
-  write(join(root, 'tests/run-assertions.mjs'), "console.log('断言套件：0 PASS / 0 SKIP / 0 NOT_APPLICABLE / 0 FAIL（共 0 个脚本）')\n")
+  write(join(root, 'scripts/verify-zcode-baseline.mjs'), "console.log('PASS')\n")
+  write(join(root, 'scripts/verify-artifact-manifest.mjs'), "console.log('PASS')\n")
+  write(join(root, 'scripts/verify-asar-freshness.mjs'), "console.log('NOT_APPLICABLE verify-asar-freshness：本机未装 ZCode')\n")
+  write(join(root, 'tests/run-assertions.mjs'), `console.log(${JSON.stringify(JSON.stringify({
+    lane: 'assertions',
+    results: [{ check: 'stub', status: 'PASS', reason: 'ok' }],
+    summary: { total: 1, pass: 1, skip: 0, notApplicable: 0, fail: 0 },
+  }))})\n`)
   write(join(root, 'node_modules/typescript/bin/tsc'), 'process.exit(0)\n')
   write(join(root, 'node_modules/vitest/vitest.mjs'), "console.error('EPERM: read-only file system'); process.exit(1)\n")
-  mkdirSync(join(root, 'scripts'), { recursive: true })
 
   const result = run(join(root, 'scripts/gate.mjs'), root)
   assert.equal(result.status, 1)
   assert.doesNotMatch(result.stdout + result.stderr, /ReferenceError|before initialization/)
-  assert.match(result.stdout, /vitest：\*\*环境错误\*\*.*写不了 node_modules\/\.vite-temp/)
-  assert.match(result.stdout, /上游哨兵：NOT_APPLICABLE（本机未装 ZCode）/)
+  assert.match(result.stdout, /BLOCKED\s+\[vitest\] report — 环境错误：写不了 node_modules\/\.vite-temp/)
+  assert.match(result.stdout, /NOT_APPLICABLE\s+\[sentinel\] no-zcode/)
 })
 
 test('SHA 相同但 mtime 不同应通过新鲜度，mtime 仅诊断', (t) => {
