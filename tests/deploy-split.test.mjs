@@ -92,6 +92,17 @@ test('deploy 默认 dry-run：输出四项、changedFiles 列表且不写盘', (
   rmSync(repo, { recursive: true, force: true })
 })
 
+test('deploy 拒绝位置参数（npm 吞参陷阱）与未知开关', () => {
+  const positional = run(DEPLOY, ['user-approved-2026-12-03'])
+  assert.equal(positional.status, 2)
+  assert.match(positional.stderr, /位置参数/)
+  assert.match(positional.stderr, /npm run deploy -- --apply/)
+
+  const unknown = run(DEPLOY, ['--applyy'])
+  assert.equal(unknown.status, 2)
+  assert.match(unknown.stderr, /未知参数/)
+})
+
 test('deploy apply 必须带审批记录', () => {
   const repo = makeRepo()
   const target = join(temp('target-parent'), 'dsh-zcode-ui')
