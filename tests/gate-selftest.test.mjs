@@ -38,6 +38,7 @@ test('vitest 环境错误应给出可诊断失败，不触发 TDZ', (t) => {
   }
   write(join(root, 'scripts/verify-zcode-baseline.mjs'), "console.log('PASS')\n")
   write(join(root, 'scripts/verify-artifact-manifest.mjs'), "console.log('PASS')\n")
+  write(join(root, 'scripts/verify-clean-build.mjs'), "console.log('PASS')\n")
   write(join(root, 'scripts/verify-asar-freshness.mjs'), "console.log('NOT_APPLICABLE verify-asar-freshness：本机未装 ZCode')\n")
   write(join(root, 'tests/run-assertions.mjs'), `console.log(${JSON.stringify(JSON.stringify({
     lane: 'assertions',

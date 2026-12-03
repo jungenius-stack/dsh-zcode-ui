@@ -32,6 +32,7 @@ export const LANES = Object.freeze({
   layout: { label: '布局脚本', critical: true },
   'semantic-baseline': { label: '语义基线', critical: true },
   'artifact-manifest': { label: '产物 manifest', critical: true },
+  'clean-build': { label: '干净构建', critical: true },
   sentinel: { label: '上游哨兵', critical: true },
   'gate-host': { label: '活宿主门禁', critical: true },
 })
