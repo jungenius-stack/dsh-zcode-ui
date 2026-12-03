@@ -28,7 +28,7 @@
 - [x] 1.3 修 `gate:host` 旧包假绿 — DONE
 - [x] 1.4 包级产物 manifest — DONE
 - [x] 1.5 语义基线修复并入 gate（B2 证据）— DONE
-- [ ] 1.6 分离批准基线与本机观测
+- [x] 1.6 分离批准基线与本机观测 — DONE
 - [ ] 1.7 统一跳过语义
 - [ ] 1.8 CI 与干净构建
 
@@ -179,6 +179,28 @@
   icon-blue / terminal-blue / toast / 开关几何 / 键帽高度从基线读。
 未执行：部署、发布、推送、打 tag；未跑 npm run gate 全量（layout lane 未跑）。
 回滚点：本提交（1.5）。
+```
+
+**1.6 验收证据**：
+
+```text
+命令：node --import tsx scripts/baseline.mjs；node --import tsx scripts/baseline.mjs --observe；
+      node --import tsx tests/docs-baseline.assert.ts（DCU_ZCODE_ASAR=/nonexistent、/etc/hosts）；
+      node scripts/verify-asar-freshness.mjs（含无 ZCode）；
+      node --import tsx --test tests/approved-baseline.test.mjs；npm run test:tools；npm run typecheck
+输出：docs/baseline.json 只含 counts / structure / approved（批准记录、4.1.2、asar SHA、
+      9 文件 / 90 角色证据摘要、styles 指纹），无 structure.zcodeAsarStyles；
+      生成幂等；--observe 写入 docs/baselines/observations/<日期>.json（gitignored），
+      docs/baseline.json SHA 前后一致，观测与批准一致；
+      docs-baseline 在相同 / 不同 / 无 ZCode 三种环境输出一致（exit 0）；
+      verify-asar-freshness 相同 → PASS，无 ZCode → NOT_APPLICABLE；
+      approved-baseline 回归 8/8（批准基线/证据被改无记录必红、观测不影响批准基线、
+      比较变化标记需人工裁决）；test:tools 55 项 # fail 0；typecheck 通过。
+新增：docs/baselines/approvals/2026-12-03.json（人工批准记录，钉住基线/证据 SHA 与
+      asar SHA/styles 指纹）；scripts/lib/approved-baseline.mjs；
+      tests/approved-baseline.test.mjs；.gitignore 增加 observations/。
+未执行：部署、发布、推送、打 tag；未跑 npm run gate 全量（layout lane 未跑）。
+回滚点：本提交（1.6）。
 ```
 
 **1.2 补充：deploy 位置参数守卫（2026-12-03）**：
