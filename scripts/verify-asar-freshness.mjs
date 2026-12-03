@@ -1,51 +1,54 @@
 #!/usr/bin/env node
 /**
- * ZCode 上游哈希哨兵（CODE-030 防线，2026-11-02 夜跑批次 8）。
+ * ZCode 上游哈希哨兵（CODE-030 防线；2026-12-03 阶段 1.6 改为「批准 vs 观测」）。
  *
  * 为什么存在：本仓库所有「ZCode 真值」都取自装机 asar 的编译产物
- * （styles-NK68EN_n.css 是其中唯一 styles 文件）。ZCode 自动更新后这份产物
- * 会被整个替换（文件名里的内容哈希都会变），而仓库里引用它的注释、断言、
- * 矩阵不会知道——上游静默回归（CODE-030）就是这么积累的。10-28 以来 asar
- * 已静默更新过一次（styles-9Z13W0KP → styles-NK68EN_n），是靠人肉复核才发现的。
+ * （styles-BBAJDbtu.css 是其中唯一 styles 文件）。ZCode 自动更新后这份产物
+ * 会被整个替换，而仓库里引用它的注释、断言、矩阵不会知道——上游静默回归
+ * （CODE-030）就是这么积累的。
  *
- * 做什么：读装机 asar 里 /out/renderer/assets/styles-*.css 的文件名与 sha256，
- * 与 docs/baseline.json（由 scripts/baseline.mjs 生成）登记的基线比对：
- *   - 文件名变了（上游重新打包，styles-XXXX 前缀换）→ 红：上游已更新，需全量重对照
- *   - 同名但字节变了 → 红：同上
- *   - 基线缺失 → 红：先跑 node --import tsx scripts/baseline.mjs 登记
- *   - 本机没有装 ZCode（CI / 其他机器）→ 跳过（exit 0），不算失败
+ * 1.6 起只做一件事：把**批准记录**里的 asar SHA / styles 指纹与当前装机比对。
+ *   - 一致 → PASS；
+ *   - 不一致 → FAIL，明确输出「观测到上游变化，需人工裁决」，**不提示自动重刷**；
+ *   - 本机没有装 ZCode（CI / 其他机器）→ NOT_APPLICABLE（exit 0）。
  *
- * 基线值不在这里写死：它由 baseline.mjs 采集（structure.zcodeAsarStyles），
- * 与其他计数走同一条生成管线，避免第二处手写真值（08 号踩坑报告的教训）。
+ * 批准事实来自 docs/baselines/approvals/<日期>.json，不读 docs/baseline.json
+ * 的实时字段（那里已不再保存本机观测）。
  */
 import { createHash } from 'node:crypto'
 import { readFileSync, statSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { loadApprovedFacts } from './lib/approved-baseline.mjs'
 
-export const ZCODE_ASAR = '/Applications/ZCode.app/Contents/Resources/app.asar'
+/** 允许测试用环境变量指向别的 asar（无 ZCode 模拟 / 不同上游模拟）。 */
+export const ZCODE_ASAR = process.env.DCU_ZCODE_ASAR ?? '/Applications/ZCode.app/Contents/Resources/app.asar'
 const STYLES_DIR = 'out/renderer/assets'
 
-/** 最小 asar 读取（结构依据 design-language/audit-scripts/asar.mjs，已在多轮提取中验证）：
- *  header JSON 长度在 offset 12，JSON 从 16 开始，data base = 8 + headerSize。 */
-export function readAsarStyles(asarPath = ZCODE_ASAR) {
+/**
+ * 读取装机 asar 的观测快照：asar 全量 SHA、mtime、styles 文件指纹。
+ * 最小 asar 读取（结构依据 design-language/audit-scripts/asar.mjs，已在多轮提取中验证）：
+ * header JSON 长度在 offset 12，JSON 从 16 开始，data base = 8 + headerSize。
+ * 文件不存在或不可读时返回 null（调用方按 NOT_APPLICABLE 处理）。
+ */
+export function readAsarSnapshot(asarPath = ZCODE_ASAR) {
   let buf
   try {
     buf = readFileSync(asarPath)
   } catch {
-    return null // 没装 ZCode（CI / 其他机器），调用方按 SKIP 处理
+    return null
   }
   const jsonLen = buf.readUInt32LE(12)
   const headerSize = buf.readUInt32LE(4)
   const header = JSON.parse(buf.slice(16, 16 + jsonLen).toString('utf8'))
   const dataBase = 8 + headerSize
-  const out = []
+  const styles = []
   const walk = (node, prefix) => {
     if (node.files) for (const [name, child] of Object.entries(node.files)) walk(child, `${prefix}/${name}`)
     else if (prefix.includes(`${STYLES_DIR}/styles-`) && prefix.endsWith('.css')) {
       // 文件节点自身就是 node（size/offset 挂在叶子上），与 audit-scripts/asar.mjs 同构
       const off = dataBase + Number(node.offset)
-      out.push({
+      styles.push({
         path: prefix,
         size: node.size,
         sha256: createHash('sha256').update(buf.slice(off, off + node.size)).digest('hex'),
@@ -53,52 +56,75 @@ export function readAsarStyles(asarPath = ZCODE_ASAR) {
     }
   }
   walk(header, '')
-  return out
+  let asarMtime = null
+  try { asarMtime = statSync(asarPath).mtime.toISOString() } catch { /* asar 刚被替换的竞态：mtime 拿不到就记 null */ }
+  return {
+    asarSha256: createHash('sha256').update(buf).digest('hex'),
+    asarMtime,
+    styles,
+  }
 }
 
-/** 基线采集入口：供 scripts/baseline.mjs 调用。本机无 ZCode 时返回 null。 */
+/** 兼容旧调用：只要 styles 列表。 */
+export function readAsarStyles(asarPath = ZCODE_ASAR) {
+  return readAsarSnapshot(asarPath)?.styles ?? null
+}
+
+/** 兼容旧调用：本机无 ZCode 时返回 null。 */
 export function collectZcodeAsarStyles() {
-  const styles = readAsarStyles()
-  if (styles === null) return null
-  let mtime = null
-  try { mtime = statSync(ZCODE_ASAR).mtime.toISOString() } catch { /* asar 刚被替换的竞态：mtime 拿不到就记 null */ }
-  return { files: styles, asarMtime: mtime }
+  const snapshot = readAsarSnapshot()
+  if (snapshot === null) return null
+  return { files: snapshot.styles, asarMtime: snapshot.asarMtime }
+}
+
+/**
+ * 纯比较：批准事实 vs 当前观测。返回 { ok, changes }。
+ * 不读文件、不写文件，便于回归测试。
+ */
+export function compareApprovedSnapshot(approved, current) {
+  const changes = []
+  if (approved.asarSha !== current.asarSha256) {
+    changes.push(`asar SHA：批准 ${approved.asarSha} / 当前 ${current.asarSha256}`)
+  }
+  const key = files => files.map(file => `${file.path}:${file.sha256}`).sort().join('|')
+  if (key(approved.asarStyles) !== key(current.styles)) {
+    const names = files => files.map(file => file.path.split('/').pop()).join(', ')
+    changes.push(`styles 指纹：批准 ${names(approved.asarStyles)} / 当前 ${names(current.styles)}`)
+  }
+  return { ok: changes.length === 0, changes }
 }
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href
 if (isMain) {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-  let baseline
-  try {
-    baseline = JSON.parse(readFileSync(resolve(root, 'docs/baseline.json'), 'utf8'))
-  } catch (err) {
-    console.error(`FAIL verify-asar-freshness：读不到 docs/baseline.json（${err.message}）`)
-    process.exit(1)
-  }
-  const recorded = baseline.structure?.zcodeAsarStyles
-  const current = readAsarStyles()
+  const current = readAsarSnapshot()
 
   if (current === null) {
-    console.log('SKIP verify-asar-freshness：本机未装 ZCode（无 ' + ZCODE_ASAR + '），上游哨兵不适用')
+    console.log(`NOT_APPLICABLE verify-asar-freshness：本机未装 ZCode（无 ${ZCODE_ASAR}），上游哨兵不适用`)
     process.exit(0)
   }
-  if (!recorded || !Array.isArray(recorded.files) || recorded.files.length === 0) {
-    console.error('FAIL verify-asar-freshness：基线缺失——先跑 node --import tsx scripts/baseline.mjs 把 structure.zcodeAsarStyles 登记进 docs/baseline.json')
+
+  let approved
+  try {
+    approved = loadApprovedFacts(root)
+  } catch (error) {
+    console.error(`FAIL verify-asar-freshness：批准基线不可用——${error.message}`)
+    console.error('  处置：人工复核批准记录与批准基线；本脚本不会自动重刷。')
     process.exit(1)
   }
 
-  const recordedKey = recorded.files.map(f => `${f.path}:${f.sha256}`).sort().join('|')
-  const currentKey = current.map(f => `${f.path}:${f.sha256}`).sort().join('|')
-  if (recordedKey !== currentKey) {
-    const oldNames = recorded.files.map(f => f.path.split('/').pop()).join(', ')
-    const newNames = current.map(f => f.path.split('/').pop()).join(', ')
-    console.error('FAIL verify-asar-freshness：ZCode 上游已更新，需全量重对照')
-    console.error(`  基线（docs/baseline.json）：${oldNames}`)
-    console.error(`  当前装机 asar：          ${newNames}`)
-    console.error('  处置：① 重跑 node --import tsx scripts/baseline.mjs 登记新哈希；')
-    console.error('        ② 按夜跑流程重采受影响的真值（styles 工具类/主题令牌全量 grep）——')
-    console.error('          仓库里引用旧 styles-NK68EN_n 的注释与断言全部待复核。')
+  const result = compareApprovedSnapshot(approved, current)
+  if (!result.ok) {
+    console.error('FAIL verify-asar-freshness：观测到上游变化，需人工裁决')
+    for (const change of result.changes) console.error(`  · ${change}`)
+    console.error('  处置：① 由人确认是否接受新上游；接受则另立批准记录，并重采受影响真值；')
+    console.error('        ② 不接受则回退/固定 ZCode 版本。')
+    console.error('  本脚本不会自动更新批准基线（禁止自动重刷）。')
     process.exit(1)
   }
-  console.log(`PASS verify-asar-freshness：上游 styles 与基线一致（${current.map(f => f.path.split('/').pop()).join(', ')}，asar mtime ${recorded.asarMtime ?? '未知'}）`)
+
+  console.log(
+    `PASS verify-asar-freshness：上游与批准基线一致（${current.styles.map(file => file.path.split('/').pop()).join(', ')}，`
+    + `asar SHA ${current.asarSha256.slice(0, 12)}…，批准记录 ${approved.approval.id}）`,
+  )
 }

@@ -27,6 +27,18 @@
 | `!important` 出现次数 | 62 | 只降不升 |
 | `TODO/FIXME/HACK` 标记 | 0 | 保持为 0 |
 
+## 批准基线（人工批准，非本机观测）
+
+| 项 | 值 |
+| --- | --- |
+| 批准记录 | `docs/baselines/approvals/2026-12-03.json`（user-approved-2026-12-03-1.5-baseline） |
+| 上游版本 | 4.1.2（verifiedOn 2026-12-02） |
+| asar SHA-256 | `272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627` |
+| 证据清单 | `docs/baselines/evidence/2026-12-03/evidence-manifest.json`（9 文件 / 90 角色） |
+| styles 指纹 | `styles-BBAJDbtu.css` 3cd9d32fc96e44e4… |
+
+> 本机 asar 的实时观测只写入 `docs/baselines/observations/`（gitignored），不参与本文件生成。
+
 ## 实跑快照
 
 | 项 | 结果 | 退出码 |

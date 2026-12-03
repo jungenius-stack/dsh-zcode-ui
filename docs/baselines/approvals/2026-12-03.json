@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "approvalId": "user-approved-2026-12-03-1.5-baseline",
+  "approvedAt": "2026-12-03",
+  "approvedBy": "J管（1.5 复核通过）",
+  "baseline": "docs/baselines/zcode-4.1.2.json",
+  "baselineSha256": "f4c2dc412480a8b34f5c7f7f885511fbc35c1eb795323dea161d866c3ef9d4f8",
+  "evidenceManifest": "docs/baselines/evidence/2026-12-03/evidence-manifest.json",
+  "evidenceManifestSha256": "7d3c1797a833133f4bf1aa40781a6f15c922743bddf437f8b736fd196e3b59c5",
+  "asar": {
+    "version": "4.1.2",
+    "sha256": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+    "mtime": "2026-11-30T13:17:10.000Z",
+    "styles": [
+      {
+        "path": "/out/renderer/assets/styles-BBAJDbtu.css",
+        "size": 493689,
+        "sha256": "3cd9d32fc96e44e49b9879a2142f55d1533217171245f0fbc139bb753ddf6745"
+      }
+    ]
+  },
+  "notes": "1.5 复核通过后登记。asar SHA 与 styles 指纹已用本机装机 app.asar 核对；后续上游变化只作为观测，需人工裁决后另立批准记录，不得自动重刷。"
+}

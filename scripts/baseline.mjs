@@ -8,8 +8,14 @@
  * 再次漂移的当下把门禁变红——而不是等下一次外部体检（见 08 号踩坑报告）。
  *
  * 用法：
- *   node --import tsx scripts/baseline.mjs        # 只算静态计数，写 docs/baseline.json + docs/BASELINE.md
- *   node --import tsx scripts/baseline.mjs --run  # 额外实跑断言套件与 vitest，把实跑结果写进 BASELINE.md
+ *   node --import tsx scripts/baseline.mjs            # 只生成批准基线（docs/baseline.json + docs/BASELINE.md）
+ *   node --import tsx scripts/baseline.mjs --observe  # 只写本机观测到 docs/baselines/observations/<日期>.json
+ *   node --import tsx scripts/baseline.mjs --run      # 额外实跑断言套件与 vitest，把实跑结果写进 BASELINE.md
+ *
+ * 批准基线与本机观测（2026-12-03，阶段 1.6）：
+ *   - 默认只写批准事实（计数、结构债、批准记录里的版本/asar/证据摘要/styles 指纹）；
+ *   - 本机 asar 的实时结果只走 --observe，落到 gitignored 的 observations/；
+ *   - 批准基线被改而未另立批准记录时，computeBaseline() 直接抛错，不静默重刷。
  *
  * 静态计数全部可以从磁盘重算，因此断言侧能独立复算并与本文件产物做三方比对；
  * 实跑结果（通过 / 跳过 / 用例数）只写进 BASELINE.md 并标注时间戳，**不**参与断言——
@@ -17,13 +23,12 @@
  */
 
 import { spawnSync } from 'node:child_process'
-import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { ZCODE_DARK, ZCODE_LIGHT, ZCODE_STRUCTURAL } from '../src/client/zcode-tokens.ts'
-// ZCode 上游哈希哨兵的基线也走本文件生成（structure.zcodeAsarStyles），
-// 避免第二处手写真值；采集逻辑见 scripts/verify-asar-freshness.mjs。
-import { collectZcodeAsarStyles } from './verify-asar-freshness.mjs'
+import { loadApprovedFacts } from './lib/approved-baseline.mjs'
+import { ZCODE_ASAR, readAsarSnapshot } from './verify-asar-freshness.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -163,9 +168,57 @@ export function computeBaseline() {
       largestClientFileLines: wcLines(read(largestClientFile)),
       importantOccurrences: countMatches(srcFiles, /!important/g),
       todoMarkers: countMatches(debtFiles, /\b(?:TODO|FIXME|HACK)\b/g),
-      // ZCode 上游哨兵基线：本机没装 ZCode（CI）时为 null，verify-asar-freshness.mjs 会 SKIP。
-      zcodeAsarStyles: collectZcodeAsarStyles(),
     },
+    // 批准事实：版本 / asar SHA / 证据摘要 / styles 指纹全部来自批准记录，
+    // 不读本机 asar。本机观测走 observeLocal()。
+    approved: loadApprovedFacts(root),
+  }
+}
+
+/**
+ * 本机观测：只读当前装机 asar，结果写 docs/baselines/observations/（gitignored）。
+ * 不修改、也不参与批准基线的生成。
+ */
+export function observeLocal({ asarPath = ZCODE_ASAR } = {}) {
+  const snapshot = readAsarSnapshot(asarPath)
+  const observedAt = new Date().toISOString()
+  if (snapshot === null) {
+    return {
+      observedAt,
+      asarPath,
+      status: 'NOT_APPLICABLE',
+      reason: '本机未安装 ZCode 或 asar 不可读',
+    }
+  }
+
+  let facts = null
+  let approvalError = null
+  try {
+    facts = loadApprovedFacts(root)
+  } catch (error) {
+    approvalError = error.message
+  }
+
+  const changes = []
+  if (facts !== null) {
+    if (facts.asarSha !== snapshot.asarSha256) changes.push('asar SHA 不同')
+    const approvedKey = facts.asarStyles.map(file => `${file.path}:${file.sha256}`).sort().join('|')
+    const currentKey = snapshot.styles.map(file => `${file.path}:${file.sha256}`).sort().join('|')
+    if (approvedKey !== currentKey) changes.push('styles 指纹不同')
+  }
+
+  return {
+    observedAt,
+    asarPath,
+    status: 'OBSERVED',
+    asarSha256: snapshot.asarSha256,
+    asarMtime: snapshot.asarMtime,
+    styles: snapshot.styles,
+    approved: facts === null
+      ? { error: approvalError }
+      : { version: facts.version, asarSha: facts.asarSha },
+    matchesApproved: facts === null ? null : changes.length === 0,
+    changes,
   }
 }
 
@@ -201,8 +254,8 @@ function runSuite() {
   }
 }
 
-function renderMarkdown(baseline, run) {
-  const { counts, structure } = baseline
+function renderMarkdown(baseline, run, previousRunSection) {
+  const { counts, structure, approved } = baseline
   const lines = [
     '# 基线（生成物，勿手改）',
     '',
@@ -233,18 +286,23 @@ function renderMarkdown(baseline, run) {
     `| \`!important\` 出现次数 | ${structure.importantOccurrences} | 只降不升 |`,
     `| \`TODO/FIXME/HACK\` 标记 | ${structure.todoMarkers} | 保持为 0 |`,
     '',
+    '## 批准基线（人工批准，非本机观测）',
+    '',
+    '| 项 | 值 |',
+    '| --- | --- |',
+    `| 批准记录 | \`${approved.approval.path}\`（${approved.approval.id}） |`,
+    `| 上游版本 | ${approved.version}（verifiedOn ${approved.verifiedOn ?? '未知'}） |`,
+    `| asar SHA-256 | \`${approved.asarSha}\` |`,
+    `| 证据清单 | \`${approved.evidence.manifest}\`（${approved.evidence.files} 文件 / ${approved.evidence.roles} 角色） |`,
+    `| styles 指纹 | ${approved.asarStyles.map(file => `\`${file.path.split('/').pop()}\` ${file.sha256.slice(0, 16)}…`).join('、')} |`,
+    '',
+    '> 本机 asar 的实时观测只写入 `docs/baselines/observations/`（gitignored），不参与本文件生成。',
+    '',
     '## 实跑快照',
     '',
   ]
 
-  if (run === undefined) {
-    lines.push(
-      '尚未采集。运行 `node --import tsx scripts/baseline.mjs --run` 采集一次。',
-      '',
-      '注意：这一节是**观察值**，会随工作树变化，因此不被任何断言锁定；',
-      '把它写成固定数字就是 CODE-040（把当时的实现值写成契约）。',
-    )
-  } else {
+  if (run !== undefined) {
     lines.push(
       '| 项 | 结果 | 退出码 |',
       '| --- | --- | --- |',
@@ -255,17 +313,57 @@ function renderMarkdown(baseline, run) {
       '',
       `采集于 ${run.ranAt}。`,
     )
+  } else if (previousRunSection) {
+    // 默认模式只刷新批准事实；实跑快照是观察值，保留上一次采集，避免无谓丢失。
+    const body = previousRunSection.split('\n').slice(1)
+    while (body.length > 0 && body[0].trim() === '') body.shift()
+    lines.push(...body)
+  } else {
+    lines.push(
+      '尚未采集。运行 `node --import tsx scripts/baseline.mjs --run` 采集一次。',
+      '',
+      '注意：这一节是**观察值**，会随工作树变化，因此不被任何断言锁定；',
+      '把它写成固定数字就是 CODE-040（把当时的实现值写成契约）。',
+    )
   }
   return `${lines.join('\n')}\n`
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  // 观测模式：只写本机观测，不碰批准基线。
+  if (process.argv.includes('--observe')) {
+    const observation = observeLocal()
+    const dir = resolve(root, 'docs/baselines/observations')
+    mkdirSync(dir, { recursive: true })
+    const out = resolve(dir, `${observation.observedAt.slice(0, 10)}.json`)
+    writeFileSync(out, `${JSON.stringify(observation, null, 2)}\n`)
+    console.log(`✓ observation：已写入 ${relative(root, out)}（${observation.status}）`)
+    if (observation.status === 'OBSERVED') {
+      const relation = observation.matchesApproved === true
+        ? '一致'
+        : observation.matchesApproved === false ? '不一致（需人工裁决）' : '无法比较'
+      console.log(`  asar SHA ${observation.asarSha256.slice(0, 16)}… / styles ${observation.styles.length} 个 / 与批准基线${relation}`)
+    }
+    process.exit(0)
+  }
+
   const baseline = computeBaseline()
   writeFileSync(resolve(root, 'docs/baseline.json'), `${JSON.stringify(baseline, null, 2)}\n`)
   const run = process.argv.includes('--run') ? runSuite() : undefined
-  writeFileSync(resolve(root, 'docs/BASELINE.md'), renderMarkdown(baseline, run))
+  let previousRunSection
+  if (run === undefined) {
+    try {
+      const previous = readFileSync(resolve(root, 'docs/BASELINE.md'), 'utf8')
+      const index = previous.indexOf('## 实跑快照')
+      if (index >= 0) previousRunSection = previous.slice(index).replace(/\n+$/, '')
+    } catch {
+      // 首次生成没有旧文件：落到「尚未采集」。
+    }
+  }
+  writeFileSync(resolve(root, 'docs/BASELINE.md'), renderMarkdown(baseline, run, previousRunSection))
   console.log('✓ baseline：已写入 docs/baseline.json 与 docs/BASELINE.md')
   console.log(`  断言脚本 ${baseline.counts.assertScripts} / vitest 文件 ${baseline.counts.specFiles} / 布局脚本 ${baseline.counts.layoutScripts}`)
   console.log(`  令牌并集 ${baseline.counts.tokens.union}（--dsw- ${baseline.counts.tokens.dswPrefixed}）`)
   console.log(`  结构债 ${baseline.structure.largestClientFileLines} 行 / ${baseline.structure.importantOccurrences} 处 !important`)
+  console.log(`  批准基线 ${baseline.approved.version} / asar ${baseline.approved.asarSha.slice(0, 12)}…（${baseline.approved.approval.id}）`)
 }

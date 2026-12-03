@@ -45,5 +45,9 @@ zcode-lab/
 # 发布准备产物（tarball / staging / 观测），可再生成，不入库。
 dist-artifacts/
 
+# 本机观测（2026-12-03，阶段 1.6）：与批准基线分离，只作运行时诊断，不入库。
+# 生成方式：node --import tsx scripts/baseline.mjs --observe
+docs/baselines/observations/
+
 # 本机 AI 助手的工作记忆（WorkBuddy 会话日志），含本机路径，不入库。
 .workbuddy-ai/
