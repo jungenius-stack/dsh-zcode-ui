@@ -126,6 +126,17 @@
 回滚点：本提交。
 ```
 
+**1.2 补充：deploy 位置参数守卫（2026-12-03）**：
+
+```text
+命令：node --test tests/deploy-split.test.mjs
+输出：10/10；位置参数 → exit 2，提示 `npm run deploy -- --apply ...`；
+      未知开关（如 --applyy）→ exit 2。
+动机：`npm run deploy --apply ...` 会被 npm 吞掉开关，曾静默跑成 dry-run 且 exit 0。
+未执行：无。
+回滚点：本提交。
+```
+
 ## 阶段 2：统一设计语言模型
 
 - [ ] 2.1 模型 Schema

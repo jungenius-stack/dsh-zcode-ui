@@ -34,6 +34,28 @@ function fail(message) {
   process.exit(2)
 }
 
+// 参数守卫：拒绝未知位置参数与未知开关。
+// 动机：`npm run deploy --apply ...` 会被 npm 吞掉 `--apply`，脚本只收到一个位置参数，
+// 曾经静默跑成 dry-run 并以 0 退出。出现位置参数必须直接失败。
+const VALUE_FLAGS = new Set(['--profile', '--target', '--repo', '--approval', '--manifest'])
+const BOOL_FLAGS = new Set(['--apply', '--migrate-symlink', '--json'])
+const positionals = []
+for (let i = 2; i < process.argv.length; i += 1) {
+  const token = process.argv[i]
+  if (VALUE_FLAGS.has(token)) {
+    i += 1
+    continue
+  }
+  if (BOOL_FLAGS.has(token)) continue
+  if (token.startsWith('--')) {
+    fail(`未知参数：${token}（可用：${[...BOOL_FLAGS, ...VALUE_FLAGS].join(' ')}）`)
+  }
+  positionals.push(token)
+}
+if (positionals.length > 0) {
+  fail(`检测到位置参数：${positionals.join(' ')}。npm 传参必须写成 \`npm run deploy -- --apply ...\`；直接写 \`npm run deploy --apply\` 会被 npm 吞掉，只会跑 dry-run。`)
+}
+
 const REPO = resolve(arg('--repo') ?? REPO_DEFAULT)
 const PROFILE = arg('--profile') ?? 'desktop'
 const TARGET = resolve(arg('--target') ?? join(homedir(), '.dsh/profiles', PROFILE, 'node_modules/dsh-zcode-ui'))
