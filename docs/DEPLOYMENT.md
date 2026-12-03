@@ -47,10 +47,11 @@
   旧指纹：sha256:xxxxxxxx…（N 文件）
   新指纹：sha256:yyyyyyyy…（M 文件）
   文件差异：+a ~b -c
-  回滚方式：恢复软链 mv <目标>.symlink-<时间戳> <目标>
+  变更文件：lib/client.js.sha
+  回滚方式：回滚两步：1) mv <目标> <目标>.failed-<时间戳>；2) mv <目标>.symlink-<时间戳> <目标>
 ```
 
-dry-run 不创建、不修改目标路径；`--json` 输出同一组字段，便于脚本校验。
+dry-run 不创建、不修改目标路径；`--json` 输出同一组字段（含 `diff.changedFiles` / `addedFiles` / `removedFiles`），便于脚本校验。
 
 ## 5. 迁移步骤（待用户批准后执行）
 
@@ -60,7 +61,7 @@ dry-run 不创建、不修改目标路径；`--json` 输出同一组字段，便
 4. `npm run deploy --apply --approval <记录> --migrate-symlink`。
    - 脚本先把原软链 rename 为 `<目标>.symlink-<时间戳>`，并写同名 `.txt` 记录原指向；
    - 再原子换入实体目录；若换入失败，自动把软链 rename 回来；
-   - 写 `<目标>.deploy-manifest-<时间戳>.json`。
+   - 写 `<目标>.deploy-manifest-<时间戳>.json`；**清单写入失败时自动把备份恢复为目标**，并报告“已回滚切换”。
 5. 校验：部署位 `lib/client.js` SHA 与 `dist/client.js` 一致；`npm run gate` 通过；重启宿主后界面正常。
 6. 若异常，按第 6 节回滚。
 
@@ -75,9 +76,11 @@ mv ~/.dsh/profiles/desktop/node_modules/dsh-zcode-ui.symlink-<时间戳> \
    ~/.dsh/profiles/desktop/node_modules/dsh-zcode-ui
 ```
 
-实体目录覆盖部署的回滚：
+实体目录覆盖部署的回滚（同样两步，**不能直接 `mv 备份 目标`**，否则目标存在时备份会被塞进目标目录）：
 
 ```bash
+mv ~/.dsh/profiles/desktop/node_modules/dsh-zcode-ui \
+   ~/.dsh/profiles/desktop/node_modules/dsh-zcode-ui.failed-<时间戳>
 mv ~/.dsh/profiles/desktop/node_modules/dsh-zcode-ui.bak-<时间戳> \
    ~/.dsh/profiles/desktop/node_modules/dsh-zcode-ui
 ```

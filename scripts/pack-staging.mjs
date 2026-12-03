@@ -13,7 +13,7 @@ import { createHash } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { STATIC_ENTRIES, clientStampJson } from './lib/runtime-files.mjs'
 
 const REPO_DEFAULT = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -56,7 +56,10 @@ export function packStaging({ repo = REPO_DEFAULT, outDir = join(repo, 'dist-art
   }
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+const isMain = process.argv[1]
+  && pathToFileURL(resolve(process.argv[1])).href === import.meta.url
+
+if (isMain) {
   const arg = name => {
     const i = process.argv.indexOf(name)
     return i >= 0 ? process.argv[i + 1] : undefined
