@@ -24,7 +24,7 @@
 ## 阶段 1：发布与测量纠错
 
 - [x] 1.1 文档矛盾修正（治理文档已在 `3efc303` 入库，不重复提交）— DONE
-- [ ] 1.2 部署位解耦与脚本拆分（停在 dry-run 审批点）
+- [x] 1.2 部署位解耦与脚本拆分（dry-run 已出，活动 profile 未切换）— DONE
 - [ ] 1.3 修 `gate:host` 旧包假绿
 - [ ] 1.4 包级产物 manifest
 - [ ] 1.5 语义基线修复并入 gate（B2 证据）
@@ -52,6 +52,23 @@
 输出：
 未执行项：
 回滚点：
+```
+
+**1.2 验收证据**：
+
+```text
+命令：npm run typecheck；npm run test:tools；npm run build；npm run deploy（dry-run）；
+      npm run release:prepare；node scripts/verify-bundle-{integrity,freshness}.mjs；
+      node scripts/verify-deploy-parity.mjs
+输出：typecheck 通过；test:tools # fail 0（deploy-split 7/7）；
+      build 后 git status lib 为空，lib/client.js mtime/size 不变；
+      deploy dry-run：目标为 symlink，旧 08c5f69a…（24 文件），新 a9f3bb3f…（24 文件），
+      差异 +0 ~1 -0（仅 client.js.sha 的 builtAt），回滚=重建软链；dry-run 前后目标 lstat 一致；
+      release:prepare：tarball 2,372,527 B / sha256 29b35f26…，git tag 数 44 不变，部署位不变；
+      tarball 内 lib/client.js SHA = dist/client.js SHA = e87be9ee…；含 lib/client.js.sha；
+      integrity / freshness / parity 均通过（parity：软链同源）。
+未执行项：活动 profile 切换（A2 迁移，等待用户批准）；npm run gate 全量 layout；gate:host。
+回滚点：本提交（1.2）；若已迁移，按 docs/DEPLOYMENT.md 第 6 节重建软链。
 ```
 
 ## 阶段 2：统一设计语言模型

@@ -88,7 +88,7 @@ if (checked === 0) {
 
 if (failed) {
   console.error('\n修复：删掉 dist 后重新完整构建并同步')
-  console.error('  rm -rf dist && pnpm run build:sync')
+  console.error('  rm -rf dist && npm run build && npm run sync:repo')
   assert.fail('产物残缺：源码定义了符号，但部署产物里找不到它们的定义')
 }
 

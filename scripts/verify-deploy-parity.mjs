@@ -43,6 +43,6 @@ for (const name of FILES) {
 }
 
 assert.deepEqual(diffs, [],
-  `仓库 lib/ 与部署实体目录不一致，说明只写了一份（跑 node scripts/sync-dist.mjs 修复）：${diffs.join('、')}`)
+  `仓库 lib/ 与部署实体目录不一致，说明只写了一份（先跑 npm run deploy 做 dry-run，确认后加 --apply 与审批记录）：${diffs.join('、')}`)
 
 console.log(`✓ 部署一致性：${FILES.length} 个文件在仓库 lib/ 与部署实体目录逐字节一致`)

@@ -183,7 +183,7 @@ $OutputEncoding = [System.Text.Encoding]::UTF8
 git clone https://github.com/jungenius-stack/dsh-zcode-ui.git
 Set-Location .\dsh-zcode-ui
 pnpm install --frozen-lockfile
-npm run build:sync   # build and sync lib/ (the host loads lib/, not dist/)
+npm run build && npm run sync:repo   # build to dist/, then atomically sync lib/ (the host loads lib/)
 dsh plugin --profile web add .
 dsh --profile web --dump-config
 ```
@@ -298,11 +298,16 @@ This is a **beta** maintained by one person, so feedback is the main way it impr
 
 ```bash
 pnpm install --frozen-lockfile
-npm run build          # tsc --noEmit && tsdown  → dist/
-npm run build:sync     # build + atomic sync to lib/ and the desktop profile
-npm run gate           # typecheck + assertions + vitest + 23 browser scripts
-npm run gate:host      # isolated real-host compatibility tier
+npm run build            # tsc --noEmit && tsdown → dist/
+npm run sync:repo        # atomically copy dist/ → repo lib/ (no deploy)
+npm run deploy           # dry-run: target path, old/new fingerprint, rollback plan
+npm run release:prepare  # build + test + pack (no deploy, no push, no tag)
+npm run gate             # typecheck + assertions + vitest + 23 browser scripts
+npm run gate:host        # isolated real-host compatibility tier
 ```
+
+`npm run build:sync` remains as a compatibility alias for `build` + `sync:repo`; it no longer writes the
+active profile. Writing the deployment directory requires `npm run deploy --apply --approval <record>`.
 
 This repository is a plugin, not a standalone app: it has no `dev`/`start` script. To see the interface, the host must load it with `dsh web --no-open --port <n>`. The baseline checks are `npm run typecheck` and `npm run test:unit`; `npm run gate` is the recommended local gate, and `npm run gate:host` packs the plugin and boots an isolated real host.
 

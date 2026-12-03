@@ -1,0 +1,194 @@
+/**
+ * 显式部署：把当前构建产物写入 DSH profile 的插件目录。
+ *
+ * 默认 dry-run（只读）：输出目标路径、旧指纹、新指纹、回滚方式。
+ * 真实写入必须同时满足：
+ *   --apply --approval <审批记录> [--migrate-symlink]
+ *
+ * A2 迁移（2026-12-03 用户裁决）：
+ *   - 活动部署位应从“指向仓库的软链”改为“实体副本”；
+ *   - 目标是软链时，本脚本拒绝写入，除非显式 --migrate-symlink；
+ *   - 迁移本身是一次部署，必须先 dry-run 并经用户批准。
+ *
+ * 用法:
+ *   node scripts/deploy.mjs [--profile desktop] [--target <path>] [--repo <path>] [--json]
+ *   node scripts/deploy.mjs --apply --approval <记录> [--migrate-symlink]
+ */
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readlinkSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { homedir } from 'node:os'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { DEPLOY_ENTRIES, deploySet, diffFileSets, hashPairs, hashRuntime } from './lib/runtime-files.mjs'
+
+const REPO_DEFAULT = join(dirname(fileURLToPath(import.meta.url)), '..')
+
+function arg(name) {
+  const i = process.argv.indexOf(name)
+  return i >= 0 ? process.argv[i + 1] : undefined
+}
+function flag(name) {
+  return process.argv.includes(name)
+}
+function fail(message) {
+  console.error(`✗ ${message}`)
+  process.exit(2)
+}
+
+const REPO = resolve(arg('--repo') ?? REPO_DEFAULT)
+const PROFILE = arg('--profile') ?? 'desktop'
+const TARGET = resolve(arg('--target') ?? join(homedir(), '.dsh/profiles', PROFILE, 'node_modules/dsh-zcode-ui'))
+const APPLY = flag('--apply')
+const APPROVAL = arg('--approval')
+const MIGRATE_SYMLINK = flag('--migrate-symlink')
+const JSON_OUT = flag('--json')
+
+function lstatSafe(path) {
+  try {
+    return lstatSync(path)
+  } catch (error) {
+    if (error.code === 'ENOENT') return null
+    throw error
+  }
+}
+
+function inspect(target) {
+  const st = lstatSafe(target)
+  if (!st) return { kind: 'missing', fingerprint: null }
+  if (st.isSymbolicLink()) {
+    const link = readlinkSync(target)
+    try {
+      const real = realpathSync(target)
+      return { kind: 'symlink', link, real, fingerprint: hashRuntime(real, { entries: DEPLOY_ENTRIES }) }
+    } catch {
+      return { kind: 'symlink', link, real: null, fingerprint: null }
+    }
+  }
+  if (st.isDirectory()) {
+    return { kind: 'directory', fingerprint: hashRuntime(target, { entries: DEPLOY_ENTRIES }) }
+  }
+  return { kind: 'file', fingerprint: null }
+}
+
+function rollbackPlan(before) {
+  if (before.kind === 'symlink') {
+    return `恢复软链：mv ${TARGET}.symlink-<时间戳> ${TARGET}（同时保留 ${TARGET}.symlink-<时间戳>.txt 记录原指向）`
+  }
+  if (before.kind === 'directory') {
+    return `恢复备份：mv ${TARGET}.bak-<时间戳> ${TARGET}`
+  }
+  return `目标原本不存在：rm -rf ${TARGET}`
+}
+
+function copyPairs(pairs, staging) {
+  for (const { path, abs, content } of pairs) {
+    const dst = join(staging, path)
+    mkdirSync(dirname(dst), { recursive: true })
+    if (content) writeFileSync(dst, content)
+    else cpSync(abs, dst)
+  }
+}
+
+let next
+try {
+  next = hashPairs(deploySet(REPO))
+} catch (error) {
+  fail(error.message)
+}
+
+const before = inspect(TARGET)
+const diff = diffFileSets(before.fingerprint, next)
+const report = {
+  mode: APPLY ? 'apply' : 'dry-run',
+  profile: PROFILE,
+  target: TARGET,
+  before: {
+    kind: before.kind,
+    link: before.link ?? null,
+    real: before.real ?? null,
+    sha256: before.fingerprint?.sha256 ?? null,
+    count: before.fingerprint?.count ?? 0,
+  },
+  after: { sha256: next.sha256, count: next.count },
+  diff: { added: diff.added.length, changed: diff.changed.length, removed: diff.removed.length },
+  rollback: rollbackPlan(before),
+}
+
+if (JSON_OUT) {
+  console.log(JSON.stringify(report, null, 2))
+} else {
+  console.log('部署 dry-run' + (APPLY ? '（apply）' : ''))
+  console.log(`  目标路径：${TARGET}`)
+  console.log(`  当前形态：${before.kind}${before.kind === 'symlink' ? ` -> ${before.link}` : ''}`)
+  console.log(`  旧指纹：${before.fingerprint ? `sha256:${before.fingerprint.sha256.slice(0, 16)}…（${before.fingerprint.count} 文件）` : '（无）'}`)
+  console.log(`  新指纹：sha256:${next.sha256.slice(0, 16)}…（${next.count} 文件）`)
+  console.log(`  文件差异：+${diff.added.length} ~${diff.changed.length} -${diff.removed.length}`)
+  console.log(`  回滚方式：${report.rollback}`)
+  if (before.kind === 'symlink') {
+    console.log('  ⚠ 目标是软链：写入 lib/ 会经软链直达活动 profile。迁移为实体副本需 --migrate-symlink 且用户批准。')
+  }
+}
+
+if (!APPLY) {
+  process.exit(0)
+}
+
+if (!APPROVAL) fail('--apply 需要 --approval <审批记录>（例如工单号或用户批准时间）')
+if (before.kind === 'symlink' && !MIGRATE_SYMLINK) {
+  fail('目标是软链；迁移为实体副本需显式 --migrate-symlink，且必须先获用户批准')
+}
+
+const stamp = new Date().toISOString().replace(/[:.]/g, '-')
+const parent = dirname(TARGET)
+mkdirSync(parent, { recursive: true })
+const staging = mkdtempSync(join(parent, '.dcu-deploy-'))
+try {
+  copyPairs(deploySet(REPO), staging)
+} catch (error) {
+  rmSync(staging, { recursive: true, force: true })
+  fail(`组装 staging 失败：${error.message}`)
+}
+
+let backupPath = null
+let symlinkRecord = null
+if (before.kind === 'symlink') {
+  // 保留软链本体（可 rename），另写一份纯文本记录，便于人工回滚。
+  backupPath = `${TARGET}.symlink-${stamp}`
+  symlinkRecord = `${backupPath}.txt`
+  writeFileSync(symlinkRecord, `${before.link}\n`)
+  renameSync(TARGET, backupPath)
+} else if (before.kind === 'directory') {
+  backupPath = `${TARGET}.bak-${stamp}`
+  renameSync(TARGET, backupPath)
+} else if (before.kind === 'file') {
+  backupPath = `${TARGET}.bak-${stamp}`
+  renameSync(TARGET, backupPath)
+}
+
+try {
+  renameSync(staging, TARGET)
+} catch (error) {
+  if (backupPath) renameSync(backupPath, TARGET)
+  rmSync(staging, { recursive: true, force: true })
+  fail(`切换失败，已回滚原目标：${error.message}`)
+}
+
+const manifestPath = `${TARGET}.deploy-manifest-${stamp}.json`
+writeFileSync(manifestPath, JSON.stringify({
+  schemaVersion: 1,
+  deployedAt: new Date().toISOString(),
+  approval: APPROVAL,
+  profile: PROFILE,
+  target: TARGET,
+  previous: report.before,
+  deployed: report.after,
+  backupPath,
+  symlinkRecord,
+  rollback: report.rollback,
+}, null, 2) + '\n')
+
+console.log(`✓ 已部署 ${next.count} 个文件到 ${TARGET}`)
+console.log(`  部署指纹 sha256:${next.sha256.slice(0, 16)}…`)
+console.log(`  审批记录：${APPROVAL}`)
+if (symlinkRecord) console.log(`  软链记录：${symlinkRecord}`)
+if (backupPath) console.log(`  备份：${backupPath}`)
+console.log(`  清单：${manifestPath}`)
