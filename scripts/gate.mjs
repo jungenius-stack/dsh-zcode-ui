@@ -9,8 +9,9 @@
  * 耗时与用例数以 docs/BASELINE.md 的实跑快照为准，本文件不写死数字（写死必腐烂，见 2026-10-19 体检）。
  *
  * 未纳入的检查及原因见 docs/KNOWN-ISSUES.md §6：
- *   - 需要活宿主的三个脚本（verify-compat-host / verify-settings-exit /
- *     verify-session-features-host）：依赖 DCU_DSH_URL 等环境与隔离 profile。
+ *   - 需要活宿主的四个脚本（verify-compat-host / verify-settings-exit /
+ *     verify-session-features-host / verify-workspace-shortcuts-host）：
+ *     依赖 DCU_DSH_URL 等环境与隔离 profile。
  *
  * 历史更正（2026-10-19）：此前这里写着「vitest 本机缺 rolldown 原生绑定，起不来」，
  * 与下面第 3 步的代码直接矛盾——vitest 一直在跑。「缺绑定」早已查明是误判，
@@ -174,7 +175,7 @@ console.log(vitestEnvBroken
         : `vitest：${vitestFailedFiles.length} 个文件失败（已登记 ${vitestFailedFiles.filter(file => KNOWN_RED_VITEST_FILES.includes(file)).length} 个）/ 新增 ${newVitestFailures.length} 个`)
 console.log(`布局检查：${layoutPassed} 通过 / ${KNOWN_RED_LAYOUT.length} 已登记红项 / ${newLayoutFailures.length} 新增失败（共 ${LAYOUT.length} 项）`)
 console.log(`上游哨兵：${asarNotApplicable ? 'NOT_APPLICABLE（本机未装 ZCode）' : asarSentinel.ok ? '通过' : '失败'}（装机 asar styles 哈希 vs 基线）`)
-console.log('未纳入本档：三个需要活宿主的脚本（verify-compat-host / verify-settings-exit / verify-session-features-host）—— 它们由重型档 npm run gate:host 覆盖，见 docs/KNOWN-ISSUES.md §10.3')
+console.log('未纳入本档：四个需要活宿主的脚本（verify-compat-host / verify-settings-exit / verify-session-features-host / verify-workspace-shortcuts-host）—— 它们由重型档 npm run gate:host 覆盖，见 docs/KNOWN-ISSUES.md §10.3')
 
 const blocked = !typecheck.ok || vitestEnvBroken || vitestEnvUnwritable || assertUndecided || vitestUndecided || newAssertFailures.length > 0
   || newVitestFailures.length > 0 || newLayoutFailures.length > 0 || !asarSentinel.ok

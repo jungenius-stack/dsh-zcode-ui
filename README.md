@@ -47,7 +47,7 @@ this skin feels less like a theme and more like the interface DeepSeek Harness w
 ---
 
 > [!NOTE]
-> **Stable since 2.0.0 — current source version 2.3.11 ([![npm](https://img.shields.io/npm/v/dsh-zcode-ui.svg)](https://www.npmjs.com/package/dsh-zcode-ui)).** Every visual value in this skin is traceable to a live measurement of ZCode (CDP computed styles or extracted source), guarded by 69 contract assertions, 58 unit/integration test files and 23 real-browser layout checks — `npm run gate` runs them all, and the `pre-push` hook runs the same gate before anything lands on GitHub. Known limitations are still listed openly in [`docs/KNOWN-ISSUES.md`](docs/KNOWN-ISSUES.md).
+> **Stable since 2.0.0 — current source version 2.3.11.** Every visual value in this skin is traceable to a live measurement of ZCode (CDP computed styles or extracted source), guarded by 69 contract assertions, 58 unit/integration test files and 23 real-browser layout checks — `npm run gate` runs them all, and the `pre-push` hook runs the same gate before anything lands on GitHub. Known limitations are still listed openly in [`docs/KNOWN-ISSUES.md`](docs/KNOWN-ISSUES.md).
 > Corrections and improvement suggestions are genuinely welcome — please open an [issue](https://github.com/jungenius-stack/dsh-zcode-ui/issues). The most useful report is short: what you expected, what happened, and a screenshot if the problem is visual.
 
 DSH ZCode UI repaints the DSH Web interface in ZCode's (Zhipu / Zai) visual language: the sidebar, the workspace session tree, the header search, and the composer all adopt ZCode geometry, palette, and iconography — in both light and dark themes.
@@ -59,7 +59,7 @@ One thing worth stating plainly, because the paragraph above used to overstate i
 ## Maturity
 
 Version 2.0.0 is the culmination of a six-week design-inheritance effort. Every visual decision —
-784px column width, 32px rows, the two-tier dialog grammar, motion tokens, the startup splash —
+848 / 1104px text columns, 32px rows, the two-tier dialog grammar, motion tokens, the startup splash —
 is backed by a recorded measurement of ZCode itself, not by eye. The full ledger lives in
 [`docs/ZCODE-DESIGN.md`](docs/ZCODE-DESIGN.md); the gaps that were found and closed read like a
 changelog of 30+ audit rounds (conversation typography, dialog families, turn-rail motion,
@@ -77,7 +77,7 @@ recolors as one piece, in both light and dark:
 | **Icons** | Lucide (the same icon library ZCode uses) for sidebar navigation and row actions |
 | **Theme** | Follows the host's own light/dark preference via `body[data-ds-dark-theme]`; light canvas `#f8f8f8`, dark canvas `#161616` |
 | **Sidebar behaviour** | Pin / group / drag-reorder projects and conversations, unread and running indicators, header search over sessions + settings + quick actions, rename / archive / fork / copy / delete, turn navigation in long conversations, Up/Down recall of previous input |
-| **Conversation craft** | 784px text column, 20px turn rhythm, 0.35px tracking, right-aligned user bubbles with collapse, ZCode-grade tables and blockquotes, fenced code cards, no horizontal scroll |
+| **Conversation craft** | 848 / 1104px text column (two container-query tiers), 20px turn rhythm, 0.35px tracking, right-aligned user bubbles with collapse, ZCode-grade tables and blockquotes, fenced code cards, no horizontal scroll |
 | **Motion** | Intent-tiered tokens (enter / feedback / move / press), sidebar collapse in one 300ms glide with **zero long tasks**, shared entrance animations so nothing appears out of sync |
 | **Startup** | A cinematic splash — your app icon popping to life over macOS vibrancy, gone in under a second, with a 3-second failsafe so it can never trap you |
 | **Dialog grammar** | One family as the single default, scored 8/9 in an independent design review; the heavyweight family reserved for blocking confirmations — and the two never mix |
@@ -136,24 +136,21 @@ Everything in the lower four rows is **inherited from [`dsh-codex-ui`](https://g
 ## Requirements
 
 - A working **DeepSeek Harness Web** installation with `dsh` on your `PATH`. Examples below use the `web` profile; substitute your own profile name.
-- **Host compatibility.** Peer dependencies declare the `@deepseek-ai/dsh-client-*` range `>=0.1.6-alpha.2 <0.3.0-0`; development is pinned to `0.2.0-rc.2`. The heavy gate (`pnpm gate:host`) packs the plugin, installs it into an isolated `DSH_HOME`, and exercises the real `dsh` binary found on the machine — override it with `DCU_DSH_BIN`.
+- **Host compatibility.** Peer dependencies declare the `@deepseek-ai/dsh-client-*` range `>=0.2.0-rc.2 <0.3.0-0`; development is pinned to `0.2.0-rc.2`. The heavy gate (`npm run gate:host`) packs the plugin, installs it into an isolated `DSH_HOME`, and exercises the real `dsh` binary found on the machine — override it with `DCU_DSH_BIN`.
 - **Node.js `^22.19.0 || >=24.0.0`** if you build from source.
 - ⚠️ On macOS, do **not** put DSH's bundled Node 24 first on `PATH` when building or testing: it cannot load the `rolldown` native binding (`code signature ... different Team IDs`) and `vitest` / `tsdown` will fail. Any other Node 22.22.x works.
 
 ## Install
 
-The package is published on the npm registry — install it by name (preferred):
-
-```text
-dsh plugin --profile web add dsh-zcode-ui
-```
-
-A GitHub install also works — `dsh plugin` forwards its arguments to `pnpm`, which resolves
+GitHub direct install is the supported channel — `dsh plugin` forwards its arguments to `pnpm`, which resolves
 `github:<owner>/<repo>` natively:
 
 ```text
 dsh plugin --profile web add github:jungenius-stack/dsh-zcode-ui
 ```
+
+The npm registry holds historical builds up to `2.3.10`; installing by package name is not the supported
+channel and may lag the source version.
 
 `lib/` is committed and the package defines no `prepare` script, so nothing is compiled during install.
 
@@ -294,7 +291,7 @@ This is a **beta** maintained by one person, so feedback is the main way it impr
 
 - **Something wrong or ugly?** Open an [issue](https://github.com/jungenius-stack/dsh-zcode-ui/issues) — say what you expected, what happened instead, and attach a screenshot if it is visual. Screenshots of the sidebar and the composer are the most useful.
 - **Idea or improvement?** Same place. Issues are fine for suggestions; there is no separate process.
-- **Want to send a change?** See [CONTRIBUTING.md](CONTRIBUTING.md) — `pnpm gate` must pass before a pull request is worth opening.
+- **Want to send a change?** See [CONTRIBUTING.md](CONTRIBUTING.md) — `npm run gate` must pass before a pull request is worth opening.
 - **Before reporting**, please skim [`docs/KNOWN-ISSUES.md`](docs/KNOWN-ISSUES.md): the known limitations are already written down there, including which issues are *not* this plugin's.
 
 ## Development
@@ -311,7 +308,7 @@ This repository is a plugin, not a standalone app: it has no `dev`/`start` scrip
 
 After changing `src`, rebuild and sync before installing or committing. New features should reuse existing DSH slots and public services; do not depend on private host DOM or write conversation records.
 
-Every script is a plain `package.json` entry, so `pnpm run build` / `pnpm run gate` work identically. On this machine `pnpm` is not directly usable, so the documented commands use `npm run` / `node`.
+Every script is a plain `package.json` entry; the documented form is `npm run <script>` (for example `npm run build`, `npm run gate`). `pnpm run <script>` is equivalent once dependencies were installed with pnpm.
 
 ## License
 

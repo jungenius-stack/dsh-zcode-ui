@@ -282,7 +282,7 @@ neutral-900/100）、`--color-foreground-subtle`（neutral-800 60% → neutral-9
   前提是 11 处变值已逐个查过消费点（全部是注释，零运行时影响）。
 - 插件设置区版式一并修好（说明左缘 +320px→0、头部死空 76px→0、标题到分组 162px→54px），
   新增 `scripts/verify-plugin-config-layout.mjs` 并接进 `gate.mjs` 的 LAYOUT（布局项 22→23）。
-- `pnpm run gate` **全绿**：断言 0 失败、vitest 全过、布局 23/23、上游哨兵通过。
+- `npm run gate` **全绿**：断言 0 失败、vitest 全过、布局 23/23、上游哨兵通过。
 
 ## 九、2026-12-02：阶段 1 证据与基线修正（已提交）
 

@@ -57,7 +57,7 @@ DSH ZCode UI 把 DSH Web 的界面重新绘制成 ZCode（智谱 Zai）的视觉
 
 ## 成熟度
 
-2.0.0 是六周设计继承工作的收官版本。每一个视觉决策——784px 正文列、32px 行高、两套弹窗语法、
+2.0.0 是六周设计继承工作的收官版本。每一个视觉决策——848 / 1104px 正文列、32px 行高、两套弹窗语法、
 动效令牌、启动画面——背后都是一条对 ZCode 本身的实测记录，而不是目测。完整台账在
 [`docs/ZCODE-DESIGN.md`](docs/ZCODE-DESIGN.md)；被发现并关闭的缺口读起来就是 30+ 轮审计的
 变更史（会话区排版、弹窗家族、轮次轨动效、启动画面、标题栏去重）——每一项都以
@@ -75,7 +75,7 @@ DSH ZCode UI 把 DSH Web 的界面重新绘制成 ZCode（智谱 Zai）的视觉
 | **图标** | 侧栏导航与行内操作使用 Lucide（与 ZCode 同一套图标库） |
 | **主题** | 跟随宿主自身的明暗偏好（`body[data-ds-dark-theme]`）；亮色画布 `#f8f8f8`、暗色 `#161616` |
 | **侧栏行为** | 项目与会话的置顶 / 分组 / 拖拽排序，未读与运行中指示；头部搜索覆盖会话、设置与快捷操作；重命名 / 归档 / 分叉 / 复制 / 删除；长会话轮次导航；空输入框按上/下键召回历史输入 |
-| **会话工艺** | 784px 正文列、20px 轮组节奏、0.35px 字距、右对齐用户气泡可折叠、ZCode 级表格与引用块、围栏代码卡、禁止横向滚动 |
+| **会话工艺** | 848 / 1104px 正文列（容器查询两档）、20px 轮组节奏、0.35px 字距、右对齐用户气泡可折叠、ZCode 级表格与引用块、围栏代码卡、禁止横向滚动 |
 | **动效** | 按意图分档的动效令牌（进入 / 反馈 / 移动 / 按压），侧栏收起一次 300ms 滑动**零长任务**，入场动画共用一支——绝不同步失调 |
 | **启动画面** | 电影感的启动层——你的应用图标在 macOS 毛玻璃上跃然而出，不到一秒退场，3 秒保险丝确保永远不会困住你 |
 | **弹窗语法** | 一个家族作为唯一默认（独立设计评审 8/9 分）；重量级家族只留给阻断式确认——两族绝混用 |
@@ -134,24 +134,20 @@ DSH ZCode UI 把 DSH Web 的界面重新绘制成 ZCode（智谱 Zai）的视觉
 ## 环境要求
 
 - 一个可用的 **DeepSeek Harness Web**，且 `dsh` 在 `PATH` 上。下文示例使用 `web` profile，请替换成你自己的 profile 名。
-- **主机兼容性。** peer 依赖声明的 `@deepseek-ai/dsh-client-*` 范围为 `>=0.1.6-alpha.2 <0.3.0-0`，开发期固定为 `0.2.0-rc.2`。重型档 `pnpm gate:host` 会把插件打包、装进隔离的 `DSH_HOME`，并用本机真实的 `dsh` 二进制跑一遍安装链路（可用 `DCU_DSH_BIN` 覆盖）。
+- **主机兼容性。** peer 依赖声明的 `@deepseek-ai/dsh-client-*` 范围为 `>=0.2.0-rc.2 <0.3.0-0`，开发期固定为 `0.2.0-rc.2`。重型档 `npm run gate:host` 会把插件打包、装进隔离的 `DSH_HOME`，并用本机真实的 `dsh` 二进制跑一遍安装链路（可用 `DCU_DSH_BIN` 覆盖）。
 - 从源码构建需要 **Node.js `^22.19.0 || >=24.0.0`**。
 - ⚠️ macOS 上构建或测试时，**不要**把 DSH 自带的 Node 24 放在 `PATH` 最前面：它加载不了 `rolldown` 的原生绑定（`code signature ... different Team IDs`），`vitest` / `tsdown` 会直接失败。换成任意 22.22.x 即可。
 
 ## 安装
 
-本包已发布到 npm 仓库，按包名安装即可（推荐）：
-
-```text
-dsh plugin --profile web add dsh-zcode-ui
-```
-
-从 GitHub 安装也可用——`dsh plugin` 会把参数原样转发给 `pnpm`，
+支持渠道是 GitHub 直装——`dsh plugin` 会把参数原样转发给 `pnpm`，
 而 pnpm 原生支持 `github:<owner>/<repo>` 这种写法：
 
 ```text
 dsh plugin --profile web add github:jungenius-stack/dsh-zcode-ui
 ```
+
+npm 仓库里只有截至 `2.3.10` 的历史构建；按包名安装不是支持渠道，版本可能落后于源码。
 
 `lib/` 已随仓库提交，且本包没有 `prepare` 脚本，所以安装过程不会触发任何编译。
 
@@ -299,7 +295,7 @@ localStorage.removeItem('dcu-virtual-skip')      // 关掉（回到默认）
 
 - **哪里不对、哪里难看？** 开一个 [issue](https://github.com/jungenius-stack/dsh-zcode-ui/issues)：说明你期望什么、实际发生了什么，视觉问题请附截图——侧栏与输入框的截图最有用。
 - **有想法或改进建议？** 同样开 issue 就行，没有别的流程。
-- **想直接提交改动？** 见 [CONTRIBUTING.md](CONTRIBUTING.md)——提交前 `pnpm gate` 必须全绿。
+- **想直接提交改动？** 见 [CONTRIBUTING.md](CONTRIBUTING.md)——提交前 `npm run gate` 必须全绿。
 - **报之前先扫一眼** [`docs/KNOWN-ISSUES.md`](docs/KNOWN-ISSUES.md)：已知限制都写在里面了，包括哪些问题**不归本插件**。
 
 ## 开发
@@ -316,7 +312,7 @@ npm run gate:host      # 隔离真实宿主的兼容性重型档
 
 改完 `src` 要先构建并同步，再安装或提交。新功能应复用 DSH 既有插槽与公共服务，不要依赖宿主私有 DOM，也不要写会话记录。
 
-所有脚本都是 `package.json` 里的普通条目，`pnpm run build` / `pnpm run gate` 与之等价。本机 `pnpm` 不能直接用，所以文档里的命令统一写 `npm run` / `node`。
+所有脚本都是 `package.json` 里的普通条目；文档统一使用 `npm run <script>`（例如 `npm run build`、`npm run gate`）。依赖用 pnpm 装好之后，`pnpm run <script>` 与之等价。
 
 ## License
 

@@ -6,9 +6,8 @@
  * tsdown 直接覆写 lib/client.js，若此刻页面 reload，宿主读到半截文件 →
  * `dsh-zcode-ui: import failed` → web boot 崩。2026-10-27 一天内发生 3 次。
  *
- * 现在：构建只写 dist/，部署由 `design-language/automation/safe-sync.sh`
- * 做 parse 校验 + 原子 mv 完成。**构建期间 lib/ 始终是上一次的完整产物**，
- * reload 永远读不到半截文件。
+ * 现在：构建只写 dist/，同步由 `scripts/sync-dist.mjs` 做语法校验 + 原子 mv 完成。
+ * **构建期间 lib/ 始终是上一次的完整产物**，reload 永远读不到半截文件。
  *
  * package.json 的 main/exports/types 仍指向 lib/（npm 包对外契约不能改），
  * 所以同步脚本会把 dist/ 的内容落到 lib/。
