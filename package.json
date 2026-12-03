@@ -98,7 +98,7 @@
     "gate:host": "node scripts/gate-host.mjs",
     "test": "npm run typecheck && npm run test:tools && npm run test:unit && node tests/run-assertions.mjs && npm run test:layout",
     "test:gate": "node --test tests/gate-selftest.test.mjs",
-    "test:tools": "node --test tests/gate-selftest.test.mjs tests/zcode-design-mine.test.mjs tests/compare-live-captures.test.mjs tests/deploy-split.test.mjs && node --import tsx --test tests/host-selector-scan.test.mjs",
+    "test:tools": "node --test tests/gate-selftest.test.mjs tests/zcode-design-mine.test.mjs tests/compare-live-captures.test.mjs tests/deploy-split.test.mjs tests/gate-host-staging.test.mjs && node --import tsx --test tests/host-selector-scan.test.mjs",
     "test:unit": "node node_modules/vitest/vitest.mjs run",
     "test:host": "node scripts/verify-settings-exit.mjs",
     "test:live-anchors": "node --import tsx scripts/verify-host-anchor-contract.mjs --port 9223",

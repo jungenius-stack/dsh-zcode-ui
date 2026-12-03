@@ -23,7 +23,14 @@ const repo = fileURLToPath(new URL('../', import.meta.url))
 //   ② 更强的逐包校验：CLI 由已发布的 npm 包装出来时（上游 CI 的情形），其 node_modules 能解析出
 //      @deepseek-ai/*，这时额外确认 8 个关键包没有混入其它候选版本。
 const reported = spawnSync(cli, ['--version'], { encoding: 'utf8' })
-const reportedVersion = `${reported.stdout ?? ''}${reported.stderr ?? ''}`.trim().split('\n').pop()?.trim()
+// 桌面 CLI 是 Electron 垫片：在 App 环境变量污染时会先/后追加 ERROR 行，
+// 不能取「最后一行」，要扫全部行找版本号（与 gate-host.mjs 同口径）。
+const reportedVersion = `${reported.stdout ?? ''}${reported.stderr ?? ''}`
+  .split('\n')
+  .map(line => line.trim())
+  .filter(line => /^\d+\.\d+\.\d+/.test(line))
+  .pop() ?? ''
+assert.ok(reportedVersion, `无法从 \`${cli} --version\` 读到版本号：${`${reported.stdout ?? ''}${reported.stderr ?? ''}`.trim()}`)
 assert.equal(reportedVersion, version, `CLI 报告的宿主机版本必须是 ${version}（实测 ${reportedVersion}）`)
 try {
   const resolve = createRequire(cli)
@@ -62,6 +69,14 @@ await run([cli, 'plugin', '--profile', 'web', 'add', path.resolve(tarball), path
 const installed = await realpath(path.join(env.DSH_HOME, 'profiles', 'web', 'node_modules', 'dsh-zcode-ui'))
 const relativeInstall = path.relative(await realpath(root), installed)
 assert.ok(relativeInstall !== '' && relativeInstall !== '..' && !relativeInstall.startsWith(`..${path.sep}`) && !path.isAbsolute(relativeInstall), '必须测试已安装的 tarball，不能链接回开发仓库')
+// 1.3 回归钩子：设置 DCU_EXPECT_MARKER 时，安装包必须包含该源码标记。
+// 用于验收“改源码不 sync:repo，gate:host 仍测新代码”；不设置时行为不变。
+const expectedMarker = process.env.DCU_EXPECT_MARKER
+if (expectedMarker) {
+  const installedClient = await readFile(path.join(installed, 'lib', 'client.js'), 'utf8')
+  assert.ok(installedClient.includes(expectedMarker), `安装包必须包含标记 ${expectedMarker}（疑似打到了旧产物）`)
+  console.log(`✓ 安装包包含标记：${expectedMarker}`)
+}
 const patch = await readFile(path.join(installed, 'cordis.patch.yml'), 'utf8')
 // 1.12.0 起为 insert-only 架构：官方侧栏/设置壳/官方标题提供方保持启用（KNOWN-ISSUES §23.2），
 // 补丁里不允许再出现任何 disabled 条目；标题插件经 insert 挂载。

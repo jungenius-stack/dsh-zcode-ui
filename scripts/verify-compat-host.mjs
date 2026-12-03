@@ -22,6 +22,13 @@ try {
   await page.goto(target)
   await page.waitForFunction(() => !!window.__dcuE2E)
   assert.match(await page.evaluate(() => window.__dcuE2E.ctx.locale.getSnapshot().active), /^zh/i, '本脚本明确验收中文环境')
+  // 1.3 回归钩子：设置 DCU_EXPECT_MARKER 时，活宿主 DOM 必须包含该源码标记。
+  const expectedMarker = process.env.DCU_EXPECT_MARKER
+  if (expectedMarker) {
+    const present = await page.evaluate(marker => document.documentElement.outerHTML.includes(marker), expectedMarker)
+    assert.equal(present, true, `活宿主 DOM 必须包含构建标记 ${expectedMarker}（疑似加载了旧 bundle）`)
+    console.log(`✓ 活宿主 DOM 包含标记：${expectedMarker}`)
+  }
   // 首次安装的官方引导通过页面按钮正常完成，不配置真实密钥。
   //
   // 2026-10-18（宿主 0.2.1-rc.2）：首启弹窗从「继续 / 稍后配置」改成了
