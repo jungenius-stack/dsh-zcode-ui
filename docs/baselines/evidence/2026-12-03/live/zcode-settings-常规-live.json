@@ -1,0 +1,685 @@
+{
+  "clicked": true,
+  "capturedAt": "2026-12-02T10:35:26.741Z",
+  "url": "file:///Applications/ZCode.app/Contents/Resources/app.asar/out/renderer/index.html?restoreSession=redacted&supportsSettings=true&zcodeLaunchMarks=%7B%22createdAt%22%3A1796143601764%2C%22mainStart%22%3A1796143602236%2C%22appReady%22%3A1796143602349%2C%22loadUrl%22%3A1796143602837%7D",
+  "viewport": [
+    1728,
+    1084
+  ],
+  "dpr": 2,
+  "htmlClass": "theme-zai-light platform-mac-desktop font-smoothing-enabled",
+  "headings": [
+    {
+      "tag": "H2",
+      "text": "命令面板",
+      "cls": "text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": -1,
+        "y": -1,
+        "w": 1,
+        "h": 21
+      }
+    },
+    {
+      "tag": "H1",
+      "text": "<redacted:len=31>",
+      "cls": "flex min-w-12 max-w-100 shrink items-center gap-2 truncate font-semibold text-foreground @max-[560px]/workspace-header:max-w-[30vw] @max-[420px]/workspace-header:max-w-[22vw] text-ui-base",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "600",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 312.5,
+        "y": 18,
+        "w": 302.8359375,
+        "h": 21
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "<redacted:len=2>",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -13722,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "<redacted:len=15>",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -13483,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "<redacted:len=9>",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -12706.5,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "<redacted:len=6>",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -12313,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=17>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -12261,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=18>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -11218,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=21>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -10528,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "<redacted:len=8>",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -9492.5,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H1",
+      "text": "<redacted:len=32>",
+      "cls": "mt-6 mb-4 text-ui-xl font-semibold",
+      "fontSize": "18px",
+      "lineHeight": "31.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -8669,
+        "w": 1152,
+        "h": 31.5
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "<redacted:len=15>",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -8548.5,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=10>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -8496.5,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "<redacted:len=14>",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -8163,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=10>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -8111,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=14>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -7625.5,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=9>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -6987.5,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "<redacted:len=17>",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -6715,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=11>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -6663,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=10>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -6391,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=10>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -6119,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "<redacted:len=11>",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -5877,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=9>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -5825,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=10>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -5431,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=8>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -5037,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=8>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -4826,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=11>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -4523.5,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "<redacted:len=17>",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -4037.5,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=14>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -3985.5,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=11>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -3530.5,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=11>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -3197.5,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "<redacted:len=14>",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -2803,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=11>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -2751,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=13>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -2326.5,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=8>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -1993.5,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "<redacted:len=13>",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -1721,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=8>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -1669,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=9>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -1458,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=9>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -1094.5,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "<redacted:len=6>",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -858.5,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "<redacted:len=6>",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 420,
+        "y": -520,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "常规",
+      "cls": "text-ui-settings-title font-semibold tracking-tight text-foreground lg:text-ui-settings-title-lg",
+      "fontSize": "30px",
+      "lineHeight": "36px",
+      "fontWeight": "600",
+      "letterSpacing": "-0.75px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 574.5,
+        "y": 53,
+        "w": 59.1640625,
+        "h": 36
+      }
+    }
+  ]
+}

@@ -195,7 +195,7 @@
         "raw": { "light": "#0d0d0d0d", "dark": "#ffffff14" },
         "computed": { "lightAlpha": 0.051, "darkAlpha": 0.078 },
         "evidence": { "status": "static", "refs": ["analysis/colors-r2.md §2.1, D4", "analysis/components-r2.md §4.6"] },
-        "consumedBy": ["src/client/zcode-tokens.ts --dsw-specific-bubble（当前为 3%/5%，已登记偏离）"]
+        "consumedBy": ["src/client/zcode-tokens.ts --dsw-specific-bubble（rgba 0.05 / 0.08，与 0.051 / 0.078 为 8-bit 量化差）"]
       },
       "success": {
         "version": "4.1.2",
@@ -243,9 +243,9 @@
         "source": ["out/renderer/assets/styles-BBAJDbtu.css"],
         "scope": "Zai light / dark；--color-icon-blue = --color-terminal-bright-blue",
         "raw": { "light": "#06d", "dark": "#80beff" },
-        "computed": { "light": "#0000dd", "dark": "#80beff" },
-        "evidence": { "status": "static", "refs": ["analysis/colors-r2.md §2.1, D2"] },
-        "consumedBy": ["src/client/zcode-tokens.ts --dsw-alias-icon-blue（当前误取 terminal-blue）"]
+        "computed": { "light": "#0066dd", "dark": "#80beff" },
+        "evidence": { "status": "static", "refs": ["analysis/colors-r2.md:151 §2.1, D2"] },
+        "consumedBy": ["src/client/zcode-tokens.ts --dsw-alias-icon-blue（亮 #0066dd / 暗 #80beff，与 terminal-blue 分角色）"]
       }
     },
     "typography": {
@@ -347,7 +347,7 @@
         "raw": "calc(var(--ui-font-size) + 4px)",
         "computed": { "base14Px": 18, "base12Px": 16, "base20Px": 24 },
         "evidence": { "status": "static", "refs": ["analysis/typography-r2.md §2.2"] },
-        "consumedBy": ["src/client/zcode-tokens.ts --dsw-font-size-xl", "src/client/settings-page-styles.ts 当前设置页标题（18px）"]
+        "consumedBy": ["src/client/zcode-tokens.ts --dsw-font-size-xl"]
       },
       "settingsTitle": {
         "version": "4.1.2",
@@ -357,7 +357,7 @@
         "raw": "font-size:calc(var(--ui-font-size) + 10px);line-height:calc(4/3);font-weight:600;letter-spacing:-.025em",
         "computed": { "base14Px": 24, "lineHeightPx": 32, "fontWeight": 600, "letterSpacingPx": -0.6 },
         "evidence": { "status": "static", "refs": ["analysis/typography-r2.md §2.2–2.3, D3, D7"] },
-        "consumedBy": ["src/client/settings-page-styles.ts .dcu-settings-heading h1（缺失该档）"]
+        "consumedBy": ["src/client/zcode-tokens.ts --dsw-font-size-settings-title（base+10px=24px）", "src/client/settings-page-styles.ts .dcu-settings-heading h1 消费该令牌"]
       },
       "settingsTitleLg": {
         "version": "4.1.2",
@@ -367,7 +367,7 @@
         "raw": "font-size:calc(var(--ui-font-size) + 16px);line-height:1.2;font-weight:600;letter-spacing:-.025em",
         "computed": { "base14Px": 30, "lineHeightPx": 36, "fontWeight": 600, "letterSpacingPx": -0.75 },
         "evidence": { "status": "live+static", "refs": ["analysis/typography-r2.md §2.2–2.3", "zcode-plugins-live.json headings H2 插件", "zcode-settings-常规-live.json:670 起 H2 常规", "zcode-settings-外观-live.json:670 起 H2 外观", "docs/LIVE-COMPARE-2026-12-02.md §三"] },
-        "consumedBy": ["src/client/settings-page-styles.ts .dcu-settings-heading h1（当前 18px/26px/-0.2px，已登记差异）"]
+        "consumedBy": ["src/client/zcode-tokens.ts --dsw-font-size-settings-title-lg（base+16px=30px）", "src/client/settings-page-styles.ts @media(min-width:1024px) h1 消费该令牌"]
       },
       "fontWeightNormal": {
         "version": "4.1.2",
@@ -825,7 +825,7 @@
         "raw": "text-ui-settings-title font-semibold tracking-tight text-foreground lg:text-ui-settings-title-lg",
         "computed": { "fontSizePx": 30, "lineHeightPx": 36, "fontWeight": 600, "letterSpacingPx": -0.75, "color": "oklch(0.205 0 0)", "liveViewport": [1728, 1084] },
         "evidence": { "status": "live+static", "refs": ["analysis/typography-r2.md §2.2–2.3", "analysis/components-r2.md §6.2", "zcode-plugins-live.json headings H2 插件 x574.5 y53 w59.164 h36", "zcode-settings-常规-live.json:670 起", "zcode-settings-外观-live.json:670 起"] },
-        "consumedBy": ["src/client/settings-page-styles.ts .dcu-settings-heading h1（18px/26px/-0.2px，差异待阶段 3）"]
+        "consumedBy": ["src/client/zcode-tokens.ts --dsw-font-size-settings-title-lg（base+16px=30px）", "src/client/settings-page-styles.ts .dcu-settings-heading h1（@media ≥1024px 消费 lg 档）"]
       },
       "pluginPageMarker": {
         "version": "4.1.2",
@@ -885,7 +885,7 @@
         "raw": "JSX rounded-xl rounded-tr-xs border px-4 py-3 gap-2；后续 [data-v4-user-input-bubble] corner-shape:squircle;border-radius:24px;border-width:0;border-top-right-radius:12px，支持分支 24px",
         "computed": { "defaultRadiusPx": 12, "defaultTailRadiusPx": 2, "squircleRadiusPx": 24, "paddingXPx": 16, "paddingYPx": 12, "gapPx": 8, "maxWidthPx": 576 },
         "evidence": { "status": "static-runtime-unverified", "refs": ["analysis/geometry-r2.md §5.2, D2", "analysis/components-r2.md §4.6"] },
-        "consumedBy": ["src/client/user-bubble-collapse.ts 折叠交互", "src/client/conversation-layout.ts 气泡几何（旧 .IzP3Va_bubble 证据待更新）"]
+        "consumedBy": ["src/client/user-bubble-collapse.ts 折叠交互", "src/client/conversation-layout.ts 气泡几何（宿主 .IzP3Va_userRow/.IzP3Va_userStack + [data-v4-user-input-bubble]）"]
       },
       "turnNavigatorItem": {
         "version": "4.1.2",

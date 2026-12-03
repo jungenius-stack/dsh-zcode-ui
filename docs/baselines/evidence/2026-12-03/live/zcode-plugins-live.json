@@ -1,0 +1,2951 @@
+{
+  "capturedAt": "2026-12-02T10:34:27.539Z",
+  "url": "file:///Applications/ZCode.app/Contents/Resources/app.asar/out/renderer/index.html?restoreSession=redacted&supportsSettings=true&zcodeLaunchMarks=%7B%22createdAt%22%3A1796143601764%2C%22mainStart%22%3A1796143602236%2C%22appReady%22%3A1796143602349%2C%22loadUrl%22%3A1796143602837%7D",
+  "title": "ZCode",
+  "viewport": [
+    1728,
+    1084
+  ],
+  "dpr": 2,
+  "htmlClass": "theme-zai-light platform-mac-desktop font-smoothing-enabled",
+  "bodyText": "命令面板\n\n搜索并执行当前工作区可用的命令。\n\n新建任务\n<redacted:len=3>\n自动化\n插件市场\n<redacted:len=4>\n项目\n<redacted:len=4>\n\n<redacted:len=31>\n<redacted:len=31>\n\n<redacted:len=2>\n\n<redacted:len=31>\n<redacted:len=31>\n\n<redacted:len=2>\n\n<redacted:len=60>\n<redacted:len=60>\n\n<redacted:len=3>\n\n<redacted:len=14>\n\n<redacted:len=3>\n\n<redacted:len=22>\n<redacted:len=22>\n\n<redacted:len=3>\n<redacted:len=9>\n<redacted:len=7>\n<redacted:len=6>\n\n<redacted:len=60>\n<redacted:len=60>\n\n<redacted:len=3>\n\n<redacted:len=26>\n<redacted:len=26>\n\n<redacted:len=2>\n\n<redacted:len=28>\n<redacted:len=28>\n\n<redacted:len=2>\n\n<redacted:len=28>\n<redacted:len=28>\n\n<redacted:len=3>\n\n<redacted:len=60>\n<redacted:len=60>\n\n<redacted:len=3>\n显示更多\n<redacted:len=4>\n<redacted:len=7>\n任务\n\n<redacted:len=2>\n\n<redacted:len=3>\n\n<redacted:len=55>\n<redacted:len=55>\n\n<redacted:len=3>\n\n<redacted:len=12>\n<redacted:len=12>\n\n<redacted:len=3>\n\n<redacted:len=16>\n<redacted:len=16>\n\n<redacted:len=3>\n\n<redacted:len=2>\n\n<redacted:len=3>\n显示更多\n<redacted:len=1>\n<redacted:len=7>\n<redacted:len=7>\n<redacted:len=31>\n<redacted:len=12>\n<redacted:len=85>\n复制\n<redacted:len=12>\n\n<redacted:len=4>\n\n<redacted:len=72>\n<redacted:len=83>\n<redacted:len=63>\n<redacted:len=64>\n<redacted:len=74>\n<redacted:len=90>\n\n<redacted:len=39>\n\n<redacted:len=2>\n\n<redacted:len=12>\n\n<redacted:len=68>\n\n<redacted:len=42>\n\n<redacted:len=38>\n\n<redacted:len=15>\n<redacted:len=14>\n<redacted:len=73>\n<redacted:len=74>\n<redacted:len=76>\n<redacted:len=58>\n<redacted:len=64>\n<redacted:len=80>\n<redacted:len=63>\n<redacted:len=84>\n<redacted:len=54>\n<redacted:len=88>\n<redacted:len=43>\n\n<redacted:len=8>\n<redacted:len=22>\n<redacted:len=18>\n<redacted:len=28>\n<redacted:len=34>\n\n<redacted:len=9>\n\n<redacted:len=14>\n\n<redacted:len=38>\n<redacted:len=38>\n\n<redacted:len=10>\n\n<redacted:len=16>\n<redacted:len=24>\n<redacted:len=25>\n<redacted:len=18>\n\n<redacted:len=19>\n\n<redacted:len=6>\n<redacted:len=17>\n\n<redacted:len=10>\n\n<redacted:len=40>\n<redacted:len=50>\n<redacted:len=42>\n<redacted:len=56>\n<redacted:len=37>\n\n<redacted:len=19>\n\n<redacted:len=5>\n\n<redacted:len=9>\n\n<redacted:len=43>\n\n<redacted:len=12>\n\n<redacted:len=62>\n<redacted:len=74>\n<redacted:len=41>\n<redacted:len=52>\n<redacted:len=18>\n\n<redacted:len=11>\n\n<redacted:len=30>\n\n<redacted:len=30>\n<redacted:len=29>\n<redacted:len=35>\n\n<redacted:len=20>\n\n<redacted:len=20>\n\n<redacted:len=58>\n\n<redacted:len=25>\n<redacted:len=29>\n<redacted:len=42>\n<redacted:len=40>\n\n<redacted:len=12>\n\n<redacted:len=51>\n<redacted:len=56>\n\n<redacted:len=10>\n\n<redacted:len=60>\n\n<redacted:len=21>\n\n<redacted:len=14>\n\n<redacted:len=5>\n\n<redacted:len=4>\n<redacted:len=2>\n<redacted:len=6>\n<redacted:len=4>\n<redacted:len=6>\n<redacted:len=4>\n<redacted:len=8>\n\n<redacted:len=55>\n\n<redacted:len=12>\n\n<redacted:len=48>\n\n<redacted:len=29>\n<redacted:len=19>\n<redacted:len=24>\n<redacted:len=31>\n\n<redacted:len=27>\n\n<redacted:len=13>\n\n<redacted:len=9>\n<redacted:len=4>\n<redacted:len=7>\n<redacted:len=14>\n<redacted:len=37>\n\n<redacted:len=7>\n\n<redacted:len=13>\n<redacted:len=9>\n<redacted:len=10>\n<redacted:len=17>\n<redacted:len=8>\n<redacted:len=13>\n<redacted:len=27>\n<redacted:len=24>\n<redacted:len=49>\n<redacted:len=19>\n<redacted:len=16>\n\n<redacted:len=73>\n\n复制\n赞\n踩\n分叉\n钩子\n18:10\n<redacted:len=17>\n复制\n<redacted:len=8>\n\n<redacted:len=4>\n\n<redacted:len=67>\n<redacted:len=71>\n<redacted:len=75>\n<redacted:len=57>\n<redacted:len=57>\n<redacted:len=49>\n\n<redacted:len=40>\n\n<redacted:len=32>\n\n<redacted:len=22>\n<redacted:len=40>\n\n<redacted:len=15>\n<redacted:len=10>\n<redacted:len=28>\n<redacted:len=14>\n<redacted:len=16>\n<redacted:len=23>\n<redacted:len=16>\n<redacted:len=15>\n<redacted:len=34>\n\n<redacted:len=40>\n\n<redacted:len=14>\n<redacted:len=10>\n<redacted:len=50>\n<redacted:len=58>\n<redacted:len=5>\n<redacted:len=6>\n<redacted:len=12>\n<redacted:len=23>\n<redacted:len=9>\n<redacted:len=12>\n<redacted:len=12>\n<redacted:len=9>\n<redacted:len=10>\n<redacted:len=9>\n<redacted:len=15>\n<redacted:len=42>\n<redacted:len=14>\n<redacted:len=36>\n<redacted:len=8>\n<redacted:len=9>\n<redacted:len=9>\n<redacted:len=12>\n<redacted:len=5>\n<redacted:len=6>\n<redacted:len=4>\n<redacted:len=5>\n<redacted:len=18>\n<redacted:len=7>\n<redacted:len=5>\n<redacted:len=6>\n<redacted:len=5>\n<redacted:len=9>\n<redacted:len=9>\n<redacted:len=8>\n<redacted:len=21>\n<redacted:len=39>\n<redacted:len=9>\n<redacted:len=26>\n<redacted:len=22>\n<redacted:len=36>\n<redacted:len=22>\n<redacted:len=14>\n\n<redacted:len=41>\n\n<redacted:len=17>\n<redacted:len=11>\n<redacted:len=54>\n<redacted:len=32>\n<redacted:len=13>\n<redacted:len=14>\n<redacted:len=42>\n<redacted:len=42>\n<redacted:len=40>\n<redacted:len=10>\n<redacted:len=8>\n<redacted:len=5>\n<redacted:len=5>\n<redacted:len=15>\n<redacted:len=5>\n<redacted:len=21>\n<redacted:len=21>\n<redacted:len=10>\n<redacted:len=26>\n<redacted:len=33>\n<redacted:len=20>\n<redacted:len=36>\n\n<redacted:len=51>\n\n<redacted:len=11>\n<redacted:len=9>\n<redacted:len=17>\n<redacted:len=30>\n<redacted:len=9>\n<redacted:len=31>\n<redacted:len=30>\n<redacted:len=6>\n<redacted:len=24>\n<redacted:len=16>\n<redacted:len=8>\n<redacted:len=7>\n<redacted:len=5>\n<redacted:len=10>\n<redacted:len=13>\n<redacted:len=27>\n<redacted:len=31>\n<redacted:len=32>\n<redacted:len=12>\n<redacted:len=15>\n<redacted:len=19>\n<redacted:len=13>\n<redacted:len=16>\n<redacted:len=18>\n<redacted:len=24>\n<redacted:len=8>\n<redacted:len=17>\n<redacted:len=21>\n<redacted:len=52>\n<redacted:len=13>\n<redacted:len=16>\n<redacted:len=8>\n<redacted:len=29>\n<redacted:len=21>\n<redacted:len=4>\n<redacted:len=3>\n<redacted:len=4>\n<redacted:len=5>\n<redacted:len=3>\n<redacted:len=21>\n<redacted:len=11>\n<redacted:len=18>\n<redacted:len=18>\n<redacted:len=24>\n<redacted:len=6>\n<redacted:len=16>\n<redacted:len=18>\n<redacted:len=6>\n<redacted:len=10>\n<redacted:len=36>\n<redacted:len=10>\n<redacted:len=12>\n<redacted:len=16>\n\n<redacted:len=30>\n\n<redacted:len=17>\n<redacted:len=14>\n<redacted:len=11>\n<redacted:len=5>\n<redacted:len=14>\n<redacted:len=7>\n<redacted:len=5>\n<redacted:len=7>\n<redacted:len=6>\n<redacted:len=5>\n<redacted:len=3>\n<redacted:len=5>\n<redacted:len=5>\n<redacted:len=8>\n<redacted:len=16>\n<redacted:len=11>\n<redacted:len=14>\n<redacted:len=4>\n<redacted:len=6>\n<redacted:len=5>\n<redacted:len=5>\n<redacted:len=5>\n<redacted:len=4>\n<redacted:len=17>\n<redacted:len=28>\n<redacted:len=11>\n<redacted:len=50>\n<redacted:len=25>\n<redacted:len=13>\n<redacted:len=10>\n<redacted:len=5>\n<redacted:len=5>\n<redacted:len=4>\n<redacted:len=4>\n<redacted:len=18>\n\n<redacted:len=44>\n\n<redacted:len=14>\n<redacted:len=11>\n<redacted:len=18>\n<redacted:len=3>\n<redacted:len=4>\n<redacted:len=5>\n<redacted:len=5>\n<redacted:len=4>\n<redacted:len=7>\n<redacted:len=5>\n<redacted:len=3>\n<redacted:len=5>\n<redacted:len=41>\n<redacted:len=26>\n<redacted:len=13>\n<redacted:len=4>\n<redacted:len=6>\n<redacted:len=6>\n<redacted:len=5>\n<redacted:len=5>\n<redacted:len=8>\n<redacted:len=5>\n<redacted:len=7>\n<redacted:len=7>\n<redacted:len=8>\n<redacted:len=17>\n<redacted:len=22>\n<redacted:len=24>\n<redacted:len=23>\n<redacted:len=19>\n\n<redacted:len=47>\n\n<redacted:len=13>\n<redacted:len=8>\n<redacted:len=24>\n<redacted:len=42>\n<redacted:len=30>\n<redacted:len=35>\n<redacted:len=23>\n<redacted:len=9>\n<redacted:len=7>\n<redacted:len=5>\n<redacted:len=7>\n<redacted:len=7>\n<redacted:len=9>\n<redacted:len=13>\n<redacted:len=7>\n<redacted:len=11>\n<redacted:len=13>\n<redacted:len=6>\n<redacted:len=9>\n<redacted:len=13>\n<redacted:len=18>\n<redacted:len=11>\n<redacted:len=20>\n<redacted:len=14>\n<redacted:len=6>\n<redacted:len=8>\n<redacted:len=36>\n<redacted:len=41>\n<redacted:len=31>\n<redacted:len=28>\n<redacted:len=6>\n<redacted:len=30>\n<redacted:len=17>\n<redacted:len=12>\n<redacted:len=22>\n<redacted:len=20>\n<redacted:len=19>\n<redacted:len=13>\n\n<redacted:len=48>\n\n复制\n赞\n踩\n分叉\n钩子\n18:25\n<redacted:len=10>\n复制\n编辑\n<redacted:len=2>\n<redacted:len=7>\n\n<redacted:len=64>\n\n待办\n<redacted:len=25>\n0/7\n<redacted:len=8>\n待办\n<redacted:len=19>\n1/7\nGeneral Purpose\n<redacted:len=31>\nGeneral Purpose\n<redacted:len=23>\n<redacted:len=16>\n\n<redacted:len=83>\n\n技能\n<redacted:len=27>\n<redacted:len=65>\n<redacted:len=2>\n<redacted:len=7>\n<redacted:len=23>\n<redacted:len=25>\n<redacted:len=16>\n<redacted:len=3>\n<redacted:len=13>\n<redacted:len=4>\n<redacted:len=162>\n<redacted:len=3>\n<redacted:len=25>\n<redacted:len=4>\n<redacted:len=3>\n<redacted:len=8>\n处理中\n1/7\n活跃中 2\n\n\n\n\n<redacted:len=11>\n添加上下文\n完全访问\n<redacted:len=4>\n<redacted:len=6>\n<redacted:len=2>\n<redacted:len=4>\n<redacted:len=4>\n<redacted:len=5>\n<redacted:len=4>\n<redacted:len=4>\n常规\n外观\n<redacted:len=4>\n<redacted:len=5>\n电脑控制\n<redacted:len=4>\n<redacted:len=5>\n<redacted:len=8>\n<redacted:len=3>\n<redacted:len=5>\n<redacted:len=2>\n<redacted:len=4>\n插件\n<redacted:len=7>\n技能\n<redacted:len=2>\n钩子\n<redacted:len=5>\n<redacted:len=4>\n<redacted:len=4>\n<redacted:len=4>\n<redacted:len=9>\n<redacted:len=4>\n<redacted:len=4>\n<redacted:len=1>\n<redacted:len=7>\n插件\n<redacted:len=2>\n·\n<redacted:len=2>\n插件\n20\n<redacted:len=3>\n7\n技能\n89\n已安装\n4\n<redacted:len=6>\n<redacted:len=2>\nOh Story\n<redacted:len=48>\nPonytail\n<redacted:len=81>\nImpeccable\n<redacted:len=169>\nGithub\n<redacted:len=85>\n内置\n16\nPDF\n<redacted:len=17>\n演示文档\n<redacted:len=19>\n电子表格\n<redacted:len=19>\n<redacted:len=6>\n<redacted:len=21>\n<redacted:len=4>\n<redacted:len=19>\n<redacted:len=11>\n<redacted:len=26>\n浏览器操作\n<redacted:len=25>\n搜图\n<redacted:len=10>\n<redacted:len=7>\n<redacted:len=22>\n<redacted:len=6>\n<redacted:len=23>\n插件创建器\n<redacted:len=35>\n技能创建器\n<redacted:len=22>\n<redacted:len=10>\n<redacted:len=32>\n设计\n<redacted:len=35>\n电脑控制\n<redacted:len=33>\nZCode Sites\n<redacted:len=46>",
+  "headings": [
+    {
+      "tag": "H2",
+      "text": "命令面板",
+      "cls": "text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": -1,
+        "y": -1,
+        "w": 1,
+        "h": 21
+      }
+    },
+    {
+      "tag": "H1",
+      "text": "<redacted:len=31>",
+      "cls": "flex min-w-12 max-w-100 shrink items-center gap-2 truncate font-semibold text-foreground @max-[560px]/workspace-header:max-w-[30vw] @max-[420px]/workspace-header:max-w-[22vw] text-ui-base",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "600",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 312.5,
+        "y": 18,
+        "w": 302.8359375,
+        "h": 21
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "<redacted:len=2>",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -13397,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "<redacted:len=15>",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -13158,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "<redacted:len=9>",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -12381.5,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "<redacted:len=6>",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -11988,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=17>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -11936,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=18>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -10893,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=21>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -10203,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "<redacted:len=8>",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -9167.5,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H1",
+      "text": "<redacted:len=32>",
+      "cls": "mt-6 mb-4 text-ui-xl font-semibold",
+      "fontSize": "18px",
+      "lineHeight": "31.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -8344,
+        "w": 1152,
+        "h": 31.5
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "<redacted:len=15>",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -8223.5,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=10>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -8171.5,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "<redacted:len=14>",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -7838,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=10>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -7786,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=14>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -7300.5,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=9>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -6662.5,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "<redacted:len=17>",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -6390,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=11>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -6338,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=10>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -6066,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=10>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -5794,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "<redacted:len=11>",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -5552,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=9>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -5500,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=10>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -5106,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=8>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -4712,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=8>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -4501,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=11>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -4198.5,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "<redacted:len=17>",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -3712.5,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=14>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -3660.5,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=11>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -3205.5,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=11>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -2872.5,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "<redacted:len=14>",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -2478,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=11>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -2426,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=13>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -2001.5,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=8>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -1668.5,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "<redacted:len=13>",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -1396,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=8>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -1344,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=9>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -1133,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=9>",
+      "cls": "mt-6 mb-4 text-ui-base font-semibold",
+      "fontSize": "14px",
+      "lineHeight": "24.5px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -769.5,
+        "w": 1152,
+        "h": 24.5
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "<redacted:len=6>",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -533.5,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "<redacted:len=6>",
+      "cls": "mt-6 mb-4 text-ui-lg font-semibold",
+      "fontSize": "16px",
+      "lineHeight": "28px",
+      "fontWeight": "600",
+      "letterSpacing": "0.35px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 420,
+        "y": -195,
+        "w": 1152,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "插件",
+      "cls": "text-ui-settings-title font-semibold tracking-tight text-foreground lg:text-ui-settings-title-lg",
+      "fontSize": "30px",
+      "lineHeight": "36px",
+      "fontWeight": "600",
+      "letterSpacing": "-0.75px",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 574.5,
+        "y": 53,
+        "w": 59.1640625,
+        "h": 36
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "已安装\n4",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 574.5,
+        "y": 181,
+        "w": 56.5703125,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "内置\n16",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 574.5,
+        "y": 525,
+        "w": 832,
+        "h": 28
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "已安装1",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=7>",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "搜图1",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "PDF1",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "演示文档1",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "电子表格1",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "ZCode Sites1",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "已安装43",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "浏览器操作2",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "电脑控制1",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=7>",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "Github10",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "Impeccable1",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "Oh Story13",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "PDF1",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "插件创建器1",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "Ponytail6",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "演示文档1",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "技能创建器1",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "电子表格1",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=11>",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "H3",
+      "text": "ZCode Sites1",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    }
+  ],
+  "switches": [
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px] data-[size=default]:w-[32px] data-[size=sm]:h-[16px] data-[size=sm]:w-[28px] dark:aria-invalid:ring-destructive/40 data-checked:bg-primary data-unchecked:bg-primary/30 data-disabled:cursor-not-allowed data-disabled:opacity-50 after:-inset-x-2",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 1366.5,
+        "y": 249,
+        "w": 32,
+        "h": 18
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px] data-[size=default]:w-[32px] data-[size=sm]:h-[16px] data-[size=sm]:w-[28px] dark:aria-invalid:ring-destructive/40 data-checked:bg-primary data-unchecked:bg-primary/30 data-disabled:cursor-not-allowed data-disabled:opacity-50 after:-inset-x-2",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 1366.5,
+        "y": 319,
+        "w": 32,
+        "h": 18
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px] data-[size=default]:w-[32px] data-[size=sm]:h-[16px] data-[size=sm]:w-[28px] dark:aria-invalid:ring-destructive/40 data-checked:bg-primary data-unchecked:bg-primary/30 data-disabled:cursor-not-allowed data-disabled:opacity-50 after:-inset-x-2",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 1366.5,
+        "y": 389,
+        "w": 32,
+        "h": 18
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px] data-[size=default]:w-[32px] data-[size=sm]:h-[16px] data-[size=sm]:w-[28px] dark:aria-invalid:ring-destructive/40 data-checked:bg-primary data-unchecked:bg-primary/30 data-disabled:cursor-not-allowed data-disabled:opacity-50 after:-inset-x-2",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 1366.5,
+        "y": 459,
+        "w": 32,
+        "h": 18
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px] data-[size=default]:w-[32px] data-[size=sm]:h-[16px] data-[size=sm]:w-[28px] dark:aria-invalid:ring-destructive/40 data-checked:bg-primary data-unchecked:bg-primary/30 data-disabled:cursor-not-allowed data-disabled:opacity-50 after:-inset-x-2",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 1366.5,
+        "y": 593,
+        "w": 32,
+        "h": 18
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px] data-[size=default]:w-[32px] data-[size=sm]:h-[16px] data-[size=sm]:w-[28px] dark:aria-invalid:ring-destructive/40 data-checked:bg-primary data-unchecked:bg-primary/30 data-disabled:cursor-not-allowed data-disabled:opacity-50 after:-inset-x-2",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 1366.5,
+        "y": 663,
+        "w": 32,
+        "h": 18
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px] data-[size=default]:w-[32px] data-[size=sm]:h-[16px] data-[size=sm]:w-[28px] dark:aria-invalid:ring-destructive/40 data-checked:bg-primary data-unchecked:bg-primary/30 data-disabled:cursor-not-allowed data-disabled:opacity-50 after:-inset-x-2",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 1366.5,
+        "y": 733,
+        "w": 32,
+        "h": 18
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px] data-[size=default]:w-[32px] data-[size=sm]:h-[16px] data-[size=sm]:w-[28px] dark:aria-invalid:ring-destructive/40 data-checked:bg-primary data-unchecked:bg-primary/30 data-disabled:cursor-not-allowed data-disabled:opacity-50 after:-inset-x-2",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 1366.5,
+        "y": 803,
+        "w": 32,
+        "h": 18
+      }
+    }
+  ],
+  "buttons": [
+    {
+      "text": "自动化",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "插件市场",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "搜索",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "项目",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=6>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=3>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=4>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "更多",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "新建任务",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=9>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "更多",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "新建任务",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=7>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "更多",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "新建任务",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=6>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "更多",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "新建任务",
+      "title": null
+    },
+    {
+      "text": "显示更多",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=4>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "更多",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "新建任务",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=7>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "更多",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "新建任务",
+      "title": null
+    },
+    {
+      "text": "任务",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "新建任务",
+      "title": null
+    },
+    {
+      "text": "显示更多",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=1>\n<redacted:len=7>",
+      "aria": "<redacted:len=7>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=7>",
+      "aria": "<redacted:len=7>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "设置",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=19>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "更多",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=12>",
+      "title": "<redacted:len=12>"
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=6>",
+      "title": "<redacted:len=6>"
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "帮助",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=6>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=10>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=10>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=10>",
+      "title": null
+    },
+    {
+      "text": "复制",
+      "aria": "复制",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=12>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=11>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=6>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=22>",
+      "aria": null,
+      "title": "<redacted:len=101>"
+    },
+    {
+      "text": "<redacted:len=28>",
+      "aria": null,
+      "title": "<redacted:len=87>"
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "复制",
+      "aria": "复制",
+      "title": null
+    },
+    {
+      "text": "赞",
+      "aria": "赞",
+      "title": null
+    },
+    {
+      "text": "踩",
+      "aria": "踩",
+      "title": null
+    },
+    {
+      "text": "分叉",
+      "aria": "分叉",
+      "title": null
+    },
+    {
+      "text": "钩子",
+      "aria": "钩子",
+      "title": null
+    },
+    {
+      "text": "复制",
+      "aria": "复制",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=8>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=11>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=6>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "复制",
+      "aria": "复制",
+      "title": null
+    },
+    {
+      "text": "赞",
+      "aria": "赞",
+      "title": null
+    },
+    {
+      "text": "踩",
+      "aria": "踩",
+      "title": null
+    },
+    {
+      "text": "分叉",
+      "aria": "分叉",
+      "title": null
+    },
+    {
+      "text": "钩子",
+      "aria": "钩子",
+      "title": null
+    },
+    {
+      "text": "复制",
+      "aria": "复制",
+      "title": null
+    },
+    {
+      "text": "编辑",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=2>\n<redacted:len=7>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "待办\n<redacted:len=25>\n0/7",
+      "aria": "<redacted:len=6>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=8>",
+      "aria": "<redacted:len=8>",
+      "title": null
+    },
+    {
+      "text": "待办\n<redacted:len=19>\n1/7",
+      "aria": "<redacted:len=6>",
+      "title": null
+    },
+    {
+      "text": "General Purpose\n<redacted:len=31>",
+      "aria": "<redacted:len=5>",
+      "title": "<redacted:len=31>"
+    },
+    {
+      "text": "General Purpose\n<redacted:len=23>",
+      "aria": "<redacted:len=5>",
+      "title": "<redacted:len=23>"
+    },
+    {
+      "text": "<redacted:len=16>",
+      "aria": "<redacted:len=16>",
+      "title": null
+    },
+    {
+      "text": "技能\n<redacted:len=27>\n<redacted:len=65>",
+      "aria": "<redacted:len=6>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=2>\n<redacted:len=7>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=25>",
+      "aria": "<redacted:len=25>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=3>\n<redacted:len=13>\n<redacted:len=4>\n<redacted:len=162>\n<redacted:len=3>\n<redacted:len=25>\n<redacted:len=4>",
+      "aria": "<redacted:len=22>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=13>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=25>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "处理中\n1/7",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "活跃中 2",
+      "aria": "活跃中 2",
+      "title": null
+    },
+    {
+      "text": "添加上下文",
+      "aria": "添加上下文",
+      "title": null
+    },
+    {
+      "text": "完全访问",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=4>",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=28>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=6>\n<redacted:len=2>",
+      "aria": "<redacted:len=33>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=4>",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=4>",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=5>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "后退",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "前进",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "新建任务",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=5>",
+      "aria": "<redacted:len=5>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=4>",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "常规",
+      "aria": "常规",
+      "title": null
+    },
+    {
+      "text": "外观",
+      "aria": "外观",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=4>",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=5>",
+      "aria": "<redacted:len=5>",
+      "title": null
+    },
+    {
+      "text": "电脑控制",
+      "aria": "电脑控制",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=4>",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=5>",
+      "aria": "<redacted:len=5>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=3>",
+      "aria": "<redacted:len=3>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=5>",
+      "aria": "<redacted:len=5>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=2>",
+      "aria": "<redacted:len=2>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=4>",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "插件",
+      "aria": "插件",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=7>",
+      "aria": "<redacted:len=7>",
+      "title": null
+    },
+    {
+      "text": "技能",
+      "aria": "技能",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=2>",
+      "aria": "<redacted:len=2>",
+      "title": null
+    },
+    {
+      "text": "钩子",
+      "aria": "钩子",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=4>",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=4>",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=4>",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=9>",
+      "aria": "<redacted:len=9>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=4>",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=4>",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=1>\n<redacted:len=7>",
+      "aria": "<redacted:len=7>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=5>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "帮助",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=2>\n·\n<redacted:len=2>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "插件\n20",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=3>\n7",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "技能\n89",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=6>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=2>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "Oh Story\n<redacted:len=48>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=11>",
+      "title": null
+    },
+    {
+      "text": "Ponytail\n<redacted:len=81>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=11>",
+      "title": null
+    },
+    {
+      "text": "Impeccable\n<redacted:len=169>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=13>",
+      "title": null
+    },
+    {
+      "text": "Github\n<redacted:len=85>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=9>",
+      "title": null
+    },
+    {
+      "text": "PDF\n<redacted:len=17>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=6>",
+      "title": null
+    },
+    {
+      "text": "演示文档\n<redacted:len=19>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=7>",
+      "title": null
+    },
+    {
+      "text": "电子表格\n<redacted:len=19>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=7>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=6>\n<redacted:len=21>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=9>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=4>\n<redacted:len=19>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=7>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=11>\n<redacted:len=26>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=14>",
+      "title": null
+    },
+    {
+      "text": "浏览器操作\n<redacted:len=25>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=8>",
+      "title": null
+    },
+    {
+      "text": "搜图\n<redacted:len=10>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=5>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=7>\n<redacted:len=22>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=10>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=6>\n<redacted:len=23>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=9>",
+      "title": null
+    },
+    {
+      "text": "插件创建器\n<redacted:len=35>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=8>",
+      "title": null
+    },
+    {
+      "text": "技能创建器\n<redacted:len=22>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=8>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=10>\n<redacted:len=32>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=13>",
+      "title": null
+    },
+    {
+      "text": "设计\n<redacted:len=35>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=5>",
+      "title": null
+    },
+    {
+      "text": "电脑控制\n<redacted:len=33>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=7>",
+      "title": null
+    },
+    {
+      "text": "ZCode Sites\n<redacted:len=46>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=14>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=2>",
+      "aria": "<redacted:len=2>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=38>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=18>",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=2>",
+      "aria": "<redacted:len=2>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=165>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=165>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=220>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=1021>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=400>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=130>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=84>\n<redacted:len=36>\n<redacted:len=47>\n<redacted:len=54>\n<redacted:len=60>\n<redacted:len=53>\n<redacted:len=43>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=84>\n<redacted:len=36>\n<redacted:len=47>\n<redacted:len=54>\n<redacted:len=60>\n<redacted:len=53>\n<redacted:len=43>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=155>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=129>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=157>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=621>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=63>\n<redacted:len=28>\n<redacted:len=41>\n<redacted:len=69>\n<redacted:len=55>\n<redacted:len=66>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=63>\n<redacted:len=28>\n<redacted:len=41>\n<redacted:len=69>\n<redacted:len=55>\n<redacted:len=66>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=52>\n<redacted:len=28>\n<redacted:len=31>\n<redacted:len=59>\n<redacted:len=66>\n<redacted:len=67>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=59>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=219>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=334>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=61>\n<redacted:len=35>\n<redacted:len=56>\n<redacted:len=47>\n<redacted:len=140>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=77>\n<redacted:len=25>\n<redacted:len=28>\n<redacted:len=37>\n<redacted:len=51>\n<redacted:len=27>\n<redacted:len=47>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=247>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=1037>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=68>\n<redacted:len=41>\n<redacted:len=34>\n<redacted:len=34>\n<redacted:len=65>\n<redacted:len=57>\n<redacted:len=73>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=66>\n<redacted:len=30>\n<redacted:len=28>\n<redacted:len=31>\n<redacted:len=51>\n<redacted:len=34>\n<redacted:len=62>\n<redacted:len=66>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=66>\n<redacted:len=30>\n<redacted:len=28>\n<redacted:len=31>\n<redacted:len=51>\n<redacted:len=34>\n<redacted:len=62>\n<redacted:len=66>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=65>\n<redacted:len=28>\n<redacted:len=28>\n<redacted:len=67>\n<redacted:len=73>\n<redacted:len=71>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=239>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=68>\n<redacted:len=35>\n<redacted:len=28>\n<redacted:len=32>\n<redacted:len=65>\n<redacted:len=41>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=348>\n<redacted:len=31>\n<redacted:len=285>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=223>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=833>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=414>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=399>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=471>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=78>\n<redacted:len=68>\n<redacted:len=28>\n<redacted:len=32>\n<redacted:len=59>\n<redacted:len=44>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=74>\n<redacted:len=31>\n<redacted:len=37>\n<redacted:len=47>\n<redacted:len=31>\n<redacted:len=61>\n<redacted:len=50>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=68>\n<redacted:len=28>\n<redacted:len=34>\n<redacted:len=60>\n<redacted:len=68>\n<redacted:len=56>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=68>\n<redacted:len=28>\n<redacted:len=34>\n<redacted:len=60>\n<redacted:len=68>\n<redacted:len=56>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=61>\n<redacted:len=41>\n<redacted:len=28>\n<redacted:len=31>\n<redacted:len=31>\n<redacted:len=27>\n<redacted:len=46>\n<redacted:len=29>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=90>\n<redacted:len=58>\n<redacted:len=36>\n<redacted:len=20>\n<redacted:len=71>\n<redacted:len=77>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=69>\n<redacted:len=44>\n<redacted:len=28>\n<redacted:len=39>\n<redacted:len=60>\n<redacted:len=44>\n<redacted:len=36>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=58>\n<redacted:len=32>\n<redacted:len=28>\n<redacted:len=37>\n<redacted:len=40>\n<redacted:len=44>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=525>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=446>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=693>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=140>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=602>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=197>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=219>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=212>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=240>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=203>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=197>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=269>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=229>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=244>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=212>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=905>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=400>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=131>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=158>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=96>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=202>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=209>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=95>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=148>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=164>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=227>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=327>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=100>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=99>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=768>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=248>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=374>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=360>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=194>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=173>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=154>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=385>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=677>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=253>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=743>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=629>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=633>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=529>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=675>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=555>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=590>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=236>",
+      "aria": null,
+      "title": null
+    }
+  ]
+}
