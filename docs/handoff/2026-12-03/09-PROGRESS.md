@@ -29,7 +29,7 @@
 - [x] 1.4 包级产物 manifest — DONE
 - [x] 1.5 语义基线修复并入 gate（B2 证据）— DONE
 - [x] 1.6 分离批准基线与本机观测 — DONE
-- [ ] 1.7 统一跳过语义
+- [x] 1.7 统一跳过语义 — DONE
 - [ ] 1.8 CI 与干净构建
 
 **1.1 验收证据**：
@@ -201,6 +201,30 @@
       tests/approved-baseline.test.mjs；.gitignore 增加 observations/。
 未执行：部署、发布、推送、打 tag；未跑 npm run gate 全量（layout lane 未跑）。
 回滚点：本提交（1.6）。
+```
+
+**1.7 验收证据**：
+
+```text
+命令：npm run gate；npm run gate:host；node --test tests/lane-result.test.mjs；
+      npm run test:tools；npm run typecheck
+输出：gate exit 0：
+      typecheck 1/1；assertions 66 PASS + 3 N/A；vitest 426 PASS + 1 N/A（skipped 用例）；
+      layout 23 PASS；semantic-baseline 1 PASS；artifact-manifest 1 PASS；sentinel 1 PASS；
+      TOTAL 519 执行 / 519 PASS / 0 FAIL / 0 SKIP / 4 N/A / 0 BLOCKED；关键跳过 0；结论通过。
+      gate:host exit 0：13 PASS + 1 N/A（「⚠ 跳过 官方轮次导航预览」命中允许清单）；
+      关键跳过 0。
+      lane-result 10/10（每 lane 注入 SKIP 均 exit 1；N/A 未登记/到期变红；普通 N/A 不阻断；
+      SKIP 命中允许清单转 N/A；compat ⚠ 跳过；两条门禁用 summary.exitCode）；
+      test:tools 66 项 # fail 0；typecheck 通过。
+新增：scripts/lib/lane-result.mjs（PASS/FAIL/SKIP/NOT_APPLICABLE/BLOCKED + 允许清单汇总）；
+      scripts/lane-allowlist.json（7 条，均带理由与 2027-03-31 到期日）；
+      tests/lane-result.test.mjs。
+改造：gate.mjs 七 lane 统一采集 + 每 lane 汇总；vitest 改 JSON reporter（含 skipped 用例）；
+      assertions 增 --json；gate-host 解析 compat checks 的「⚠ 跳过」，未登记即阻断；
+      run-compat-host 支持外部 DCU_E2E_REPORT。
+未执行：部署、发布、推送、打 tag。
+回滚点：本提交（1.7）。
 ```
 
 **1.2 补充：deploy 位置参数守卫（2026-12-03）**：
