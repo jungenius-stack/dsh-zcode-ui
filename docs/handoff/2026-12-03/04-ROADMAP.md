@@ -7,18 +7,22 @@
 
 **目标**：让“绿”代表当前源码、当前证据、当前包。
 
-**任务**：
+**已裁决**（2026-12-03）：
 
-1. 提交 AGENTS/CHARTER 治理文档，清理工作树。
-2. 修 `gate:host`：隔离 staging 构建打包，不写活动 profile。
-3. 拆开 `build` / `sync:repo` / `deploy` / `release:prepare`。
-4. 建包级产物 manifest，校验全部运行时文件。
-5. 修语义基线错误并纳入 gate。
-6. 测试改消费角色模型，删除双真值。
-7. 分离批准基线与本机观测。
-8. 统一 PASS/FAIL/SKIP/N/A，关键 SKIP 阻断。
-9. `test:tools` 纳入 gate，启用 CI。
-10. 干净构建并比较提交的 `lib/`。
+- 部署位采用 A2：软链改实体副本，`lib/` 与部署位分离，只有显式 `deploy` 可写；先 dry-run，批准后才切换。
+- 证据采用 B2：不提交 `design-language/` 原始采集；证据落 `docs/baselines/evidence/2026-12-03/`；refs 解析已提交证据；缺原始目录不得假红。
+- 发布渠道采用 D-01 默认值：GitHub 直装。
+
+**任务**（按执行顺序）：
+
+1. 1.1 文档矛盾修正：peer 范围、848/1104 列宽、`npm run` 口径、发布渠道、`safe-sync.sh` 引用、活宿主脚本数。治理文档已在 `3efc303` 入库，不重复提交。
+2. 1.2 部署位解耦与脚本拆分：`build` / `sync:repo` / `deploy`（先 dry-run）/ `release:prepare`。
+3. 1.3 修 `gate:host`：复用 1.2 的干净打包原语，隔离 staging 打包，不写 `lib/`、不写活动 profile；补“改源码不同步 `lib/` 仍测新代码”回归测试。
+4. 1.4 包级产物 manifest：校验全部运行时文件，`dist/`、`lib/`、tarball、部署位分别校验。
+5. 1.5 语义基线修复并入 gate：修 `iconBlue`、`consumedBy`、证据引用；`verify-zcode-baseline` 纳入 gate 与 `test:tools`；测试消费角色模型。
+6. 1.6 分离批准基线与本机观测：本机 asar 哈希只作运行时观测，禁止自动重刷 approved 基线。
+7. 1.7 统一 PASS/FAIL/SKIP/NOT_APPLICABLE：关键 SKIP 阻断，N/A 带到期日与存在性守卫。
+8. 1.8 CI 与干净构建：`test:tools` 纳入 gate；启用 CI（缺 workflow scope 则明确 `BLOCKED`）；干净构建比较提交的 `lib/`。
 
 **验收**：见 `phases/phase-1.md`。
 
