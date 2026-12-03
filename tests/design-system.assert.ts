@@ -21,6 +21,49 @@ const sidebar = read('CodexSidebar.tsx')
 const contract = read('foreign-content-contract.ts')
 
 /**
+ * 角色模型是视觉值的唯一真值（2026-12-03，阶段 1.5）。
+ * 能从基线读到的颜色/几何，不在断言里硬编码第二份——否则单边改基线或实现时，
+ * 测试会跟着一起「自洽地」错。
+ */
+type NumericRole = { computed: Record<string, number> }
+type ColorRole = { computed: Record<string, string> }
+const baseline = JSON.parse(
+  readFileSync(new URL('../docs/baselines/zcode-4.1.2.json', import.meta.url), 'utf8'),
+) as {
+  roles: {
+    colors: Record<string, ColorRole>
+    components: Record<string, NumericRole>
+    radii: Record<string, NumericRole>
+    typography: Record<string, NumericRole>
+  }
+}
+
+const colorRole = (name: string): Record<string, string> => {
+  const role = baseline.roles.colors[name]
+  assert.ok(role, `基线缺少颜色角色 colors.${name}`)
+  return role.computed
+}
+
+/** 取 zcode-tokens.ts 里某个导出令牌块（含花括号）。 */
+const tokenBlock = (name: string): string => {
+  const start = tokens.indexOf(`export const ${name}`)
+  assert.ok(start >= 0, `zcode-tokens.ts 缺少 ${name}`)
+  const open = tokens.indexOf('{', start)
+  let depth = 0
+  for (let index = open; index < tokens.length; index += 1) {
+    if (tokens[index] === '{') depth += 1
+    else if (tokens[index] === '}') {
+      depth -= 1
+      if (depth === 0) return tokens.slice(open, index + 1)
+    }
+  }
+  return assert.fail(`${name} 块未闭合`)
+}
+
+const tokenValue = (block: string, token: string): string | undefined =>
+  new RegExp(`'${token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}':\\s*'([^']*)'`).exec(block)?.[1]
+
+/**
  * 客户端文件清单：**递归**扫 `src/client`，包含 `.ts` / `.tsx` / `.css`。
  *
  * ⚠ 2026-10-18（第三轮复核 R6）：首版用非递归 `readdirSync` + 只收 `.tsx?$`，
@@ -272,14 +315,33 @@ assert.match(
 // 不能照抄。本插件改的是焦点环消费的变量，所以必须始终留得下可见焦点。
 const skin = read('zcode-skin.ts')
 assert.doesNotMatch(skin, /outline:\s*(none|0)\b/, '皮肤层不得清掉焦点环——那会让键盘用户失去位置感')
-assert.match(tokens, /'--dsw-focus-ring-color': 'var\(--dsw-alias-terminal-blue\)'/, '亮色焦点环必须引用 terminal-blue，保留插件有意的可访问性偏离')
-assert.match(tokens, /'--dsw-focus-ring-color': 'var\(--dsw-alias-terminal-blue\)'/, '暗色焦点环必须引用 terminal-blue，保留插件有意的可访问性偏离')
-assert.match(tokens, /'--dsw-alias-icon-blue': '#0066dd'/, '亮色 icon-blue 必须是 ZCode 4.1.2 的 #0066dd，不能冒充焦点环')
-assert.match(tokens, /'--dsw-alias-icon-blue': '#80beff'/, '暗色 icon-blue 必须是 ZCode 4.1.2 的 #80beff，不能冒充焦点环')
-assert.match(tokens, /'--dsw-alias-terminal-blue': '#0b7fff'/, '亮色 terminal-blue 必须独立于 icon-blue')
-assert.match(tokens, /'--dsw-alias-terminal-blue': '#4099ff'/, '暗色 terminal-blue 必须独立于 icon-blue')
-assert.match(tokens, /'--dsw-alias-toast-label': '#171717'/, '亮色 toast 文字必须跟随 4.1.2 foreground')
-assert.match(tokens, /'--dsw-alias-toast-label': '#f5f5f5'/, '暗色 toast 文字必须跟随 4.1.2 foreground')
+const iconBlue = colorRole('iconBlue')
+const terminalBlue = colorRole('terminalBlue')
+const foreground = colorRole('foreground')
+for (const [mode, blockName] of [['light', 'ZCODE_LIGHT'], ['dark', 'ZCODE_DARK']] as const) {
+  const block = tokenBlock(blockName)
+  assert.equal(
+    tokenValue(block, '--dsw-focus-ring-color'),
+    'var(--dsw-alias-terminal-blue)',
+    `${mode} 焦点环必须引用 terminal-blue，保留插件有意的可访问性偏离`,
+  )
+  assert.equal(
+    tokenValue(block, '--dsw-alias-icon-blue'),
+    iconBlue[mode],
+    `${mode} icon-blue 必须等于基线 ${iconBlue[mode]}，不能冒充焦点环`,
+  )
+  assert.equal(
+    tokenValue(block, '--dsw-alias-terminal-blue'),
+    terminalBlue[mode],
+    `${mode} terminal-blue 必须等于基线 ${terminalBlue[mode]}`,
+  )
+  assert.notEqual(iconBlue[mode], terminalBlue[mode], `${mode} icon-blue 与 terminal-blue 必须是不同角色`)
+  assert.equal(
+    tokenValue(block, '--dsw-alias-toast-label'),
+    foreground[`${mode}Approx`],
+    `${mode} toast 文字必须跟随 4.1.2 foreground`,
+  )
+}
 
 // ── 11. 减少动态效果必须停掉无限装饰动画（2026-10-13 新增）────────────────────
 // 时长令牌归零管不到 `infinite` 动画：波浪与旋转会继续动。ZCode 的做法是「停静止帧」——
@@ -952,9 +1014,12 @@ assert.deepEqual(
 // 即 h-4(16px) / rounded-md(6px) / px-1.5(6px)。旧断言锁的 h-5(20px)/r-sm(4px)/px-1 是错的。
 // min-width 是插件自设（ZCode 无 min-w 类），用于保证单符号键与字母键等宽，取值跟随高度。
 const kbdCss = sidebar.match(/\.dcu-menu-kbd\{([^}]*)\}/)?.[1]
+const kbdRole = baseline.roles.components.kbd.computed
 assert.ok(kbdCss, '必须定义 .dcu-menu-kbd（菜单行键帽）')
-assert.match(kbdCss, /height:16px/, '键帽高度必须是 ZCode 实际 kbd 变体的 h-4（16px），非 shadcn 默认 h-5')
-assert.match(kbdCss, /min-width:16px/, '键帽最小宽度必须与高度同为 16px（插件自设，保证单符号键与字母键等宽）')
+assert.match(kbdCss, new RegExp(`height:${kbdRole.heightPx}px`), `键帽高度必须是基线 components.kbd.heightPx（${kbdRole.heightPx}px）`)
+assert.match(kbdCss, new RegExp(`min-width:${kbdRole.heightPx}px`), `键帽最小宽度必须与高度同为 ${kbdRole.heightPx}px（插件自设，保证单符号键与字母键等宽）`)
+assert.equal(baseline.roles.radii.md.computed.px, kbdRole.radiusPx, '键帽圆角角色必须与 radii.md 一致')
+assert.equal(baseline.roles.typography.fontSizeXs.computed.base14Px, kbdRole.fontSizePx, '键帽字号角色必须与 typography.fontSizeXs 一致')
 // 2026-11-04 night9：ZCode 实际 kbd 变体是 rounded-md（6px），非 shadcn 默认 rounded-sm（4px）。
 assert.match(kbdCss, /border-radius:var\(--dsw-radius-md\)/, '键帽圆角必须是 ZCode 实际 kbd 变体的 rounded-md（6px）')
 assert.match(kbdCss, /font-size:var\(--dsw-font-size-xs\)/, '键帽字号必须走 ZCode 的 text-ui-xs 档（刻度，不得字面量）')
@@ -1046,13 +1111,14 @@ assert.doesNotMatch(switchRule, /--dsw-alias-border-l3/,
 // p-px、thumb size-4 = 16px、checked 位移 translate-x-[calc(100%-2px)]、thumb 无阴影。
 // 旧值 36×20/2px/14/16px + shadow 是 DSH 内部值，2026-10-30 曾被误记进矩阵 ZCode 要素列。
 const switchThumbRule = settingsCss.match(/\.dcu-settings-switch-thumb\{([^}]*)\}/)?.[1]
-assert.match(switchRule, /width:32px;height:18px;padding:1px;/,
-  '开关轨道必须为 ZCode default 变体 32×18 + 1px 内距（switch.tsx h-[18px] w-[32px] p-px）')
-assert.match(switchThumbRule ?? '', /width:16px;height:16px;/,
-  '开关滑块必须为 16px（ZCode thumb size-4）')
+const switchDefault = baseline.roles.components.switchDefault.computed
+assert.match(switchRule, new RegExp(`width:${switchDefault.widthPx}px;height:${switchDefault.heightPx}px;padding:${switchDefault.paddingPx}px;`),
+  `开关轨道必须为 ZCode default 变体 ${switchDefault.widthPx}×${switchDefault.heightPx} + ${switchDefault.paddingPx}px 内距（基线 components.switchDefault）`)
+assert.match(switchThumbRule ?? '', new RegExp(`width:${switchDefault.thumbPx}px;height:${switchDefault.thumbPx}px;`),
+  `开关滑块必须为 ${switchDefault.thumbPx}px（基线 components.switchDefault.thumbPx）`)
 assert.doesNotMatch(switchThumbRule ?? '', /box-shadow/,
   '开关滑块不得带阴影（ZCode thumb 无阴影，ring-0）')
-assert.match(settingsCss, /\.dcu-settings-switch\[aria-checked=true\] \.dcu-settings-switch-thumb\{[^}]*translateX\(calc\(100% - 2px\)\)/,
+assert.match(settingsCss, new RegExp(`\\.dcu-settings-switch\\[aria-checked=true\\] \\.dcu-settings-switch-thumb\\{[^}]*translateX\\(calc\\(100% - ${switchDefault.widthPx - switchDefault.thumbPx - switchDefault.checkedTravelPx}px\\)\\)`),
   '选中位移必须是 calc(100% - 2px)（ZCode translate-x 原式），不得写死像素')
 
 // ── 2026-10-19 自适应跳过：只拦「真正失控」，不再锁 duration/2 ─────────────────
