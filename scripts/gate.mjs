@@ -1,42 +1,40 @@
 /**
  * 本地门禁：把「能自动跑的真检查」串成一条命令，供 pre-push 钩子与将来的 CI 共用。
  *
- * 设计原则与 tests/run-assertions.mjs 一致：**跑完全部再汇总**，已知红项显式登记
- * （下面两张表），不静默跳过、也不因为存量红项挡住正常提交；只有**新增**失败才拦截。
- * 登记项一旦转绿会主动提示移除。全部红项与原因见 docs/KNOWN-ISSUES.md §3 / §6。
+ * 设计原则（2026-12-03，阶段 1.7 重构）：
+ *   - 所有 lane 统一产出 PASS / FAIL / SKIP / NOT_APPLICABLE / BLOCKED；
+ *   - 每条结果带 lane、检查名、原因；N/A 还必须来自带到期日的允许清单；
+ *   - 关键 lane 的 SKIP 一律阻断，N/A 到期自动变 FAIL；
+ *   - 汇总按 lane 输出执行数 / PASS / FAIL / SKIP / N/A / BLOCKED，
+ *     关键跳过数为 0 才显示「通过」。
  *
- * 四步全在这里：类型检查 → 断言套件 → vitest → 真浏览器布局检查。
- * 耗时与用例数以 docs/BASELINE.md 的实跑快照为准，本文件不写死数字（写死必腐烂，见 2026-10-19 体检）。
+ * 覆盖 lane：类型检查、断言套件、vitest（含 skipped 用例）、布局脚本、
+ * 语义基线、产物 manifest、上游哨兵。活宿主门禁是独立重型档（npm run gate:host）。
  *
  * 未纳入的检查及原因见 docs/KNOWN-ISSUES.md §6：
  *   - 需要活宿主的四个脚本（verify-compat-host / verify-settings-exit /
  *     verify-session-features-host / verify-workspace-shortcuts-host）：
- *     依赖 DCU_DSH_URL 等环境与隔离 profile。
+ *     依赖 DCU_DSH_URL 等环境与隔离 profile，由 gate:host 覆盖。
  *
  * 历史更正（2026-10-19）：此前这里写着「vitest 本机缺 rolldown 原生绑定，起不来」，
- * 与下面第 3 步的代码直接矛盾——vitest 一直在跑。「缺绑定」早已查明是误判，
+ * 与第 3 步的代码直接矛盾——vitest 一直在跑。「缺绑定」早已查明是误判，
  * 真因是 Node 24 的代码签名（macOS 报 different Team IDs），见 KNOWN-ISSUES §5。
  */
 import { spawnSync } from 'node:child_process'
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join, relative, resolve, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import {
+  STATUS,
+  formatSummary,
+  loadAllowlist,
+  makeResult,
+  summarize,
+} from './lib/lane-result.mjs'
 
 const NODE = process.execPath
-
-/**
- * 已登记的断言套件失败（见 KNOWN-ISSUES §3）。2026-10-12 清空：
- * 原先 3 项上游漂移已修（另有 34 处 Codex 时代视觉模式随之一并重定基）。
- * 通过 / 跳过 / 总数见 docs/BASELINE.md，不在注释里写死。
- */
-const KNOWN_RED_ASSERT = []
-
-/** 已登记的真浏览器布局失败（见 KNOWN-ISSUES §6）。2026-10-12 清空：LAYOUT 全部转绿。 */
-const KNOWN_RED_LAYOUT = []
-
-/**
- * 已登记的 vitest 失败文件（见 KNOWN-ISSUES §9）。2026-10-12 清空：
- * 首测的 20 个用例已逐条定性并修复（全部为测试侧问题）。
- * 文件数与用例数见 docs/BASELINE.md，不在注释里写死。
- */
-const KNOWN_RED_VITEST_FILES = []
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
 const LAYOUT = [
   ['scripts/verify-workspace-drop-layout.mjs', ['--run']],
@@ -83,7 +81,7 @@ const stripAnsi = text => text.replace(/\u001B\[[0-9;]*m/g, '')
 
 const run = (args, label) => {
   const started = Date.now()
-  const result = spawnSync(NODE, args, { encoding: 'utf8', env: { ...process.env, NO_COLOR: '1', FORCE_COLOR: '0' } })
+  const result = spawnSync(NODE, args, { cwd: root, encoding: 'utf8', env: { ...process.env, NO_COLOR: '1', FORCE_COLOR: '0' } })
   const seconds = ((Date.now() - started) / 1000).toFixed(1)
   const output = stripAnsi(`${result.stdout ?? ''}${result.stderr ?? ''}`).trim()
   const ok = result.status === 0
@@ -92,109 +90,133 @@ const run = (args, label) => {
   return { ok, output }
 }
 
-console.log('== 1/4 类型检查 ==')
-const typecheck = run(['node_modules/typescript/bin/tsc', '--noEmit'], 'tsc --noEmit')
+const results = []
+const add = (lane, check, status, reason) => results.push(makeResult({ lane, check, status, reason }))
+const firstLine = text => text.split('\n').map(line => line.trim()).find(Boolean) ?? ''
+const lastLines = (text, count = 6) => text.trim().split('\n').slice(-count).join(' | ')
 
-console.log('\n== 2/4 断言套件（tests/run-assertions.mjs）==')
-const assertions = run(['tests/run-assertions.mjs'], 'run-assertions')
-const failedAsserts = (/已失败：(.+)/.exec(assertions.output)?.[1] ?? '')
-  .split('、').map(name => name.trim()).filter(Boolean)
-const newAssertFailures = failedAsserts.filter(name => !KNOWN_RED_ASSERT.includes(name))
-// 无法判定：进程非零退出，但没能从输出里解析出失败清单（脚本本身崩了、被信号杀掉、或汇总格式变了）。
-// 此时 failedAsserts 为空会被读成「0 项失败」——必须显式拦下，否则崩溃会被当成通过。
-const assertUndecided = !assertions.ok && failedAsserts.length === 0
-const assertedGreen = KNOWN_RED_ASSERT.filter(name => !failedAsserts.includes(name))
-
-console.log('\n== 3/4 vitest（tests/**/*.spec.ts）==')
-// worker 数上限：vitest 默认按 CPU 数起 fork，每个 fork 再拉一套 jsdom 环境。本机 10 核
-// 满载（多会话并行）时默认 10 worker 会大面积「Timeout waiting for worker to respond」，
-// 进程非零退出却解析不到失败文件——正是下面 vitestUndecided 要拦的形态。
-// 4 是实测平衡点（2026-10-19 复测：load 6 时 4 worker 15.0s / 2 worker 24.9s，均 56 文件全绿），
-// 所以**不要**为了"减少超时"而调低它——那只会让门禁更慢，且修不了真正的失败原因。
-// 可用 VITEST_MAX_WORKERS 覆盖（CI 机器核多负载低时可以放宽）。
-//
-// 已知启动期失败：vitest 加载 vitest.config.ts 时会写 node_modules/.vite-temp/。
-// 只读文件系统或受限沙箱下这里直接 EPERM，进程秒退且**一个用例都没跑**——
-// 这种形态极易被误读成"负载太高导致超时"，进而去调 worker 数（无效）。
-// --configLoader runner 让 config 以模块方式加载、不落盘，是该形态的正解；
-// 它只在配置需要被转译时才有差异，健康环境下与默认行为等价（2026-10-19 实测两次全绿）。
-const vitest = run(
-  ['node_modules/vitest/vitest.mjs', 'run', '--configLoader', 'runner', `--maxWorkers=${process.env.VITEST_MAX_WORKERS ?? 4}`],
-  'vitest run',
-)
-// 环境错（用错 Node 导致原生绑定被 macOS 签名拦住）必须显式拦下，不能当"通过"。
-const vitestEnvBroken = /Cannot find native binding|different Team IDs/.test(vitest.output)
-const vitestFailedFiles = [...new Set([...vitest.output.matchAll(/^\s*FAIL\s+(tests\/\S+\.spec\.ts)/gm)].map(match => match[1]))]
-// 只读文件系统 / 受限沙箱：vitest 连配置都没加载完就退，一个用例都没跑。
-// 与"负载超时"是完全不同的病因，必须分开报，否则会把人引去调 worker 数（无效处方）。
-const vitestEnvUnwritable = /EPERM|EACCES|EROFS|read-only file system/.test(vitest.output) && vitestFailedFiles.length === 0
-const newVitestFailures = vitestFailedFiles.filter(file => !KNOWN_RED_VITEST_FILES.includes(file))
-const vitestGreen = KNOWN_RED_VITEST_FILES.filter(file => !vitestFailedFiles.includes(file))
-// 同上一处：EPERM / OOM / 配置报错等**未列入白名单**的启动崩溃，进程非零退出但解析不到 FAIL 文件，
-// 原先会直接落到「全部通过」分支（实测过：沙箱不让写 node_modules 时触发 EPERM，汇总行照打「全部通过」）。
-const vitestUndecided = !vitest.ok && !vitestEnvBroken && vitestFailedFiles.length === 0
-
-console.log('\n== 4/4 真浏览器布局检查 ==')
-const redLayout = new Set(KNOWN_RED_LAYOUT.map(entry => entry.script))
-const newLayoutFailures = []
-let layoutPassed = 0
-for (const [script, extra] of LAYOUT) {
-  const { ok } = run([script, ...extra], script)
-  if (ok) layoutPassed += 1
-  if (ok && redLayout.has(script)) console.log(`      ↑ 已转绿：请从 scripts/gate.mjs 的 KNOWN_RED_LAYOUT 移除 ${script}`)
-  if (!ok && !redLayout.has(script)) newLayoutFailures.push(script)
+function parseJsonOutput(text) {
+  try { return JSON.parse(text) } catch { /* 继续尝试最后一行 */ }
+  const lines = text.trim().split('\n')
+  try { return JSON.parse(lines[lines.length - 1]) } catch { return null }
 }
-for (const name of assertedGreen) console.log(`      ↑ 已转绿：请从 scripts/gate.mjs 的 KNOWN_RED_ASSERT 移除 ${name}`)
-for (const file of vitestGreen) console.log(`      ↑ 已转绿：请从 scripts/gate.mjs 的 KNOWN_RED_VITEST_FILES 移除 ${file}`)
 
-console.log('\n== 上游哨兵 ==')
-// 2026-11-02 夜跑批次 8：ZCode 上游哈希哨兵（CODE-030 防线）——装机 asar 的 styles-*.css
-// 与 docs/baseline.json 登记的哈希比对，上游静默更新立刻红，逼一次全量真值重对照。
-// 刻意**不进**上面的 LAYOUT 数组：baseline.mjs 会校验 LAYOUT 与 package.json 的 test:layout
-// 清单一致，而 package.json 在禁触清单里（版本三方）——所以哨兵在这里独立跑。
-// 本机没装 ZCode（CI）时脚本自跳过（exit 0），不挡 CI。哨兵红没有 KNOWN_RED 豁免：
-// 它是行动信号（需要全量重对照），不是可以挂着等修的存量债。
-const asarSentinel = run(['scripts/verify-asar-freshness.mjs'], 'verify-asar-freshness')
-// 2026-12-03（阶段 1.6）：无 ZCode 时脚本直接输出 NOT_APPLICABLE；保留旧版 SKIP 文案兼容。
-const asarNotApplicable = asarSentinel.ok && (/^NOT_APPLICABLE\b/m.test(asarSentinel.output)
-  || /^SKIP verify-asar-freshness.*未装 ZCode/m.test(asarSentinel.output))
+console.log('== 1/7 类型检查 ==')
+const typecheck = run(['node_modules/typescript/bin/tsc', '--noEmit'], 'tsc --noEmit')
+add('typecheck', 'tsc --noEmit', typecheck.ok ? STATUS.PASS : STATUS.FAIL, typecheck.ok ? 'ok' : lastLines(typecheck.output))
 
-console.log('\n== 语义基线 ==')
-// 2026-12-03（阶段 1.5）：基线角色、已提交证据、实现消费点三类一起校验。
-// 刻意不进 LAYOUT 数组：baseline.mjs 会校验 LAYOUT 与 test:layout 清单一致，
-// 而这里需要的是独立门禁项，不是真浏览器布局脚本。
+console.log('\n== 2/7 断言套件（tests/run-assertions.mjs）==')
+const assertions = run(['tests/run-assertions.mjs', '--json'], 'run-assertions')
+const assertionReport = parseJsonOutput(assertions.output)
+if (assertionReport === null) {
+  add('assertions', 'suite', STATUS.BLOCKED, `无法解析 --json 输出：${lastLines(assertions.output)}`)
+} else if (!Array.isArray(assertionReport.results) || assertionReport.results.length === 0) {
+  add('assertions', 'suite', STATUS.BLOCKED, '断言套件返回 0 条结果')
+} else {
+  for (const item of assertionReport.results) {
+    add('assertions', item.check, item.status, item.reason ?? item.status)
+  }
+}
+
+console.log('\n== 3/7 vitest（tests/**/*.spec.ts）==')
+// 用 JSON reporter 拿逐用例状态：skipped 用例必须进汇总，不能只靠汇总行的数字。
+// `--configLoader runner` 与只读文件系统兼容；worker 数上限原因见 KNOWN-ISSUES §5/§6。
+const vitestDir = mkdtempSync(join(tmpdir(), 'dcu-gate-vitest-'))
+const vitestJson = join(vitestDir, 'report.json')
+const vitest = run([
+  'node_modules/vitest/vitest.mjs', 'run', '--configLoader', 'runner',
+  `--maxWorkers=${process.env.VITEST_MAX_WORKERS ?? 4}`,
+  '--reporter=default', '--reporter=json', `--outputFile=${vitestJson}`,
+], 'vitest run')
+let vitestReport = null
+if (existsSync(vitestJson)) {
+  try { vitestReport = JSON.parse(readFileSync(vitestJson, 'utf8')) } catch { vitestReport = null }
+}
+if (vitestReport === null) {
+  const reason = /Cannot find native binding|different Team IDs/.test(vitest.output)
+    ? '环境错误：当前 Node 加载不了 rolldown 原生绑定（见 docs/KNOWN-ISSUES.md §5）'
+    : /EPERM|EACCES|EROFS|read-only file system/.test(vitest.output)
+      ? '环境错误：写不了 node_modules/.vite-temp（只读文件系统或受限沙箱）'
+      : `未生成 JSON 报告：${lastLines(vitest.output)}`
+  add('vitest', 'report', STATUS.BLOCKED, reason)
+} else {
+  let cases = 0
+  for (const file of vitestReport.testResults ?? []) {
+    const rel = relative(root, file.name).split(sep).join('/')
+    const assertionsOfFile = file.assertionResults ?? []
+    for (const assertion of assertionsOfFile) {
+      cases += 1
+      const status = assertion.status === 'failed'
+        ? STATUS.FAIL
+        : assertion.status === 'passed' ? STATUS.PASS : STATUS.SKIP
+      const reason = status === STATUS.FAIL
+        ? (file.message || (assertion.failureMessages ?? []).join(' ') || '失败')
+        : status === STATUS.SKIP ? '用例被跳过' : 'ok'
+      add('vitest', `${rel}::${assertion.title}`, status, reason)
+    }
+    if (assertionsOfFile.length === 0) {
+      add('vitest', rel, file.status === 'failed' ? STATUS.FAIL : STATUS.PASS, file.message || file.status)
+    }
+  }
+  if (cases === 0) add('vitest', 'report', STATUS.BLOCKED, 'JSON 报告没有任何用例')
+}
+rmSync(vitestDir, { recursive: true, force: true })
+
+console.log('\n== 4/7 真浏览器布局检查 ==')
+for (const [script, extra] of LAYOUT) {
+  const result = run([script, ...extra], script)
+  if (!result.ok) {
+    add('layout', script, STATUS.FAIL, lastLines(result.output))
+  } else if (/^NOT_APPLICABLE\b/m.test(result.output)) {
+    add('layout', script, STATUS.NOT_APPLICABLE, firstLine(result.output))
+  } else if (/^SKIP\b/m.test(result.output)) {
+    add('layout', script, STATUS.SKIP, firstLine(result.output))
+  } else {
+    add('layout', script, STATUS.PASS, 'ok')
+  }
+}
+
+console.log('\n== 5/7 语义基线 ==')
 const zcodeBaseline = run(['scripts/verify-zcode-baseline.mjs'], 'verify-zcode-baseline')
+add(
+  'semantic-baseline',
+  'verify-zcode-baseline',
+  zcodeBaseline.ok ? STATUS.PASS : STATUS.FAIL,
+  zcodeBaseline.ok ? 'ok' : lastLines(zcodeBaseline.output),
+)
 
-console.log('\n== 汇总 ==')
-console.log(`类型检查：${typecheck.ok ? '通过' : '失败'}`)
-console.log(assertUndecided
-  ? '断言套件：**无法判定**——进程非零退出但没有解析到失败清单，请手动跑 `node tests/run-assertions.mjs` 看真实原因'
-  : `断言套件：已登记失败 ${failedAsserts.length} 项，新增失败 ${newAssertFailures.length} 项`)
-console.log(vitestEnvBroken
-  ? 'vitest：**环境错误**——当前 Node 加载不了 rolldown 原生绑定，见 docs/KNOWN-ISSUES.md §5（不要把 DSH 自带 Node 24 放到 PATH 前面）'
-  : vitestEnvUnwritable
-    ? 'vitest：**环境错误**——写不了 node_modules/.vite-temp（只读文件系统或受限沙箱），一个用例都没跑。这不是负载超时，调 VITEST_MAX_WORKERS 无效；请在可写的检出里重跑，或直接用 `npm run test:unit` 复核'
-    : vitestUndecided
-      ? 'vitest：**无法判定**——进程非零退出但没有解析到失败文件，请手动跑 `npm run test:unit` 看真实原因'
-      : vitestFailedFiles.length === 0
-        ? 'vitest：全部通过'
-        : `vitest：${vitestFailedFiles.length} 个文件失败（已登记 ${vitestFailedFiles.filter(file => KNOWN_RED_VITEST_FILES.includes(file)).length} 个）/ 新增 ${newVitestFailures.length} 个`)
-console.log(`布局检查：${layoutPassed} 通过 / ${KNOWN_RED_LAYOUT.length} 已登记红项 / ${newLayoutFailures.length} 新增失败（共 ${LAYOUT.length} 项）`)
-console.log(`上游哨兵：${asarNotApplicable ? 'NOT_APPLICABLE（本机未装 ZCode）' : asarSentinel.ok ? '通过' : '失败'}（装机 asar styles 哈希 vs 基线）`)
-console.log(`语义基线：${zcodeBaseline.ok ? '通过' : '失败'}（角色 / 已提交证据 / 实现消费点）`)
-console.log('未纳入本档：四个需要活宿主的脚本（verify-compat-host / verify-settings-exit / verify-session-features-host / verify-workspace-shortcuts-host）—— 它们由重型档 npm run gate:host 覆盖，见 docs/KNOWN-ISSUES.md §10.3')
+console.log('\n== 6/7 产物 manifest ==')
+const artifactManifest = run(['scripts/verify-artifact-manifest.mjs', '--no-files'], 'verify-artifact-manifest')
+add(
+  'artifact-manifest',
+  'verify-artifact-manifest',
+  artifactManifest.ok ? STATUS.PASS : STATUS.FAIL,
+  artifactManifest.ok
+    ? (artifactManifest.output.includes('⚠ 仓库 ↔ 部署位') ? 'dist/tarball 一致；部署位漂移仅报告' : 'ok')
+    : lastLines(artifactManifest.output),
+)
 
-const blocked = !typecheck.ok || vitestEnvBroken || vitestEnvUnwritable || assertUndecided || vitestUndecided || newAssertFailures.length > 0
-  || newVitestFailures.length > 0 || newLayoutFailures.length > 0 || !asarSentinel.ok || !zcodeBaseline.ok
-if (blocked) {
-  if (newAssertFailures.length > 0) console.log(`\n新增断言失败（门禁拦截）：${newAssertFailures.join('、')}`)
-  if (newVitestFailures.length > 0) console.log(`\n新增 vitest 失败文件（门禁拦截）：${newVitestFailures.join('、')}`)
-  if (newLayoutFailures.length > 0) console.log(`\n新增布局失败（门禁拦截）：${newLayoutFailures.join('、')}`)
-  if (!asarSentinel.ok) console.log('\n上游哨兵失败（门禁拦截）：ZCode asar 已更新，需全量重对照后跑 node --import tsx scripts/baseline.mjs 重登基线。')
-  if (!zcodeBaseline.ok) console.log('\n语义基线失败（门禁拦截）：见上方 verify-zcode-baseline 输出；不得用跳过证据校验解决。')
-  if (!typecheck.ok) console.log('\n类型检查失败（门禁拦截）。')
-  if (vitestEnvBroken) console.log('\nvitest 未能运行（环境错误，门禁拦截）：请按 docs/KNOWN-ISSUES.md §5 换用 22.22.2-6 或 PATH 上的 Node 22。')
-  if (vitestEnvUnwritable) console.log('\nvitest 未能运行（环境错误，门禁拦截）：当前检出不可写 node_modules，vitest 起不来——这不是负载问题。')
+console.log('\n== 7/7 上游哨兵 ==')
+const asarSentinel = run(['scripts/verify-asar-freshness.mjs'], 'verify-asar-freshness')
+if (asarSentinel.ok && /^NOT_APPLICABLE\b/m.test(asarSentinel.output)) {
+  add('sentinel', 'no-zcode', STATUS.NOT_APPLICABLE, firstLine(asarSentinel.output))
+} else {
+  add(
+    'sentinel',
+    'verify-asar-freshness',
+    asarSentinel.ok ? STATUS.PASS : STATUS.FAIL,
+    asarSentinel.ok ? 'ok' : lastLines(asarSentinel.output),
+  )
+}
+
+let allowlist
+try {
+  allowlist = loadAllowlist(root)
+} catch (error) {
+  console.error(`\n✗ 允许清单不可用：${error.message}`)
   process.exit(1)
 }
-console.log('\n门禁通过：无新增失败。')
+
+const summary = summarize(results, { allowlist })
+console.log(formatSummary(summary))
+process.exit(summary.exitCode)

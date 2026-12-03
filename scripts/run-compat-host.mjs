@@ -100,7 +100,10 @@ try {
     server.once('error', error => { clearTimeout(timeout); reject(error) })
     server.once('exit', code => { clearTimeout(timeout); reject(new Error(`宿主提前退出 ${code}: ${output}`)) })
   })
-  const testEnv = { ...env, DCU_DSH_URL: url, DCU_E2E_REPORT: path.join(root, 'browser-report.json'), DCU_E2E_SCREENSHOT: path.join(root, 'browser.png') }
+  // 阶段 1.7：gate-host 需要读 compat 报告来判定「⚠ 跳过」；允许外部指定路径，
+  // 未指定时仍落在隔离目录内，保持原有行为。
+  const reportPath = process.env.DCU_E2E_REPORT ?? path.join(root, 'browser-report.json')
+  const testEnv = { ...env, DCU_DSH_URL: url, DCU_E2E_REPORT: reportPath, DCU_E2E_SCREENSHOT: path.join(root, 'browser.png') }
   console.log(await run(['scripts/verify-compat-host.mjs'], testEnv))
   console.log(await run(['scripts/verify-settings-exit.mjs'], testEnv))
   console.log(await run(['scripts/verify-session-features-host.mjs'], testEnv))

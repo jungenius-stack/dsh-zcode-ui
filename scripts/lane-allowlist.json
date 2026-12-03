@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "description": "NOT_APPLICABLE 与已接受的 SKIP 允许清单。每条必须带理由与到期日；到期后自动变 FAIL。",
+  "entries": [
+    {
+      "lane": "assertions",
+      "check": "codex-suite.assert.ts",
+      "reason": "本 fork 无上游 packages/dsh-codex-suite 聚合包",
+      "dueDate": "2027-03-31",
+      "owner": "repo"
+    },
+    {
+      "lane": "assertions",
+      "check": "codex-suite-installer.assert.mjs",
+      "reason": "本 fork 无上游 packages/dsh-codex-suite-installer 安装器",
+      "dueDate": "2027-03-31",
+      "owner": "repo"
+    },
+    {
+      "lane": "assertions",
+      "check": "release-pipeline.assert.mjs",
+      "reason": "本 fork 无上游发布流水线与 packages 工作区",
+      "dueDate": "2027-03-31",
+      "owner": "repo"
+    },
+    {
+      "lane": "vitest",
+      "check": "tests/slot-mirror.spec.ts::legal nested aliases render through the real renderer (global alpha=true)",
+      "reason": "当前 renderer 未暴露 global alpha 路径，该变体无法执行",
+      "dueDate": "2027-03-31",
+      "owner": "repo"
+    },
+    {
+      "lane": "layout",
+      "check": "scripts/verify-bundle-freshness.mjs",
+      "reason": "未安装部署目录时（CI）该检查不适用",
+      "dueDate": "2027-03-31",
+      "owner": "repo"
+    },
+    {
+      "lane": "sentinel",
+      "check": "no-zcode",
+      "reason": "本机未安装 ZCode（CI / 其他机器）时上游哨兵不适用",
+      "dueDate": "2027-03-31",
+      "owner": "repo"
+    },
+    {
+      "lane": "gate-host",
+      "check": "⚠ 跳过「官方轮次导航预览」",
+      "reason": "隔离夹具会话无轮次，轮次导航预览无法渲染；样式契约由其他检查覆盖",
+      "dueDate": "2027-03-31",
+      "owner": "repo"
+    }
+  ]
+}
