@@ -84,8 +84,27 @@
 - manifest 写入失败自动恢复 backup 并报告“已回滚切换”；新增故障注入测试（--manifest 指向目录）。
 - dry-run 文本与 JSON 输出 addedFiles/changedFiles/removedFiles。
 - pack-staging CLI guard 改用 pathToFileURL 比较；新增直跑测试。
-未执行项：真实迁移（--apply）未执行。
+未执行项：真实迁移（--apply）未执行。→ 已于 2026-12-03 16:23 执行，见下。
 回滚点：本修订提交；不涉及部署位。
+```
+
+**1.2 迁移执行（2026-12-03，用户批准一次）**：
+
+```text
+命令：npm run deploy -- --apply --approval "user-approved-2026-12-03-A2-symlink-to-directory" --migrate-symlink
+注意：首次按原文 `npm run deploy --apply ...` 执行时，npm 吞掉参数，仅跑 dry-run 且 exit 0；
+      改用 `--` 分隔符后执行。后续应给 deploy 增加“未知位置参数即失败”守卫。
+输出：目标由 symlink 变为实体目录；24 文件；部署指纹 d596f7f8…；
+      client.js SHA e87be9ee… 与 dist 一致；
+      manifest：~/.dsh/profiles/desktop/node_modules/dsh-zcode-ui.deploy-manifest-2026-12-03T08-23-05-675Z.json；
+      备份：~/.dsh/profiles/desktop/node_modules/dsh-zcode-ui.symlink-2026-12-03T08-23-05-675Z；
+      .txt 记录原指向 ../../../../WorkBuddy AI/2026-10-12-11-04-56/dsh-zcode-ui。
+校验：lstat isDirectory=true / isSymbolicLink=false；files=24；version 2.3.11；无 tmp 残留；
+      无 dsh web 进程；git clean；tags 44。
+未执行：DSH 启动验证、发布、推送、打 tag。
+回滚（两步）：
+  mv <目标> <目标>.failed-2026-12-03T08-23-05-675Z
+  mv <目标>.symlink-2026-12-03T08-23-05-675Z <目标>
 ```
 
 ## 阶段 2：统一设计语言模型
