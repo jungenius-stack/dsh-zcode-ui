@@ -27,7 +27,7 @@
 - [x] 1.2 部署位解耦与脚本拆分（dry-run 已出，活动 profile 未切换）— DONE
 - [x] 1.3 修 `gate:host` 旧包假绿 — DONE
 - [x] 1.4 包级产物 manifest — DONE
-- [ ] 1.5 语义基线修复并入 gate（B2 证据）
+- [x] 1.5 语义基线修复并入 gate（B2 证据）— DONE
 - [ ] 1.6 分离批准基线与本机观测
 - [ ] 1.7 统一跳过语义
 - [ ] 1.8 CI 与干净构建
@@ -151,6 +151,34 @@
 未执行：部署、发布、推送、打 tag；manifest CLI 未接入 npm run gate
         （留待 1.8 / 发布 lane 决定是否启用 --require）。
 回滚点：本提交（1.4）。
+```
+
+**1.5 验收证据**：
+
+```text
+命令：node scripts/verify-zcode-baseline.mjs；node scripts/build-baseline-evidence.mjs --check；
+      node --test tests/zcode-baseline.test.mjs；npm run test:tools；
+      node --import tsx tests/design-system.assert.ts；npm run typecheck
+输出：zcode-baseline：90 个语义角色 / 6 类 / 115 条证据引用 / 9 个已提交证据 /
+      13 项实现对照 / 文档计数一致；
+      evidence --check：9 个文件与基线 refs 一致（2.29 MB）；
+      zcode-baseline 回归 9/9；test:tools 47 项 # fail 0；设计系统断言全绿；typecheck 通过。
+修复：
+- iconBlue.computed.light #0000dd → #0066dd（raw #06d 规范化）；证据引用改为
+  analysis/colors-r2.md:151 §2.1, D2（asar 内 #06d 原文行）。
+- 清理过期 consumedBy：设置标题 18px（fontSizeXl / settingsTitle / settingsTitleLg /
+  components.settingsTitle）、旧气泡 .IzP3Va_bubble、旧 icon-blue 误取 terminal-blue。
+- 新建 docs/baselines/evidence/2026-12-03/：9 个被 refs 引用的证据文件 +
+  evidence-manifest.json（SHA-256 / 来源 / 角色清单 / harvest 摘要）；
+  不提交 design-language/ 全量采集。
+- verify-zcode-baseline 纳入 test:tools 与 gate（独立项，不进 LAYOUT 计数）；
+  版本 / manifest 计数 / 标题值从证据清单与角色模型读取，不写死。
+- 规范化校验：颜色 #06d→#0066dd、rem→px、alpha、duration；实现消费点
+  （icon-blue / terminal-blue / 焦点环 / 气泡 alpha / 设置标题令牌）单边改实现必红。
+- design-system.assert.ts 焦点环亮/暗按 ZCODE_LIGHT/ZCODE_DARK 分别取；
+  icon-blue / terminal-blue / toast / 开关几何 / 键帽高度从基线读。
+未执行：部署、发布、推送、打 tag；未跑 npm run gate 全量（layout lane 未跑）。
+回滚点：本提交（1.5）。
 ```
 
 **1.2 补充：deploy 位置参数守卫（2026-12-03）**：
