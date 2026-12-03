@@ -155,7 +155,7 @@ console.log('\n== 上游哨兵 ==')
 // 本机没装 ZCode（CI）时脚本自跳过（exit 0），不挡 CI。哨兵红没有 KNOWN_RED 豁免：
 // 它是行动信号（需要全量重对照），不是可以挂着等修的存量债。
 const asarSentinel = run(['scripts/verify-asar-freshness.mjs'], 'verify-asar-freshness')
-// verify-asar-freshness 的既有无 ZCode 分支输出 SKIP；汇总时明确标为 NOT_APPLICABLE。
+// 2026-12-03（阶段 1.6）：无 ZCode 时脚本直接输出 NOT_APPLICABLE；保留旧版 SKIP 文案兼容。
 const asarNotApplicable = asarSentinel.ok && (/^NOT_APPLICABLE\b/m.test(asarSentinel.output)
   || /^SKIP verify-asar-freshness.*未装 ZCode/m.test(asarSentinel.output))
 

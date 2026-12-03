@@ -6,6 +6,10 @@
  * 偏差方向一致排除了「笔误」解释——那些数字是从更早的快照抄过来的。同一天里 KNOWN-ISSUES
  * 头部还写着四天前的「37 通过 / 3 跳过」，正文已到 §59。
  *
+ * 2026-12-03（阶段 1.6）：computeBaseline() 只含批准事实，不再读本机 asar。
+ * 因此本断言在无 ZCode、相同 ZCode、不同 ZCode 三种环境下结果一致；
+ * 批准基线被改而未另立批准记录时，computeBaseline() 会抛错，本文件直接红。
+ *
  * 本断言做三件事，缺一不可：
  *   1. `docs/baseline.json` 必须与磁盘实况一致（防止生成物过期后变成第二份手写真相）；
  *   2. 文档里每一处受管数字必须等于基线（防止改代码不改文档）；
@@ -249,7 +253,13 @@ const RULES: Rule[] = [
   },
 ]
 
-const live = computeBaseline()
+let live: Baseline
+try {
+  live = computeBaseline()
+} catch (error) {
+  console.error(`✗ docs-baseline: 批准基线不可用——${(error as Error).message}`)
+  process.exit(1)
+}
 const committed = JSON.parse(read('docs/baseline.json')) as Baseline
 
 const failures: string[] = []
