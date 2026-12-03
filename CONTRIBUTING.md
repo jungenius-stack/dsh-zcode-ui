@@ -32,8 +32,9 @@
 
 构建与部署是分开的：`npm run build` 只写 `dist/`；`npm run sync:repo` 只更新仓库 `lib/`；写活动部署位必须显式 `npm run deploy --apply --approval <记录>`（默认 dry-run，只输出目标路径、旧/新指纹与回滚方式）。
 
-`npm run gate` 的已知红项集中在 `scripts/gate.mjs` 的三张登记表里（当前**全空**）；
-某项转绿时门禁会提示把它从表里移除，别让登记表腐烂。
+`npm run gate` 的豁免集中在 `scripts/lane-allowlist.json`（每条带理由与到期日）；
+到期会自动变红。本地想跳过干净构建那一次构建，用 `npm run gate -- --skip-clean-build`；
+CI 不传该参数。
 
 ## 重型档：真实宿主兼容验证
 
@@ -46,6 +47,15 @@ npm run gate:host
 它会自动打包插件 → 装进一个隔离 `DSH_HOME` → 起真实的 `dsh web` → 跑四个活宿主脚本
 （`verify-compat-host` / `verify-settings-exit` / `verify-session-features-host` / `verify-workspace-shortcuts-host`），约 1～2 分钟。
 CLI 默认取 DSH 桌面版 App 内的那份，可用 `DCU_DSH_BIN` 覆盖；版本不写死，直接读 `dsh --version`。
+
+## CI
+
+`.github/workflows/ci.yml` 与本地 `pre-push` 跑同一份 `node scripts/gate.mjs`，并额外执行
+`pnpm run test:tools` 与 `npm run build` 后的 `dist/` ↔ `lib/` 逐文件比对。
+CI 必须启用干净构建 lane（不要传 `--skip-clean-build`）。
+
+远端是否已实际运行见 README「已知限制」的 CI 条目：仓库侧 workflow 已入库，
+但在带 `workflow` scope 的推送成功前，状态是 **BLOCKED**，不是通过。
 
 ## 提交
 
