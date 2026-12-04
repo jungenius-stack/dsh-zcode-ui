@@ -1,7 +1,7 @@
 /** 浏览器客户端插件的 Host 入口；客户端逻辑由 dsh.client 加载。 */
 import type { Context } from '@deepseek-ai/cordis'
 import { CODEX_UI_API_ENDPOINTS } from './business-api.ts'
-import { canRequestParentReload, dependencyStatuses, disposeDependencyInstaller, installDependency, installProgressSnapshot, resolveDependencyRuntime, runtimeSupportsOfficialTurnNavigator, scheduleParentPluginReload, updateAllDependencies } from './dependency-manager.ts'
+import { assertDependencyInstallGeneration, canRequestParentReload, dependencyInstallGeneration, dependencyStatuses, disposeDependencyInstaller, installDependency, installProgressSnapshot, isDependencyInstallGenerationActive, resolveDependencyRuntime, runtimeSupportsOfficialTurnNavigator, scheduleParentPluginReload, updateAllDependencies } from './dependency-manager.ts'
 import { authorizedExplorerWorkspacePath } from './explorer-path-policy.ts'
 import { hostServices } from './host-services.ts'
 import { ForegroundExplorer } from './native-explorer.ts'
@@ -15,6 +15,18 @@ const explorerEndpoint = CODEX_UI_API_ENDPOINTS.openInExplorer
 const preferencesEndpoint = CODEX_UI_API_ENDPOINTS.preferences
 const sessionMoveEndpoint = CODEX_UI_API_ENDPOINTS.sessionMove
 const maxPreferencesBodyBytes = 32 * 1024
+
+function collectCleanupErrors(steps: ReadonlyArray<() => void>): unknown[] {
+  const errors: unknown[] = []
+  for (const step of steps) {
+    try { step() } catch (error) { errors.push(error) }
+  }
+  return errors
+}
+
+function throwCleanupErrors(errors: readonly unknown[], message: string): void {
+  if (errors.length > 0) throw new AggregateError(errors, message)
+}
 
 type HostRequest = {
   method?: string
@@ -140,10 +152,23 @@ export function apply(ctx: Context): void {
   // 原设置壳停用后，继续登记引导设置，但不加载可能被向上解析到的旧版 settings 包。
   registerOnboardingSettings(ctx)
   const host = hostServices(ctx)
+  // 事务边界仅限本 effect 拥有的 ForegroundExplorer 与五个业务路由；
+  // registerOnboardingSettings 与整个 apply() 不在原子回滚范围内。
   ctx.effect(() => {
     const foregroundExplorer = new ForegroundExplorer()
     void foregroundExplorer.warmup().catch(error => ctx.logger.warn('foreground explorer warmup failed: %s', error))
-    const disposeConnectors = host.webServer.register({
+    const routeDisposers: Array<() => void> = []
+    const namedRouteDisposers: Partial<Record<'connectors' | 'dependencies' | 'preferences' | 'sessionMove' | 'explorer', () => void>> = {}
+    const registerRoute = (
+      name: keyof typeof namedRouteDisposers,
+      route: Parameters<typeof host.webServer.register>[0],
+    ): void => {
+      const dispose = host.webServer.register(route)
+      routeDisposers.push(dispose)
+      namedRouteDisposers[name] = dispose
+    }
+    try {
+    registerRoute('connectors', {
       kind: 'exact',
       path: connectorsEndpoint,
       handler: async (request, response) => {
@@ -170,7 +195,7 @@ export function apply(ctx: Context): void {
         }
       },
     })
-    const disposeDependencies = host.webServer.register({
+    registerRoute('dependencies', {
       kind: 'exact',
       path: dependenciesEndpoint,
       handler: async (request, response) => {
@@ -201,27 +226,31 @@ export function apply(ctx: Context): void {
               const runtime = resolveDependencyRuntime(ctx)
               const notifyParent = canRequestParentReload(runtime)
               const autoReload = runtime.environmentKind === 'desktop' || notifyParent
+              const generation = dependencyInstallGeneration()
               let restartAfterResponse = false
               const { dependencies, updatedCount } = await updateAllDependencies(() => {
                 restartAfterResponse = notifyParent
                 return restartAfterResponse
               }, runtime)
+              assertDependencyInstallGeneration(generation)
               response.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' })
               response.end(JSON.stringify({ dependencies, restartRequired: updatedCount > 0, autoReload }))
-              if (restartAfterResponse) scheduleParentPluginReload()
+              if (restartAfterResponse) scheduleParentPluginReload(150, () => isDependencyInstallGenerationActive(generation))
               return
             }
             const runtime = resolveDependencyRuntime(ctx)
             const notifyParent = canRequestParentReload(runtime)
             const autoReload = runtime.environmentKind === 'desktop' || notifyParent
+            const generation = dependencyInstallGeneration()
             let restartAfterResponse = false
             const dependencies = await installDependency(url.searchParams.get('dependency'), () => {
               restartAfterResponse = notifyParent
               return restartAfterResponse
             }, runtime)
+            assertDependencyInstallGeneration(generation)
             response.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' })
             response.end(JSON.stringify({ dependencies, restartRequired: true, autoReload }))
-            if (restartAfterResponse) scheduleParentPluginReload()
+            if (restartAfterResponse) scheduleParentPluginReload(150, () => isDependencyInstallGenerationActive(generation))
             return
           }
           response.writeHead(405)
@@ -233,7 +262,7 @@ export function apply(ctx: Context): void {
         }
       },
     })
-    const disposePreferences = host.webServer.register({
+    registerRoute('preferences', {
       kind: 'exact',
       path: preferencesEndpoint,
       handler: async (request, response) => {
@@ -288,7 +317,7 @@ export function apply(ctx: Context): void {
         }
       },
     })
-    const disposeSessionMove = host.webServer.register({
+    registerRoute('sessionMove', {
       kind: 'exact',
       path: sessionMoveEndpoint,
       handler: async (request, response) => {
@@ -320,7 +349,7 @@ export function apply(ctx: Context): void {
         }
       },
     })
-    const disposeExplorer = host.webServer.register({
+    registerRoute('explorer', {
       kind: 'exact',
       path: explorerEndpoint,
       handler: async (request, response) => {
@@ -354,14 +383,25 @@ export function apply(ctx: Context): void {
         }
       },
     })
+    } catch (error) {
+      const cleanupErrors = collectCleanupErrors([
+        ...[...routeDisposers].reverse(),
+        disposeDependencyInstaller,
+        () => foregroundExplorer.dispose(),
+      ])
+      throw new AggregateError([error, ...cleanupErrors], 'catalogs effect 注册失败，已回滚已注册资源')
+    }
     return () => {
-      disposeDependencyInstaller()
-      foregroundExplorer.dispose()
-      disposeConnectors()
-      disposeDependencies()
-      disposeExplorer()
-      disposePreferences()
-      disposeSessionMove()
+      const cleanupErrors = collectCleanupErrors([
+        disposeDependencyInstaller,
+        () => foregroundExplorer.dispose(),
+        () => namedRouteDisposers.connectors?.(),
+        () => namedRouteDisposers.dependencies?.(),
+        () => namedRouteDisposers.explorer?.(),
+        () => namedRouteDisposers.preferences?.(),
+        () => namedRouteDisposers.sessionMove?.(),
+      ])
+      throwCleanupErrors(cleanupErrors, 'catalogs effect dispose 失败')
     }
   }, 'zcode-ui-for-dsh: catalogs')
 }

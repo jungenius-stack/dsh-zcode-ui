@@ -65,7 +65,7 @@ assert.match(manager, /process\.execPath/, '安装必须重新调用当前 DSH C
 assert.match(manager, /PLUGIN_INSTALL_TIMEOUT_MS/, '安装子进程必须有超时上限')
 assert.match(manager, /terminatePluginChild/, '安装超时或插件停用必须终止子进程')
 assert.match(manager, /disposeDependencyInstaller/, '插件生命周期必须能清理遗留安装进程')
-assert.match(host, /disposeDependencyInstaller\(\)/, 'Host effect 清理必须终止遗留安装进程')
+assert.match(host, /collectCleanupErrors\(\[\s*disposeDependencyInstaller,/, 'Host effect 清理必须终止遗留安装进程')
 assert.doesNotMatch(manager, /minimumReleaseAgeExclude/, '关于页不得维护 pnpm 发布时间保护白名单')
 assert.match(manager, /applyRequiredBuildPolicies/, '单插件安装必须先写入 pnpm 构建脚本策略')
 assert.match(manager, /protobufjs: false/, '单插件安装必须显式拒绝 protobufjs 的非必要 postinstall')

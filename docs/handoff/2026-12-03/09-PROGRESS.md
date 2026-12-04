@@ -2,7 +2,7 @@
 
 > 执行者：WorkBuddy AI（小克）  
 > 开始日期：2026-12-03  
-> 当前阶段：阶段 1、2 完成；阶段 3 进行中（3.3 完成，3.4-0 完成，下一步 3.4-1）
+> 当前阶段：阶段 1、2 完成；阶段 3 进行中（3.3 完成，3.4-0 / 3.4-1 完成，下一步 3.4-2）
 > 当前分支：`align/zcode-4.1.2`
 
 ## 状态口径
@@ -482,7 +482,7 @@ references 空 80：无明确父角色（含 colors primitive 色板不在 90 �
 - [x] 3.1 令牌三层重构 — 第一步 DONE（未切换运行时）
 - [x] 3.2 死令牌与字面量清理 — 生成源切换 DONE（未删令牌/字面量）
 - [x] 3.3 主题信号归一化 — 3.3a / 3.3b-1 / 3.3b-2a / 3.3b-2b-1 / 3.3b-2b-2 / 3.3b-2b-3 DONE
-- [ ] 3.4 生命周期层 — 3.4-0 测试夹具 DONE
+- [ ] 3.4 生命周期层 — 3.4-0 / 3.4-1 DONE
 - [ ] 3.5 焦点与状态修复
 - [ ] 3.6 行为测试
 
@@ -654,6 +654,32 @@ gate：524 项中 523 PASS，唯一 FAIL 为 verify-bundle-freshness：
 边界：未改 src/、lib/、dist/、视觉值、令牌、模型、批准基线或 deviations。
 未执行：build/sync:repo、gate:host、部署、发布、推送、打 tag；远端 CI、Windows/Linux 真机。
 回滚点：本提交（3.4-0）。
+```
+
+**3.4-1 验收证据（2026-12-04）**：
+
+```text
+命令：node --import tsx --test tests/dependency-install-cancel.test.mjs tests/host-effect-transaction.test.mjs；
+      npm run typecheck；npm run test:tools；npm run test:unit；node tests/run-assertions.mjs；
+      npm run build；npm run sync:repo；npm run gate；npm run gate:host
+输出：Host 生命周期专项 13/13；test:tools 237 项 # fail 0；typecheck 通过；
+      test:unit 426 通过/1 跳过；assertions 66 PASS/3 N/A/0 FAIL；
+      build/sync:repo 通过；gate 524/524、0 FAIL、0 SKIP、4 N/A、关键跳过 0；
+      gate:host 13 PASS/1 N/A、关键跳过 0。
+实现：依赖安装引入 generation + AbortSignal session，pre-spawn、Profile 写盘、关键 await、
+      mount 等待、hot update 与 parent reload 均有取消守卫；
+      runDshPlugin 保留第三参 timeout，signal 作为第四参；
+      npmTaggedVersion 合并 install signal 与 5 秒 timeout，取消错误不吞成 undefined；
+      monitor 在 finish 移除 abort listener，弱集合去重终止/cancel，active Set 由 finish 释放；
+      catalogs effect 注册失败回滚已注册路由与 Explorer，dispose 逐步尝试并聚合错误。
+事务边界：只保证 catalogs effect 拥有的 ForegroundExplorer 与五个业务路由；
+          不宣称 registerOnboardingSettings 或整个 apply() 原子回滚。
+测试隔离：临时 Profile、deferred fetch/beforeProfileWrite fs 注入、fake child/handle；
+          测试等待 Promise 结算以释放 installing/session/active Set，Date.now 递增绕过 npm 缓存。
+边界：未改 src/client/、session-migration.ts、视觉值、布局参数、宿主锚点、令牌、模型、批准基线或 deviations；
+      lib/ 仅通过 build + sync:repo 生成，未手改。
+未执行：部署、发布、推送、打 tag；远端 CI、Windows/Linux 真机；活动 DSH 保持旧版。
+回滚点：本提交（3.4-1）。
 ```
 
 **验收证据**：
