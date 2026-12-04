@@ -7,7 +7,7 @@ import { JSDOM } from 'jsdom'
 import { createLifecycleHarness } from './helpers/lifecycle-harness.mjs'
 
 test('完整安装 DOM 全局，bare/window 共享 timer/rAF/observer，恢复后还原', (t) => {
-  const original = Object.fromEntries(['window', 'document', 'navigator', 'HTMLElement', 'SVGElement', 'Node', 'Event', 'CustomEvent', 'getComputedStyle', 'MutationObserver', 'ResizeObserver', 'setTimeout', 'requestAnimationFrame', 'Date']
+  const original = Object.fromEntries(['window', 'document', 'navigator', 'HTMLElement', 'SVGElement', 'Node', 'Event', 'CustomEvent', 'AbortController', 'AbortSignal', 'getComputedStyle', 'MutationObserver', 'ResizeObserver', 'setTimeout', 'requestAnimationFrame', 'Date']
     .map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]))
   const h = createLifecycleHarness(t)
   try {
@@ -18,6 +18,8 @@ test('完整安装 DOM 全局，bare/window 共享 timer/rAF/observer，恢复�
     assert.equal(globalThis.Node, h.window.Node)
     assert.equal(globalThis.Event, h.window.Event)
     assert.equal(globalThis.CustomEvent, h.window.CustomEvent)
+    assert.equal(globalThis.AbortController, h.window.AbortController)
+    assert.equal(globalThis.AbortSignal, h.window.AbortSignal)
     assert.equal(typeof globalThis.getComputedStyle, 'function')
     assert.equal(globalThis.getComputedStyle(h.document.body).display, h.window.getComputedStyle(h.document.body).display)
     assert.equal(globalThis.setTimeout, h.window.setTimeout)
@@ -73,6 +75,19 @@ test('listener AbortSignal 失效', (t) => {
   const h = createLifecycleHarness(t)
   const button = h.document.createElement('button')
   const controller = new h.window.AbortController()
+  let calls = 0
+  button.addEventListener('click', () => { calls += 1 }, { signal: controller.signal })
+  controller.abort()
+  button.click()
+  assert.equal(calls, 0)
+  assert.equal(h.active.listeners.length, 0)
+  h.assertNoLeaks()
+})
+
+test('bare AbortController 与 JSDOM EventTarget 兼容，abort 后 listener 失效', (t) => {
+  const h = createLifecycleHarness(t)
+  const button = h.document.createElement('button')
+  const controller = new AbortController()
   let calls = 0
   button.addEventListener('click', () => { calls += 1 }, { signal: controller.signal })
   controller.abort()
@@ -190,6 +205,15 @@ test('迟到 timeout/rAF 回调可注入，且不重新变成 active 资源', (t
   assert.equal(timeoutCalls, 1)
   assert.equal(frameCalls, 1)
   h.assertNoLeaks()
+})
+
+test('防污染：JSDOM 构造失败释放并发锁，后续夹具可正常创建', (t) => {
+  assert.throws(() => createLifecycleHarness(t, {
+    createDom() { throw new Error('jsdom boom') },
+  }), /jsdom boom/)
+  const h = createLifecycleHarness(t)
+  assert.ok(h.document)
+  h.restore()
 })
 
 test('防污染：JSDOM 预先挂载的内部 listener 不计入', (t) => {

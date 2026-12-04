@@ -2,7 +2,7 @@
  * 3.4-0 生命周期测试夹具。
  *
  * 契约：
- * - 完整安装并恢复 JSDOM DOM 全局；bare/window 的 timer/rAF/observer 使用同一实现；
+ * - 完整安装并恢复 JSDOM DOM 全局（含 AbortController/AbortSignal）；bare/window 的 timer/rAF/observer 使用同一实现；
  * - 只 patch JSDOM EventTarget，不 patch Node EventTarget；
  * - listener 记录 capture 匹配、once 自动失效与 AbortSignal 失效；
  * - fake clock 同时控制 Date.now、timer 与 rAF timestamp；
@@ -20,6 +20,7 @@ const GLOBAL_KEYS = [
   'Node', 'Element', 'Document', 'DocumentFragment',
   'HTMLElement', 'HTMLButtonElement', 'HTMLInputElement', 'HTMLTextAreaElement',
   'SVGElement', 'SVGSVGElement', 'Event', 'CustomEvent', 'MouseEvent', 'FocusEvent', 'KeyboardEvent',
+  'AbortController', 'AbortSignal',
   'getComputedStyle', 'MutationObserver', 'ResizeObserver',
   'requestAnimationFrame', 'cancelAnimationFrame',
   'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'queueMicrotask', 'Date',
@@ -53,11 +54,18 @@ function normalizeListenerOptions(options) {
 export function createLifecycleHarness(t, options = {}) {
   if (activeHarness !== null) throw new Error('生命周期夹具禁止并发：已有活动夹具未恢复')
   const token = {}
-  activeHarness = token
-  const dom = options.dom ?? new JSDOM(options.html ?? '<!doctype html><html><head></head><body></body></html>', {
-    pretendToBeVisual: true,
-    ...options.jsdomOptions,
-  })
+  let dom
+  try {
+    const createDom = options.createDom ?? (() => new JSDOM(options.html ?? '<!doctype html><html><head></head><body></body></html>', {
+      pretendToBeVisual: true,
+      ...options.jsdomOptions,
+    }))
+    dom = options.dom ?? createDom()
+    if (dom?.window?.EventTarget?.prototype === undefined) throw new Error('生命周期夹具需要有效的 JSDOM window')
+  } catch (error) {
+    if (activeHarness === token) activeHarness = null
+    throw error
+  }
   const { window } = dom
   const savedGlobals = new Map()
   const savedWindow = new Map()
@@ -296,6 +304,7 @@ export function createLifecycleHarness(t, options = {}) {
     try { dom.window.close() } catch { /* 已关闭时忽略 */ } finally { restoring = false }
   }
 
+  activeHarness = token
   try {
     savedEventTarget.set('addEventListener', Object.getOwnPropertyDescriptor(window.EventTarget.prototype, 'addEventListener'))
     savedEventTarget.set('removeEventListener', Object.getOwnPropertyDescriptor(window.EventTarget.prototype, 'removeEventListener'))
@@ -401,6 +410,8 @@ export function createLifecycleHarness(t, options = {}) {
       MouseEvent: window.MouseEvent,
       FocusEvent: window.FocusEvent,
       KeyboardEvent: window.KeyboardEvent,
+      AbortController: window.AbortController,
+      AbortSignal: window.AbortSignal,
       getComputedStyle: window.getComputedStyle.bind(window),
       MutationObserver: MockMutationObserver,
       ResizeObserver: MockResizeObserver,
