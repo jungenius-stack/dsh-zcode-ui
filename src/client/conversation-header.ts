@@ -212,14 +212,26 @@ export function syncTabSlider(root: ParentNode): void {
 
 function watchTabSelection(tabs: HTMLElement): () => void {
   tabs.dataset.dcuTabWatch = ''
-  const sync = (): void => { syncTabSlider(tabs) }
-  const onClick = (): void => { window.requestAnimationFrame(sync) }
+  let active = true
+  let frame: number | undefined
+  const sync = (): void => { if (active) syncTabSlider(tabs) }
+  const onClick = (): void => {
+    if (!active || frame !== undefined) return
+    frame = window.requestAnimationFrame(() => {
+      frame = undefined
+      if (active) sync()
+    })
+  }
   const observer = new MutationObserver(sync)
   observer.observe(tabs, { attributes: true, subtree: true, attributeFilter: ['aria-selected', 'data-state'] })
   tabs.addEventListener('click', onClick)
   return () => {
+    if (!active) return
+    active = false
     observer.disconnect()
     tabs.removeEventListener('click', onClick)
+    if (frame !== undefined) window.cancelAnimationFrame(frame)
+    frame = undefined
     delete tabs.dataset.dcuTabWatch
   }
 }
@@ -271,6 +283,7 @@ export function observeConversationHeader(doc: Document = document): () => void 
   ensureStyle(doc)
   restoreOfficialUserBubbles(doc)
   let applying = false
+  let active = true
   let frame: number | undefined
   let headerPending = true
   const bubbleRoots = new Set<Element>()
@@ -278,7 +291,7 @@ export function observeConversationHeader(doc: Document = document): () => void 
   let stopWatchingTabs: (() => void) | undefined
   const run = (): void => {
     frame = undefined
-    if (applying) return
+    if (!active || applying) return
     applying = true
     try {
       const roots = [...bubbleRoots]
@@ -301,7 +314,7 @@ export function observeConversationHeader(doc: Document = document): () => void 
     }
   }
   const sync = (): void => {
-    if (frame !== undefined) return
+    if (!active || frame !== undefined) return
     frame = window.requestAnimationFrame(run)
   }
   sync()
@@ -314,9 +327,12 @@ export function observeConversationHeader(doc: Document = document): () => void 
   })
   observer.observe(doc.body, { childList: true, subtree: true })
   return () => {
+    if (!active) return
+    active = false
     observer.disconnect()
     stopWatchingTabs?.()
     if (frame !== undefined) window.cancelAnimationFrame(frame)
+    frame = undefined
     doc.getElementById(CONVERSATION_HEADER_STYLE_ID)?.remove()
     doc.querySelectorAll('[data-dcu-title-folder], [data-dcu-title-more], [data-dcu-tab-slider]').forEach(node => node.remove())
   }

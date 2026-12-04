@@ -79,11 +79,13 @@ function ChannelBrowserTree({ openSession, archiveSession, deleteSession, forkSe
   useEffect(() => {
     let disposed = false
     let active: AbortController | undefined
+    let activeTimeout: number | undefined
     const load = (): void => {
-      if (active !== undefined || document.visibilityState === 'hidden') return
+      if (disposed || active !== undefined || document.visibilityState === 'hidden') return
       const controller = new AbortController()
       active = controller
       const timeout = window.setTimeout(() => { controller.abort() }, 8_000)
+      activeTimeout = timeout
       void loadChannelGroups(controller.signal, t('channel.unknown'))
         .then(next => {
           if (!disposed) { setGroups(next); setPollError(undefined) }
@@ -93,6 +95,7 @@ function ChannelBrowserTree({ openSession, archiveSession, deleteSession, forkSe
         })
         .finally(() => {
           window.clearTimeout(timeout)
+          if (activeTimeout === timeout) activeTimeout = undefined
           if (active === controller) active = undefined
         })
     }
@@ -102,6 +105,8 @@ function ChannelBrowserTree({ openSession, archiveSession, deleteSession, forkSe
     document.addEventListener('visibilitychange', onVisibilityChange)
     return () => {
       disposed = true
+      if (activeTimeout !== undefined) window.clearTimeout(activeTimeout)
+      activeTimeout = undefined
       active?.abort()
       window.clearInterval(timer)
       document.removeEventListener('visibilitychange', onVisibilityChange)

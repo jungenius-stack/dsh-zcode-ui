@@ -811,9 +811,25 @@ export function settleSidebarMotion(frame: HTMLElement): void {
 export function observeSlimSidebar(): () => void {
   if (typeof document === 'undefined' || document.body === null) return () => {}
   let applying = false
+  let active = true
   let frame: HTMLElement | undefined
   let pending: number | undefined
   let frameObserver: MutationObserver | undefined
+  let initialRestoreFrame: number | undefined
+  let initialRestoreSecondFrame: number | undefined
+  let restoreInitialTransition: (() => void) | undefined
+  const cancelInitialRestoreFrames = (): void => {
+    if (initialRestoreFrame !== undefined) window.cancelAnimationFrame(initialRestoreFrame)
+    if (initialRestoreSecondFrame !== undefined) window.cancelAnimationFrame(initialRestoreSecondFrame)
+    initialRestoreFrame = undefined
+    initialRestoreSecondFrame = undefined
+  }
+  const restorePendingInitialTransition = (): void => {
+    cancelInitialRestoreFrames()
+    const restore = restoreInitialTransition
+    restoreInitialTransition = undefined
+    restore?.()
+  }
   const watchFrame = (next: HTMLElement | undefined): void => {
     if (frame === next) return
     frameObserver?.disconnect()
@@ -824,7 +840,7 @@ export function observeSlimSidebar(): () => void {
     frameObserver.observe(frame, { attributes: true, attributeFilter: ['style', 'data-sidebar-collapsed', 'data-dragging', 'data-dcu-codex-sidebar-initialized'] })
   }
   const apply = (): void => {
-    if (applying) return
+    if (!active || applying) return
     applying = true
     try {
       if (frame === undefined || !frame.isConnected) watchFrame(findSidebarFrame(document))
@@ -841,11 +857,23 @@ export function observeSlimSidebar(): () => void {
       const collapsed = frame.hasAttribute('data-sidebar-collapsed')
       if (!frame.hasAttribute('data-dcu-codex-sidebar-initialized')) {
         // 冷启动（含「打开时就是收起态」）：直接落定，不播动画。
+        restorePendingInitialTransition()
         const restoreTransition = collapsed ? undefined : pauseInitialSidebarTransition(frame)
         const changed = applySlimSidebar(frame)
         if (restoreTransition !== undefined) {
           if (!changed) restoreTransition()
-          else window.requestAnimationFrame(() => window.requestAnimationFrame(restoreTransition))
+          else {
+            restoreInitialTransition = restoreTransition
+            initialRestoreFrame = window.requestAnimationFrame(() => {
+              initialRestoreFrame = undefined
+              if (!active) return
+              initialRestoreSecondFrame = window.requestAnimationFrame(() => {
+                initialRestoreSecondFrame = undefined
+                if (!active) return
+                restorePendingInitialTransition()
+              })
+            })
+          }
         }
         restStates.set(frame, collapsed)
         return
@@ -876,7 +904,7 @@ export function observeSlimSidebar(): () => void {
     }
   }
   const schedule = (): void => {
-    if (pending !== undefined) return
+    if (!active || pending !== undefined) return
     pending = window.requestAnimationFrame(() => { pending = undefined; apply() })
   }
   apply()
@@ -885,9 +913,13 @@ export function observeSlimSidebar(): () => void {
   })
   observer.observe(document.body, { childList: true, subtree: true })
   return () => {
+    if (!active) return
+    active = false
     observer.disconnect()
     frameObserver?.disconnect()
     if (pending !== undefined) window.cancelAnimationFrame(pending)
+    pending = undefined
+    restorePendingInitialTransition()
     if (frame !== undefined) restoreHostSidebar(frame)
   }
 }

@@ -120,9 +120,11 @@ export function observeOfficialTurnNavigators(doc: Document = document, fetchImp
   if (doc.body === null || doc.documentElement === null) return () => {}
   let active = true
   let frame: number | undefined
+  let motionTimer: number | undefined
   let pending = false
   const run = (): void => {
     frame = undefined
+    if (!active) return
     // 2026-10-28 性能修复（T2 深审）：侧栏开合动画期间每帧都有 style 写入 → 观察器每帧触发 →
     // 这里做「全文档 querySelectorAll('nav') + marks.getBoundingClientRect()」，而 marks 的布局
     // 正被动画改写，读取即强制同步布局。实测 900ms 开合内 Layout 33 次 / 232ms、
@@ -131,7 +133,10 @@ export function observeOfficialTurnNavigators(doc: Document = document, fetchImp
     if (doc.querySelector(`[${SIDEBAR_MOTION_ATTRIBUTE}]`) !== null) {
       pending = true
       // 兜底：宿主要是连属性一起重建、移除事件没触达观察器，400ms 后自己补一次。
-      window.setTimeout(() => {
+      if (motionTimer !== undefined) window.clearTimeout(motionTimer)
+      motionTimer = window.setTimeout(() => {
+        motionTimer = undefined
+        if (!active) return
         if (pending && doc.querySelector(`[${SIDEBAR_MOTION_ATTRIBUTE}]`) === null) schedule()
       }, 400)
       return
@@ -140,7 +145,7 @@ export function observeOfficialTurnNavigators(doc: Document = document, fetchImp
     markOfficialTurnNavigators(doc)
   }
   const schedule = (): void => {
-    if (frame !== undefined) return
+    if (!active || frame !== undefined) return
     frame = window.requestAnimationFrame(run)
   }
   // 2026-10-18：官方轮次导航是**懒挂载**的。实测点击会话后，先是 <div class="JXrxFq_slot">
@@ -167,9 +172,13 @@ export function observeOfficialTurnNavigators(doc: Document = document, fetchImp
     schedule()
   })
   return () => {
+    if (!active) return
     active = false
     observer.disconnect()
     if (frame !== undefined) window.cancelAnimationFrame(frame)
+    frame = undefined
+    if (motionTimer !== undefined) window.clearTimeout(motionTimer)
+    motionTimer = undefined
     doc.documentElement.removeAttribute(OFFICIAL_TURN_NAVIGATOR_SUPPORTED_ATTRIBUTE)
     for (const element of doc.querySelectorAll(`[${OFFICIAL_TURN_NAVIGATOR_ATTRIBUTE}],[${OFFICIAL_TURN_MARK_ATTRIBUTE}],[${OFFICIAL_TURN_TOOLTIP_ATTRIBUTE}]`)) {
       element.removeAttribute(OFFICIAL_TURN_NAVIGATOR_ATTRIBUTE)

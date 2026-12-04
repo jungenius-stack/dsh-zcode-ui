@@ -77,12 +77,30 @@ export function useArchiveConfirm(t: Translate): {
   // 动画结束后再真正卸载（对齐 ZCode data-closed:animate-out 的时序）。
   const [exiting, setExiting] = useState(false)
   const closingRef = useRef(false)
+  const mountedRef = useRef(true)
+  const exitTimerRef = useRef<number | undefined>()
   const restoreFocus = useRef<Element | null>(null)
   const confirmRef = useRef<HTMLButtonElement | null>(null)
 
+  const clearExitTimer = useCallback((): void => {
+    if (exitTimerRef.current === undefined) return
+    window.clearTimeout(exitTimerRef.current)
+    exitTimerRef.current = undefined
+  }, [])
+
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+      clearExitTimer()
+    }
+  }, [clearExitTimer])
+
   const close = useCallback((): void => {
-    if (closingRef.current) return
+    if (!mountedRef.current || closingRef.current) return
     const finish = (): void => {
+      exitTimerRef.current = undefined
+      if (!mountedRef.current) return
       closingRef.current = false
       setExiting(false)
       setPending(undefined)
@@ -100,10 +118,11 @@ export function useArchiveConfirm(t: Translate): {
     }
     closingRef.current = true
     setExiting(true)
-    window.setTimeout(finish, ARCHIVE_EXIT_MS)
+    exitTimerRef.current = window.setTimeout(finish, ARCHIVE_EXIT_MS)
   }, [])
 
   const request = useCallback((id: string, title: string, run: () => void): void => {
+    if (!mountedRef.current) return
     restoreFocus.current = document.activeElement
     setPending({ id, title, run })
   }, [])

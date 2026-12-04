@@ -958,9 +958,18 @@ export function CodexSidebar({ workspaceShortcuts, navigationHistory, globalPane
     let startX = 0
     let startWidth = SLIM_SIDEBAR_PX
     let dragging = false
+    let active = true
     let pointerId: number | undefined
     let frame: HTMLElement | undefined
     let handle: HTMLElement | undefined
+    let collapseFrame: number | undefined
+    let collapseSecondFrame: number | undefined
+    const cancelCollapseFrames = (): void => {
+      if (collapseFrame !== undefined) window.cancelAnimationFrame(collapseFrame)
+      if (collapseSecondFrame !== undefined) window.cancelAnimationFrame(collapseSecondFrame)
+      collapseFrame = undefined
+      collapseSecondFrame = undefined
+    }
     const stopHostDrag = (event: PointerEvent): void => {
       event.preventDefault()
       event.stopPropagation()
@@ -1009,7 +1018,16 @@ export function CodexSidebar({ workspaceShortcuts, navigationHistory, globalPane
       if (frame !== undefined) applySidebarWidth(frame, sidebarWidthDuringDrag(startWidth, startX, event.clientX, frame.clientWidth))
       const collapse = shouldCollapseOnSidebarDrag(startWidth, startX, event.clientX)
       finishDrag()
-      if (collapse) window.requestAnimationFrame(() => { window.requestAnimationFrame(() => { toggleSidebarRef.current() }) })
+      if (collapse && active) {
+        collapseFrame = window.requestAnimationFrame(() => {
+          collapseFrame = undefined
+          if (!active) return
+          collapseSecondFrame = window.requestAnimationFrame(() => {
+            collapseSecondFrame = undefined
+            if (active) toggleSidebarRef.current()
+          })
+        })
+      }
     }
     const onCancel = (event: PointerEvent): void => {
       if (event.pointerId !== pointerId) return
@@ -1021,6 +1039,9 @@ export function CodexSidebar({ workspaceShortcuts, navigationHistory, globalPane
     window.addEventListener('pointerup', onUp, true)
     window.addEventListener('pointercancel', onCancel, true)
     return () => {
+      if (!active) return
+      active = false
+      cancelCollapseFrames()
       finishDrag()
       window.removeEventListener('pointerdown', onDown, true)
       window.removeEventListener('pointermove', onMove, true)

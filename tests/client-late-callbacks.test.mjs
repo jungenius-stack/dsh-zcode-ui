@@ -1,0 +1,387 @@
+/**
+ * 3.4-3 客户端迟到回调回归。
+ *
+ * 非 React 模块使用全局 assertNoLeaks；React 场景记录 mount 后 baseline，
+ * 只断言模块新增资源归零，并显式验证模块在 baseline 中登记的 timer/rAF/listener 已释放。
+ */
+import assert from 'node:assert/strict'
+import { createRequire, registerHooks } from 'node:module'
+import test from 'node:test'
+import { createElement } from 'react'
+import { JSDOM } from 'jsdom'
+import { createLifecycleHarness } from './helpers/lifecycle-harness.mjs'
+import { observeConversationHeader } from '../src/client/conversation-header.ts'
+import { observeOfficialTurnNavigators } from '../src/client/official-turn-navigator.ts'
+import { observeHostAnchors } from '../src/client/host-anchor-contract.ts'
+import { observeSlimSidebar } from '../src/client/sidebar-width.ts'
+import { useArchiveConfirm } from '../src/client/archive-confirm.ts'
+
+registerHooks({
+  load(url, context, nextLoad) {
+    if (url.endsWith('.css')) {
+      return { format: 'module', source: 'export default new Proxy({}, { get: (_target, key) => String(key) })', shortCircuit: true }
+    }
+    return nextLoad(url, context)
+  },
+})
+const { ChannelBrowser } = await import('../src/client/ChannelBrowser.tsx')
+const { CodexSidebar } = await import('../src/client/CodexSidebar.tsx')
+
+const { createRoot } = createRequire(import.meta.url)('react-dom/client')
+const { flushSync } = createRequire(import.meta.url)('react-dom')
+const translate = key => key
+
+function createDom(html = '<!doctype html><html><head></head><body></body></html>') {
+  const dom = new JSDOM(html, { pretendToBeVisual: true })
+  // 预初始化 JSDOM 选择器引擎，避免其惰性 Window 监听器被夹具记成模块泄漏。
+  dom.window.document.querySelector('body')
+  return dom
+}
+
+function harness(t, html) {
+  return createLifecycleHarness(t, { createDom: () => createDom(html) })
+}
+
+function deferred() {
+  let resolve
+  const promise = new Promise(res => { resolve = res })
+  return { promise, resolve }
+}
+
+function stubMatchMedia(window, matches = false) {
+  window.matchMedia = () => ({ matches, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} })
+}
+
+function activeSnapshot(h) {
+  return {
+    timeouts: new Set(h.active.timeouts.map(record => record.id)),
+    intervals: new Set(h.active.intervals.map(record => record.id)),
+    animationFrames: new Set(h.active.animationFrames.map(record => record.id)),
+    listeners: new Set(h.active.listeners.map(record => record.id)),
+  }
+}
+
+function assertNoNewActive(h, baseline, label) {
+  const current = activeSnapshot(h)
+  for (const kind of Object.keys(baseline)) {
+    const added = [...current[kind]].filter(id => !baseline[kind].has(id))
+    assert.deepEqual(added, [], `${label}: 新增未释放的 ${kind}`)
+  }
+}
+
+function assertRecordInactive(h, kind, id, label) {
+  assert.equal(h.active[kind].some(record => record.id === id), false, `${label}: ${kind} ${id} 仍活动`)
+}
+
+async function renderRoot(container, element) {
+  const root = createRoot(container)
+  flushSync(() => { root.render(element) })
+  return root
+}
+
+test('conversation-header：dispose 后注入已排队 tab click rAF，不重建 slider', t => {
+  const h = harness(t, '<header><div role="tablist"><button role="tab" aria-selected="true">对话</button></div></header>')
+  const stop = observeConversationHeader(h.document)
+  h.flushAnimationFrames()
+  const tab = h.document.querySelector('[role="tab"]')
+  tab.click()
+  assert.equal(h.active.animationFrames.length, 1)
+  stop()
+  h.injectLateCallbacks()
+  assert.equal(h.document.querySelector('[data-dcu-tab-slider]'), null)
+  h.assertNoLeaks()
+})
+
+test('conversation-header：10 次 install/dispose 无残留', t => {
+  const h = harness(t, '<header><div role="tablist"><button role="tab" aria-selected="true">对话</button></div></header>')
+  h.cycle(() => {
+    const stop = observeConversationHeader(h.document)
+    h.flushAnimationFrames()
+    h.document.querySelector('[role="tab"]').click()
+    return stop
+  }, 10)
+})
+
+test('official-turn-navigator：dispose 后注入 400ms motion timeout，不重新打标', async t => {
+  const h = harness(t, '<body><nav style="--turn-natural-height:72px"><button aria-label="跳转到第 1 轮"></button></nav></body>')
+  h.document.body.setAttribute('data-dcu-sidebar-motion', 'collapse')
+  const stop = observeOfficialTurnNavigators(h.document, async () => new Response(JSON.stringify({ capabilities: { officialTurnNavigator: false } })))
+  h.flushAnimationFrames()
+  assert.equal(h.active.timeouts.filter(record => record.delay === 400).length, 1)
+  stop()
+  h.injectLateCallbacks()
+  h.flushAnimationFrames()
+  await Promise.resolve()
+  h.flushMicrotasks()
+  assert.equal(h.document.querySelector('nav')?.hasAttribute('data-dcu-official-turn-navigator'), false)
+  h.assertNoLeaks()
+})
+
+test('host-anchor-contract：dispose 后注入排队 rAF，不执行锚点告警', t => {
+  const h = harness(t, '<body></body>')
+  const warnings = []
+  t.mock.method(console, 'warn', (...args) => { warnings.push(args) })
+  const stop = observeHostAnchors(h.document.body)
+  const scope = h.document.createElement('div')
+  scope.dataset.phase = 'hero'
+  h.document.body.append(scope)
+  h.triggerMutation([{ type: 'childList', target: h.document.body, addedNodes: [scope], removedNodes: [] }])
+  assert.equal(h.active.animationFrames.length, 1)
+  stop()
+  h.injectLateCallbacks()
+  assert.equal(warnings.length, 0)
+  h.assertNoLeaks()
+})
+
+test('host-anchor-contract：dispose 后注入 16ms fallback timeout，不执行锚点告警', t => {
+  const h = harness(t, '<body></body>')
+  const warnings = []
+  t.mock.method(console, 'warn', (...args) => { warnings.push(args) })
+  const stop = observeHostAnchors(h.document.body)
+  const previousFrame = globalThis.requestAnimationFrame
+  globalThis.requestAnimationFrame = undefined
+  try {
+    const scope = h.document.createElement('div')
+    scope.dataset.phase = 'hero'
+    h.document.body.append(scope)
+    h.triggerMutation([{ type: 'childList', target: h.document.body, addedNodes: [scope], removedNodes: [] }])
+    assert.equal(h.active.timeouts.filter(record => record.delay === 16).length, 1)
+    stop()
+    h.injectLateCallbacks()
+    assert.equal(warnings.length, 0)
+    h.assertNoLeaks()
+  } finally {
+    globalThis.requestAnimationFrame = previousFrame
+  }
+})
+
+test('sidebar-width：dispose 后注入冷启动第二帧，不写回 transition', t => {
+  const h = harness(t, '<body><div id="frame" style="grid-template-columns:280px minmax(0px, 1fr) 0px;transition:width 200ms"><div data-side="sidebar" class="handle" style="left:280px;transition:left 200ms"></div></div></body>')
+  const stop = observeSlimSidebar()
+  h.flushAnimationFrames()
+  assert.equal(h.active.animationFrames.length, 1)
+  stop()
+  const frame = h.document.getElementById('frame')
+  const handle = frame.querySelector('[data-side="sidebar"]')
+  const grid = frame.style.gridTemplateColumns
+  const frameTransition = frame.style.transition
+  const handleTransition = handle.style.transition
+  h.injectLateCallbacks()
+  assert.equal(frame.style.gridTemplateColumns, grid)
+  assert.equal(frame.style.transition, frameTransition)
+  assert.equal(handle.style.transition, handleTransition)
+  h.assertNoLeaks()
+})
+
+test('archive-confirm：pending 打开/关闭切换后 mounted 仍有效', async t => {
+  const h = harness(t)
+  stubMatchMedia(h.window)
+  await (async () => {
+    const container = h.document.createElement('div')
+    h.document.body.append(container)
+    let api
+    function Probe() { api = useArchiveConfirm(translate); return api.dialog }
+    const root = await renderRoot(container, createElement(Probe))
+    try {
+      flushSync(() => { api.request('one', '任务一', () => {}) })
+      assert.ok(h.document.querySelector('.dcu-archive-dialog'))
+      flushSync(() => { h.document.querySelector('.dcu-archive-btn').click() })
+      flushSync(() => { h.advanceTimers(100) })
+      assert.equal(h.document.querySelector('.dcu-archive-dialog'), null)
+      flushSync(() => { api.request('two', '任务二', () => {}) })
+      assert.ok(h.document.querySelector('.dcu-archive-dialog'))
+      flushSync(() => { h.document.querySelector('.dcu-archive-btn').click() })
+      flushSync(() => { h.advanceTimers(100) })
+      assert.equal(h.document.querySelector('.dcu-archive-dialog'), null)
+    } finally {
+      flushSync(() => { root.unmount() })
+      container.remove()
+    }
+  })
+})
+
+test('archive-confirm：unmount 清除 100ms timer，迟到 finish 不恢复焦点', async t => {
+  const h = harness(t)
+  stubMatchMedia(h.window)
+  await (async () => {
+    const container = h.document.createElement('div')
+    const trigger = h.document.createElement('button')
+    h.document.body.append(trigger, container)
+    trigger.focus()
+    let api
+    function Probe() { api = useArchiveConfirm(translate); return api.dialog }
+    const root = await renderRoot(container, createElement(Probe))
+    try {
+      flushSync(() => { api.request('one', '任务一', () => {}) })
+      h.advanceTimers(0)
+      const baseline = activeSnapshot(h)
+      flushSync(() => { h.document.querySelector('.dcu-archive-btn').click() })
+      const timer = h.active.timeouts.find(record => record.delay === 100)
+      assert.ok(timer)
+      flushSync(() => { root.unmount() })
+      assertRecordInactive(h, 'timeouts', timer.id, 'archive-confirm')
+      h.injectLateCallbacks()
+      assert.notEqual(h.document.activeElement, trigger)
+      assertNoNewActive(h, baseline, 'archive-confirm')
+    } finally {
+      flushSync(() => { root.unmount() })
+      container.remove()
+      trigger.remove()
+    }
+  })
+})
+
+test('ChannelBrowser：unmount 清除在途请求的 8s timeout，迟到回调不改 DOM', async t => {
+  const h = harness(t)
+  Object.defineProperty(h.document, 'visibilityState', { configurable: true, value: 'visible' })
+  const request = deferred()
+  t.mock.method(globalThis, 'fetch', async () => request.promise)
+  await (async () => {
+    const container = h.document.createElement('div')
+    h.document.body.append(container)
+    const sessions = { byId: {} }
+    const root = await renderRoot(container, createElement(ChannelBrowser, {
+      openSession() {}, archiveSession: async () => {}, deleteSession: async () => {}, forkSession: async () => {}, renameSession: async () => {},
+      useSessions: selector => selector(sessions), t: translate,
+    }))
+    const baseline = activeSnapshot(h)
+    const timeout = h.active.timeouts.find(record => record.delay === 8_000)
+    const interval = h.active.intervals.find(record => record.delay === 4_000)
+    const listener = h.active.listeners.find(record => record.target === h.document && record.type === 'visibilitychange')
+    assert.ok(timeout)
+    assert.ok(interval)
+    assert.ok(listener)
+    try {
+      flushSync(() => { root.unmount() })
+      assertRecordInactive(h, 'timeouts', timeout.id, 'ChannelBrowser')
+      assertRecordInactive(h, 'intervals', interval.id, 'ChannelBrowser')
+      assertRecordInactive(h, 'listeners', listener.id, 'ChannelBrowser')
+      const html = container.innerHTML
+      h.injectLateCallbacks()
+      assert.equal(container.innerHTML, html)
+      assertNoNewActive(h, baseline, 'ChannelBrowser')
+    } finally {
+      request.resolve(new Response(JSON.stringify({ groups: [] }), { status: 200 }))
+      flushSync(() => { root.unmount() })
+      container.remove()
+    }
+  })
+})
+
+test('archive-confirm：10 次 mount/unmount 清除退场 timer', async t => {
+  const h = harness(t)
+  stubMatchMedia(h.window)
+  const container = h.document.createElement('div')
+  h.document.body.append(container)
+  try {
+    for (let index = 0; index < 10; index += 1) {
+      let api
+      function Probe() { api = useArchiveConfirm(translate); return api.dialog }
+      const root = await renderRoot(container, createElement(Probe))
+      flushSync(() => { api.request('one', '任务一', () => {}) })
+      h.advanceTimers(0)
+      const baseline = activeSnapshot(h)
+      flushSync(() => { h.document.querySelector('.dcu-archive-btn').click() })
+      const timer = h.active.timeouts.find(record => record.delay === 100)
+      assert.ok(timer)
+      flushSync(() => { root.unmount() })
+      assertRecordInactive(h, 'timeouts', timer.id, 'archive-confirm')
+      assertNoNewActive(h, baseline, `archive-confirm cycle ${index + 1}`)
+    }
+  } finally {
+    container.remove()
+  }
+})
+
+test('ChannelBrowser：两个实例 cleanup 互不取消', async t => {
+  const h = harness(t)
+  Object.defineProperty(h.document, 'visibilityState', { configurable: true, value: 'visible' })
+  const requests = [deferred(), deferred()]
+  let call = 0
+  t.mock.method(globalThis, 'fetch', async () => requests[call++].promise)
+  const containers = [h.document.createElement('div'), h.document.createElement('div')]
+  h.document.body.append(...containers)
+  const sessions = { byId: {} }
+  const roots = []
+  try {
+    for (const container of containers) {
+      roots.push(await renderRoot(container, createElement(ChannelBrowser, {
+        openSession() {}, archiveSession: async () => {}, deleteSession: async () => {}, forkSession: async () => {}, renameSession: async () => {},
+        useSessions: selector => selector(sessions), t: translate,
+      })))
+    }
+    const baseline = activeSnapshot(h)
+    const timeouts = h.active.timeouts.filter(record => record.delay === 8_000)
+    const intervals = h.active.intervals.filter(record => record.delay === 4_000)
+    const listeners = h.active.listeners.filter(record => record.target === h.document && record.type === 'visibilitychange')
+    assert.equal(timeouts.length, 2)
+    assert.equal(intervals.length, 2)
+    assert.equal(listeners.length, 2)
+    flushSync(() => { roots[0].unmount() })
+    assertRecordInactive(h, 'timeouts', timeouts[0].id, 'ChannelBrowser first')
+    assertRecordInactive(h, 'intervals', intervals[0].id, 'ChannelBrowser first')
+    assertRecordInactive(h, 'listeners', listeners[0].id, 'ChannelBrowser first')
+    assert.equal(h.active.timeouts.some(record => record.id === timeouts[1].id), true)
+    assert.equal(h.active.intervals.some(record => record.id === intervals[1].id), true)
+    assert.equal(h.active.listeners.some(record => record.id === listeners[1].id), true)
+    flushSync(() => { roots[1].unmount() })
+    assertRecordInactive(h, 'timeouts', timeouts[1].id, 'ChannelBrowser second')
+    assertRecordInactive(h, 'intervals', intervals[1].id, 'ChannelBrowser second')
+    assertRecordInactive(h, 'listeners', listeners[1].id, 'ChannelBrowser second')
+    h.injectLateCallbacks()
+    assertNoNewActive(h, baseline, 'ChannelBrowser multi-owner')
+  } finally {
+    for (const root of roots) flushSync(() => { root.unmount() })
+    for (const request of requests) request.resolve(new Response(JSON.stringify({ groups: [] }), { status: 200 }))
+    for (const container of containers) container.remove()
+  }
+})
+
+test('CodexSidebar：拖拽 collapse 双 rAF 在 unmount 后不 toggle', async t => {
+  const h = harness(t)
+  stubMatchMedia(h.window)
+  await (async () => {
+    const frame = h.document.createElement('div')
+    frame.style.gridTemplateColumns = '280px minmax(0px, 1fr) 0px'
+    const handle = h.document.createElement('div')
+    handle.className = 'handle'
+    handle.dataset.side = 'sidebar'
+    frame.append(handle)
+    h.document.body.append(frame)
+    const container = h.document.createElement('div')
+    h.document.body.append(container)
+    const sessions = { ids: [], byId: {} }
+    const workspaces = { items: [], archivedSessionIds: [] }
+    let toggles = 0
+    const root = await renderRoot(container, createElement(CodexSidebar, {
+      width: 280, collapsed: false, renderSlot: () => null, t: translate,
+      useSessions: selector => selector(sessions), useWorkspaces: selector => selector(workspaces),
+      openSession() {}, startSession() {}, toggleSidebar: () => { toggles += 1 },
+      archiveSession: async () => {}, deleteSession: async () => {}, forkSession: async () => {}, renameSession: async () => {}, openPath() {},
+    }))
+    const baseline = activeSnapshot(h)
+    const pointerListeners = h.active.listeners
+      .filter(record => record.target === h.window && ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'].includes(record.type))
+      .map(record => record.id)
+    assert.equal(pointerListeners.length, 4)
+    try {
+      const down = new h.window.MouseEvent('pointerdown', { bubbles: true })
+      Object.defineProperties(down, { pointerId: { value: 1 }, clientX: { value: 300 } })
+      handle.dispatchEvent(down)
+      const up = new h.window.MouseEvent('pointerup', { bubbles: true })
+      Object.defineProperties(up, { pointerId: { value: 1 }, clientX: { value: 0 } })
+      h.window.dispatchEvent(up)
+      h.flushAnimationFrames()
+      assert.equal(h.active.animationFrames.length, 1)
+      flushSync(() => { root.unmount() })
+      for (const id of pointerListeners) assertRecordInactive(h, 'listeners', id, 'CodexSidebar')
+      h.injectLateCallbacks()
+      assert.equal(toggles, 0)
+      assertNoNewActive(h, baseline, 'CodexSidebar')
+    } finally {
+      flushSync(() => { root.unmount() })
+      container.remove()
+      frame.remove()
+    }
+  })
+})
