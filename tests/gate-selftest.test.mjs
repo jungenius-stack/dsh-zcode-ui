@@ -81,7 +81,7 @@ test('SHA 相同但 mtime 不同应通过新鲜度，mtime 仅诊断', (t) => {
   assert.match(result.stdout, /诊断：.*mtime.*不作为失败条件/)
 })
 
-test('部署指纹不匹配仍必须失败', (t) => {
+test('部署指纹不匹配默认报告，--require 才失败', (t) => {
   const root = fixture(t)
   copyFileSync(join(REPO, 'scripts/verify-bundle-freshness.mjs'), join(root, 'scripts/verify-bundle-freshness.mjs'))
   const content = 'bundle\n'
@@ -91,17 +91,27 @@ test('部署指纹不匹配仍必须失败', (t) => {
   write(join(deployDir, 'client.js'), content)
   write(join(deployDir, 'client.js.sha'), JSON.stringify({ sha256: '0'.repeat(64), builtAt: 'test' }))
 
-  const result = run(join(root, 'scripts/verify-bundle-freshness.mjs'), root)
-  assert.equal(result.status, 1)
-  assert.match(result.stderr, /部署产物与指纹不符/)
+  const soft = run(join(root, 'scripts/verify-bundle-freshness.mjs'), root)
+  assert.equal(soft.status, 0, soft.stdout + soft.stderr)
+  assert.match(soft.stdout + soft.stderr, /仓库产物已同步；部署位仍是旧版。需要显式 deploy 审批后同步/)
+
+  const strict = spawnSync(process.execPath, [join(root, 'scripts/verify-bundle-freshness.mjs'), '--require'], {
+    cwd: root,
+    encoding: 'utf8',
+    env: { ...process.env, HOME: root },
+  })
+  assert.equal(strict.status, 1, strict.stdout + strict.stderr)
+  assert.match(strict.stdout + strict.stderr, /需要显式 deploy 审批后同步/)
 })
 
 test('无部署目录的新鲜度检查为 NOT_APPLICABLE', (t) => {
   const root = fixture(t)
   copyFileSync(join(REPO, 'scripts/verify-bundle-freshness.mjs'), join(root, 'scripts/verify-bundle-freshness.mjs'))
+  write(join(root, 'lib/client.js'), 'bundle\n')
+  write(join(root, 'dist/client.js'), 'bundle\n')
   const result = run(join(root, 'scripts/verify-bundle-freshness.mjs'), root)
-  assert.equal(result.status, 0)
-  assert.match(result.stdout, /^NOT_APPLICABLE:/)
+  assert.equal(result.status, 0, result.stdout + result.stderr)
+  assert.match(result.stdout, /^NOT_APPLICABLE:/m)
 })
 
 test('完整性检查无产物必须失败，且不依赖本机绝对路径', (t) => {

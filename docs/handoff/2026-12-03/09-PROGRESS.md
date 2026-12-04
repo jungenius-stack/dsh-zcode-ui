@@ -521,6 +521,21 @@ gate：524 项中 523 PASS，唯一 FAIL 为 verify-bundle-freshness：
 回滚点：本提交（3.2）。
 ```
 
+**产物新鲜度 A2 分离热修（2026-12-04）**：
+
+```text
+缺陷：仓库 lib 更新不等于部署位更新；旧校验把仓库↔部署差异当硬失败，导致不部署就无法过 gate。
+修复：dist↔lib 仓库检查任何环境硬失败；部署目录不存在为 NOT_APPLICABLE；
+      部署指纹不符/仓库↔部署不同默认只报告，--require 才硬失败；
+      报告统一为“仓库产物已同步；部署位仍是旧版。需要显式 deploy 审批后同步。”；
+      release-prepare 使用 --require，日常 gate 不使用。
+验证：bundle-freshness 专项 8/8；gate-selftest 合计 18/18；
+      真实脚本默认 exit 0 并报告，--require exit 1；
+      Node 22.23.4 下 test:tools 151 项 # fail 0；gate 524/524、关键跳过 0。
+未执行：部署、发布、推送、打 tag。
+回滚点：本提交（产物新鲜度 A2 分离）。
+```
+
 **验收证据**：
 
 ```text
