@@ -24,11 +24,13 @@ const OVERFLOW_TOLERANCE = 1
 
 interface BoundState {
   observer: MutationObserver
+  originalCompactAttr: string | null
 }
 
 const bound = new WeakMap<HTMLElement, BoundState>()
+const boundChips = new Set<HTMLElement>()
 let rootObserver: MutationObserver | undefined
-let installed = false
+let owners = 0
 
 /**
  * 把 chip 的补偿状态对齐到当前文本宽度。
@@ -48,31 +50,59 @@ function bindChip(chip: HTMLElement): void {
     syncChip(chip)
     return
   }
+  const originalCompactAttr = chip.getAttribute(COMPACT_ATTR)
   const observer = new MutationObserver(() => { syncChip(chip) })
   // 文本在 chip 内部换节点（时段切换），只关心子树文本变化。
   observer.observe(chip, { childList: true, characterData: true, subtree: true })
-  bound.set(chip, { observer })
+  bound.set(chip, { observer, originalCompactAttr })
+  boundChips.add(chip)
   syncChip(chip)
 }
 
+function unbindChip(chip: HTMLElement): void {
+  const state = bound.get(chip)
+  if (state === undefined) return
+  state.observer.disconnect()
+  if (state.originalCompactAttr === null) chip.removeAttribute(COMPACT_ATTR)
+  else chip.setAttribute(COMPACT_ATTR, state.originalCompactAttr)
+  bound.delete(chip)
+  boundChips.delete(chip)
+}
+
+function cleanupDisconnectedChips(): void {
+  for (const chip of [...boundChips]) {
+    if (!chip.isConnected) unbindChip(chip)
+  }
+}
+
 function scanAndBind(root: ParentNode): void {
+  cleanupDisconnectedChips()
   root.querySelectorAll<HTMLElement>(CHIP_SELECTOR).forEach(bindChip)
 }
 
 /**
  * 安装：绑定现存 chip，并监听后续挂载（侧栏收起/展开、时段刷新都会重建节点）。
- * 返回卸载函数；幂等（重复调用不会叠观察器）。
+ * 多 owner 引用计数；最后一个 dispose 才断开 root/chip observer 并恢复属性。
  */
 export function observeCostMeterFooter(): () => void {
-  if (typeof document === 'undefined' || installed) return () => {}
-  installed = true
-  scanAndBind(document)
-  rootObserver = new MutationObserver(() => { scanAndBind(document) })
-  rootObserver.observe(document.body, { childList: true, subtree: true })
+  if (typeof document === 'undefined') return () => {}
+  owners += 1
+  if (owners === 1) {
+    scanAndBind(document)
+    rootObserver = new MutationObserver(() => { scanAndBind(document) })
+    rootObserver.observe(document.body, { childList: true, subtree: true })
+  }
+  let disposed = false
   return () => {
+    if (disposed) return
+    disposed = true
+    owners -= 1
+    if (owners > 0) return
     rootObserver?.disconnect()
     rootObserver = undefined
-    installed = false
+    for (const chip of [...boundChips]) unbindChip(chip)
+    boundChips.clear()
+    owners = 0
   }
 }
 
