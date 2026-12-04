@@ -273,7 +273,7 @@ CI：
 - [x] 2.2 迁移 90 角色 — DONE
 - [x] 2.3 组件状态矩阵 — DONE
 - [x] 2.4 生成覆盖率与缺口 — DONE
-- [ ] 2.5 重建偏离登记 — 草案完成，待裁决
+- [x] 2.5 重建偏离登记 — DONE
 - [ ] 2.6 文档真值统一
 
 **2.1/2.2 验收证据（2026-12-04）**：
@@ -332,23 +332,33 @@ references 空 80：无明确父角色（含 colors primitive 色板不在 90 �
 回滚点：本提交（2.4）。
 ```
 
-**2.5 分类草案（2026-12-04，待裁决）**：
+**2.5 正式化验收证据（2026-12-04）**：
 
 ```text
-命令：只读扫描 DEVIATIONS / COVERAGE-MATRIX 🔀 / baseline consumedBy / generated tokens / src 注释；
-      回查 TurnNavigator、uiFontSizeBase、userBubble、settingsTitle 当前实现；
-      扫描草案中的 model 角色引用。
-输出：docs/design-language/deviations-draft.md 完成分类 39 条：
-      deviation 14 / scope-exclusion 7 / verification-gap 7 / aligned-reference 11；
-      另列 6 条分类不确定（C11、F6、fontWeightBold、turnNavigatorEnter、
-      workspacePanel 角色映射、工具卡背景）。
-重点复查：TurnNavigator 当前 24×10/8×2；uiFontSizeBase 已消费 --ui-font-size；
-          userBubble 已 5%/8% + data-v4；settingsTitle 宽屏已 30px。
-角色引用：草案 49 处角色 ID 全部存在于 model.json。
-边界：56 个 consumable 未被 P0 引用只算矩阵覆盖边界，不自动算 deviation。
-未执行：正式 DEVIATIONS.md 修改；deviations.json/schema/生成器/校验器；
-        模型/基线/src/样式/令牌修改；部署、发布、推送、打 tag。
-回滚点：本提交（2.5 草案）。
+命令：node scripts/verify-deviations.mjs；node scripts/generate-deviations.mjs；
+      node scripts/generate-deviations.mjs --check；node --test tests/deviations.test.mjs；
+      npm run test:tools；npm run typecheck；npm run gate
+输出：deviations.json 39 条：deviation 13 / scope-exclusion 7 / verification-gap 8 /
+      aligned-reference 11；active 21 / monitoring 7 / resolved 11。
+      六项裁决已写入：C11→aligned-reference（D-039）、F6→aligned-reference（并入 D-029）、
+      fontWeightBold→verification-gap（D-028）、turnNavigatorEnter→verification-gap（并入 D-025）、
+      workspacePanel→scope-exclusion（D-017）、工具卡背景→deviation（D-013，用户批准）。
+      校验器 exit 0；docs/DEVIATIONS.md 由 39 条登记生成且 --check 逐字节一致；
+      deviations 回归 9/9；test:tools 111 项 # fail 0；typecheck 通过；
+      gate 523/523、0 SKIP、4 N/A、关键跳过 0，deviations lane 2/2 PASS。
+未执行：model/components/批准基线/COVERAGE-MATRIX/ZCODE-DESIGN/src/样式/令牌修改；
+        部署、发布、推送、打 tag。
+回滚点：本提交（2.5）。
+```
+
+**2.6 待处理元数据修正清单（不在本阶段修改）**：
+
+```text
+1. model components.turnNavigatorItem.consumedBy：36×10/12×2 → 当前 24×10/8×2；
+2. model typography.uiFontSizeBase.consumedBy：固定 14px → 当前消费 var(--ui-font-size,14px)；
+3. model radii.workspacePanel.consumedBy：区分原生窗口 6/12px 角色与 16px 弹层令牌；
+4. docs/COVERAGE-MATRIX.md F6：旧“保留 DSH 品牌色”与当前 #000/#fff 实现冲突；
+5. 旧 DEVIATIONS 12 行视图已由 deviations.json 生成物替代，后续只改 JSON。
 ```
 
 **验收证据**：

@@ -98,16 +98,25 @@
 
 ---
 
-## 分类不确定，需要裁决
+## 最终裁决（已确认）
 
-| 临时编号 | 条目 | 冲突点 | 暂定分类 | 需要 J管 裁决什么 |
-|---|---|---|---|---|
-| T-UNC-001 | C11 ARIA 树键盘模型 | 旧矩阵标 🔀“主动偏离”；当前 `tree-keyboard.ts` 实现 roving tabindex、方向键、Home/End、aria-level、presentation 归一化，看起来正是标准 ARIA tree | `aligned-reference` | 2026-10-14 的偏离是否仍有效？若有效，ZCode 的具体键盘差异是什么？ |
-| T-UNC-002 | F6 品牌色 | 旧矩阵写“保留 DSH 品牌色”；当前 `zcode-theme.ts:20-21` 与 `zcode-tokens.ts:123/366` 已是 ZCode `#000/#fff` | `aligned-reference` | 以当前源码为准，还是 2026-11-01 用户决策仍约束？若仍约束，当前代码是未登记 deviation |
-| T-UNC-003 | `typography.fontWeightBold` | 旧 consumedBy 写“无 700，差异已登记”，但正式 DEVIATIONS 无此行；当前 src 仍无 700 | `verification-gap` | 是有意不用 700（scope-exclusion），还是应补 700 消费/证据？ |
-| T-UNC-004 | `motion.turnNavigatorEnter` | 旧 consumedBy 写“当前无 enter 动画，差异已登记”，正式 DEVIATIONS 无此行；当前 TurnNavigator 仍无 enter 动画 | `verification-gap` | 是有意取消入场动效（deviation/scope-exclusion），还是待补实现？ |
-| T-UNC-005 | `radii.workspacePanel` 角色映射 | baseline 角色是原生窗口 6/12px；当前同名宿主令牌被插件覆盖为 16px，供 Modal/设置/弹层消费 | `scope-exclusion`（原生窗口角色） | 是否确认 model 角色只指原生窗口？16px 弹层应归 `radii.2xl`，并修正 consumedBy？ |
-| T-UNC-006 | 工具卡背景不落 | 源码明确“不落死类、保留 DSH 实底”，但没有用户裁决记录 | `deviation` | 是否正式登记为 deviation，还是等上游补 `--color-muted` 后重裁？ |
+六项分类已由 J管 确认；正式记录见 `docs/design-language/deviations.json` 与生成物 `docs/DEVIATIONS.md`。
+
+| 草案项 | 最终类别 | 正式记录 | 处理 |
+|---|---|---|---|
+| C11 ARIA 树键盘模型 | `aligned-reference` | D-039 | 旧矩阵 🔀 标记失效；当前源码实现标准 ARIA tree |
+| F6 品牌色 | `aligned-reference` | D-029 | 与已对齐颜色角色合并；当前源码为 ZCode `#000/#fff` |
+| `typography.fontWeightBold` | `verification-gap` | D-028 | 保留为证据缺口，不判定 deviation |
+| `motion.turnNavigatorEnter` | `verification-gap` | D-025 | 与轮次导航 loading 近似缺口合并 |
+| `radii.workspacePanel` | `scope-exclusion` | D-017 | 原生窗口角色；16px 弹层令牌不属于该角色 |
+| 工具卡背景不落 | `deviation` | D-013 | 用户批准；ZCode 修复 `bg-muted/15` 死类后复核 |
+
+为保持正式登记 39 条，另做两项同类合并：
+
+- T-DEV-009 + T-DEV-010 → D-009（设置页布局偏离）；
+- T-REF-006 + T-REF-010 → D-034（工具卡/对话框几何与摘要对齐）。
+
+本草案保留原始扫描与推理过程；最终分类、ID、审批与复核条件以 `deviations.json` 为准。
 
 ## 旧元数据待修正（不改变本草案分类）
 
