@@ -123,12 +123,12 @@ assert.match(
 )
 assert.match(
   bubble,
-  /if \(!overflow\) \{[\s\S]{0,400}findToggle\(bubble\)\?\.remove\(\)/,
+  /if \(!overflow\) \{[\s\S]{0,400}removeToggle\(bubble\)/,
   '无溢出时必须移除展开钮：钮只在溢出时出现（ZCode 同行为）',
 )
 assert.match(
   bubble,
-  /else if \(state\.text !== text\) \{[\s\S]{0,120}state\.expanded = false/,
+  /if \(state\.text !== \(content\.textContent \?\? ''\)\) \{[\s\S]{0,120}state\.expanded = false/,
   '正文变化后必须回到折叠态（asar useEffect(()=>{d(!1)},[t,n])）；否则流式追加会让气泡停在展开高度',
 )
 

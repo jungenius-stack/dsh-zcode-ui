@@ -481,7 +481,7 @@ references 空 80：无明确父角色（含 colors primitive 色板不在 90 �
 
 - [x] 3.1 令牌三层重构 — 第一步 DONE（未切换运行时）
 - [x] 3.2 死令牌与字面量清理 — 生成源切换 DONE（未删令牌/字面量）
-- [ ] 3.3 主题信号归一化 — 3.3a / 3.3b-1 / 3.3b-2a DONE
+- [ ] 3.3 主题信号归一化 — 3.3a / 3.3b-1 / 3.3b-2a / 3.3b-2b-1 DONE
 - [ ] 3.4 生命周期层
 - [ ] 3.5 焦点与状态修复
 - [ ] 3.6 行为测试
@@ -585,6 +585,23 @@ gate：524 项中 523 PASS，唯一 FAIL 为 verify-bundle-freshness：
       未改令牌/模型/基线/deviations。
 未执行：部署、发布、推送、打 tag。
 回滚点：本提交（3.3b-2a）。
+```
+
+**3.3b-2b-1 验收证据（2026-12-04）**：
+
+```text
+命令：npm run typecheck；npm run test:unit；node tests/run-assertions.mjs；npm run test:layout；
+      npm run gate:host；npm run test:tools；npm run gate
+输出：per-bubble 快照 max-height 值/priority、OVERFLOW_ATTR/STATE_ATTR 与已有 toggle；
+      每容器 ResizeObserver 宽度变化 queue 重算；motion timeout/rAF/pending dispose 统一清理；
+      disposed 守卫阻断迟到任务；cleanup 恢复原始样式/属性/toggle 并删除 states 项；
+      重新安装不重复 observer；user-bubble-cleanup 9/9；test:tools 186 项 # fail 0；
+      typecheck 通过；test:unit 426 通过/1 跳过；assertions 66 PASS/3 N/A/0 FAIL；
+      test:layout 23 项通过；gate:host 13 PASS/1 N/A；gate 524/524、关键跳过 0。
+边界：未改 120px/mask/按钮/动效参数；未改 cost-meter/设置图标/轮次导航；
+      未改令牌/模型/基线/deviations。
+未执行：部署、发布、推送、打 tag。
+回滚点：本提交（3.3b-2b-1）。
 ```
 
 **验收证据**：
