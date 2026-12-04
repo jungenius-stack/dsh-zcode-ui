@@ -313,6 +313,19 @@ node scripts/generate-token-maps.mjs --check
 
 本步未改图标路径、viewBox/fill 目标值、置底 order、布局参数或宿主锚点。
 
+## 生命周期测试夹具（阶段 3.4-0）
+
+`tests/helpers/lifecycle-harness.mjs` 提供可复用的 JSDOM 生命周期夹具：
+
+- 完整安装/恢复 DOM 全局，bare 与 window 的 timer/rAF/observer 共享同一实现；
+- 只 patch JSDOM EventTarget，记录 capture 匹配、once 与 AbortSignal 失效；
+- fake clock 统一控制 `Date.now`、timer 与 rAF timestamp；
+- 记录显式 `queueMicrotask` 并提供 `flushMicrotasks`；**不拦截原生 Promise 的微任务调度**；
+- 支持串行/重叠 install/dispose 10 次、迟到回调注入与 `assertNoLeaks`；
+- 防污染自测覆盖 JSDOM 内部 listener、串行恢复、失败恢复与并发夹具禁用。
+
+本步只新增测试基建，不改生产代码、视觉值或运行时行为。
+
 ## 谁生成、谁校验、什么时候重跑
 
 ```bash
