@@ -10,6 +10,8 @@
 
 import { SKIN_ENVELOPE_STYLE } from './skin-envelope.ts'
 import { resolveZCodeTheme } from './theme-signal.ts'
+import { installOwnedClasses } from './owned-classes.ts'
+import { installOwnedStyle } from './owned-style.ts'
 
 /** Zai 双色板：供 <style> 注入，覆盖 dcu-* 变量；选择器与宿主暗色属性、ZCode class 双兼容。 */
 export const ZCODE_THEME_STYLE = `
@@ -527,18 +529,11 @@ body[data-ds-dark-theme],.theme-zai-dark{--dcu-settings-group-label:#b3b3b3}
 export function installThemeStyle(): () => void {
   if (typeof document === 'undefined') return () => {}
   const TAG_ID = 'dsh-zcode-ui-theme'
-  let tag = document.querySelector<HTMLStyleElement>(`style[data-plugin-css="${TAG_ID}"]`)
-  if (tag === null) {
-    tag = document.createElement('style')
-    tag.setAttribute('data-plugin-css', TAG_ID)
-    // 主题层 + 皮肤信封：后者让进入我们地盘的外来内容自动继承皮肤字体与盒模型，
-    // 不枚举类名（见 skin-envelope.ts 的分寸说明）。
-    tag.textContent = ZCODE_THEME_STYLE + '\n' + SKIN_ENVELOPE_STYLE
-    document.head.appendChild(tag)
-  }
-  return () => {
-    tag?.remove()
-  }
+  return installOwnedStyle(
+    document,
+    { dataPluginCss: TAG_ID },
+    ZCODE_THEME_STYLE + '\n' + SKIN_ENVELOPE_STYLE,
+  )
 }
 
 /**
@@ -562,7 +557,7 @@ export function syncZCodeTheme(): () => void {
     root.classList.toggle('theme-zai-dark', theme === 'zai-dark')
     root.classList.toggle('dark', theme === 'zai-dark')
   }
-  apply()
+  const disposeClasses = installOwnedClasses(root, ['theme-zai-light', 'theme-zai-dark', 'dark'], apply)
 
   const observer = new MutationObserver(apply)
   if (body !== undefined && body !== null) {
@@ -571,5 +566,6 @@ export function syncZCodeTheme(): () => void {
   observer.observe(root, { attributes: true, attributeFilter: ['data-ds-dark-theme', 'class'] })
   return () => {
     observer.disconnect()
+    disposeClasses()
   }
 }

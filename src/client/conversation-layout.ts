@@ -13,6 +13,8 @@
  * 纪律：只写属性、不加节点、不用 !important（全部靠特异性达标）。
  */
 
+import { installOwnedStyle } from './owned-style.ts'
+
 /**
  * ZCode 实测**文字列**宽：窄窗 848 / 宽窗 1104（容器查询，阈值 1280）。
  * 旧值 784 是「1202px 视口」这一种尺寸下的快照，被当成了固定值 —— 于是窗口拉大时
@@ -563,10 +565,5 @@ const STYLE_ID = 'dcu-conversation-layout'
 /** 安装会话区布局样式；返回卸载函数。幂等（同 id 只保留一份）。 */
 export function installConversationLayout(): () => void {
   if (typeof document === 'undefined') return () => {}
-  if (document.getElementById(STYLE_ID) !== null) return () => {}
-  const style = document.createElement('style')
-  style.id = STYLE_ID
-  style.textContent = CONVERSATION_LAYOUT_STYLE
-  document.head.appendChild(style)
-  return () => { style.remove() }
+  return installOwnedStyle(document, { id: STYLE_ID }, CONVERSATION_LAYOUT_STYLE)
 }

@@ -14,6 +14,8 @@
  * 两处都只写属性、不加节点，不改变宿主任何行为。
  */
 
+import { installOwnedStyle } from './owned-style.ts'
+
 export const COMPOSER_VISUALS_STYLE_ID = 'dcu-composer-visuals-style'
 
 export const COMPOSER_VISUALS_CSS = `
@@ -43,10 +45,5 @@ export const COMPOSER_VISUALS_CSS = `
 /** 安装样式；返回卸载函数。幂等（同 id 的 style 只会有一份）。 */
 export function installComposerVisuals(): () => void {
   if (typeof document === 'undefined') return () => {}
-  if (document.getElementById(COMPOSER_VISUALS_STYLE_ID) !== null) return () => {}
-  const style = document.createElement('style')
-  style.id = COMPOSER_VISUALS_STYLE_ID
-  style.textContent = COMPOSER_VISUALS_CSS
-  document.head.appendChild(style)
-  return () => { style.remove() }
+  return installOwnedStyle(document, { id: COMPOSER_VISUALS_STYLE_ID }, COMPOSER_VISUALS_CSS)
 }
