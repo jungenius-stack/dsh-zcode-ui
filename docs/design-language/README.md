@@ -132,6 +132,25 @@ node scripts/verify-components.mjs
 
 校验器检查 AJV schema、六个 P0、每组件 10 状态、roleRef 存在且非 referenceOnly、hostAnchor 存在、coverage 与 evidence/tests 一致、partial/none 必须有 gap，以及引用文件存在。
 
+## 正式偏离登记（阶段 2.5）
+
+`docs/design-language/deviations.json` 是偏离登记的唯一真源，`docs/DEVIATIONS.md` 由它生成：
+
+- `deviations.schema.json`：类别、角色/组件引用、审批、复核与解决/退役条件；
+- `scripts/verify-deviations.mjs`：schema、ID、引用、evidence 与治理字段校验；
+- `scripts/generate-deviations.mjs`：生成正式文档；`--check` 检测漂移；
+- `deviations-draft.md`：保留 2.5 扫描、推理与六项最终裁决过程。
+
+当前 39 条：deviation 13 / scope-exclusion 7 / verification-gap 8 / aligned-reference 11；状态 active 21 / monitoring 7 / resolved 11。
+
+```bash
+node scripts/verify-deviations.mjs
+node scripts/generate-deviations.mjs
+node scripts/generate-deviations.mjs --check
+```
+
+deviation 与 scope-exclusion 必须有 `approvedBy/approvedAt`；active 项必须有 `owner/reviewBy` 与 `resolutionCondition` 或 `retireWhen`；verification-gap 必须有 `resolutionCondition`。
+
 ## 生成覆盖率、缺口与令牌文档（阶段 2.4）
 
 以下四个文件全部由 `scripts/generate-design-docs.mjs` 从 `model.json` + `components.json` 生成，禁止手改：
@@ -185,4 +204,4 @@ node scripts/verify-design-model.mjs            # schema + 跨记录规则校验
 
 ## 当前交付范围
 
-本阶段包含 `schema.json`、`classification.json`、`references.json`、`model.json`、生成器、校验器、`tests/design-model.test.mjs`，阶段 2.3 的 `components.json`、`components.schema.json`、`scripts/verify-components.mjs`、`tests/components.test.mjs`，以及阶段 2.4 的 `generated/` 四个文件、`scripts/generate-design-docs.mjs`、`scripts/verify-design-docs.mjs`、`tests/design-docs.test.mjs`；不包含任何 `src/`、样式、令牌值或批准基线修改。
+本阶段包含 `schema.json`、`classification.json`、`references.json`、`model.json`、生成器、校验器、`tests/design-model.test.mjs`，阶段 2.3 的 `components.json`、`components.schema.json`、`scripts/verify-components.mjs`、`tests/components.test.mjs`，阶段 2.4 的 `generated/` 四个文件、`scripts/generate-design-docs.mjs`、`scripts/verify-design-docs.mjs`、`tests/design-docs.test.mjs`，以及阶段 2.5 的 `deviations-draft.md`、`deviations.json`、`deviations.schema.json`、`scripts/verify-deviations.mjs`、`scripts/generate-deviations.mjs`、`tests/deviations.test.mjs`；不包含任何 `src/`、样式、令牌值或批准基线修改。

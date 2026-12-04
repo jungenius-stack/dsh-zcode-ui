@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsh-zcode-ui.local/design-language/deviations.schema.json",
+  "title": "DSH ZCode UI deviation registry",
+  "description": "Formal registry generated from the 2.5 draft. docs/DEVIATIONS.md is a generated view of this file.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "sourceDraft", "records"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "sourceDraft": { "const": "docs/design-language/deviations-draft.md" },
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/record" }
+    }
+  },
+  "$defs": {
+    "roleId": {
+      "type": "string",
+      "pattern": "^(colors|typography|spacing|radii|motion|components)\\.[A-Za-z0-9]+$"
+    },
+    "componentId": {
+      "enum": ["settings-page", "sidebar", "composer", "user-bubble", "tool-menu", "turn-navigator"]
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "category", "title", "roleRefs", "componentRefs", "zcode", "plugin", "reason", "impact", "evidence", "owner", "status"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^D-\\d{3}$" },
+        "category": {
+          "enum": ["deviation", "scope-exclusion", "verification-gap", "aligned-reference"]
+        },
+        "title": { "type": "string", "minLength": 1 },
+        "roleRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/roleId" }
+        },
+        "componentRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/componentId" }
+        },
+        "zcode": { "type": "string", "minLength": 1 },
+        "plugin": { "type": "string", "minLength": 1 },
+        "reason": { "type": "string", "minLength": 1 },
+        "impact": { "type": "string", "minLength": 1 },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "owner": { "type": "string", "minLength": 1 },
+        "approvedBy": { "type": "string", "minLength": 1 },
+        "approvedAt": { "$ref": "#/$defs/date" },
+        "reviewBy": { "$ref": "#/$defs/date" },
+        "resolutionCondition": { "type": "string", "minLength": 1 },
+        "retireWhen": { "type": "string", "minLength": 1 },
+        "status": { "enum": ["active", "monitoring", "resolved"] }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "category": { "enum": ["deviation", "scope-exclusion"] }
+            },
+            "required": ["category"]
+          },
+          "then": {
+            "required": ["approvedBy", "approvedAt"]
+          }
+        },
+        {
+          "if": {
+            "properties": { "status": { "const": "active" } },
+            "required": ["status"]
+          },
+          "then": {
+            "required": ["reviewBy"],
+            "anyOf": [
+              { "required": ["resolutionCondition"] },
+              { "required": ["retireWhen"] }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": { "category": { "const": "verification-gap" } },
+            "required": ["category"]
+          },
+          "then": {
+            "required": ["resolutionCondition"]
+          }
+        }
+      ]
+    }
+  }
+}

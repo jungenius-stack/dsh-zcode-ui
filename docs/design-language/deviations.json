@@ -1,0 +1,971 @@
+{
+  "schemaVersion": 1,
+  "sourceDraft": "docs/design-language/deviations-draft.md",
+  "records": [
+    {
+      "id": "D-001",
+      "category": "deviation",
+      "title": "焦点环使用 terminal-blue 高对比方案",
+      "roleRefs": [
+        "colors.terminalBlue",
+        "colors.borderHover"
+      ],
+      "componentRefs": [
+        "settings-page",
+        "sidebar",
+        "composer",
+        "user-bubble",
+        "tool-menu",
+        "turn-navigator"
+      ],
+      "zcode": "最大宗焦点类使用 15% 中性 input-border-focused，基档映射 brand",
+      "plugin": "亮 #0b7fff / 暗 #4099ff，消费 terminal-blue",
+      "reason": "键盘焦点必须保持清晰；不把 terminal-blue 冒充 icon-blue",
+      "impact": "所有键盘焦点环颜色",
+      "evidence": [
+        "docs/design-language/deviations-draft.md::T-DEV-001",
+        "src/client/zcode-skin.ts:80-86",
+        "src/client/zcode-tokens.ts:507"
+      ],
+      "owner": "repo",
+      "approvedBy": "J管",
+      "approvedAt": "2026-12-04",
+      "reviewBy": "2027-03-31",
+      "resolutionCondition": "ZCode 焦点语义统一，或插件证明同等可读性后复核。",
+      "status": "active"
+    },
+    {
+      "id": "D-002",
+      "category": "deviation",
+      "title": "AA 色彩阶梯：次级/最弱文字、侧栏灰阶、状态文字",
+      "roleRefs": [
+        "colors.foregroundSubtle",
+        "colors.foregroundSubtlest",
+        "colors.sidebar",
+        "colors.success",
+        "colors.warning",
+        "colors.destructive"
+      ],
+      "componentRefs": [
+        "settings-page",
+        "sidebar",
+        "composer",
+        "user-bubble",
+        "tool-menu",
+        "turn-navigator"
+      ],
+      "zcode": "次级文字亮色 70% neutral-900；侧栏活体主色 #171717、70%/40%；状态色随上游",
+      "plugin": "次级亮色 60%；最弱 40%/30%；侧栏保留 AA secondary/tertiary；状态文字使用 AA 档",
+      "reason": "直接照搬会牺牲 DSH 真实底色上的可读性",
+      "impact": "弱化文字、侧栏、loading/error/warning 的对比度",
+      "evidence": [
+        "docs/design-language/deviations-draft.md::T-DEV-002",
+        "src/client/zcode-theme.ts:51",
+        "src/client/zcode-theme.ts:77",
+        "src/client/zcode-theme.ts:191"
+      ],
+      "owner": "repo",
+      "approvedBy": "J管",
+      "approvedAt": "2026-12-04",
+      "reviewBy": "2027-03-31",
+      "resolutionCondition": "重新完成双主题全角色对比度矩阵，并批准任何向上游值靠拢的变更。",
+      "status": "active"
+    },
+    {
+      "id": "D-003",
+      "category": "deviation",
+      "title": "插件页标题文案保留“插件配置”",
+      "roleRefs": [
+        "components.settingsTitle",
+        "typography.settingsTitle"
+      ],
+      "componentRefs": [
+        "settings-page"
+      ],
+      "zcode": "插件",
+      "plugin": "插件配置",
+      "reason": "DSH 设置分区明确是“配置”，避免与插件市场混淆",
+      "impact": "设置导航与标题文案",
+      "evidence": [
+        "docs/design-language/deviations-draft.md::T-DEV-003",
+        "src/client/locales.ts:56",
+        "src/client/CodexSettingsPage.tsx:217"
+      ],
+      "owner": "repo",
+      "approvedBy": "J管",
+      "approvedAt": "2026-12-04",
+      "reviewBy": "2027-03-31",
+      "resolutionCondition": "产品明确决定逐字复制 ZCode 时移除。",
+      "status": "active"
+    },
+    {
+      "id": "D-004",
+      "category": "deviation",
+      "title": "侧栏固定 264px",
+      "roleRefs": [],
+      "componentRefs": [
+        "sidebar"
+      ],
+      "zcode": "由窗口布局决定",
+      "plugin": "固定展开宽度 264px",
+      "reason": "DSH 宿主结构约束",
+      "impact": "侧栏与内容列宽度",
+      "evidence": [
+        "docs/design-language/deviations-draft.md::T-DEV-004",
+        "src/client/CodexSidebar.tsx:249"
+      ],
+      "owner": "repo",
+      "approvedBy": "J管",
+      "approvedAt": "2026-12-04",
+      "reviewBy": "2027-03-31",
+      "resolutionCondition": "DSH 侧栏布局重做后重新评估。",
+      "status": "active"
+    },
+    {
+      "id": "D-005",
+      "category": "deviation",
+      "title": "单行省略：标题 ellipsis、工具摘要保持单行",
+      "roleRefs": [],
+      "componentRefs": [
+        "sidebar"
+      ],
+      "zcode": "标题 mask 渐隐；工具摘要 line-clamp-3",
+      "plugin": "标题 ellipsis；工具摘要沿用宿主单行省略",
+      "reason": "保持 DSH 行密度；2026-11-01 用户对 TC6 拍板",
+      "impact": "长标题/工具摘要信息密度",
+      "evidence": [
+        "docs/design-language/deviations-draft.md::T-DEV-005",
+        "docs/COVERAGE-MATRIX.md:111",
+        "docs/COVERAGE-MATRIX.md:207",
+        "src/client/CodexWorkspaceBrowser.tsx:220",
+        "src/client/conversation-layout.ts:500-507"
+      ],
+      "owner": "repo",
+      "approvedBy": "J管",
+      "approvedAt": "2026-12-04",
+      "reviewBy": "2027-03-31",
+      "resolutionCondition": "用户重新评估行密度，或宿主提供不改变布局的渐隐/截断能力时复核。",
+      "status": "active"
+    },
+    {
+      "id": "D-006",
+      "category": "deviation",
+      "title": "工具卡限高与字号优先宿主/用户设置",
+      "roleRefs": [],
+      "componentRefs": [],
+      "zcode": "max-h-60=240 / bash 5lh=100；14/20",
+      "plugin": "ioSection 150px；代码字号跟随 --dsh-code-font-size（11/16，比率 1.45）",
+      "reason": "改截断会改变整页密度；覆盖会破坏用户代码字号设置",
+      "impact": "工具输出滚动与可读性",
+      "evidence": [
+        "docs/design-language/deviations-draft.md::T-DEV-006",
+        "docs/COVERAGE-MATRIX.md:207",
+        "src/client/conversation-layout.ts:515-521"
+      ],
+      "owner": "repo",
+      "approvedBy": "J管",
+      "approvedAt": "2026-12-04",
+      "reviewBy": "2027-03-31",
+      "resolutionCondition": "用户调整密度决策，或宿主代码字号设置与 ZCode 统一后复核。",
+      "status": "active"
+    },
+    {
+      "id": "D-007",
+      "category": "deviation",
+      "title": "zcodeEnter 不机械跟随 260ms 曲线",
+      "roleRefs": [
+        "motion.zcodeEnter"
+      ],
+      "componentRefs": [],
+      "zcode": "260ms / cubic-bezier(.16,1,.3,1)",
+      "plugin": "150ms / cubic-bezier(.2,0,0,1)",
+      "reason": "已裁决不机械跟随，使用仓内 canonical enter 档",
+      "impact": "入场动效节奏",
+      "evidence": [
+        "docs/design-language/deviations-draft.md::T-DEV-007",
+        "docs/design-language/generated/tokens.md::motion.zcodeEnter",
+        "src/client/zcode-theme.ts:142"
+      ],
+      "owner": "repo",
+      "approvedBy": "J管",
+      "approvedAt": "2026-12-04",
+      "reviewBy": "2027-03-31",
+      "resolutionCondition": "动效体系统一或用户明确要求逐值复刻时复核。",
+      "status": "active"
+    },
+    {
+      "id": "D-008",
+      "category": "deviation",
+      "title": "用户气泡折叠钮位置适配 DSH 动作行",
+      "roleRefs": [
+        "components.userBubble"
+      ],
+      "componentRefs": [
+        "user-bubble"
+      ],
+      "zcode": "ZCode 无宿主动作行，折叠钮不占正文右侧空位",
+      "plugin": "折叠态放宿主动作行右侧；展开态独占一行居中",
+      "reason": "避免压住渐隐正文；DSH 自带常驻动作行",
+      "impact": "折叠钮位置与气泡内容占位",
+      "evidence": [
+        "docs/design-language/deviations-draft.md::T-DEV-008",
+        "src/client/conversation-layout.ts:222-250",
+        "src/client/user-bubble-collapse.ts:82-105"
+      ],
+      "owner": "repo",
+      "approvedBy": "J管",
+      "approvedAt": "2026-12-04",
+      "reviewBy": "2027-03-31",
+      "resolutionCondition": "DSH 用户气泡结构不再带常驻动作行，或用户接受 ZCode 式覆盖位置时复核。",
+      "status": "active"
+    },
+    {
+      "id": "D-009",
+      "category": "deviation",
+      "title": "设置页布局：无 scrollbar gutter、内容列 864px",
+      "roleRefs": [],
+      "componentRefs": [
+        "settings-page"
+      ],
+      "zcode": "scrollbar-gutter:stable；max-w-4xl=896px",
+      "plugin": "thin + scrollbar-color，无 gutter；内容列 864px，model-pro 100%",
+      "reason": "stable 在 DSH 永久预留 15px；864px 保持约 65–70 字符/行",
+      "impact": "设置页内容宽度与行宽",
+      "evidence": [
+        "docs/design-language/deviations-draft.md::T-DEV-009",
+        "docs/design-language/deviations-draft.md::T-DEV-010",
+        "src/client/settings-page-styles.ts:92-103",
+        "scripts/verify-settings-geometry.mjs"
+      ],
+      "owner": "repo",
+      "approvedBy": "J管",
+      "approvedAt": "2026-12-04",
+      "reviewBy": "2027-03-31",
+      "resolutionCondition": "宿主滚动条占位模型变化，或用户决定逐值同构 896px 时复核。",
+      "status": "active"
+    },
+    {
+      "id": "D-010",
+      "category": "deviation",
+      "title": "侧栏运行/待处理状态定位与颜色",
+      "roleRefs": [
+        "colors.foregroundSubtle",
+        "colors.selected"
+      ],
+      "componentRefs": [
+        "sidebar"
+      ],
+      "zcode": "运行中在右侧元信息泳道、foreground-subtle；官方注意徽章形态",
+      "plugin": "运行中在行首 16×20 槽、sidebar-tertiary；待处理胶囊 absolute right:10px",
+      "reason": "行首槽是既有架构；颜色按侧栏 AA 重取",
+      "impact": "状态图标/胶囊位置与颜色",
+      "evidence": [
+        "docs/design-language/deviations-draft.md::T-DEV-011",
+        "src/client/session-tree.tsx:174-179",
+        "src/client/CodexWorkspaceBrowser.tsx:292",
+        "docs/KNOWN-ISSUES.md"
+      ],
+      "owner": "repo",
+      "approvedBy": "J管",
+      "approvedAt": "2026-12-04",
+      "reviewBy": "2027-03-31",
+      "resolutionCondition": "侧栏状态槽架构重做或用户接受位置迁移时复核。",
+      "status": "active"
+    },
+    {
+      "id": "D-011",
+      "category": "deviation",
+      "title": "空置顶容器不可聚焦且 hover 边框 16%",
+      "roleRefs": [
+        "colors.borderHover",
+        "radii.lg"
+      ],
+      "componentRefs": [
+        "sidebar"
+      ],
+      "zcode": "可聚焦虚线落区；hover border-hover 15%",
+      "plugin": "无焦点 div；hover 使用宿主 border-l4 16%",
+      "reason": "role=tree 内放可聚焦非 treeitem 会违反键盘契约；宿主无 15% 档",
+      "impact": "键盘可达性与边框色",
+      "evidence": [
+        "docs/design-language/deviations-draft.md::T-DEV-012",
+        "src/client/zcode-theme.ts:473-482",
+        "src/client/CodexWorkspaceBrowser.tsx:1094"
+      ],
+      "owner": "repo",
+      "approvedBy": "J管",
+      "approvedAt": "2026-12-04",
+      "reviewBy": "2027-03-31",
+      "resolutionCondition": "树键盘契约允许独立焦点目标，或宿主提供 15% 边框档时复核。",
+      "status": "active"
+    },
+    {
+      "id": "D-012",
+      "category": "deviation",
+      "title": "官方轮次导航不设内部滚动",
+      "roleRefs": [
+        "components.turnNavigatorItem"
+      ],
+      "componentRefs": [
+        "turn-navigator"
+      ],
+      "zcode": "内部滚动，预览浮层挂在 body 级",
+      "plugin": "overflow:visible，避免裁掉 nav 后代预览",
+      "reason": "宿主预览是 nav 后代；移出 nav 是独立改动",
+      "impact": "长轮次列表的溢出行为",
+      "evidence": [
+        "docs/design-language/deviations-draft.md::T-DEV-013",
+        "src/client/CodexSidebar.tsx:573-582"
+      ],
+      "owner": "repo",
+      "approvedBy": "J管",
+      "approvedAt": "2026-12-04",
+      "reviewBy": "2027-03-31",
+      "resolutionCondition": "预览浮层移出 nav 或宿主改成 body 级浮层后复核。",
+      "status": "active"
+    },
+    {
+      "id": "D-013",
+      "category": "deviation",
+      "title": "工具卡背景不落 ZCode 死类",
+      "roleRefs": [],
+      "componentRefs": [],
+      "zcode": "源码字符串 bg-muted/15，但主题无 --color-muted、编译 0 命中",
+      "plugin": "保留 DSH 实底（码块令牌）",
+      "reason": "用户批准；照抄死类会制造缺陷观感，ZCode 修复 bg-muted/15 死类后复核",
+      "impact": "工具卡背景密度",
+      "evidence": [
+        "docs/design-language/deviations-draft.md::T-DEV-014",
+        "docs/COVERAGE-MATRIX.md:207",
+        "src/client/conversation-layout.ts:515-518"
+      ],
+      "owner": "repo",
+      "approvedBy": "J管",
+      "approvedAt": "2026-12-04",
+      "reviewBy": "2027-03-31",
+      "resolutionCondition": "ZCode 修复 bg-muted/15 死类并出现可用 --color-muted 后重新裁决。",
+      "status": "active"
+    },
+    {
+      "id": "D-014",
+      "category": "scope-exclusion",
+      "title": "宿主 Switch primitive 不由皮肤接管",
+      "roleRefs": [
+        "components.switchDefault"
+      ],
+      "componentRefs": [
+        "settings-page"
+      ],
+      "zcode": "32×18",
+      "plugin": "宿主 Switch 仍 36×20；插件自有 Switch 32×18",
+      "reason": "宿主 primitives 不由皮肤接管",
+      "impact": "宿主原生开关外观",
+      "evidence": [
+        "docs/design-language/deviations-draft.md::T-SCOPE-001",
+        "src/client/settings-page-styles.ts:148-155"
+      ],
+      "owner": "repo",
+      "approvedBy": "J管",
+      "approvedAt": "2026-12-04",
+      "reviewBy": "2027-03-31",
+      "retireWhen": "DSH 宿主 Switch 升级，或插件正式接管该 primitive。",
+      "status": "monitoring"
+    },
+    {
+      "id": "D-015",
+      "category": "scope-exclusion",
+      "title": "插件页内搜索不新增",
+      "roleRefs": [],
+      "componentRefs": [
+        "settings-page"
+      ],
+      "zcode": "ZCode 是否存在仍待活体补证",
+      "plugin": "不新增搜索",
+      "reason": "皮肤层不复制宿主缺失的结构功能",
+      "impact": "插件页无搜索",
+      "evidence": [
+        "docs/design-language/deviations-draft.md::T-SCOPE-002"
+      ],
+      "owner": "repo",
+      "approvedBy": "J管",
+      "approvedAt": "2026-12-04",
+      "reviewBy": "2027-03-31",
+      "retireWhen": "ZCode 插件页搜索被确认且 DSH 提供可用槽位。",
+      "status": "monitoring"
+    },
+    {
+      "id": "D-016",
+      "category": "scope-exclusion",
+      "title": "思考滑块与数据可视化六色板不实现",
+      "roleRefs": [
+        "components.composerThoughtSlider"
+      ],
+      "componentRefs": [
+        "composer"
+      ],
+      "zcode": "完整思考滑块契约 + 六色图表板",
+      "plugin": "不实现",
+      "reason": "插件当前无对应渲染面",
+      "impact": "当前界面无该组件",
+      "evidence": [
+        "docs/design-language/deviations-draft.md::T-SCOPE-003",
+        "src/client/zcode-tokens.ts:573-574"
+      ],
+      "owner": "repo",
+      "approvedBy": "J管",
+      "approvedAt": "2026-12-04",
+      "reviewBy": "2027-03-31",
+      "retireWhen": "插件接入思考滑块或图表组件。",
+      "status": "monitoring"
+    },
+    {
+      "id": "D-017",
+      "category": "scope-exclusion",
+      "title": "原生窗口圆角不属于插件渲染面",
+      "roleRefs": [
+        "radii.workspacePanel"
+      ],
+      "componentRefs": [],
+      "zcode": "Windows 6px / macOS≥26 12px / 其它 macOS 6px / 非桌面 12px",
+      "plugin": "插件不渲染窗口外框；16px --dsw-radius-panel 是弹层表面，不是该角色",
+      "reason": "原生窗口层不由插件控制；不能把 6/12 误套到内容面板",
+      "impact": "无当前界面影响；避免角色映射错误",
+      "evidence": [
+        "docs/design-language/deviations-draft.md::T-SCOPE-004",
+        "docs/baselines/zcode-4.1.2.json#roles.radii.workspacePanel",
+        "src/client/zcode-tokens.ts:532-542"
+      ],
+      "owner": "repo",
+      "approvedBy": "J管",
+      "approvedAt": "2026-12-04",
+      "reviewBy": "2027-03-31",
+      "retireWhen": "插件开始渲染原生窗口外框，或 model 角色定义被正式重写。",
+      "status": "monitoring"
+    },
+    {
+      "id": "D-018",
+      "category": "scope-exclusion",
+      "title": "工具调用 progress 状态不做",
+      "roleRefs": [],
+      "componentRefs": [],
+      "zcode": "TC3 progress",
+      "plugin": "宿主无 progress，插件不做",
+      "reason": "宿主缺对应状态面",
+      "impact": "无进度 UI",
+      "evidence": [
+        "docs/design-language/deviations-draft.md::T-SCOPE-005",
+        "docs/COVERAGE-MATRIX.md:207"
+      ],
+      "owner": "repo",
+      "approvedBy": "J管",
+      "approvedAt": "2026-12-04",
+      "reviewBy": "2027-03-31",
+      "retireWhen": "宿主暴露可用 progress 状态。",
+      "status": "monitoring"
+    },
+    {
+      "id": "D-019",
+      "category": "scope-exclusion",
+      "title": "代码块语言 lowercase 不落",
+      "roleRefs": [],
+      "componentRefs": [],
+      "zcode": "语言标签 lowercase",
+      "plugin": "中文“代码块”无大小写语义，不落 transform",
+      "reason": "当前标签文本无对应语义",
+      "impact": "中文无影响；其他 locale 未验证",
+      "evidence": [
+        "docs/design-language/deviations-draft.md::T-SCOPE-006",
+        "src/client/conversation-layout.ts:284-288"
+      ],
+      "owner": "repo",
+      "approvedBy": "J管",
+      "approvedAt": "2026-12-04",
+      "reviewBy": "2027-03-31",
+      "retireWhen": "DSH 在非中文 locale 提供有大小写语义的语言标签。",
+      "status": "monitoring"
+    },
+    {
+      "id": "D-020",
+      "category": "scope-exclusion",
+      "title": "消息虚拟化优化暂不做",
+      "roleRefs": [],
+      "componentRefs": [],
+      "zcode": "—（非 ZCode 设计角色）",
+      "plugin": "保留探测函数，不继续加重/改判据",
+      "reason": "1.13× 收益换不确定性，暂不做",
+      "impact": "无虚拟化性能收益",
+      "evidence": [
+        "docs/design-language/deviations-draft.md::T-SCOPE-007",
+        "src/client/virtual-skip.ts:169-179"
+      ],
+      "owner": "repo",
+      "approvedBy": "J管",
+      "approvedAt": "2026-12-04",
+      "reviewBy": "2027-03-31",
+      "retireWhen": "消息层结构稳定，且性能收益明确大于不确定性。",
+      "status": "monitoring"
+    },
+    {
+      "id": "D-021",
+      "category": "verification-gap",
+      "title": "设置标题窄屏活体证据缺失",
+      "roleRefs": [
+        "typography.settingsTitle",
+        "components.settingsTitle"
+      ],
+      "componentRefs": [
+        "settings-page"
+      ],
+      "zcode": "24/32/600/-0.6",
+      "plugin": "静态规格已落地，未做窄屏活体",
+      "reason": "只有静态证据",
+      "impact": "窄屏标题视觉未验证",
+      "evidence": [
+        "docs/design-language/deviations-draft.md::T-GAP-001",
+        "src/client/settings-page-styles.ts:108",
+        "src/client/settings-page-styles.ts:210"
+      ],
+      "owner": "repo",
+      "reviewBy": "2026-12-31",
+      "resolutionCondition": "补采 ZCode 窄屏设置页并与插件逐值比对。",
+      "status": "active"
+    },
+    {
+      "id": "D-022",
+      "category": "verification-gap",
+      "title": "AlertDialog 背景 98% 待活体",
+      "roleRefs": [
+        "components.alertDialog"
+      ],
+      "componentRefs": [],
+      "zcode": "bg-popover/98",
+      "plugin": "100% 背景",
+      "reason": "底色差异未做活体裁决",
+      "impact": "对话框背景 alpha",
+      "evidence": [
+        "docs/design-language/deviations-draft.md::T-GAP-002",
+        "docs/baselines/zcode-4.1.2.json#roles.components.alertDialog",
+        "docs/design-language/generated/tokens.md::components.alertDialog",
+        "src/client/archive-confirm.ts"
+      ],
+      "owner": "repo",
+      "reviewBy": "2026-12-31",
+      "resolutionCondition": "活体测量 ZCode 与 DSH 对话框背景 alpha，并决定是否改为 98%。",
+      "status": "active"
+    },
+    {
+      "id": "D-023",
+      "category": "verification-gap",
+      "title": "待处理胶囊 data-state 语义不一致",
+      "roleRefs": [],
+      "componentRefs": [
+        "sidebar"
+      ],
+      "zcode": "视觉为 success 绿系药丸",
+      "plugin": "data-state=\"warning\"，测试按字面锁定",
+      "reason": "warning→success 语义重估待测试轮同步",
+      "impact": "CSS/辅助技术语义可能误读",
+      "evidence": [
+        "docs/design-language/deviations-draft.md::T-GAP-003",
+        "src/client/session-tree.tsx:164-168",
+        "tests/session-tree.assert.ts:41"
+      ],
+      "owner": "repo",
+      "reviewBy": "2026-12-31",
+      "resolutionCondition": "同步修改 data-state 与测试，确认 success 语义后关闭。",
+      "status": "active"
+    },
+    {
+      "id": "D-024",
+      "category": "verification-gap",
+      "title": "权限菜单 R4 缺独有锚点",
+      "roleRefs": [],
+      "componentRefs": [
+        "tool-menu"
+      ],
+      "zcode": "—（插件布局回归，非 ZCode 角色）",
+      "plugin": "原 :has(._item_4ub78_90) 回退，暂不重做",
+      "reason": "通用类名会误伤会话/任务/项目菜单；需先确认独有锚点",
+      "impact": "权限菜单宽度可能再次溢出",
+      "evidence": [
+        "docs/design-language/deviations-draft.md::T-GAP-004",
+        "src/client/composer-tool-menus.ts:54-61"
+      ],
+      "owner": "repo",
+      "reviewBy": "2026-12-31",
+      "resolutionCondition": "确认权限菜单独有锚点并重做宽度收窄，或正式接受当前行为。",
+      "status": "active"
+    },
+    {
+      "id": "D-025",
+      "category": "verification-gap",
+      "title": "轮次导航 loading 近似与 enter 动效缺口",
+      "roleRefs": [
+        "components.turnNavigatorItem",
+        "motion.turnNavigatorEnter"
+      ],
+      "componentRefs": [
+        "turn-navigator"
+      ],
+      "zcode": "真实水合状态；180ms ease-out enter",
+      "plugin": "aria-busy 用未加载刻度占比近似；当前无 enter 动画",
+      "reason": "宿主未暴露水合状态；enter 缺失无正式决策",
+      "impact": "加载提示可能误报；入场动效缺失",
+      "evidence": [
+        "docs/design-language/deviations-draft.md::T-GAP-005",
+        "docs/design-language/deviations-draft.md::T-UNC-004",
+        "src/client/turn-rail-zcode.ts:125-128",
+        "docs/baselines/zcode-4.1.2.json#roles.motion.turnNavigatorEnter",
+        "docs/design-language/generated/tokens.md::motion.turnNavigatorEnter",
+        "src/client/TurnNavigator.tsx"
+      ],
+      "owner": "repo",
+      "reviewBy": "2026-12-31",
+      "resolutionCondition": "宿主暴露真实水合状态，并决定实现或正式排除 enter 动效。",
+      "status": "active"
+    },
+    {
+      "id": "D-026",
+      "category": "verification-gap",
+      "title": "链接 hover 态未活体采样",
+      "roleRefs": [
+        "colors.iconBlue"
+      ],
+      "componentRefs": [],
+      "zcode": "icon-blue + hover dotted",
+      "plugin": "静态无下划线两边一致；hover 未采",
+      "reason": "证据不足",
+      "impact": "hover 可供性未验证",
+      "evidence": [
+        "docs/design-language/deviations-draft.md::T-GAP-006",
+        "src/client/conversation-layout.ts:482-484"
+      ],
+      "owner": "repo",
+      "reviewBy": "2026-12-31",
+      "resolutionCondition": "补采 ZCode 与 DSH 链接 hover 态并记录。",
+      "status": "active"
+    },
+    {
+      "id": "D-027",
+      "category": "verification-gap",
+      "title": "官方导航互斥边界会出现“两条都没有”",
+      "roleRefs": [
+        "components.turnNavigatorItem"
+      ],
+      "componentRefs": [
+        "turn-navigator"
+      ],
+      "zcode": "官方/自绘导航互斥，始终有一条",
+      "plugin": "supported=true 但官方 nav 未挂载时两条都不显示",
+      "reason": "UX3 未改",
+      "impact": "边界状态下无轮次索引",
+      "evidence": [
+        "docs/design-language/deviations-draft.md::T-GAP-007",
+        "docs/COVERAGE-MATRIX.md:112"
+      ],
+      "owner": "repo",
+      "reviewBy": "2026-12-31",
+      "resolutionCondition": "修复互斥条件并补边界回归测试。",
+      "status": "active"
+    },
+    {
+      "id": "D-028",
+      "category": "verification-gap",
+      "title": "fontWeightBold 无 700 消费证据",
+      "roleRefs": [
+        "typography.fontWeightBold"
+      ],
+      "componentRefs": [],
+      "zcode": "700",
+      "plugin": "当前 src 无 700 声明",
+      "reason": "旧说明称差异已登记，但正式表无决策；不能据此判定 deviation",
+      "impact": "潜在粗体层级缺失或角色未使用",
+      "evidence": [
+        "docs/design-language/deviations-draft.md::T-UNC-003",
+        "docs/baselines/zcode-4.1.2.json#roles.typography.fontWeightBold",
+        "docs/design-language/generated/tokens.md::typography.fontWeightBold"
+      ],
+      "owner": "repo",
+      "reviewBy": "2026-12-31",
+      "resolutionCondition": "确认 700 是否为当前组件必需；补消费/证据或正式排除。",
+      "status": "active"
+    },
+    {
+      "id": "D-029",
+      "category": "aligned-reference",
+      "title": "图标蓝、最弱文字、主文字/toast、品牌色已对齐",
+      "roleRefs": [
+        "colors.iconBlue",
+        "colors.foregroundSubtlest",
+        "colors.foreground",
+        "colors.brand",
+        "colors.primary"
+      ],
+      "componentRefs": [
+        "settings-page",
+        "sidebar",
+        "composer",
+        "user-bubble",
+        "tool-menu",
+        "turn-navigator"
+      ],
+      "zcode": "icon-blue #0066dd/#80beff；最弱 40%/30%；主文字/toast/品牌 #000/#fff",
+      "plugin": "同值",
+      "reason": "已对齐；F6 旧矩阵“保留 DSH 品牌色”与当前源码冲突，以当前源码为准",
+      "impact": "参考基线",
+      "evidence": [
+        "docs/design-language/deviations-draft.md::T-REF-001",
+        "docs/design-language/deviations-draft.md::T-UNC-002",
+        "src/client/zcode-theme.ts:20-21",
+        "src/client/zcode-tokens.ts:123",
+        "src/client/zcode-tokens.ts:366"
+      ],
+      "owner": "repo",
+      "retireWhen": "ZCode 4.1.2 基线变化或当前实现漂移时重新打开。",
+      "status": "resolved"
+    },
+    {
+      "id": "D-030",
+      "category": "aligned-reference",
+      "title": "v4 用户气泡 5%/8% 与 data-v4 结构",
+      "roleRefs": [
+        "colors.userMessageBubble",
+        "components.userBubble"
+      ],
+      "componentRefs": [
+        "user-bubble"
+      ],
+      "zcode": "5%/8%；12/2 圆角；16/12 padding；max 576",
+      "plugin": "同值，使用 [data-v4-user-input-bubble]",
+      "reason": "已对齐",
+      "impact": "参考基线；折叠钮位置另见 D-008",
+      "evidence": [
+        "docs/design-language/deviations-draft.md::T-REF-002",
+        "src/client/zcode-tokens.ts:280",
+        "src/client/zcode-tokens.ts:515",
+        "src/client/conversation-layout.ts:198-210"
+      ],
+      "owner": "repo",
+      "retireWhen": "ZCode 4.1.2 基线变化或当前实现漂移时重新打开。",
+      "status": "resolved"
+    },
+    {
+      "id": "D-031",
+      "category": "aligned-reference",
+      "title": "轮次导航 24×10 / 8×2",
+      "roleRefs": [
+        "components.turnNavigatorItem"
+      ],
+      "componentRefs": [
+        "turn-navigator"
+      ],
+      "zcode": "命中区 24×10；tick 8×2",
+      "plugin": "当前自绘轨道一致",
+      "reason": "已对齐；旧 consumedBy 36×10/12×2 已失效",
+      "impact": "参考基线",
+      "evidence": [
+        "docs/design-language/deviations-draft.md::T-REF-003",
+        "src/client/TurnNavigator.tsx:19-24",
+        "src/client/TurnNavigator.tsx:52-55",
+        "docs/baselines/zcode-4.1.2.json#roles.components.turnNavigatorItem"
+      ],
+      "owner": "repo",
+      "retireWhen": "ZCode 4.1.2 基线变化或当前实现漂移时重新打开。",
+      "status": "resolved"
+    },
+    {
+      "id": "D-032",
+      "category": "aligned-reference",
+      "title": "设置标题宽屏 30/36/-0.75",
+      "roleRefs": [
+        "typography.settingsTitleLg",
+        "components.settingsTitle"
+      ],
+      "componentRefs": [
+        "settings-page"
+      ],
+      "zcode": "30/36/600/-0.75",
+      "plugin": "base+16，≥1024px 消费 lg 档",
+      "reason": "已对齐",
+      "impact": "参考基线",
+      "evidence": [
+        "docs/design-language/deviations-draft.md::T-REF-004",
+        "src/client/zcode-tokens.ts:589",
+        "src/client/settings-page-styles.ts:210"
+      ],
+      "owner": "repo",
+      "retireWhen": "ZCode 4.1.2 基线变化或当前实现漂移时重新打开。",
+      "status": "resolved"
+    },
+    {
+      "id": "D-033",
+      "category": "aligned-reference",
+      "title": "uiFontSizeBase 已消费 --ui-font-size",
+      "roleRefs": [
+        "typography.uiFontSizeBase"
+      ],
+      "componentRefs": [
+        "settings-page",
+        "sidebar",
+        "composer",
+        "user-bubble",
+        "tool-menu",
+        "turn-navigator"
+      ],
+      "zcode": "--ui-font-size:14px，JS 夹到 12–20",
+      "plugin": "--dsw-font-size-base:var(--ui-font-size,14px)",
+      "reason": "已对齐；旧 consumedBy“固定 14px”已失效",
+      "impact": "参考基线",
+      "evidence": [
+        "docs/design-language/deviations-draft.md::T-REF-005",
+        "src/client/zcode-tokens.ts:587",
+        "docs/baselines/zcode-4.1.2.json#roles.typography.uiFontSizeBase"
+      ],
+      "owner": "repo",
+      "retireWhen": "ZCode 4.1.2 基线变化或当前实现漂移时重新打开。",
+      "status": "resolved"
+    },
+    {
+      "id": "D-034",
+      "category": "aligned-reference",
+      "title": "工具卡/对话框几何、阴影、动效与摘要对齐",
+      "roleRefs": [
+        "components.alertDialog",
+        "radii.shadow2xl",
+        "motion.duration100"
+      ],
+      "componentRefs": [],
+      "zcode": "AlertDialog 448/20/16/100ms；shadow alpha≈0.251；工具摘要主文本 foreground、14px",
+      "plugin": "几何一致；shadow rgba .25；duration 100ms；TC1/TC2/TC5 摘要已落",
+      "reason": "数值一致或 8-bit 近似等价",
+      "impact": "参考基线；AlertDialog 底色另见 D-022",
+      "evidence": [
+        "docs/design-language/deviations-draft.md::T-REF-006",
+        "docs/design-language/deviations-draft.md::T-REF-010",
+        "docs/baselines/zcode-4.1.2.json#roles.components.alertDialog",
+        "docs/design-language/generated/tokens.md",
+        "src/client/archive-confirm.ts",
+        "docs/COVERAGE-MATRIX.md:207",
+        "src/client/conversation-layout.ts:500-507"
+      ],
+      "owner": "repo",
+      "retireWhen": "ZCode 4.1.2 基线变化或当前实现漂移时重新打开。",
+      "status": "resolved"
+    },
+    {
+      "id": "D-035",
+      "category": "aligned-reference",
+      "title": "插件自有 Switch 32×18",
+      "roleRefs": [
+        "components.switchDefault"
+      ],
+      "componentRefs": [
+        "settings-page"
+      ],
+      "zcode": "32×18",
+      "plugin": "插件自有开关 32×18",
+      "reason": "已对齐；宿主 Switch 另见 D-014",
+      "impact": "参考基线",
+      "evidence": [
+        "docs/design-language/deviations-draft.md::T-REF-007",
+        "src/client/settings-page-styles.ts:148-155"
+      ],
+      "owner": "repo",
+      "retireWhen": "ZCode 4.1.2 基线变化或当前实现漂移时重新打开。",
+      "status": "resolved"
+    },
+    {
+      "id": "D-036",
+      "category": "aligned-reference",
+      "title": "浮层不透明表面，旧毛玻璃偏离已推翻",
+      "roleRefs": [
+        "colors.menu",
+        "radii.shadowMd"
+      ],
+      "componentRefs": [
+        "tool-menu"
+      ],
+      "zcode": "菜单/composer 不透明，无毛玻璃",
+      "plugin": "不透明；旧“维持毛玻璃”裁决被用户截图否证",
+      "reason": "已按活体重新对齐",
+      "impact": "参考基线",
+      "evidence": [
+        "docs/design-language/deviations-draft.md::T-REF-008",
+        "src/client/zcode-theme.ts:410-425",
+        "src/client/composer-tool-menus.ts:15"
+      ],
+      "owner": "repo",
+      "retireWhen": "ZCode 4.1.2 基线变化或当前实现漂移时重新打开。",
+      "status": "resolved"
+    },
+    {
+      "id": "D-037",
+      "category": "aligned-reference",
+      "title": "权限 chip 完全访问警告色忠实复刻",
+      "roleRefs": [
+        "colors.warning"
+      ],
+      "componentRefs": [
+        "composer"
+      ],
+      "zcode": "#e07b00/#ff8a30",
+      "plugin": "同值",
+      "reason": "用户明示保持一致；已知上游 AA 问题，不是插件偏离",
+      "impact": "参考基线，附可访问性 caveat",
+      "evidence": [
+        "docs/design-language/deviations-draft.md::T-REF-009",
+        "src/client/CodexSidebar.tsx:436-451"
+      ],
+      "owner": "repo",
+      "retireWhen": "ZCode 4.1.2 基线变化或当前实现漂移时重新打开。",
+      "status": "resolved"
+    },
+    {
+      "id": "D-038",
+      "category": "aligned-reference",
+      "title": "字体栈 CJK 前置与弹层 16px 圆角",
+      "roleRefs": [
+        "typography.fontSans",
+        "typography.fontMono",
+        "radii.2xl"
+      ],
+      "componentRefs": [
+        "settings-page",
+        "tool-menu"
+      ],
+      "zcode": "等宽栈前置 CJK；弹层 rounded-2xl=16",
+      "plugin": "同源实现",
+      "reason": "已对齐",
+      "impact": "参考基线",
+      "evidence": [
+        "docs/design-language/deviations-draft.md::T-REF-011",
+        "src/client/zcode-tokens.ts:522-524",
+        "src/client/zcode-tokens.ts:532-542"
+      ],
+      "owner": "repo",
+      "retireWhen": "ZCode 4.1.2 基线变化或当前实现漂移时重新打开。",
+      "status": "resolved"
+    },
+    {
+      "id": "D-039",
+      "category": "aligned-reference",
+      "title": "C11 ARIA 树键盘模型已实现",
+      "roleRefs": [],
+      "componentRefs": [
+        "sidebar"
+      ],
+      "zcode": "ARIA tree：roving tabindex、方向键、Home/End、aria-level、presentation 归一化",
+      "plugin": "当前 tree-keyboard.ts 实现上述模型；Enter/Space 由行内元素处理",
+      "reason": "旧矩阵🔀标记已失效，以当前源码为准",
+      "impact": "参考基线",
+      "evidence": [
+        "docs/design-language/deviations-draft.md::T-UNC-001",
+        "docs/COVERAGE-MATRIX.md:112",
+        "src/client/tree-keyboard.ts:1-26"
+      ],
+      "owner": "repo",
+      "retireWhen": "ZCode 4.1.2 基线变化或当前实现漂移时重新打开。",
+      "status": "resolved"
+    }
+  ]
+}

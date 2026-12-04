@@ -1,7 +1,8 @@
 # 参与开发 / 本地验证
 
-本文件只讲**怎么把仓库跑起来并验证**。已知问题、环境遗留与设计变更登记都在
-[`docs/KNOWN-ISSUES.md`](docs/KNOWN-ISSUES.md)——动手前值得先扫一眼那一份。
+本文件只讲**怎么把仓库跑起来并验证**。已知问题与环境遗留在
+[`docs/KNOWN-ISSUES.md`](docs/KNOWN-ISSUES.md)；与 ZCode 的有意偏离、范围排除、证据缺口与已对齐参考在
+[`docs/DEVIATIONS.md`](docs/DEVIATIONS.md)（由 `docs/design-language/deviations.json` 生成）。
 
 **最高执行规则是 [`docs/CHARTER.md`](docs/CHARTER.md)。** 所有代码、设计令牌、组件状态、宿主选择器、测试、发布与部署都必须遵守总纲；冲突时以总纲为准。
 
@@ -74,7 +75,9 @@ CI 必须启用干净构建 lane（不要传 `--skip-clean-build`）。
 1. **不要把「代码现在怎样」直接写成契约**：先与 `docs/ZCODE-DESIGN.md` 对照，
    该值确实是设计意图才写进断言。
 2. **设计变更要登记**：与设计文档矛盾、或本 fork 有意改掉的（例如导航层级、毛玻璃降级、
-   任务频道页签形态、文件夹图标语义），登记到 `docs/KNOWN-ISSUES.md` §3.1，而不是伪装成"必须如此"。
+   任务频道页签形态、文件夹图标语义），登记到 `docs/DEVIATIONS.md` 的真源
+   `docs/design-language/deviations.json`，再运行 `node scripts/generate-deviations.mjs`；
+   不要伪装成“必须如此”，也不要再登记到 `docs/KNOWN-ISSUES.md` §3.1。
 
 ## 版本号规则
 
