@@ -33,6 +33,12 @@ import {
   makeResult,
   summarize,
 } from './lib/lane-result.mjs'
+import { formatNodePrecheckError, isSupportedNode } from './lib/node-version.mjs'
+
+if (!isSupportedNode(process.version)) {
+  console.error(formatNodePrecheckError(process.version))
+  process.exit(2)
+}
 
 const NODE = process.execPath
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')

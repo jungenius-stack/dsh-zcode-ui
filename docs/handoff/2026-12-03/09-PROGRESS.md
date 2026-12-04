@@ -438,6 +438,26 @@ references 空 80：无明确父角色（含 colors primitive 色板不在 90 �
 回滚点：本提交（gate 空输出兜底）。
 ```
 
+**Node 运行时预检（2026-12-04）**：
+
+```text
+环境偏差：默认 PATH 曾解析到 Node 22.12.0，低于项目要求的 ^22.19.0 || >=24.0.0；
+          本机可用版本为 22.23.4。
+修复：scripts/lib/node-version.mjs 提供 isSupportedNode 与错误格式化；
+      scripts/gate.mjs 在运行任何 lane 前预检，不满足立即退出 2；
+      错误信息包含当前版本、支持范围与建议版本。
+回归：22.12.0→不支持；22.19.0/22.23.4/24.0.0→支持；23.x→不支持；
+      集成测试确认 22.12.0 下退出 2 且不运行 lane。
+验证：node --test tests/gate-selftest.test.mjs 10/10；
+      真实 Node 22.12.0 二进制运行 gate：exit 2、stdout 0、错误含三要素；
+      Node 22.23.4 下 npm run test:tools 129 项 # fail 0；
+      Node 22.23.4 下 npm run gate 524/524、0 SKIP、4 N/A、关键跳过 0。
+文档：CONTRIBUTING 移除写死 22.22.2 路径，改为 Node ^22.19.0 || >=24.0.0、本机 22.23.4；
+      HANDOFF 记录环境偏差与预检修复。
+未执行：部署、发布、推送、打 tag。
+回滚点：本提交（Node 运行时预检）。
+```
+
 **2.6b 后续待处理（历史与禁改范围保留）**：
 
 ```text
