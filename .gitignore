@@ -38,7 +38,7 @@ dist/
 #   cdp-capture/      CDP 实测数据（json/png/mjs），被 src/client/*.ts 注释按相对路径引用。
 #   zcode-lab/        夜跑与踩坑历史产物：89 份报告 + 458 个 workflow 脚本 + 截图/录屏证据，
 #                     目录映射见 zcode-lab/INDEX.md。
-design-language/
+/design-language/
 cdp-capture/
 zcode-lab/
 
