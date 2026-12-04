@@ -82,7 +82,7 @@ assert.deepEqual(
   '圆角刻度九档必须与 ZCode 半径标度（zcode-tokens.ts:504-521）逐档对应',
 )
 // 锚点：刻度值确实来自 zcode-tokens 的半径标度（本仓亲读 :507,521）。
-const tokensSource = read('zcode-tokens.ts')
+const tokensSource = read('zcode-tokens.generated.ts')
 assert.match(tokensSource, /'--dsw-radius-lg': '8px'/, '半径标度锚点 lg=8px 漂移（03e-header 顶栏钮 radius 8px 的依据）')
 assert.match(tokensSource, /'--dsw-radius-full': '999px'/, '半径标度锚点 full=999px 漂移（胶囊/圆形的刻度表达）')
 

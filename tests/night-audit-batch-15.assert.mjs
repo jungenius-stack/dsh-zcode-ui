@@ -67,7 +67,8 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const tokens = readFileSync(resolve(root, 'src/client/zcode-tokens.ts'), 'utf8')
+const tokens = readFileSync(resolve(root, 'src/client/zcode-tokens.generated.ts'), 'utf8')
+const tokenLayers = JSON.parse(readFileSync(resolve(root, 'docs/design-language/token-layers.json'), 'utf8'))
 const menus = readFileSync(resolve(root, 'src/client/composer-tool-menus.ts'), 'utf8')
 const theme = readFileSync(resolve(root, 'src/client/zcode-theme.ts'), 'utf8')
 const suggestions = readFileSync(resolve(root, 'src/client/NewConversationSuggestions.tsx'), 'utf8')
@@ -165,16 +166,10 @@ assert.match(
   /'--dsw-alias-icon-blue': '#80beff'/,
   'ZCode 4.1.2 icon-blue 暗色必须是 #80beff，不能与焦点环混角色',
 )
-assert.match(
-  tokens,
-  /ZCode: --color-terminal-blue #0b7fff/,
-  '亮色档的 ZCode provenance 注释（--color-terminal-blue #0b7fff）必须保留：它是色值的取值依据',
-)
-assert.match(
-  tokens,
-  /ZCode Zai Dark: --color-terminal-blue #4099ff/,
-  '暗色档的 ZCode provenance 注释（--color-terminal-blue #4099ff）必须保留：它是色值的取值依据',
-)
+const terminalBlue = tokenLayers.tokens.find(token => token.name === '--dsw-alias-terminal-blue')
+assert.ok(terminalBlue.modelRoleRefs.includes('colors.terminalBlue'), 'terminal-blue 必须引用 model 角色，provenance 以 token-layers/model 为准')
+assert.equal(terminalBlue.refs.find(ref => ref.theme === 'light').literal, '#0b7fff')
+assert.equal(terminalBlue.refs.find(ref => ref.theme === 'dark').literal, '#4099ff')
 assert.match(
   theme,
   /--dcu-sidebar-border:rgba\(13,13,13,\.1\);--dcu-focus:#0b7fff/,

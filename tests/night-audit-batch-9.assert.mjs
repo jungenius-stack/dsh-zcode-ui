@@ -64,7 +64,7 @@ function readSource(relativePath) {
 const layout = readSource('src/client/conversation-layout.ts')
 const composer = readSource('src/client/composer-width.ts')
 const theme = readSource('src/client/zcode-theme.ts')
-const tokens = readSource('src/client/zcode-tokens.ts')
+const tokens = readSource('src/client/zcode-tokens.generated.ts')
 
 // ── 1. 内容列两档宽 + 切宽阈值 + 输入卡跟随 ─────────────────────────────────
 // ZCode 实测：窄档文字列 848（容器 896 − 两侧内衬）、宽档 1104（容器 1152 − 内衬）；

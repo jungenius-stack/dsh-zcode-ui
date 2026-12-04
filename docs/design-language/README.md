@@ -224,6 +224,21 @@ node scripts/verify-doc-governance.mjs
 
 compatibility 清单及逐项理由见 `token-layers.json`；`src/client/zcode-tokens.ts` 未修改。
 
+## 运行时令牌切换到生成源（阶段 3.2）
+
+- `src/client/zcode-tokens.ts` 现在是**兼容入口**：只保留 `TokenMap`、`renderTokenBlock` 与三个映射的 re-export；
+- `src/client/zcode-tokens.generated.ts` 是**生成产物**，文件头标注勿手改；
+- 真源仍是 `token-layers.json` + `model.json`；
+
+```bash
+node scripts/generate-token-maps.mjs --typescript
+node scripts/generate-token-maps.mjs --check
+```
+
+`--check` 同时校验生成 TS 逐字节一致、入口未回退手写映射、token 集合/值 0 diff。3.1 snapshot 固定在 `tests/fixtures/zcode-token-maps-3.1.json`，防回退测试在 `tests/token-cutover.test.mjs`。
+
+迁移前后 token 集合/值 SHA 均为 `995cd5ab32b2bced6a13d264518cecce2fe1cc6d3c4d333358696f1591604e85`；`renderTokenBlock` 输出 SHA 均为 `4bfca934e8fcda1c25296ef31b34cebfb891e74aa36edd2007e9c5ea859482a5`。
+
 ## 谁生成、谁校验、什么时候重跑
 
 ```bash
@@ -253,4 +268,4 @@ node scripts/verify-design-model.mjs            # schema + 跨记录规则校验
 
 ## 当前交付范围
 
-本阶段包含 `schema.json`、`classification.json`、`references.json`、`model.json`、生成器、校验器、`tests/design-model.test.mjs`，阶段 2.3 的 `components.json`、`components.schema.json`、`scripts/verify-components.mjs`、`tests/components.test.mjs`，阶段 2.4 的 `generated/` 四个文件、`scripts/generate-design-docs.mjs`、`scripts/verify-design-docs.mjs`、`tests/design-docs.test.mjs`，阶段 2.5 的 `deviations-draft.md`、`deviations.json`、`deviations.schema.json`、`scripts/verify-deviations.mjs`、`scripts/generate-deviations.mjs`、`tests/deviations.test.mjs`，阶段 2.6b-1 的 `docs/ZCODE-DESIGN.md`、`scripts/generate-zcode-design.mjs`、`scripts/verify-zcode-design.mjs`、`tests/zcode-design-doc.test.mjs` 与 `docs/history/` 归档，以及阶段 3.1 的 `token-layers.json`、`scripts/generate-token-maps.mjs`、`scripts/lib/token-layers.mjs`、`tests/token-layers.test.mjs`；3.1 不修改 `src/`、样式、令牌值或批准基线。
+本阶段包含 `schema.json`、`classification.json`、`references.json`、`model.json`、生成器、校验器、`tests/design-model.test.mjs`，阶段 2.3 的 `components.json`、`components.schema.json`、`scripts/verify-components.mjs`、`tests/components.test.mjs`，阶段 2.4 的 `generated/` 四个文件、`scripts/generate-design-docs.mjs`、`scripts/verify-design-docs.mjs`、`tests/design-docs.test.mjs`，阶段 2.5 的 `deviations-draft.md`、`deviations.json`、`deviations.schema.json`、`scripts/verify-deviations.mjs`、`scripts/generate-deviations.mjs`、`tests/deviations.test.mjs`，阶段 2.6b-1 的 `docs/ZCODE-DESIGN.md`、`scripts/generate-zcode-design.mjs`、`scripts/verify-zcode-design.mjs`、`tests/zcode-design-doc.test.mjs` 与 `docs/history/` 归档，以及阶段 3.1 的 `token-layers.json`、`scripts/generate-token-maps.mjs`、`scripts/lib/token-layers.mjs`、`tests/token-layers.test.mjs`，阶段 3.2 的 `src/client/zcode-tokens.generated.ts`、`tests/token-cutover.test.mjs`、`tests/fixtures/zcode-token-maps-3.1.json`；3.1 不修改 `src/`、样式、令牌值或批准基线，3.2 只切换令牌生成源并重建仓库 `lib/`，不部署。

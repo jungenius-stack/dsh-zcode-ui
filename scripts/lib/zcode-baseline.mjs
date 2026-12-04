@@ -11,8 +11,8 @@
  *   - 支持 `path:line`（行号）与 `§章节` locator，拆分后再校验；
  *   - 原始目录不存在时只告警，不失败；已提交证据缺失/被改必须失败。
  *
- * 实现口径：基线是唯一真值，实现必须消费它。校验器直接读
- * `src/client/zcode-tokens.ts` 与 `settings-page-styles.ts`，单边改实现会红。
+ * 实现口径：基线是唯一真值，实现必须消费它。校验器优先读
+ * `src/client/zcode-tokens.generated.ts`，迁移前兼容读 `zcode-tokens.ts` 与 `settings-page-styles.ts`。
  */
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
@@ -303,7 +303,9 @@ export function validateBaseline({ root, baseline, manifest, sources = {}, evide
   }
 
   // ── 实现消费点：基线是唯一真值 ─────────────────────────────────────────────
-  const tokensSource = sources.tokens ?? readIfExists(join(root, 'src/client/zcode-tokens.ts'))
+  const tokensSource = sources.tokens
+    ?? readIfExists(join(root, 'src/client/zcode-tokens.generated.ts'))
+    ?? readIfExists(join(root, 'src/client/zcode-tokens.ts'))
   const settingsSource = sources.settingsCss ?? readIfExists(join(root, 'src/client/settings-page-styles.ts'))
 
   if (tokensSource === null) {

@@ -4,20 +4,22 @@
  * 当前运行时映射只从 src/client/zcode-tokens.ts 读取；生成映射只从
  * docs/design-language/token-layers.json + model.json 生成。本模块不写运行时文件。
  */
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import ts from 'typescript'
 
 export const TOKEN_LAYERS_PATH = 'docs/design-language/token-layers.json'
 export const MODEL_PATH = 'docs/design-language/model.json'
 export const CURRENT_TOKENS_PATH = 'src/client/zcode-tokens.ts'
+export const CURRENT_GENERATED_TOKENS_PATH = 'src/client/zcode-tokens.generated.ts'
 export const MAP_NAMES = ['ZCODE_LIGHT', 'ZCODE_DARK', 'ZCODE_STRUCTURAL']
 export const LAYERS = ['primitive', 'semantic', 'component', 'compatibility']
 
 const THEME_BY_MAP = { ZCODE_LIGHT: 'light', ZCODE_DARK: 'dark', ZCODE_STRUCTURAL: 'structural' }
 
 export function loadCurrentTokenMaps(repo) {
-  const path = join(repo, CURRENT_TOKENS_PATH)
+  const generatedPath = join(repo, CURRENT_GENERATED_TOKENS_PATH)
+  const path = existsSync(generatedPath) ? generatedPath : join(repo, CURRENT_TOKENS_PATH)
   const text = readFileSync(path, 'utf8')
   const sourceFile = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS)
   const maps = {}
@@ -41,6 +43,60 @@ export function loadCurrentTokenMaps(repo) {
   }
   for (const name of MAP_NAMES) if (!maps[name]) throw new Error(`缺少当前映射 ${name}`)
   return maps
+}
+
+function tsString(value) {
+  return `'${String(value).replaceAll('\\', '\\\\').replaceAll("'", "\\'")}'`
+}
+
+export function renderTypeScript(maps) {
+  const lines = [
+    '/** 由 docs/design-language/token-layers.json 生成，勿手改。 */',
+    "import type { TokenMap } from './zcode-tokens.ts'",
+    '',
+  ]
+  for (const name of MAP_NAMES) {
+    lines.push(`export const ${name}: TokenMap = {`)
+    for (const token of Object.keys(maps[name])) lines.push(`  ${tsString(token)}: ${tsString(maps[name][token])},`)
+    lines.push('}', '')
+  }
+  return `${lines.join('\n').replace(/\n+$/, '')}\n`
+}
+
+export function validateTokenEntrypoint(source) {
+  const errors = []
+  const sourceFile = ts.createSourceFile('zcode-tokens.ts', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS)
+  for (const statement of sourceFile.statements) {
+    if (!ts.isVariableStatement(statement)) continue
+    for (const declaration of statement.declarationList.declarations) {
+      const name = declaration.name.getText(sourceFile)
+      if (MAP_NAMES.includes(name)) errors.push(`zcode-tokens.ts 不得手写映射 ${name}`)
+    }
+  }
+  if (!/export\s+type\s+TokenMap\b/.test(source)) errors.push('zcode-tokens.ts 缺少 export type TokenMap')
+  if (!/export\s+function\s+renderTokenBlock\b/.test(source)) errors.push('zcode-tokens.ts 缺少 renderTokenBlock')
+  return { ok: errors.length === 0, errors }
+}
+
+export function verifyGeneratedTypeScript({ repo, layers, model }) {
+  const errors = []
+  const generated = generateTokenMaps({ layers, model })
+  const rendered = renderTypeScript(generated)
+  const generatedPath = join(repo, CURRENT_GENERATED_TOKENS_PATH)
+  if (!existsSync(generatedPath)) errors.push(`缺少生成文件：${CURRENT_GENERATED_TOKENS_PATH}`)
+  else if (readFileSync(generatedPath, 'utf8') !== rendered) errors.push('zcode-tokens.generated.ts 与生成结果不一致')
+  const entrypoint = validateTokenEntrypoint(readFileSync(join(repo, CURRENT_TOKENS_PATH), 'utf8'))
+  for (const error of entrypoint.errors) errors.push(error)
+  let current
+  try {
+    current = loadCurrentTokenMaps(repo)
+  } catch (error) {
+    errors.push(error.message)
+    current = { ZCODE_LIGHT: {}, ZCODE_DARK: {}, ZCODE_STRUCTURAL: {} }
+  }
+  const characterization = characterizeTokenMaps({ current, generated })
+  for (const diff of characterization.diffs) errors.push(`${diff.map} ${diff.token}：${diff.reason}`)
+  return { ok: errors.length === 0, errors, diffs: characterization.diffs }
 }
 
 function roleValue(role, path) {
@@ -80,6 +136,12 @@ export function generateTokenMaps({ layers, model }) {
         throw new Error(`${token.name}/${theme} 缺少 value 或 refs`)
       }
       maps[mapName][token.name] = String(value)
+    }
+  }
+  for (const mapName of MAP_NAMES) {
+    const order = layers.mapOrder?.[mapName]
+    if (Array.isArray(order)) {
+      maps[mapName] = Object.fromEntries(order.filter(name => Object.hasOwn(maps[mapName], name)).map(name => [name, maps[mapName][name]]))
     }
   }
   return maps
