@@ -267,14 +267,14 @@ CI：
 回滚点：本提交。
 ```
 
-## 阶段 2：统一设计语言模型
+## 阶段 2：统一设计语言模型（完成）
 
 - [x] 2.1 模型 Schema — DONE
 - [x] 2.2 迁移 90 角色 — DONE
 - [x] 2.3 组件状态矩阵 — DONE
 - [x] 2.4 生成覆盖率与缺口 — DONE
 - [x] 2.5 重建偏离登记 — DONE
-- [ ] 2.6 文档真值统一 — 2.6a / 2.6b-1 / 2.6b-2a DONE
+- [x] 2.6 文档真值统一 — DONE（含 2.6b-2b 文档治理）
 
 **2.1/2.2 验收证据（2026-12-04）**：
 
@@ -408,6 +408,20 @@ references 空 80：无明确父角色（含 colors primitive 色板不在 90 �
       typecheck / docs-baseline 通过；Markdown 链接 78 条，broken 0；git diff --check 通过。
 未执行：CHANGELOG/模型/基线/生成物/src/样式/令牌修改；部署、发布、推送、打 tag。
 回滚点：本提交（2.6b-2a）。
+```
+
+**2.6b-2b 验收证据（2026-12-04）**：
+
+```text
+命令：node scripts/verify-doc-governance.mjs；node --test tests/doc-governance.test.mjs；
+      npm run test:tools；npm run typecheck；npm run gate
+输出：doc-governance 8 文件 / 85 本地链接 / CI BLOCKED / 版本 2.3.11；
+      校验器覆盖生成物新鲜、旧矩阵退役、版本/peer 一致、过期规格、CI 状态、
+      本地链接与阶段状态；回归 10/10；test:tools 126 项 # fail 0；typecheck 通过；
+      gate 524/524、0 SKIP、4 N/A、关键跳过 0，doc-governance lane PASS。
+阶段状态：HANDOFF 顶部改为“阶段 2 完成，进入阶段 3”；09-PROGRESS 标记阶段 2 完成。
+未执行：模型/基线/生成物/src/样式/令牌修改；部署、发布、推送、打 tag。
+回滚点：本提交（2.6b-2b）。
 ```
 
 **2.6b 后续待处理（历史与禁改范围保留）**：
