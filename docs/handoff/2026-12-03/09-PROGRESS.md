@@ -2,7 +2,7 @@
 
 > 执行者：WorkBuddy AI（小克）  
 > 开始日期：2026-12-03  
-> 当前阶段：阶段 1、2 完成；阶段 3 进行中（3.3 完成，3.4-0 / 3.4-1 / 3.4-2 完成，下一步 3.4-3）
+> 当前阶段：阶段 1、2 完成；阶段 3 进行中（3.3 完成，3.4-0 / 3.4-1 / 3.4-2 / 3.4-3 完成，下一步 3.4-4）
 > 当前分支：`align/zcode-4.1.2`
 
 ## 状态口径
@@ -482,7 +482,7 @@ references 空 80：无明确父角色（含 colors primitive 色板不在 90 �
 - [x] 3.1 令牌三层重构 — 第一步 DONE（未切换运行时）
 - [x] 3.2 死令牌与字面量清理 — 生成源切换 DONE（未删令牌/字面量）
 - [x] 3.3 主题信号归一化 — 3.3a / 3.3b-1 / 3.3b-2a / 3.3b-2b-1 / 3.3b-2b-2 / 3.3b-2b-3 DONE
-- [ ] 3.4 生命周期层 — 3.4-0 / 3.4-1 / 3.4-2 DONE
+- [ ] 3.4 生命周期层 — 3.4-0 / 3.4-1 / 3.4-2 / 3.4-3 DONE
 - [ ] 3.5 焦点与状态修复
 - [ ] 3.6 行为测试
 
@@ -762,6 +762,32 @@ pending 语义：关于页先发起的共享请求不因安装取消而 abort，
 边界：未改生产样式、布局参数、Host 源码或 lib/；本复验未重跑 build/sync:repo。
 未执行：部署、发布、推送、打 tag；远端 CI、Windows/Linux 真机；活动 DSH 保持旧版。
 回滚点：本提交（3.4-2 复验修复）。
+```
+
+**3.4-3 验收证据（2026-12-05）**：
+
+```text
+命令：node --import tsx --test tests/client-late-callbacks.test.mjs；
+      npm run test:tools；npm run typecheck；npm run test:unit；node tests/run-assertions.mjs；
+      npm run build；npm run sync:repo；npm run gate；npm run gate:host
+输出：迟到回调专项 12/12；test:tools 255 项 # fail 0；typecheck 通过；
+      test:unit 438 通过/1 跳过；assertions 66 PASS/3 N/A/0 FAIL；
+      build/sync:repo 通过；gate 536/536、0 FAIL、0 SKIP、4 N/A、关键跳过 0；
+      gate:host 13 PASS/1 N/A、关键跳过 0。
+      gate:host N/A 原因：隔离夹具会话无轮次节点，官方轮次导航预览无法渲染。
+实现：conversation-header tab click rAF、official-turn-navigator 400ms timeout、
+      host-anchor-contract rAF/16ms timeout、sidebar-width 冷启动双 rAF、
+      CodexSidebar 拖拽 collapse 双 rAF、archive-confirm 100ms timer、
+      ChannelBrowser 8s timeout 均登记 id 并在 cleanup 取消；
+      回调入队前与执行前检查 active，cleanup 幂等。
+      archive-confirm 使用独立 mount effect 维护 mountedRef，pending 切换不重置挂载状态；
+      React 测试记录 mount 后 baseline，只断言模块新增资源归零，并显式验证模块 baseline 资源释放。
+回归：七条路径 dispose 后注入迟到回调 DOM/状态不变；conversation-header 10 次循环；
+      archive-confirm pending 切换与 10 次 mount/unmount；ChannelBrowser 双实例互不取消。
+边界：未改 src/、session-migration.ts、视觉值、布局参数、宿主锚点、令牌、模型、批准基线或 deviations；
+      specFiles 仍为 59；lib/ 仅通过 build + sync:repo 生成，未手改。
+未执行：部署、发布、推送、打 tag；远端 CI、Windows/Linux 真机；活动 DSH 保持旧版。
+回滚点：本提交（3.4-3）。
 ```
 
 **验收证据**：

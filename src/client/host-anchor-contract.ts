@@ -170,10 +170,16 @@ const groupOf = (missing: MissingHostAnchor): HostAnchorGroup | undefined =>
 export function observeHostAnchors(root: HTMLElement | null = typeof document === 'undefined' ? null : document.body): () => void {
   if (root === null) return () => {}
   const reported = new Set<string>()
+  let active = true
   let scheduled = false
+  let frame: number | undefined
+  let timeout: number | undefined
 
   const check = (): void => {
+    frame = undefined
+    timeout = undefined
     scheduled = false
+    if (!active) return
     // 2026-10-28（T2 深审）：侧栏开合动画期间每帧都有 DOM 写入 → 观察器每帧调度一次，
     // 而一次审计要对每组作用域做 querySelector（全文档走查）。
     // 动画期间锚点不可能改名或消失，跳过；动画结束后的下一批 mutation 会自然再跑。
@@ -200,17 +206,24 @@ export function observeHostAnchors(root: HTMLElement | null = typeof document ==
   }
 
   const schedule = (): void => {
-    if (scheduled) return
+    if (!active || scheduled) return
     scheduled = true
     // 宿主一次状态切换会连打多个 mutation，合并到下一帧再查，避免重复计算。
-    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(check)
-    else setTimeout(check, 16)
+    if (typeof requestAnimationFrame === 'function') frame = requestAnimationFrame(check)
+    else timeout = window.setTimeout(check, 16)
   }
 
   const observer = new MutationObserver(schedule)
   observer.observe(root, { childList: true, subtree: true })
   check()
   return () => {
+    if (!active) return
+    active = false
     observer.disconnect()
+    if (frame !== undefined) cancelAnimationFrame(frame)
+    if (timeout !== undefined) window.clearTimeout(timeout)
+    frame = undefined
+    timeout = undefined
+    scheduled = false
   }
 }

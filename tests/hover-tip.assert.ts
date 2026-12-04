@@ -100,7 +100,7 @@ const sidebarWidth = readFileSync(new URL('../src/client/sidebar-width.ts', impo
 assert.doesNotMatch(sidebarWidth, /slimedSidebarWidth|slimedGridTemplate|HOST_SIDEBAR_/, '固定侧边栏宽度不得保留旧的宽度映射逻辑')
 assert.doesNotMatch(sidebarWidth, /localStorage|sessionStorage/, '固定侧边栏宽度不得写入浏览器存储')
 assert.match(sidebarWidth, /pauseInitialSidebarTransition/, '首次覆盖宿主默认宽度时必须暂停宽度过渡')
-assert.match(sidebarWidth, /window\.requestAnimationFrame\(\(\) => window\.requestAnimationFrame\(restoreTransition\)\)/, '首次宽度切换绘制完成后必须恢复正常拖拽过渡')
+assert.match(sidebarWidth, /initialRestoreFrame = window\.requestAnimationFrame\([\s\S]*?initialRestoreSecondFrame = window\.requestAnimationFrame\([\s\S]*?restorePendingInitialTransition\(\)/, '首次宽度切换绘制完成后必须恢复正常拖拽过渡，并登记两级 rAF 以便卸载取消')
 
 const hoverShell = readFileSync(new URL('../src/client/hover-shell.tsx', import.meta.url), 'utf8')
 assert.match(hoverShell, /clearTimeout\(hideTipTimer\.current\)/, '悬停层卸载必须清掉延迟关闭定时器')
