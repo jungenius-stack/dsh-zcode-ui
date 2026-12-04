@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "roles": {
+    "colors.background": [],
+    "colors.border": [],
+    "colors.borderHover": [],
+    "colors.brand": [],
+    "colors.card": [],
+    "colors.destructive": [],
+    "colors.foreground": [],
+    "colors.foregroundSubtle": [],
+    "colors.foregroundSubtlest": [],
+    "colors.iconBlue": [],
+    "colors.input": [],
+    "colors.menu": [],
+    "colors.panel": [],
+    "colors.primary": [],
+    "colors.selected": [],
+    "colors.sidebar": [],
+    "colors.success": [],
+    "colors.surface": [],
+    "colors.terminalBlue": [],
+    "colors.tooltip": [],
+    "colors.tooltipForeground": [],
+    "colors.userMessageBubble": [],
+    "colors.warning": [],
+    "components.alertDialog": [],
+    "components.composerThoughtSlider": [],
+    "components.dialog": [],
+    "components.installedGroupHeading": [],
+    "components.kbd": [],
+    "components.pluginPageMarker": [],
+    "components.settingsTitle": [
+      "typography.settingsTitle",
+      "typography.settingsTitleLg"
+    ],
+    "components.startupBadge": [],
+    "components.switchDefault": [],
+    "components.turnNavigatorItem": [],
+    "components.userBubble": [],
+    "motion.collapse": [],
+    "motion.defaultTransition": [],
+    "motion.duration100": [],
+    "motion.easeOut": [],
+    "motion.move": [],
+    "motion.reducedMotion": [],
+    "motion.turnNavigatorEnter": [],
+    "motion.workflowMotion": [],
+    "motion.zcodeEnter": [],
+    "motion.zcodeReveal": [],
+    "radii.2xl": [],
+    "radii.3xl": [],
+    "radii.full": [],
+    "radii.lg": [],
+    "radii.md": [],
+    "radii.shadow2xl": [],
+    "radii.shadowMd": [],
+    "radii.shadowSm": [],
+    "radii.sm": [],
+    "radii.startupBadgeShadow": [],
+    "radii.workspacePanel": [],
+    "radii.xl": [],
+    "radii.xs": [],
+    "spacing.base": [],
+    "spacing.conversationInset": [],
+    "spacing.four": [],
+    "spacing.half": [],
+    "spacing.one": [],
+    "spacing.oneAndHalf": [],
+    "spacing.six": [],
+    "spacing.three": [],
+    "spacing.two": [],
+    "typography.fontMono": [],
+    "typography.fontSans": [],
+    "typography.fontSize2xs": [
+      "typography.uiFontSizeBase"
+    ],
+    "typography.fontSizeBase": [
+      "typography.uiFontSizeBase"
+    ],
+    "typography.fontSizeCaption": [
+      "typography.uiFontSizeBase"
+    ],
+    "typography.fontSizeLg": [
+      "typography.uiFontSizeBase"
+    ],
+    "typography.fontSizeSm": [
+      "typography.uiFontSizeBase"
+    ],
+    "typography.fontSizeXl": [
+      "typography.uiFontSizeBase"
+    ],
+    "typography.fontSizeXs": [
+      "typography.uiFontSizeBase"
+    ],
+    "typography.fontWeightBold": [],
+    "typography.fontWeightMedium": [],
+    "typography.fontWeightNormal": [],
+    "typography.fontWeightSemibold": [],
+    "typography.leadingNormal": [],
+    "typography.leadingRelaxed": [],
+    "typography.leadingSnug": [],
+    "typography.leadingTight": [],
+    "typography.proseLineHeight": [],
+    "typography.settingsTitle": [
+      "typography.uiFontSizeBase"
+    ],
+    "typography.settingsTitleLg": [
+      "typography.uiFontSizeBase"
+    ],
+    "typography.trackingNormal": [],
+    "typography.trackingTight": [],
+    "typography.trackingWide": [],
+    "typography.uiFontSizeBase": []
+  }
+}
