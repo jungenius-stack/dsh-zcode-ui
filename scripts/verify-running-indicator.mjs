@@ -73,6 +73,13 @@ try {
       offsetLeft: Math.round(rect.left - boxRect.left), offsetTop: Math.round(rect.top - boxRect.top),
     }
   })
+  const restoredAnimation = await page.evaluate(() => {
+    const svg = document.querySelector('.dcu-wb-running svg')
+    svg.style.removeProperty('animation')
+    svg.style.removeProperty('transform')
+    return getComputedStyle(svg).animationName
+  })
+  assert.equal(restoredAnimation, 'dcu-spin', '清除采样内联样式后必须仍由生产 CSS 提供转圈动画')
   assert.deepEqual(m.paths, LOADER_PATHS, '图标必须是 ZCode loader.mjs 的 8 芒原版路径')
   assert.equal(m.viewBox, '0 0 24 24', 'viewBox 必须是 lucide 原版 24 视箱')
   assert.equal(Number(m.width), 14, '尺寸必须是 ZCode 会话行的 size-3.5（14px）')

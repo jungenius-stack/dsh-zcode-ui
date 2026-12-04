@@ -748,6 +748,22 @@ pending 语义：关于页先发起的共享请求不因安装取消而 abort，
 回滚点：本提交（3.4-2 验收修复）。
 ```
 
+**3.4-2 复验修复证据（2026-12-05）**：
+
+```text
+修复：verify-running-indicator 静态几何测量后清除 animation/transform 内联样式；
+      清除后先断言计算样式 animationName 仍为 dcu-spin，再 emulateMedia reduce 验证 none。
+      同步 AGENTS.md 与 docs/HANDOFF.md 当前入口计数：59 spec / 438 通过 / 1 跳过；
+      未改写带日期的历史交接段。
+复验：node scripts/verify-running-indicator.mjs 通过；test:tools 243 项 # fail 0；typecheck 通过；
+      test:unit 438 通过/1 跳过；assertions 66 PASS/3 N/A/0 FAIL；
+      gate 536/536、0 FAIL、0 SKIP、4 N/A、关键跳过 0；gate:host 13 PASS/1 N/A、关键跳过 0。
+      gate:host N/A 原因：隔离夹具会话无轮次节点，官方轮次导航预览无法渲染。
+边界：未改生产样式、布局参数、Host 源码或 lib/；本复验未重跑 build/sync:repo。
+未执行：部署、发布、推送、打 tag；远端 CI、Windows/Linux 真机；活动 DSH 保持旧版。
+回滚点：本提交（3.4-2 复验修复）。
+```
+
 **验收证据**：
 
 ```text

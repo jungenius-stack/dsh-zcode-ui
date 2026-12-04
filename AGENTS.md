@@ -60,7 +60,7 @@ src/client/                   客户端侧（约 100 个文件）
   zcode-theme.ts              主题样式与同步
   host-anchor-contract.ts     宿主选择器运行时契约
   host-selector-scan.ts       完整哈希前缀扫描
-tests/                        135 项：58 *.spec.ts + 42 *.assert.ts + 27 *.assert.mjs + 工具测试
+tests/                        135 项：59 *.spec.ts + 42 *.assert.ts + 27 *.assert.mjs + 工具测试
 scripts/                      73 个 .mjs；gate 的 LAYOUT 23 项
 docs/                         CHARTER、HANDOFF、KNOWN-ISSUES、DEVIATIONS、baselines 等
 lib/                          构建产物（提交入库，宿主实际加载这里）
@@ -75,7 +75,7 @@ design-language/ cdp-capture/ zcode-lab/   证据资产，gitignore
 | 用途 | 命令 |
 |---|---|
 | 类型检查 | `npm run typecheck` |
-| 单测（vitest，58 个 spec） | `npm run test:unit` |
+| 单测（vitest，59 个 spec） | `npm run test:unit` |
 | 工具自测 | `npm run test:tools` |
 | 契约断言 | `node tests/run-assertions.mjs` |
 | 真机布局（23 项 Chromium） | `npm run test:layout` |

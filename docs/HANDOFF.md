@@ -38,7 +38,7 @@
 | 阶段 | **阶段 1 完成；阶段 2 完成；进入阶段 3** |
 | Git | 阶段 1/2 提交均在 `align/zcode-4.1.2`；最新提交见 `git log` |
 | 断言 | **69 个脚本 / 66 通过 / 3 不适用 / 0 失败**（42 TS + 27 MJS） |
-| 单元 / 集成 | **58 个 spec 文件 / 426 通过 / 1 跳过** |
+| 单元 / 集成 | **59 个 spec 文件 / 438 通过 / 1 跳过** |
 | 布局检查 | **23 项非部署检查全过**；`gate:host` 在 DSH 0.2.1-rc.2 隔离宿主通过 |
 | CI | `.github/workflows/ci.yml` 已入库；远端实际运行 **BLOCKED**（未推送 / push 凭据缺 `workflow` scope） |
 | 门禁 | 2026-12-04 最终复验：`npm run gate` **524/524 PASS**；CI 远端仍 BLOCKED |
@@ -313,7 +313,7 @@ neutral-900/100）、`--color-foreground-subtle`（neutral-800 60% → neutral-9
 | 项 | 结果 |
 |---|---|
 | TypeScript | 通过 |
-| vitest | 58 文件 / 426 通过 / 1 跳过 |
+| vitest | 59 文件 / 438 通过 / 1 跳过 |
 | 断言 | 66 PASS / 0 SKIP / 3 NOT_APPLICABLE / 0 FAIL |
 | 非部署布局 | 21/21 通过 |
 | 隔离真实宿主 | DSH 0.2.1-rc.2 通过；轮次预览因夹具无 turn 明确跳过 |
