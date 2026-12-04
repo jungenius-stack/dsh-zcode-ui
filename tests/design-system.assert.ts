@@ -500,7 +500,7 @@ assert.ok(
   'STRUCTURE_CSS 的抽取内容必须含 color-scheme 与动态 base 字号规则——被截断时该规则静默消失',
 )
 assert.ok(
-  extractedStructure.trimEnd().endsWith(':root:root body[data-ds-dark-theme]{color-scheme:dark}'),
+  extractedStructure.trimEnd().endsWith('${DARK_SELECTOR}{color-scheme:dark}'),
   'STRUCTURE_CSS 的抽取内容必须延伸到**最后一条声明**（尾标记）——截在中段时前一条仍会绿',
 )
 

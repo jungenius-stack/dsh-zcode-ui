@@ -9,6 +9,7 @@
  */
 
 import { SKIN_ENVELOPE_STYLE } from './skin-envelope.ts'
+import { resolveZCodeTheme } from './theme-signal.ts'
 
 /** Zai 双色板：供 <style> 注入，覆盖 dcu-* 变量；选择器与宿主暗色属性、ZCode class 双兼容。 */
 export const ZCODE_THEME_STYLE = `
@@ -552,9 +553,8 @@ export function syncZCodeTheme(): () => void {
   const body = document.body
 
   const resolveZai = (): 'zai-light' | 'zai-dark' => {
-    const hostDark = body?.hasAttribute?.('data-ds-dark-theme') === true
-      || root.hasAttribute('data-ds-dark-theme') === true
-    return hostDark ? 'zai-dark' : 'zai-light'
+    const theme = resolveZCodeTheme(document, { ignoreThemeClasses: true })
+    return theme === 'dark' ? 'zai-dark' : 'zai-light'
   }
   const apply = (): void => {
     const theme = resolveZai()

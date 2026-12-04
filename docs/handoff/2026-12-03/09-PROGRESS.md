@@ -481,7 +481,7 @@ references 空 80：无明确父角色（含 colors primitive 色板不在 90 �
 
 - [x] 3.1 令牌三层重构 — 第一步 DONE（未切换运行时）
 - [x] 3.2 死令牌与字面量清理 — 生成源切换 DONE（未删令牌/字面量）
-- [ ] 3.3 主题信号归一化
+- [ ] 3.3 主题信号归一化 — 3.3a DONE（owner/dispose 留 3.3b）
 - [ ] 3.4 生命周期层
 - [ ] 3.5 焦点与状态修复
 - [ ] 3.6 行为测试
@@ -534,6 +534,23 @@ gate：524 项中 523 PASS，唯一 FAIL 为 verify-bundle-freshness：
       Node 22.23.4 下 test:tools 151 项 # fail 0；gate 524/524、关键跳过 0。
 未执行：部署、发布、推送、打 tag。
 回滚点：本提交（产物新鲜度 A2 分离）。
+```
+
+**3.3a 验收证据（2026-12-04）**：
+
+```text
+命令：npm run typecheck；npm run test:unit；node tests/run-assertions.mjs；npm run test:layout；
+      npm run gate:host；npm run test:tools；npm run gate
+输出：theme-signal 纯函数覆盖 body-only / root-only / root class / body class / 显式浅色 / 无信号；
+      jsdom 集成验证 root 属性→body 属性→移除时 class 正确切换；
+      皮肤 CSS 含四种暗色选择器，特异性 (0,3,1) ≥ 浅色 (0,2,1)，暗色块在浅色块后；
+      SKIN_VERSION 1.6.0→1.6.1；主题测试 9/9；test:tools 160 项 # fail 0；
+      typecheck 通过；test:unit 426 通过/1 跳过；assertions 66 PASS/3 N/A/0 FAIL；
+      test:layout 23 项通过；gate:host 13 PASS/1 N/A；gate 524/524、关键跳过 0。
+边界：未改令牌值/颜色/字号/间距/圆角；未改 installThemeStyle/installSkin ownership/dispose；
+      未改设置页/会话区/侧栏样式；未读取 prefers-color-scheme。
+未执行：部署、发布、推送、打 tag。
+回滚点：本提交（3.3a）。
 ```
 
 **验收证据**：

@@ -239,6 +239,17 @@ node scripts/generate-token-maps.mjs --check
 
 迁移前后 token 集合/值 SHA 均为 `995cd5ab32b2bced6a13d264518cecce2fe1cc6d3c4d333358696f1591604e85`；`renderTokenBlock` 输出 SHA 均为 `4bfca934e8fcda1c25296ef31b34cebfb891e74aa36edd2007e9c5ea859482a5`。
 
+## 主题信号归一化（阶段 3.3a）
+
+`src/client/theme-signal.ts` 提供纯函数 `resolveZCodeTheme(doc)`：
+
+1. body 或 root 的 `data-ds-dark-theme` → dark；
+2. root/body 的 `theme-zai-dark` class → dark；
+3. `theme-zai-light` class → light；
+4. 默认 light。
+
+不读取 `prefers-color-scheme`，显式浅色不会被系统深色误切。`syncZCodeTheme` 复用该函数，但忽略自身镜像 class，避免移除宿主属性后被旧 class 锁死。皮肤 `DARK_SELECTOR` 覆盖四种信号，特异性均为 `(0,3,1)`，高于浅色 `(0,2,1)`；皮肤版本升至 `1.6.1`。本步未改 style owner/refcount 或 dispose 恢复。
+
 ## 谁生成、谁校验、什么时候重跑
 
 ```bash
