@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { runAssertions } from './run-assertions.mjs'
+import { isSupportedNode } from '../scripts/lib/node-version.mjs'
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '..')
 const fixture = (t) => {
@@ -32,6 +33,7 @@ test('vitest 环境错误应给出可诊断失败，不触发 TDZ', (t) => {
   copyFileSync(join(REPO, 'scripts/lane-allowlist.json'), join(root, 'scripts/lane-allowlist.json'))
   mkdirSync(join(root, 'scripts/lib'), { recursive: true })
   copyFileSync(join(REPO, 'scripts/lib/lane-result.mjs'), join(root, 'scripts/lib/lane-result.mjs'))
+  copyFileSync(join(REPO, 'scripts/lib/node-version.mjs'), join(root, 'scripts/lib/node-version.mjs'))
   const gate = readFileSync(join(root, 'scripts/gate.mjs'), 'utf8')
   for (const match of gate.matchAll(/\['(scripts\/verify-[^']+\.mjs)'/g)) {
     write(join(root, match[1]), "console.log('PASS')\n")
@@ -154,6 +156,7 @@ test('布局脚本非零退出且 stdout/stderr 都为空时，gate 正常汇总
   copyFileSync(join(REPO, 'scripts/lane-allowlist.json'), join(root, 'scripts/lane-allowlist.json'))
   mkdirSync(join(root, 'scripts/lib'), { recursive: true })
   copyFileSync(join(REPO, 'scripts/lib/lane-result.mjs'), join(root, 'scripts/lib/lane-result.mjs'))
+  copyFileSync(join(REPO, 'scripts/lib/node-version.mjs'), join(root, 'scripts/lib/node-version.mjs'))
 
   const gate = readFileSync(join(root, 'scripts/gate.mjs'), 'utf8')
   for (const match of gate.matchAll(/\['(scripts\/verify-[^']+\.mjs)'/g)) {
@@ -182,4 +185,24 @@ fs.writeFileSync(arg.slice('--outputFile='.length), JSON.stringify({
   assert.match(result.stdout, /FAIL\s+\[layout\] scripts\/verify-workspace-drop-layout\.mjs/)
   assert.match(result.stdout, /进程非零退出且无输出/)
   assert.doesNotMatch(result.stdout + result.stderr, /缺少原因|lane-result.*异常/)
+})
+
+test('Node 版本判断：22.12/23.x 不支持，22.19/22.23/24 支持', () => {
+  assert.equal(isSupportedNode('22.12.0'), false)
+  assert.equal(isSupportedNode('22.19.0'), true)
+  assert.equal(isSupportedNode('22.23.4'), true)
+  assert.equal(isSupportedNode('24.0.0'), true)
+  assert.equal(isSupportedNode('23.1.0'), false)
+})
+
+test('gate 在 Node 22.12.0 下退出 2，且不运行任何 lane', () => {
+  const result = spawnSync(process.execPath, [
+    '-e',
+    "Object.defineProperty(process, 'version', { value: 'v22.12.0' }); import('./scripts/gate.mjs')",
+  ], { cwd: REPO, encoding: 'utf8' })
+  assert.equal(result.status, 2, result.stdout + result.stderr)
+  assert.match(result.stderr, /v22\.12\.0/)
+  assert.match(result.stderr, /\^22\.19\.0 \|\| >=24\.0\.0/)
+  assert.match(result.stderr, /22\.23\.4/)
+  assert.doesNotMatch(result.stdout, /== 1\/11/)
 })

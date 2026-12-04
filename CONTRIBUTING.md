@@ -8,10 +8,10 @@
 
 ## 环境要求
 
-- **Node 22.22.x**（`package.json` 的 `engines` 是 `^22.19.0 || >=24.0.0`，但见下条）。
+- **Node `^22.19.0 || >=24.0.0`；本机当前使用 22.23.4。**
+  - `gate` 在运行任何 lane 前预检；不满足时立即退出 2，并提示当前版本、支持范围与建议版本。
   - ⚠️ **不要把 DSH 自带的 Node 24 放到 PATH 前面**：它在 macOS 上加载不了 rolldown 的原生绑定
     （`code signature ... different Team IDs`），会让 `vitest` / `tsdown` 直接失败。
-    本机可用 `~/.workbuddy/binaries/node/versions/22.22.2-6/bin`。
 - **Playwright 自带的 Chromium**（23 个真机布局脚本要用，一次性安装）：
   ```bash
   ./node_modules/.bin/playwright install chromium
