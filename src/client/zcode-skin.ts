@@ -39,8 +39,9 @@ import { renderTokenBlock, ZCODE_DARK, ZCODE_LIGHT, ZCODE_STRUCTURAL } from './z
  * 这三项都改变了样式表产出的声明，实机若仍挂着旧版可从 `data-dsh-zcode-skin` 一眼看出。
  * 2026-10-21 → 1.5.1：归档图标定位回到 right:8px，另含侧栏面的 clip-path 滑动规则。
  * 2026-12-02 → 1.6.0：4.1.2 设置标题、语义蓝、toast、v4 气泡与动态字号令牌。
+ * 2026-12-04 → 1.6.1：主题信号归一到 body/root 属性与 theme-zai-* class fallback。
  */
-export const SKIN_VERSION = '1.6.0'
+export const SKIN_VERSION = '1.6.1'
 
 /** 注入到 `<html>` 上的标记属性，用于确认皮肤已激活。 */
 export const SKIN_ATTRIBUTE = 'data-dsh-zcode-skin'
@@ -51,8 +52,13 @@ const STYLE_TAG_ID = 'dsh-zcode-ui/skin.css'
 /** 亮色令牌选择器：特异性 (0,2,1)，压过 DSH 全部 light 变体。 */
 const LIGHT_SELECTOR = ':root:root body'
 
-/** 暗色令牌选择器：特异性 (0,3,1)，压过 DSH 全部 dark 变体。 */
-const DARK_SELECTOR = ':root:root body[data-ds-dark-theme]'
+/** 暗色令牌选择器：四种信号同特异性 (0,3,1)，压过浅色与 DSH dark 变体。 */
+const DARK_SELECTOR = [
+  ':root:root body[data-ds-dark-theme]',
+  ':root:root[data-ds-dark-theme] body',
+  ':root:root.theme-zai-dark body',
+  ':root:root body.theme-zai-dark',
+].join(',')
 
 /**
  * 令牌之外的少量结构修正。
@@ -89,7 +95,7 @@ const STRUCTURE_CSS = `
 /* 让原生控件（滚动条、输入框光标、选中高亮、表单默认外观）跟随皮肤，
    而不是跟随操作系统。两个选择器都带 :root:root 前缀以保证优先级。 */
 :root:root body{color-scheme:light;font-size:var(--dsw-font-size-base)}
-:root:root body[data-ds-dark-theme]{color-scheme:dark}
+${DARK_SELECTOR}{color-scheme:dark}
 `.trim()
 
 /**

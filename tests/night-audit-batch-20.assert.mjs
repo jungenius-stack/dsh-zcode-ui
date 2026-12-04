@@ -205,9 +205,17 @@ assert.match(
 )
 assert.match(
   skin,
-  /const DARK_SELECTOR = ':root:root body\[data-ds-dark-theme\]'/,
-  '深色选择器必须挂在 body[data-ds-dark-theme] 上，跟着宿主主题属性翻转',
+  /const DARK_SELECTOR = \[/,
+  '深色选择器必须覆盖 body/root 属性与 theme-zai-* class fallback',
 )
+for (const selector of [
+  ':root:root body[data-ds-dark-theme]',
+  ':root:root[data-ds-dark-theme] body',
+  ':root:root.theme-zai-dark body',
+  ':root:root body.theme-zai-dark',
+]) {
+  assert.ok(skin.includes(`'${selector}'`), `缺少暗色选择器 ${selector}`)
+}
 assert.match(
   skin,
   /:root:root body\{color-scheme:light;font-size:var\(--dsw-font-size-base\)\}/,
@@ -215,7 +223,7 @@ assert.match(
 )
 assert.match(
   skin,
-  /:root:root body\[data-ds-dark-theme\]\{color-scheme:dark\}/,
+  /\$\{DARK_SELECTOR\}\{color-scheme:dark\}/,
   '深色档必须声明 color-scheme:dark；缺了它原生控件仍是浅色，深色皮肤会出现白底洞',
 )
 // 常量必须真的接到渲染路径上，否则只是两个没人用的字符串。
