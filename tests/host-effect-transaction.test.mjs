@@ -39,7 +39,7 @@ function makeContext({ register, effects = [] }) {
   }
 }
 
-test('正常注册五个路由，dispose 后全部移除并清理 Explorer', (t) => {
+test('正常注册五个路由，dispose 后全部移除并清理 Explorer', async (t) => {
   const routes = new Map()
   const effects = []
   let explorerDisposals = 0
@@ -54,7 +54,7 @@ test('正常注册五个路由，dispose 后全部移除并清理 Explorer', (t)
   apply(context)
   assert.deepEqual([...routes.keys()].sort(), expectedPaths.slice().sort())
   assert.equal(effects.length, 1)
-  effects[0]()
+  await effects[0]()
   assert.equal(routes.size, 0)
   assert.equal(explorerDisposals, 1)
 })
@@ -83,7 +83,7 @@ test('路由注册中途失败：回滚已注册路由并清理 Explorer', (t) =
   assert.equal(explorerDisposals, 1)
 })
 
-test('任一步清理抛错仍执行后续清理，最后聚合报告', (t) => {
+test('任一步清理抛错仍执行后续清理，最后聚合报告', async (t) => {
   const routes = new Map()
   const effects = []
   const calls = []
@@ -102,7 +102,7 @@ test('任一步清理抛错仍执行后续清理，最后聚合报告', (t) => {
     },
   })
   apply(context)
-  assert.throws(() => effects[0](), error => {
+  await assert.rejects(() => effects[0](), error => {
     assert.ok(error instanceof AggregateError)
     assert.equal(error.errors.length, 2)
     assert.deepEqual(error.errors.map(item => item.message).sort(), ['connectors cleanup boom', 'preferences cleanup boom'])
@@ -113,7 +113,7 @@ test('任一步清理抛错仍执行后续清理，最后聚合报告', (t) => {
   for (const path of expectedPaths) assert.ok(calls.includes(path), path)
 })
 
-test('正常 effect install/dispose 10 次无路由或 Explorer 残留', (t) => {
+test('正常 effect install/dispose 10 次无路由或 Explorer 残留', async (t) => {
   const routes = new Map()
   const effects = []
   let explorerDisposals = 0
@@ -129,7 +129,7 @@ test('正常 effect install/dispose 10 次无路由或 Explorer 残留', (t) => 
     apply(context)
     assert.equal(routes.size, 5)
     const dispose = effects.pop()
-    dispose()
+    await dispose()
     assert.equal(routes.size, 0)
   }
   assert.equal(effects.length, 0)

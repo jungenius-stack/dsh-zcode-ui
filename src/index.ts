@@ -5,7 +5,7 @@ import { assertDependencyInstallGeneration, canRequestParentReload, dependencyIn
 import { authorizedExplorerWorkspacePath } from './explorer-path-policy.ts'
 import { hostServices } from './host-services.ts'
 import { ForegroundExplorer } from './native-explorer.ts'
-import { moveSessionToWorkspace, SessionMoveError } from './session-migration.ts'
+import { activateSessionMigrations, disposeSessionMigrations, isSessionMigrationAccepting, moveSessionToWorkspace, SessionMoveError } from './session-migration.ts'
 import { registerOnboardingSettings } from './onboarding-settings.ts'
 import { parsePinnedWorkspaceIds, parseStoredWorkspaceGroups, readWorkspacePreferences, WORKSPACE_PREFERENCES_VERSION, writeWorkspacePreferences } from './workspace-preferences.ts'
 
@@ -20,6 +20,14 @@ function collectCleanupErrors(steps: ReadonlyArray<() => void>): unknown[] {
   const errors: unknown[] = []
   for (const step of steps) {
     try { step() } catch (error) { errors.push(error) }
+  }
+  return errors
+}
+
+async function collectAsyncCleanupErrors(steps: ReadonlyArray<() => void | Promise<void>>): Promise<unknown[]> {
+  const errors: unknown[] = []
+  for (const step of steps) {
+    try { await step() } catch (error) { errors.push(error) }
   }
   return errors
 }
@@ -117,7 +125,7 @@ function sessionMoveStatus(error: unknown): number {
   if (!(error instanceof SessionMoveError)) return 500
   if (error.code === 'session-move/invalid-request') return 400
   if (error.code === 'session-move/session-not-found' || error.code === 'session-move/workspace-not-found') return 404
-  if (error.code === 'session-move/service-unavailable') return 503
+  if (error.code === 'session-move/service-unavailable' || error.code === 'session-move/unavailable') return 503
   if (error.code === 'session-move/zstd-unavailable') return 501
   if (error.code === 'session-move/busy' || error.code === 'session-move/subagent-unsupported' || error.code === 'session-move/accounting-invalid' || error.code === 'session-move/destination-occupied') return 409
   return 500
@@ -130,6 +138,7 @@ function publicSessionMoveError(error: unknown): { code: string; error: string }
     'session-move/session-not-found': '该会话没有可迁移的持久化记录。',
     'session-move/workspace-not-found': '目标项目不存在。',
     'session-move/service-unavailable': '宿主暂时无法安全移动活跃会话。',
+    'session-move/unavailable': '插件正在停用，暂时无法移动会话。',
     'session-move/subagent-unsupported': '子代理会话不能移动到其他项目。',
     'session-move/busy': '该会话正在移动，请稍后重试。',
     'session-move/accounting-invalid': '会话当前的项目归属不一致，无法安全移动。',
@@ -155,6 +164,7 @@ export function apply(ctx: Context): void {
   // 事务边界仅限本 effect 拥有的 ForegroundExplorer 与五个业务路由；
   // registerOnboardingSettings 与整个 apply() 不在原子回滚范围内。
   ctx.effect(() => {
+    activateSessionMigrations()
     const foregroundExplorer = new ForegroundExplorer()
     void foregroundExplorer.warmup().catch(error => ctx.logger.warn('foreground explorer warmup failed: %s', error))
     const routeDisposers: Array<() => void> = []
@@ -323,6 +333,11 @@ export function apply(ctx: Context): void {
       handler: async (request, response) => {
         if (!authenticateBusinessRequest(ctx, request, response, sessionMoveAuthenticationError)) return
         if (request.method !== 'POST') { response.writeHead(405, { allow: 'POST' }); response.end(); return }
+        if (!isSessionMigrationAccepting()) {
+          response.writeHead(503, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' })
+          response.end(JSON.stringify({ ok: false, code: 'session-move/unavailable', error: '插件正在停用，暂时无法移动会话。' }))
+          return
+        }
         try {
           const body = JSON.parse(await readRequestBody(request)) as unknown
           const record = body !== null && typeof body === 'object' ? body as Record<string, unknown> : undefined
@@ -384,6 +399,7 @@ export function apply(ctx: Context): void {
       },
     })
     } catch (error) {
+      void disposeSessionMigrations().catch(() => {})
       const cleanupErrors = collectCleanupErrors([
         ...[...routeDisposers].reverse(),
         disposeDependencyInstaller,
@@ -391,8 +407,9 @@ export function apply(ctx: Context): void {
       ])
       throw new AggregateError([error, ...cleanupErrors], 'catalogs effect 注册失败，已回滚已注册资源')
     }
-    return () => {
-      const cleanupErrors = collectCleanupErrors([
+    return async () => {
+      const cleanupErrors = await collectAsyncCleanupErrors([
+        disposeSessionMigrations,
         disposeDependencyInstaller,
         () => foregroundExplorer.dispose(),
         () => namedRouteDisposers.connectors?.(),

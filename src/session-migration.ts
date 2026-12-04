@@ -100,6 +100,8 @@ export type SessionMoveResult = {
 export type SessionMigrationOptions = {
   /** 仅用于隔离测试会话编码失败；生产环境始终使用内置编码器。 */
   encodeArtifact?: typeof encodeSessionArtifact
+  /** Agent 空闲等待上限；生产默认 30 秒，测试可注入短值。 */
+  idleTimeoutMs?: number
 }
 
 export class SessionMoveError extends Error {
@@ -109,7 +111,69 @@ export class SessionMoveError extends Error {
   }
 }
 
-const movingSessions = new Set<string>()
+export const SESSION_IDLE_TIMEOUT_MS = 30_000
+export const SESSION_MIGRATION_DRAIN_TIMEOUT_MS = 60_000
+const MOVING_SESSIONS_KEY = Symbol.for('dsh-zcode-ui.session-migration.moving.v1')
+
+let acceptingMigrations = true
+let drainPromise: Promise<void> | undefined
+const activeMigrations = new Set<Promise<unknown>>()
+
+function movingSessionRegistry(): Set<string> {
+  const store = globalThis as unknown as Record<symbol, unknown>
+  let registry = store[MOVING_SESSIONS_KEY] as Set<string> | undefined
+  if (registry === undefined) {
+    registry = new Set()
+    store[MOVING_SESSIONS_KEY] = registry
+  }
+  return registry
+}
+
+function acquireMovingSession(sessionId: string): void {
+  const registry = movingSessionRegistry()
+  if (registry.has(sessionId)) throw new SessionMoveError('session-move/busy', '该会话正在移动，请稍后重试。')
+  registry.add(sessionId)
+}
+
+function releaseMovingSession(sessionId: string): void {
+  const store = globalThis as unknown as Record<symbol, unknown>
+  const registry = store[MOVING_SESSIONS_KEY] as Set<string> | undefined
+  if (registry === undefined) return
+  registry.delete(sessionId)
+  if (registry.size === 0) delete store[MOVING_SESSIONS_KEY]
+}
+
+export function activateSessionMigrations(): void {
+  acceptingMigrations = true
+  drainPromise = undefined
+}
+
+export function isSessionMigrationAccepting(): boolean {
+  return acceptingMigrations
+}
+
+/** 停止接收新迁移并等待在途事务自行结算；超时不强杀文件事务，全局锁由原事务 finally 释放。 */
+export function disposeSessionMigrations(timeoutMs = SESSION_MIGRATION_DRAIN_TIMEOUT_MS): Promise<void> {
+  acceptingMigrations = false
+  if (drainPromise !== undefined) return drainPromise
+  const pending = [...activeMigrations]
+  if (pending.length === 0) {
+    drainPromise = Promise.resolve()
+    return drainPromise
+  }
+  let timer: NodeJS.Timeout | undefined
+  const timeout = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => {
+      reject(new SessionMoveError('session-move/drain-timeout', '会话迁移安全排空超时，旧事务可能仍在继续。'))
+    }, timeoutMs)
+    timer.unref?.()
+  })
+  drainPromise = Promise.race([Promise.allSettled(pending), timeout])
+    .then(() => undefined)
+    .finally(() => { if (timer !== undefined) clearTimeout(timer) })
+  return drainPromise
+}
+
 const ZSTD_MAGIC = 4247762216
 
 /** 旧宿主 list() 直接给会话头；0.1.6 起返回 { header, revision }。 */
@@ -478,27 +542,69 @@ type EnteredStoredSession = {
   releasePreparation: () => void
 }
 
+function releasePreparationSafely(preparation: SessionPreparation | undefined, failures: unknown[]): void {
+  try { preparation?.[Symbol.dispose]() } catch (error) { failures.push(error) }
+}
+
+function throwWithCleanup(error: unknown, failures: readonly unknown[], message: string): never {
+  if (failures.length === 0) throw error
+  throw new AggregateError([error, ...failures], message)
+}
+
+function releaseEnteredPlaceholder(placeholder: EnteredStoredSession | undefined): void {
+  if (placeholder === undefined) return
+  const failures: unknown[] = []
+  try { placeholder.detach() } catch (error) { failures.push(error) }
+  try { placeholder.releasePreparation() } catch (error) { failures.push(error) }
+  if (failures.length > 0) throw new AggregateError(failures, '释放会话占位资源失败')
+}
+
 async function enterStoredSession(services: SessionMigrationServices, sessionId: string, stored: StoredSession): Promise<EnteredStoredSession> {
   const preparation = services.sessionPersistence.prepare === undefined
     ? undefined
     : await services.sessionPersistence.prepare(sessionId)
-  const session = preparation?.session ?? services.sessions.prepare(sessionId, {
-    seedSource: 'persistence',
-    seed: stored.events,
-    meta: stored.meta,
-    inheritedEventCount: stored.inheritedEventCount,
-  })
-  const detach = services.sessions.enter(session)
+  let session: HostSession
+  try {
+    session = preparation?.session ?? services.sessions.prepare(sessionId, {
+      seedSource: 'persistence',
+      seed: stored.events,
+      meta: stored.meta,
+      inheritedEventCount: stored.inheritedEventCount,
+    })
+  } catch (error) {
+    const failures: unknown[] = []
+    releasePreparationSafely(preparation, failures)
+    throwWithCleanup(error, failures, '准备会话失败，且持久化资源释放失败')
+  }
+  let detach: () => void
+  try {
+    detach = services.sessions.enter(session)
+  } catch (error) {
+    const failures: unknown[] = []
+    releasePreparationSafely(preparation, failures)
+    throwWithCleanup(error, failures, '注册会话失败，且持久化资源释放失败')
+  }
   try {
     services.sessions.announce?.(session)
   } catch (error) {
-    detach()
-    preparation?.[Symbol.dispose]()
-    throw error
+    const failures: unknown[] = []
+    try { detach() } catch (detachError) { failures.push(detachError) }
+    releasePreparationSafely(preparation, failures)
+    throwWithCleanup(error, failures, '通知会话失败，且占位资源释放失败')
   }
+  let detached = false
+  let released = false
   return {
-    detach,
-    releasePreparation: () => { preparation?.[Symbol.dispose]() },
+    detach: () => {
+      if (detached) return
+      detached = true
+      detach()
+    },
+    releasePreparation: () => {
+      if (released) return
+      released = true
+      preparation?.[Symbol.dispose]()
+    },
   }
 }
 
@@ -536,8 +642,8 @@ async function rollbackMove(
   } finally {
     try {
       if (originalEntry === undefined) restored?.detach()
-      restored?.releasePreparation()
     } catch (error) { failures.push(error) }
+    try { restored?.releasePreparation() } catch (error) { failures.push(error) }
   }
   if (failures.length > 0) throw new AggregateError(failures, '会话迁移回滚失败')
 }
@@ -549,10 +655,62 @@ async function moveAccounting(target: WorkspaceEntity, snapshots: readonly Works
   await target.attachSession(sessionId)
 }
 
+function waitForAgentIdle(agent: NonNullable<ReturnType<SessionMigrationServices['agents']['get']>>, timeoutMs: number): Promise<void> {
+  const whenIdle = agent.whenIdle
+  if (whenIdle === undefined) return Promise.resolve()
+  return new Promise<void>((resolve, reject) => {
+    let settled = false
+    const timer = setTimeout(() => {
+      if (settled) return
+      settled = true
+      reject(new Error('等待 Agent 空闲超时。'))
+    }, timeoutMs)
+    timer.unref?.()
+    let idle: Promise<void>
+    try { idle = whenIdle.call(agent) } catch (error) {
+      clearTimeout(timer)
+      reject(error)
+      return
+    }
+    void idle.then(
+      () => {
+        if (settled) return
+        settled = true
+        clearTimeout(timer)
+        resolve()
+      },
+      error => {
+        if (settled) return
+        settled = true
+        clearTimeout(timer)
+        reject(error)
+      },
+    )
+  })
+}
+
+export function moveSessionToWorkspace(
+  services: SessionMigrationServices,
+  sessionId: string,
+  targetWorkspaceId: string,
+  options: SessionMigrationOptions = {},
+): Promise<SessionMoveResult> {
+  if (!acceptingMigrations) {
+    return Promise.reject(new SessionMoveError('session-move/unavailable', '插件正在停用，暂时无法移动会话。'))
+  }
+  const promise = moveSessionToWorkspaceActive(services, sessionId, targetWorkspaceId, options)
+  activeMigrations.add(promise)
+  void promise.then(
+    () => { activeMigrations.delete(promise) },
+    () => { activeMigrations.delete(promise) },
+  )
+  return promise
+}
+
 /**
  * 把持久化会话完整迁移到目标项目。整个会话目录一起移动，当前代际和同目录旧代际的 cwd 一并改写；任何提交前失败都会恢复原工件和项目顺序。
  */
-export async function moveSessionToWorkspace(
+async function moveSessionToWorkspaceActive(
   services: SessionMigrationServices,
   sessionId: string,
   targetWorkspaceId: string,
@@ -561,8 +719,7 @@ export async function moveSessionToWorkspace(
   if (!validIdentifier(sessionId) || !validIdentifier(targetWorkspaceId)) {
     throw new SessionMoveError('session-move/invalid-request', '会话或目标项目标识无效。')
   }
-  if (movingSessions.has(sessionId)) throw new SessionMoveError('session-move/busy', '该会话正在移动，请稍后重试。')
-  movingSessions.add(sessionId)
+  acquireMovingSession(sessionId)
   try {
     const workspaces = services.workspaceRegistry.list()
     const target = workspaces.find(workspace => workspace.id === targetWorkspaceId)
@@ -600,17 +757,22 @@ export async function moveSessionToWorkspace(
         throw new SessionMoveError('session-move/session-not-found', '读取会话持久化记录失败。')
       }
       let enteredPlaceholder: EnteredStoredSession | undefined
+      let failure: unknown
       try {
         if (stored !== undefined) enteredPlaceholder = await enterStoredSession(services, sessionId, stored)
         await moveAccounting(target, snapshots, sessionId)
       } catch (error) {
         try { await restoreWorkspaceSnapshots(snapshots, sessionId) } catch (rollbackError) {
-          throw new SessionMoveError('session-move/rollback-failed', '恢复项目归属失败。', { cause: rollbackError })
+          failure = new SessionMoveError('session-move/rollback-failed', '恢复项目归属失败。', { cause: rollbackError })
+          throw failure
         }
-        throw new SessionMoveError('session-move/accounting-failed', '更新项目归属失败，原会话已恢复。', { cause: error })
+        failure = new SessionMoveError('session-move/accounting-failed', '更新项目归属失败，原会话已恢复。', { cause: error })
+        throw failure
       } finally {
-        enteredPlaceholder?.detach()
-        enteredPlaceholder?.releasePreparation()
+        try { releaseEnteredPlaceholder(enteredPlaceholder) } catch (cleanupError) {
+          if (failure !== undefined) throw new AggregateError([failure, cleanupError], '更新项目归属与占位资源清理均失败')
+          throw cleanupError
+        }
       }
       return {
         sessionId,
@@ -625,7 +787,7 @@ export async function moveSessionToWorkspace(
     try {
       if (agent !== undefined) {
         agent.cancel({ kind: 'disposed' })
-        await agent.whenIdle?.()
+        await waitForAgentIdle(agent, options.idleTimeoutMs ?? SESSION_IDLE_TIMEOUT_MS)
       }
       if (liveSession !== undefined) await services.sessions.flush(liveSession)
     } catch (error) {
@@ -685,8 +847,7 @@ export async function moveSessionToWorkspace(
       } catch (error) {
         throw new SessionMoveError('session-move/accounting-failed', '更新项目归属失败。', { cause: error })
       }
-      enteredPlaceholder.detach()
-      enteredPlaceholder.releasePreparation()
+      releaseEnteredPlaceholder(enteredPlaceholder)
       enteredPlaceholder = undefined
       await transaction.commit(services.logger)
     } catch (error) {
@@ -711,6 +872,6 @@ export async function moveSessionToWorkspace(
       toWorkspaceTitle: target.title || target.id,
     }
   } finally {
-    movingSessions.delete(sessionId)
+    releaseMovingSession(sessionId)
   }
 }
