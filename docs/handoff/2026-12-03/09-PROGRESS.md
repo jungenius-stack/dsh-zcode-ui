@@ -714,9 +714,9 @@ pending 语义：关于页先发起的共享请求不因安装取消而 abort，
       node --import tsx --test tests/session-migration-host.test.mjs tests/host-effect-transaction.test.mjs；
       npm run typecheck；npm run test:tools；npm run test:unit；node tests/run-assertions.mjs；
       npm run build；npm run sync:repo；npm run gate；npm run gate:host
-输出：会话迁移规格 28/28；Host 迁移/effect 专项 6/6；test:tools 243 项 # fail 0；typecheck 通过；
-      test:unit 437 通过/1 跳过；assertions 66 PASS/3 N/A/0 FAIL；
-      build/sync:repo 通过；gate 535/535、0 FAIL、0 SKIP、4 N/A、关键跳过 0；
+输出：会话迁移规格 29/29；Host 迁移/effect 专项 6/6；test:tools 243 项 # fail 0；typecheck 通过；
+      test:unit 438 通过/1 跳过；assertions 66 PASS/3 N/A/0 FAIL；
+      build/sync:repo 通过；gate 536/536、0 FAIL、0 SKIP、4 N/A、关键跳过 0；
       gate:host 13 PASS/1 N/A、关键跳过 0；
       N/A 原因：隔离夹具会话无轮次节点，官方轮次导航预览无法渲染。
 实现：activate/dispose 支持同实例重新激活；dispose 停止新迁移并安全排空在途事务；
@@ -730,6 +730,22 @@ pending 语义：关于页先发起的共享请求不因安装取消而 abort，
       未改迁移格式、工件发布、回滚或缓存刷新语义；lib/ 仅通过 build + sync:repo 生成。
 未执行：部署、发布、推送、打 tag；远端 CI、Windows/Linux 真机；活动 DSH 保持旧版。
 回滚点：本提交（3.4-2）。
+```
+
+**3.4-2 验收修复证据（2026-12-05）**：
+
+```text
+修复：placeholder detach 仅在成功后设置 detached；rollback 可重试并清除目标 cwd 占位项；
+      新增“记账成功 + 首次 detach 失败 + rollback 重试成功 + SessionStore 无残留”回归。
+      baseline.mjs 重算 specFiles 58→59，同步 docs/baseline.json、docs/BASELINE.md、
+      README.md、README.zh-CN.md、CONTRIBUTING.md。
+      稳定 verify-running-indicator 的旋转 SVG 几何采样：先记录动画契约，再冻结 transform 测静态尺寸；
+      仅改测试脚本，不改生产样式或布局参数。
+复跑：会话迁移规格 29/29；Host 专项 6/6；test:tools 243 项 # fail 0；typecheck 通过；
+      test:unit 438 通过/1 跳过；assertions 66 PASS/3 N/A/0 FAIL；build/sync:repo 通过；
+      gate 536/536、0 FAIL、0 SKIP、4 N/A、关键跳过 0；gate:host 13 PASS/1 N/A、关键跳过 0。
+未执行：部署、发布、推送、打 tag；远端 CI、Windows/Linux 真机；活动 DSH 保持旧版。
+回滚点：本提交（3.4-2 验收修复）。
 ```
 
 **验收证据**：

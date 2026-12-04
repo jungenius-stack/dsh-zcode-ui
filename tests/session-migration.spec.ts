@@ -24,6 +24,7 @@ type FixtureOptions = {
   failTargetAttach?: boolean
   failEnter?: boolean
   failPlaceholderDetach?: boolean
+  failPlaceholderDetachOnce?: boolean
   flushWritesEvent?: boolean
   live?: boolean
   persistence?: 'legacy' | 'handle'
@@ -81,6 +82,7 @@ async function fixture(options: FixtureOptions = {}) {
   const store: NonNullable<SessionMigrationServices['sessions']['store']> = new Map()
   let originalDetachCalls = 0
   let preparationDisposeCalls = 0
+  let placeholderDetachCalls = 0
   let persistenceOwnerActive = options.live === true
   const originalEntry: ReturnType<typeof store.get> = options.live === true
     ? {
@@ -131,7 +133,8 @@ async function fixture(options: FixtureOptions = {}) {
           session,
           announced: false,
           detach: () => {
-            if (options.failPlaceholderDetach === true) throw new Error('placeholder detach failed')
+            placeholderDetachCalls += 1
+            if (options.failPlaceholderDetach === true || (options.failPlaceholderDetachOnce === true && placeholderDetachCalls === 1)) throw new Error('placeholder detach failed')
             persistenceOwnerActive = false
             if (store.get(session.id) === entry) store.delete(session.id)
           },
@@ -196,7 +199,7 @@ async function fixture(options: FixtureOptions = {}) {
       }
     }
   }
-  return { services, sourcePath, targetPath, oldDirectory, newDirectory, oldArtifact, newArtifact, sourceRecord, targetRecord, store, originalEntry, lifecycle, flushedEvent, originalDetachCalls: () => originalDetachCalls, preparationDisposeCalls: () => preparationDisposeCalls, persistenceOwnerActive: () => persistenceOwnerActive }
+  return { services, sourcePath, targetPath, oldDirectory, newDirectory, oldArtifact, newArtifact, sourceRecord, targetRecord, store, originalEntry, lifecycle, flushedEvent, originalDetachCalls: () => originalDetachCalls, preparationDisposeCalls: () => preparationDisposeCalls, placeholderDetachCalls: () => placeholderDetachCalls, persistenceOwnerActive: () => persistenceOwnerActive }
 }
 
 const ZSTD_MAGIC = 4247762216
@@ -411,6 +414,19 @@ describe('会话跨项目迁移', () => {
 
     await expect(moveSessionToWorkspace(current.services, 'session-1', 'target')).rejects.toBeInstanceOf(AggregateError)
     expect(current.preparationDisposeCalls()).toBe(1)
+  })
+
+  test('placeholder detach 首次失败后 rollback 重试成功，SessionStore 无残留', async () => {
+    const current = await fixture({ usePersistencePrepare: true, failPlaceholderDetachOnce: true })
+
+    await expect(moveSessionToWorkspace(current.services, 'session-1', 'target')).rejects.toMatchObject({
+      code: 'session-move/failed',
+    } satisfies Partial<SessionMoveError>)
+    expect(current.placeholderDetachCalls()).toBeGreaterThanOrEqual(2)
+    expect(current.store.get('session-1')).toBeUndefined()
+    expect(current.persistenceOwnerActive()).toBe(false)
+    expect(JSON.parse((await readFile(current.oldArtifact, 'utf8')).split('\n')[0] ?? '{}').cwd).toBe(current.sourcePath)
+    expect(await exists(current.newDirectory)).toBe(false)
   })
 
   test('whenIdle 永久 pending 时有界退出且不残留全局锁', async () => {
