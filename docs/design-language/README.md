@@ -193,6 +193,25 @@ node scripts/verify-zcode-design.mjs
 
 `docs/COVERAGE-MATRIX.md` 仅作退役指路，不再维护评分。
 
+## 文档治理校验（阶段 2.6b-2b）
+
+`scripts/verify-doc-governance.mjs` 锁定当前文档治理规则：
+
+- ZCODE-DESIGN 与生成结果逐字节一致；
+- COVERAGE-MATRIX 已退役且指向 generated/history；
+- README/HANDOFF 版本与 package.json 一致；
+- README 双语 peer 范围与 package.json 一致；
+- 过期规格与旧 peer 范围不得回流；
+- README/HANDOFF/KNOWN-ISSUES 的 CI 状态一致且当前为 BLOCKED；
+- 八份当前文档的本地 Markdown 链接完整；
+- HANDOFF 必须标明“阶段 2 完成”并指向“阶段 3”。
+
+```bash
+node scripts/verify-doc-governance.mjs
+```
+
+该校验已纳入 `test:tools` 与 `gate` 的 `doc-governance` lane。**阶段 2 完成，进入阶段 3。**
+
 ## 谁生成、谁校验、什么时候重跑
 
 ```bash

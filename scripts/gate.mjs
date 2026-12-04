@@ -9,7 +9,7 @@
  *     关键跳过数为 0 才显示「通过」。
  *
  * 覆盖 lane：类型检查、断言套件、vitest（含 skipped 用例）、布局脚本、
- * 语义基线、产物 manifest、干净构建、上游哨兵、设计文档、偏离登记。活宿主门禁是独立重型档（npm run gate:host）。
+ * 语义基线、产物 manifest、干净构建、上游哨兵、设计文档、偏离登记、文档治理。活宿主门禁是独立重型档（npm run gate:host）。
  * 干净构建默认启用；本地可用 `npm run gate -- --skip-clean-build` 跳过那一次构建，CI 不得跳过。
  *
  * 未纳入的检查及原因见 docs/KNOWN-ISSUES.md §6：
@@ -103,11 +103,11 @@ function parseJsonOutput(text) {
   try { return JSON.parse(lines[lines.length - 1]) } catch { return null }
 }
 
-console.log('== 1/10 类型检查 ==')
+console.log('== 1/11 类型检查 ==')
 const typecheck = run(['node_modules/typescript/bin/tsc', '--noEmit'], 'tsc --noEmit')
 add('typecheck', 'tsc --noEmit', typecheck.ok ? STATUS.PASS : STATUS.FAIL, typecheck.ok ? 'ok' : lastLines(typecheck.output))
 
-console.log('\n== 2/10 断言套件（tests/run-assertions.mjs）==')
+console.log('\n== 2/11 断言套件（tests/run-assertions.mjs）==')
 const assertions = run(['tests/run-assertions.mjs', '--json'], 'run-assertions')
 const assertionReport = parseJsonOutput(assertions.output)
 if (assertionReport === null) {
@@ -120,7 +120,7 @@ if (assertionReport === null) {
   }
 }
 
-console.log('\n== 3/10 vitest（tests/**/*.spec.ts）==')
+console.log('\n== 3/11 vitest（tests/**/*.spec.ts）==')
 // 用 JSON reporter 拿逐用例状态：skipped 用例必须进汇总，不能只靠汇总行的数字。
 // `--configLoader runner` 与只读文件系统兼容；worker 数上限原因见 KNOWN-ISSUES §5/§6。
 const vitestDir = mkdtempSync(join(tmpdir(), 'dcu-gate-vitest-'))
@@ -164,7 +164,7 @@ if (vitestReport === null) {
 }
 rmSync(vitestDir, { recursive: true, force: true })
 
-console.log('\n== 4/10 真浏览器布局检查 ==')
+console.log('\n== 4/11 真浏览器布局检查 ==')
 for (const [script, extra] of LAYOUT) {
   const result = run([script, ...extra], script)
   if (!result.ok) {
@@ -178,7 +178,7 @@ for (const [script, extra] of LAYOUT) {
   }
 }
 
-console.log('\n== 5/10 语义基线 ==')
+console.log('\n== 5/11 语义基线 ==')
 const zcodeBaseline = run(['scripts/verify-zcode-baseline.mjs'], 'verify-zcode-baseline')
 add(
   'semantic-baseline',
@@ -187,7 +187,7 @@ add(
   zcodeBaseline.ok ? 'ok' : lastLines(zcodeBaseline.output),
 )
 
-console.log('\n== 6/10 产物 manifest ==')
+console.log('\n== 6/11 产物 manifest ==')
 // 干净检出没有 dist/（gitignore）；产物 manifest 与干净构建都需要它，先补一次构建。
 if (!existsSync(join(root, 'dist', 'client.js'))) {
   console.log('· dist/ 不存在，先构建一次（npm run build）…')
@@ -206,7 +206,7 @@ add(
     : lastLines(artifactManifest.output),
 )
 
-console.log('\n== 7/10 干净构建 ==')
+console.log('\n== 7/11 干净构建 ==')
 if (skipCleanBuild) {
   console.log('· --skip-clean-build：跳过隔离构建（CI 必须启用，不传该参数）')
 } else {
@@ -219,7 +219,7 @@ if (skipCleanBuild) {
   )
 }
 
-console.log('\n== 8/10 上游哨兵 ==')
+console.log('\n== 8/11 上游哨兵 ==')
 const asarSentinel = run(['scripts/verify-asar-freshness.mjs'], 'verify-asar-freshness')
 if (asarSentinel.ok && /^NOT_APPLICABLE\b/m.test(asarSentinel.output)) {
   add('sentinel', 'no-zcode', STATUS.NOT_APPLICABLE, firstLine(asarSentinel.output))
@@ -232,7 +232,7 @@ if (asarSentinel.ok && /^NOT_APPLICABLE\b/m.test(asarSentinel.output)) {
   )
 }
 
-console.log('\n== 9/10 设计文档 ==')
+console.log('\n== 9/11 设计文档 ==')
 const designDocs = run(['scripts/verify-design-docs.mjs'], 'verify-design-docs')
 add(
   'design-docs',
@@ -241,7 +241,7 @@ add(
   designDocs.ok ? 'ok' : lastLines(designDocs.output),
 )
 
-console.log('\n== 10/10 偏离登记 ==')
+console.log('\n== 10/11 偏离登记 ==')
 const deviations = run(['scripts/verify-deviations.mjs'], 'verify-deviations')
 add(
   'deviations',
@@ -255,6 +255,15 @@ add(
   'generate-deviations --check',
   deviationsGenerated.ok ? STATUS.PASS : STATUS.FAIL,
   deviationsGenerated.ok ? 'ok' : lastLines(deviationsGenerated.output),
+)
+
+console.log('\n== 11/11 文档治理 ==')
+const docGovernance = run(['scripts/verify-doc-governance.mjs'], 'verify-doc-governance')
+add(
+  'doc-governance',
+  'verify-doc-governance',
+  docGovernance.ok ? STATUS.PASS : STATUS.FAIL,
+  docGovernance.ok ? 'ok' : lastLines(docGovernance.output),
 )
 
 let allowlist

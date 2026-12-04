@@ -1,7 +1,7 @@
 # 交接文档：dsh-zcode-ui 的 ZCode 继承工程
 
 > 面向：下一个对话里的自己（或接手的人）。
-> 初写于 2026-11-03；2026-12-04 更新。分支 `align/zcode-4.1.2`，版本 **2.3.11**；阶段 1 完成，阶段 2 完成，当前进入 **2.6b-2a**。CI 远端 **BLOCKED**（未推送 / 缺 `workflow` scope）。
+> 初写于 2026-11-03；2026-12-04 更新。分支 `align/zcode-4.1.2`，版本 **2.3.11**；阶段 1 完成，**阶段 2 完成，进入阶段 3**。CI 远端 **BLOCKED**（未推送 / 缺 `workflow` scope）。
 > 本文是**状态与交接入口**：目标、现状、废弃路线、下一步、硬规则都在这里。
 > **最高执行规则是 [`CHARTER.md`](CHARTER.md)**；以后所有优化、测试、发布与部署都必须先读并遵守总纲。冲突时以总纲为准。
 > **真实架构、命令与禁止事项见根目录 [`AGENTS.md`](../AGENTS.md)**：本仓库是注入 DSH 宿主的换皮插件，不是独立 App，也没有 Tauri/`src-tauri`/`ChatView`。
@@ -34,13 +34,13 @@
 | 项 | 当前值 |
 |---|---|
 | 版本 | **2.3.11**（`package.json`；`align/zcode-4.1.2`） |
-| 阶段 | **阶段 1 完成；阶段 2 完成；当前 2.6b-2a** |
+| 阶段 | **阶段 1 完成；阶段 2 完成；进入阶段 3** |
 | Git | 阶段 1/2 提交均在 `align/zcode-4.1.2`；最新提交见 `git log` |
 | 断言 | **69 个脚本 / 66 通过 / 3 不适用 / 0 失败**（42 TS + 27 MJS） |
 | 单元 / 集成 | **58 个 spec 文件 / 426 通过 / 1 跳过** |
 | 布局检查 | **23 项非部署检查全过**；`gate:host` 在 DSH 0.2.1-rc.2 隔离宿主通过 |
 | CI | `.github/workflows/ci.yml` 已入库；远端实际运行 **BLOCKED**（未推送 / push 凭据缺 `workflow` scope） |
-| 门禁 | 2026-12-04 最终复验：`npm run gate` **523/523 PASS**；CI 远端仍 BLOCKED |
+| 门禁 | 2026-12-04 最终复验：`npm run gate` **524/524 PASS**；CI 远端仍 BLOCKED |
 | 设计语言文档 | `docs/design-language/` 下 model / components / deviations / generated；旧文档归档在 `docs/history/` |
 | 4.1.2 全量采集 | **31,903 文件 / 379,469,029 字节**（`harvest/4.1.2-272b576b-full/manifest.json`，不是早期 dry-run 的 5,417 文件） |
 
