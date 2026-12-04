@@ -274,6 +274,19 @@ node scripts/generate-token-maps.mjs --check
 
 本步未改轮次导航视觉、几何或动效参数。
 
+## 用户气泡清理与宽度重算（阶段 3.3b-2b-1）
+
+`user-bubble-collapse.ts` 新增 per-bubble 快照与生命周期守卫：
+
+- 首次 sync 记录 max-height 值/priority、两个 data 属性与已有 toggle；
+- 每个内容容器建立 ResizeObserver，宽度变化排队重算 overflow/collapsed；
+- 400ms motion 兜底 timeout、rAF 与 pending 在 dispose 时统一清理；
+- `disposed` 守卫阻止迟到 schedule/flush/queue；
+- cleanup 恢复原始 max-height/ARIA/data/toggle 状态并删除 WeakMap 项；
+- 重新安装不重复 observer。
+
+本步未改 120px、mask、按钮或动效参数。
+
 ## 谁生成、谁校验、什么时候重跑
 
 ```bash
