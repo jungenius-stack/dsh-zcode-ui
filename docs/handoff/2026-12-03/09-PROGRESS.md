@@ -770,7 +770,7 @@ pending 语义：关于页先发起的共享请求不因安装取消而 abort，
 命令：node --import tsx --test tests/client-late-callbacks.test.mjs；
       npm run test:tools；npm run typecheck；npm run test:unit；node tests/run-assertions.mjs；
       npm run build；npm run sync:repo；npm run gate；npm run gate:host
-输出：迟到回调专项 12/12；test:tools 255 项 # fail 0；typecheck 通过；
+输出：迟到回调专项 13/13；test:tools 256 项 # fail 0；typecheck 通过；
       test:unit 438 通过/1 跳过；assertions 66 PASS/3 N/A/0 FAIL；
       build/sync:repo 通过；gate 536/536、0 FAIL、0 SKIP、4 N/A、关键跳过 0；
       gate:host 13 PASS/1 N/A、关键跳过 0。
@@ -788,6 +788,28 @@ pending 语义：关于页先发起的共享请求不因安装取消而 abort，
       specFiles 仍为 59；lib/ 仅通过 build + sync:repo 生成，未手改。
 未执行：部署、发布、推送、打 tag；远端 CI、Windows/Linux 真机；活动 DSH 保持旧版。
 回滚点：本提交（3.4-3）。
+```
+
+**3.4-3 验收修复证据（2026-12-05）**：
+
+```text
+修复：ChannelBrowser finally 仅在 activeTimeout === timeout 时清除并置 undefined；
+      新增旧 effect finally 迟到不清除新 effect timeout 回归。
+      React activeSnapshot 覆盖 listener/observer/timer/rAF/microtask 七类；
+      模块 baseline 资源逐项断言 inactive，archive keydown listener 显式登记；
+      变异验证删除 archive keydown cleanup 后专项失败，随后恢复实现。
+      sidebar-width 回归记录安装前 frame/handle 原始 transition，dispose 后断言恢复；
+      hover-tip 静态正则检查 restoreInitialTransition = restoreTransition，
+      以及 helper 调用并清空 closure。
+复跑：迟到回调专项 13/13；test:tools 256 项 # fail 0；typecheck 通过；
+      test:unit 438 通过/1 跳过；assertions 66 PASS/3 N/A/0 FAIL；build/sync:repo 通过；
+      gate 536/536、0 FAIL、0 SKIP、4 N/A、关键跳过 0；
+      gate:host 首次因建议菜单视口断言失败，复跑 13 PASS/1 N/A、关键跳过 0。
+      gate:host N/A 原因：隔离夹具会话无轮次节点，官方轮次导航预览无法渲染。
+边界：未改生产样式、布局参数、Host 源码、session-migration.ts、令牌、模型、基线或 deviations；
+      specFiles 仍为 59；lib/ 仅通过 build + sync:repo 生成，未手改。
+未执行：部署、发布、推送、打 tag；远端 CI、Windows/Linux 真机；活动 DSH 保持旧版。
+回滚点：本提交（3.4-3 验收修复）。
 ```
 
 **验收证据**：
