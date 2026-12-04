@@ -691,7 +691,8 @@ gate：524 项中 523 PASS，唯一 FAIL 为 verify-bundle-freshness：
 输出：取消专项 17/17；test:tools 241 项 # fail 0；typecheck 通过；
       test:unit 426 通过/1 跳过；assertions 66 PASS/3 N/A/0 FAIL；
       build/sync:repo 通过；gate 524/524、0 FAIL、0 SKIP、4 N/A、关键跳过 0；
-      gate:host 14 PASS/0 N/A、关键跳过 0。
+      gate:host 13 PASS/1 N/A、关键跳过 0；
+      N/A 原因：隔离夹具会话无轮次节点，官方轮次导航预览无法渲染。
 修复：npmTotalDownloads(packageName, signal?) 支持安装取消；acquireQuery 队列可取消；
       metadata/downloads fetch 均合并 install signal 与 5 秒 timeout；
       取消错误不被 catch 吞成 undefined；dependencyStatuses 将 signal 传入下载统计。
