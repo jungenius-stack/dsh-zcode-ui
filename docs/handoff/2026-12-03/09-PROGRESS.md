@@ -481,7 +481,7 @@ references 空 80：无明确父角色（含 colors primitive 色板不在 90 �
 
 - [x] 3.1 令牌三层重构 — 第一步 DONE（未切换运行时）
 - [x] 3.2 死令牌与字面量清理 — 生成源切换 DONE（未删令牌/字面量）
-- [ ] 3.3 主题信号归一化 — 3.3a / 3.3b-1 / 3.3b-2a / 3.3b-2b-1 DONE
+- [ ] 3.3 主题信号归一化 — 3.3a / 3.3b-1 / 3.3b-2a / 3.3b-2b-1 / 3.3b-2b-2 DONE
 - [ ] 3.4 生命周期层
 - [ ] 3.5 焦点与状态修复
 - [ ] 3.6 行为测试
@@ -602,6 +602,23 @@ gate：524 项中 523 PASS，唯一 FAIL 为 verify-bundle-freshness：
       未改令牌/模型/基线/deviations。
 未执行：部署、发布、推送、打 tag。
 回滚点：本提交（3.3b-2b-1）。
+```
+
+**3.3b-2b-2 验收证据（2026-12-04）**：
+
+```text
+命令：npm run typecheck；npm run test:unit；node tests/run-assertions.mjs；npm run test:layout；
+      npm run gate:host；npm run test:tools；npm run gate
+输出：observeCostMeterFooter 多 owner 引用计数；最后一个 dispose 才完整清理；
+      BoundState 记录 observer 与 COMPACT_ATTR 原值；Set 跟踪绑定 chip；
+      root scan 清理 disconnected chip 并恢复属性；最终清理删除 Set/WeakMap 项；
+      重新安装不重复 observer；cost-meter-cleanup 7/7；test:tools 193 项 # fail 0；
+      typecheck 通过；test:unit 426 通过/1 跳过；assertions 66 PASS/3 N/A/0 FAIL；
+      test:layout 23 项通过；gate:host 13 PASS/1 N/A；gate 524/524、关键跳过 0。
+边界：未改溢出判定/补偿样式/阈值；未改气泡/设置图标/轮次导航；
+      未改令牌/模型/基线/deviations。
+未执行：部署、发布、推送、打 tag。
+回滚点：本提交（3.3b-2b-2）。
 ```
 
 **验收证据**：

@@ -287,6 +287,18 @@ node scripts/generate-token-maps.mjs --check
 
 本步未改 120px、mask、按钮或动效参数。
 
+## cost-meter chip 生命周期（阶段 3.3b-2b-2）
+
+`cost-meter-chip.ts` 改为多 owner 引用计数：
+
+- 每次安装增加 owner，最后一个 dispose 才断开 root/chip observer；
+- `BoundState` 记录 observer 与 `COMPACT_ATTR` 原值；
+- `Set` 跟踪已绑定 chip，root scan 时清理已脱离 DOM 的 chip；
+- 最终清理恢复属性、删除 Set/WeakMap 项并归零 owner；
+- 重新安装不重复 observer。
+
+本步未改溢出判定、补偿样式或阈值。
+
 ## 谁生成、谁校验、什么时候重跑
 
 ```bash
