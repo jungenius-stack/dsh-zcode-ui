@@ -35,6 +35,7 @@ run('构建（npm run build）', 'npm', ['run', 'build'])
 run('工具自测（npm run test:tools）', 'npm', ['run', 'test:tools'])
 run('单元测试（npm run test:unit）', 'npm', ['run', 'test:unit'])
 run('契约断言（tests/run-assertions.mjs）', process.execPath, ['tests/run-assertions.mjs'])
+run('产物新鲜度（部署必须同步）', process.execPath, ['scripts/verify-bundle-freshness.mjs', '--require'])
 
 const outDir = resolve(arg('--out') ?? join(REPO, 'dist-artifacts'))
 const packed = packStaging({ repo: REPO, outDir })
