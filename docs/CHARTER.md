@@ -178,9 +178,13 @@ ZCode 升级不应只是“打破插件”，而应产生有用信息：
 | 文件 | 职责 |
 |---|---|
 | `docs/baselines/zcode-<version>.json` | 某一 ZCode 版本的语义角色与证据 |
-| `docs/COVERAGE-MATRIX.md` | 角色/组件覆盖视图；升级后必须与当前版本对齐 |
-| `docs/DEVIATIONS.md` | 有意偏离登记 |
-| `docs/ZCODE-DESIGN.md` | 设计规范说明 |
+| `docs/design-language/model.json` | 基线角色的类型化视图（layer/type/value/references） |
+| `docs/design-language/components.json` | 六 P0 组件状态矩阵 |
+| `docs/design-language/deviations.json` | 偏离、范围排除、证据缺口与已对齐参考的真源 |
+| `docs/design-language/generated/coverage.md` | 当前角色/组件覆盖视图 |
+| `docs/COVERAGE-MATRIX.md` | 已退役指路文件；历史版本在 `docs/history/` |
+| `docs/DEVIATIONS.md` | 由 `deviations.json` 生成的偏离阅读视图 |
+| `docs/ZCODE-DESIGN.md` | 由 model/components/deviations/baseline 生成的设计规范 |
 | `src/client/zcode-tokens.ts` | 插件消费的令牌映射 |
 | `src/client/host-anchor-contract.ts` | 宿主选择器契约 |
 | `scripts/compare-live-captures.mjs` | 活体角色对比 |

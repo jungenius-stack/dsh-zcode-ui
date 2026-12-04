@@ -160,7 +160,7 @@ deviation 与 scope-exclusion 必须有 `approvedBy/approvedAt`；active 项必�
 - `generated/tokens.md`：按 layer/type 展示角色值、证据、references、消费点与 deprecated；
 - `generated/metrics.json`：机器可读指标。
 
-当前口径：90 角色 / 5 referenceOnly / 85 consumable；29 个 consumable 角色被 applicable 状态引用，56 个未引用；60 状态 / 42 applicable / 18 N/A；33 full / 9 partial / 0 applicable none / 13 gaps。applicableCoverage=0.785714，evidenceCoverage=1，testCoverage=0.785714。
+当前口径：90 角色 / 6 referenceOnly / 84 consumable；29 个 consumable 角色被 applicable 状态引用，55 个未引用；60 状态 / 42 applicable / 18 N/A；33 full / 9 partial / 0 applicable none / 13 gaps。applicableCoverage=0.785714，evidenceCoverage=1，testCoverage=0.785714。
 
 分母规则：
 
@@ -173,7 +173,25 @@ node scripts/generate-design-docs.mjs   # 生成四个文件
 node scripts/verify-design-docs.mjs     # 临时重生成并逐字节比较，漂移即红
 ```
 
-`verify-design-docs` 已纳入 `test:tools` 与 `gate` 的 `design-docs` lane。旧 `docs/COVERAGE-MATRIX.md` 暂不替换，留到 2.5/2.6。
+`verify-design-docs` 已纳入 `test:tools` 与 `gate` 的 `design-docs` lane。旧 `docs/COVERAGE-MATRIX.md` 已退役为指路文件，历史版本归档在 `docs/history/COVERAGE-MATRIX-v2.2.0.md`。
+
+## ZCODE-DESIGN 生成物（阶段 2.6b-1）
+
+`docs/ZCODE-DESIGN.md` 由 `scripts/generate-zcode-design.mjs` 从 model、components、deviations、批准基线与 `docs/baseline.json` 生成：
+
+```bash
+node scripts/generate-zcode-design.mjs
+node scripts/verify-zcode-design.mjs
+```
+
+文档包含输入 SHA、三层模型、颜色/排版/间距/圆角/阴影/动效角色、六 P0 状态覆盖、active deviation 摘要、证据与批准入口。旧 §9/§10/§12 的运行时引用保留兼容入口。
+
+旧文档已归档：
+
+- `docs/history/ZCODE-DESIGN-legacy.md`
+- `docs/history/COVERAGE-MATRIX-v2.2.0.md`
+
+`docs/COVERAGE-MATRIX.md` 仅作退役指路，不再维护评分。
 
 ## 谁生成、谁校验、什么时候重跑
 
@@ -204,4 +222,4 @@ node scripts/verify-design-model.mjs            # schema + 跨记录规则校验
 
 ## 当前交付范围
 
-本阶段包含 `schema.json`、`classification.json`、`references.json`、`model.json`、生成器、校验器、`tests/design-model.test.mjs`，阶段 2.3 的 `components.json`、`components.schema.json`、`scripts/verify-components.mjs`、`tests/components.test.mjs`，阶段 2.4 的 `generated/` 四个文件、`scripts/generate-design-docs.mjs`、`scripts/verify-design-docs.mjs`、`tests/design-docs.test.mjs`，以及阶段 2.5 的 `deviations-draft.md`、`deviations.json`、`deviations.schema.json`、`scripts/verify-deviations.mjs`、`scripts/generate-deviations.mjs`、`tests/deviations.test.mjs`；不包含任何 `src/`、样式、令牌值或批准基线修改。
+本阶段包含 `schema.json`、`classification.json`、`references.json`、`model.json`、生成器、校验器、`tests/design-model.test.mjs`，阶段 2.3 的 `components.json`、`components.schema.json`、`scripts/verify-components.mjs`、`tests/components.test.mjs`，阶段 2.4 的 `generated/` 四个文件、`scripts/generate-design-docs.mjs`、`scripts/verify-design-docs.mjs`、`tests/design-docs.test.mjs`，阶段 2.5 的 `deviations-draft.md`、`deviations.json`、`deviations.schema.json`、`scripts/verify-deviations.mjs`、`scripts/generate-deviations.mjs`、`tests/deviations.test.mjs`，以及阶段 2.6b-1 的 `docs/ZCODE-DESIGN.md`、`scripts/generate-zcode-design.mjs`、`scripts/verify-zcode-design.mjs`、`tests/zcode-design-doc.test.mjs` 与 `docs/history/` 归档；2.6b-1 不修改 `src/`、样式、令牌值或批准基线。
