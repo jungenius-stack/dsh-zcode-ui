@@ -185,7 +185,7 @@ try {
     }
   } finally { await hostContext.fiber.dispose() }
 } finally {
-  for (const dispose of disposers.reverse()) dispose()
+  for (const dispose of disposers.reverse()) await dispose()
   if (previousProfileDir === undefined) delete process.env.DSH_PROFILE_DIR
   else process.env.DSH_PROFILE_DIR = previousProfileDir
   await rm(directory, { recursive: true, force: true })

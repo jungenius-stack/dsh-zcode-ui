@@ -2,7 +2,7 @@
 
 > 执行者：WorkBuddy AI（小克）  
 > 开始日期：2026-12-03  
-> 当前阶段：阶段 1、2 完成；阶段 3 进行中（3.3 完成，3.4-0 / 3.4-1 完成，下一步 3.4-2）
+> 当前阶段：阶段 1、2 完成；阶段 3 进行中（3.3 完成，3.4-0 / 3.4-1 / 3.4-2 完成，下一步 3.4-3）
 > 当前分支：`align/zcode-4.1.2`
 
 ## 状态口径
@@ -482,7 +482,7 @@ references 空 80：无明确父角色（含 colors primitive 色板不在 90 �
 - [x] 3.1 令牌三层重构 — 第一步 DONE（未切换运行时）
 - [x] 3.2 死令牌与字面量清理 — 生成源切换 DONE（未删令牌/字面量）
 - [x] 3.3 主题信号归一化 — 3.3a / 3.3b-1 / 3.3b-2a / 3.3b-2b-1 / 3.3b-2b-2 / 3.3b-2b-3 DONE
-- [ ] 3.4 生命周期层 — 3.4-0 / 3.4-1 DONE
+- [ ] 3.4 生命周期层 — 3.4-0 / 3.4-1 / 3.4-2 DONE
 - [ ] 3.5 焦点与状态修复
 - [ ] 3.6 行为测试
 
@@ -705,6 +705,31 @@ pending 语义：关于页先发起的共享请求不因安装取消而 abort，
       lib/ 仅通过 build + sync:repo 生成，未手改；catalogs effect 事务边界不变。
 未执行：部署、发布、推送、打 tag；远端 CI、Windows/Linux 真机；活动 DSH 保持旧版。
 回滚点：本提交（3.4-1 取消盲区修复）。
+```
+
+**3.4-2 验收证据（2026-12-05）**：
+
+```text
+命令：node node_modules/vitest/vitest.mjs run tests/session-migration.spec.ts tests/session-migration-lifecycle.spec.ts；
+      node --import tsx --test tests/session-migration-host.test.mjs tests/host-effect-transaction.test.mjs；
+      npm run typecheck；npm run test:tools；npm run test:unit；node tests/run-assertions.mjs；
+      npm run build；npm run sync:repo；npm run gate；npm run gate:host
+输出：会话迁移规格 28/28；Host 迁移/effect 专项 6/6；test:tools 243 项 # fail 0；typecheck 通过；
+      test:unit 437 通过/1 跳过；assertions 66 PASS/3 N/A/0 FAIL；
+      build/sync:repo 通过；gate 535/535、0 FAIL、0 SKIP、4 N/A、关键跳过 0；
+      gate:host 13 PASS/1 N/A、关键跳过 0；
+      N/A 原因：隔离夹具会话无轮次节点，官方轮次导航预览无法渲染。
+实现：activate/dispose 支持同实例重新激活；dispose 停止新迁移并安全排空在途事务；
+      drain 总超时 60 秒，超时抛 session-move/drain-timeout，不强杀文件事务；
+      whenIdle 默认 30 秒有界等待；版本化 global symbol 锁跨模块实例共享且空闲删除；
+      sessions.enter/detach 异常路径分别释放 preparation，回滚继续聚合错误；
+      sessionMove 停用响应固定为 session-move/unavailable；catalogs effect 异步等待 drain。
+测试隔离：vi.resetModules 验证跨实例锁；测试等待在途 Promise 结算并删除 global symbol；
+            失败路径断言锁为空。
+边界：未改 src/client/、视觉值、布局参数、宿主锚点、令牌、模型、批准基线或 deviations；
+      未改迁移格式、工件发布、回滚或缓存刷新语义；lib/ 仅通过 build + sync:repo 生成。
+未执行：部署、发布、推送、打 tag；远端 CI、Windows/Linux 真机；活动 DSH 保持旧版。
+回滚点：本提交（3.4-2）。
 ```
 
 **验收证据**：
