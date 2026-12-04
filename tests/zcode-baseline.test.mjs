@@ -26,7 +26,7 @@ const REPO = dirname(dirname(fileURLToPath(import.meta.url)))
 const baseline = JSON.parse(readFileSync(join(REPO, 'docs/baselines/zcode-4.1.2.json'), 'utf8'))
 const evidence = JSON.parse(readFileSync(join(REPO, EVIDENCE_DIR, 'evidence-manifest.json'), 'utf8'))
 const manifest = evidence.harvest
-const tokens = readFileSync(join(REPO, 'src/client/zcode-tokens.ts'), 'utf8')
+const tokens = readFileSync(join(REPO, 'src/client/zcode-tokens.generated.ts'), 'utf8')
 const settingsCss = readFileSync(join(REPO, 'src/client/settings-page-styles.ts'), 'utf8')
 
 function validate(overrides = {}) {

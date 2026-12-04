@@ -30,7 +30,7 @@
  * `fixtureTokenStyle()` 只给 `:root` 级的令牌。侧栏色板（`--dcu-sidebar-*` 等）挂在
  * `.dcu-root` 作用域上，需要渲染 `.dcu-root` 的 fixture 请另外注入 `fixtureThemeStyle()`。
  */
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 
 const root = new URL('../', import.meta.url)
 
@@ -58,11 +58,12 @@ const root = new URL('../', import.meta.url)
  * 实测表现为输入壳圆角 16px 变 0px、字号静默回退，而合成页面照样能渲染、只是量错。
  */
 const themeTokenPairs = () => {
-  const source = readFileSync(new URL('src/client/zcode-tokens.ts', root), 'utf8')
+  const generated = new URL('src/client/zcode-tokens.generated.ts', root)
+  const source = readFileSync(existsSync(generated) ? generated : new URL('src/client/zcode-tokens.ts', root), 'utf8')
   const darkAt = source.indexOf('export const ZCODE_DARK')
   const structuralAt = source.indexOf('export const ZCODE_STRUCTURAL')
   if (darkAt < 0 || structuralAt < 0 || structuralAt < darkAt) {
-    throw new Error('未在 zcode-tokens.ts 按顺序找到 ZCODE_DARK / ZCODE_STRUCTURAL（顺序或变量名被改时会失败）')
+    throw new Error('未在 zcode-tokens.generated.ts 按顺序找到 ZCODE_DARK / ZCODE_STRUCTURAL（顺序或变量名被改时会失败）')
   }
   const extract = (text) => [...text.matchAll(/'(--dsw-[a-z0-9-]+)':\s*'([^']*)'/g)].map(([, name, value]) => `${name}:${value}`)
   const light = extract(source.slice(0, darkAt))

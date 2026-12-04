@@ -344,7 +344,7 @@ assert.match(
   'hint 文案必须走 i18n 键 input.historyHint（写死中文会让其他语言包失效）',
 )
 assert.match(
-  read('zcode-tokens.ts'),
+  read('zcode-tokens.generated.ts'),
   /'--dsw-font-size-sm': 'calc\(var\(--dsw-font-size-base\) - 2px\)'/,
   'sm 档必须仍由 base 派生（=14-2=12px，04-open-gaps.md:325 记录值）：改成固定值会让"比 base 小一档"的语义消失',
 )

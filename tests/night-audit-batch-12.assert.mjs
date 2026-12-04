@@ -158,7 +158,7 @@ assert.match(
   /header \[data-dcu-inline-tabs\] \[role="tab"\]\.ST7X_W_tab\{font-size:var\(--dsw-font-size-base\);font-weight:600\}/,
   'HD3 页签字号字重变了：ZCode 顶栏标题 14px/600；字号必须走令牌（字面值会被 design-system 断言拦截）',
 )
-const tokensSource = read('zcode-tokens.ts')
+const tokensSource = read('zcode-tokens.generated.ts')
 assert.match(
   tokensSource,
   /'--dsw-font-size-base': 'var\(--ui-font-size,14px\)',/,

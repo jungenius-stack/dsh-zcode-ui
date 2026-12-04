@@ -3,7 +3,7 @@
  *
  * ## 锁什么
  *
- * 锁定夜审 10 个已复核条目（verdict 全部 verified）在 src/client/zcode-tokens.ts
+ * 锁定夜审 10 个已复核条目（verdict 全部 verified）在 src/client/zcode-tokens.generated.ts
  * 三张映射表（ZCODE_LIGHT / ZCODE_DARK / ZCODE_STRUCTURAL）中的字面取值：
  *
  *  1. 画布底 --dsw-alias-bg-base：light #f8f8f8 / dark #161616
@@ -54,7 +54,7 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const source = readFileSync(resolve(root, 'src/client/zcode-tokens.ts'), 'utf8')
+const source = readFileSync(resolve(root, 'src/client/zcode-tokens.generated.ts'), 'utf8')
 
 // ── 切块：三张映射表按导出顺序切开，light/dark 断言互不越界 ─────────────────
 const lightIdx = source.indexOf('export const ZCODE_LIGHT')

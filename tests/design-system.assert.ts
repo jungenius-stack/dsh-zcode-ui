@@ -15,7 +15,7 @@ import { extractHostSelectorAnchors, normalizeHostSelectorAnchor } from '../src/
  */
 
 const read = (name: string): string => readFileSync(new URL(`../src/client/${name}`, import.meta.url), 'utf8')
-const tokens = read('zcode-tokens.ts')
+const tokens = read('zcode-tokens.generated.ts')
 const theme = read('zcode-theme.ts')
 const sidebar = read('CodexSidebar.tsx')
 const contract = read('foreign-content-contract.ts')
@@ -105,7 +105,7 @@ assert.match(tokens, /'--dsw-font-size-settings-title-lg': 'calc\(var\(--dsw-fon
 // 简写里嵌 var() 会让整条声明进入待替换状态，风险高于收益）。
 const strayFontSizes: string[] = []
 for (const { name, text } of clientFiles) {
-  if (name === 'zcode-tokens.ts') continue
+  if (name === 'zcode-tokens.ts' || name === 'zcode-tokens.generated.ts') continue
   for (const match of text.matchAll(/font-size:\s*(\d+)px/g)) {
     strayFontSizes.push(`${name}: font-size:${match[1]}px`)
   }
@@ -277,7 +277,7 @@ const RADIUS_LITERAL_BASELINE: Record<string, number> = {
 const radiusLiterals = new Map<string, number>()
 for (const { name, text } of clientFiles) {
   // zcode-tokens.ts 是标度真值源，令牌的「值」当然写成字面量。
-  if (name === 'zcode-tokens.ts') continue
+  if (name === 'zcode-tokens.ts' || name === 'zcode-tokens.generated.ts') continue
   for (const match of text.matchAll(/border-radius:\s*([^;"'}]+)/g)) {
     const value = match[1].trim()
     if (value.startsWith('var(--dsw-radius-')) continue
@@ -938,7 +938,7 @@ const OFFSET_BASELINE: Record<string, number> = {
 const spacingLiterals = new Map<string, number>()
 for (const { name, text } of clientFiles) {
   // zcode-theme.ts / zcode-tokens.ts 是标度真值源，令牌的值当然写成字面量。
-  if (name === 'zcode-theme.ts' || name === 'zcode-tokens.ts') continue
+  if (name === 'zcode-theme.ts' || name === 'zcode-tokens.ts' || name === 'zcode-tokens.generated.ts') continue
   // **必须先剥掉 CSS 注释**：注释里引用间距值时（例如解释「原先是 gap:22px」）
   // 会被正则当成真声明扫进来。第一版没剥，棘轮报出了一个把整段注释当 key 的条目。
   const stripped = text.replace(/\/\*[\s\S]*?\*\//g, '')
@@ -1463,7 +1463,8 @@ const COLOR_LITERAL_ALLOW: Record<string, Record<string, string>> = {
   // 2026-10-28 启动画面：整层复刻 ZCode 启动页原文（遮罩底色 / 徽标黑壳渐变 / 白鲸鱼），
   // 播放时机在应用令牌层就绪之前，不可能消费 --dsw-* 变量。
   'startup-splash.ts': { '*': 'ZCode 启动页 1:1 复刻（就绪前无法消费令牌层）' },
-  'zcode-tokens.ts': { '*': '令牌真值源' },
+  'zcode-tokens.ts': { '*': '令牌兼容入口' },
+  'zcode-tokens.generated.ts': { '*': '令牌生成物' },
   // 第三方品牌图标：Telegram/微信/QQ/Slack 等商标色，不属设计系统、不该改。
   'channel-brand.tsx': { '*': '第三方品牌商标色' },
   'ConnectorsSection.tsx': { CUSTOM_PROPERTY_IFRAME: 'iframe 注入串（跨文档不继承令牌）' },

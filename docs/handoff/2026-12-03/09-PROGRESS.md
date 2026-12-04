@@ -480,7 +480,7 @@ references 空 80：无明确父角色（含 colors primitive 色板不在 90 �
 ## 阶段 3：令牌、组件与生命周期correctness
 
 - [x] 3.1 令牌三层重构 — 第一步 DONE（未切换运行时）
-- [ ] 3.2 死令牌与字面量清理
+- [x] 3.2 死令牌与字面量清理 — 生成源切换 DONE（未删令牌/字面量）
 - [ ] 3.3 主题信号归一化
 - [ ] 3.4 生命周期层
 - [ ] 3.5 焦点与状态修复
@@ -499,6 +499,26 @@ references 空 80：无明确父角色（含 colors primitive 色板不在 90 �
       零 diff 达成，下一步才进入 3.2 切换/清理。
 未执行：部署、发布、推送、打 tag。
 回滚点：本提交（3.1 第一步）。
+```
+
+**3.2 验收证据（2026-12-04）**：
+
+```text
+命令：node scripts/generate-token-maps.mjs --typescript；node scripts/generate-token-maps.mjs --check；
+      npm run typecheck；npm run test:unit；node tests/run-assertions.mjs；npm run test:layout；
+      npm run gate:host；npm run test:tools；npm run gate
+输出：src/client/zcode-tokens.generated.ts SHA 714a6ba05faeaca19215ba0cbbbdf9cb41e4eddb253f3e2102d6d6a6b7932ad1；
+      迁移前后 token 集合/值 SHA 均为 995cd5ab32b2bced6a13d264518cecce2fe1cc6d3c4d333358696f1591604e85；
+      renderTokenBlock 输出 SHA 均为 4bfca934e8fcda1c25296ef31b34cebfb891e74aa36edd2007e9c5ea859482a5；
+      zcode-tokens.ts 仅保留类型/renderTokenBlock/re-export；生成 TS --check 逐字节一致、0 diff；
+      token-cutover 6/6；test:tools 143 项 # fail 0；typecheck 通过；
+      test:unit 58 文件 / 426 通过 / 1 跳过；assertions 66 PASS / 3 N/A / 0 FAIL；
+      test:layout 23 项通过；gate:host 14/14；docs-baseline 通过。
+gate：524 项中 523 PASS，唯一 FAIL 为 verify-bundle-freshness：
+      仓库 lib 已 build + sync:repo，但活动部署目录仍是旧产物；按“不部署”约束未更新部署位。
+      其余 lane 全绿，关键跳过 0。
+未执行：zcode-theme.ts/settings-page-styles.ts/其他 src/样式/令牌值修改；部署、发布、推送、打 tag。
+回滚点：本提交（3.2）。
 ```
 
 **验收证据**：
