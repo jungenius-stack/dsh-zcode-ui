@@ -12,6 +12,31 @@ export const APPLY_PLUGIN_UPDATES_IPC = 'apply-plugin-updates'
 export const PLUGIN_INSTALL_TIMEOUT_MS = 10 * 60 * 1000
 export const PLUGIN_MOUNT_TIMEOUT_MS = 15_000
 
+export class DependencyInstallCancelledError extends Error {
+  constructor() {
+    super('依赖安装已取消。')
+    this.name = 'DependencyInstallCancelledError'
+  }
+}
+
+let installerGeneration = 0
+
+export function dependencyInstallGeneration(): number {
+  return installerGeneration
+}
+
+export function isDependencyInstallGenerationActive(generation: number): boolean {
+  return generation === installerGeneration
+}
+
+export function assertDependencyInstallGeneration(generation: number): void {
+  if (!isDependencyInstallGenerationActive(generation)) throw new DependencyInstallCancelledError()
+}
+
+function assertInstallActive(signal?: AbortSignal): void {
+  if (signal?.aborted === true) throw new DependencyInstallCancelledError()
+}
+
 type PackageManifest = { version?: string }
 
 export type DependencyStatus = {
@@ -262,13 +287,15 @@ async function profileBundleNames(runtime: DependencyRuntime): Promise<string[]>
 }
 
 /** 安装缺失插件前移除卸载遗留的目录或 Junction；已挂载插件绝不触碰。 */
-export async function removeUnmountedPackagePath(packageName: string, runtime: DependencyRuntime): Promise<void> {
+export async function removeUnmountedPackagePath(packageName: string, runtime: DependencyRuntime, signal?: AbortSignal): Promise<void> {
   if (!MANAGED_DEPENDENCIES.some(dependency => dependency.packageName === packageName)) {
     throw new Error('不支持清理该依赖。')
   }
   const bundles = await profileBundleNames(runtime)
+  assertInstallActive(signal)
   if (isManagedPackageDeclared(packageName, bundles)) return
   const packagePath = resolve(profileDirectory(runtime), 'node_modules', ...packageName.split('/'))
+  assertInstallActive(signal)
   await rm(packagePath, { recursive: true, force: true, maxRetries: 2, retryDelay: 50 })
 }
 
@@ -349,27 +376,36 @@ function cacheKey(packageName: string, tag: string): string {
   return packageName + '@' + tag
 }
 
-async function npmTaggedVersion(packageName: string, tag: 'latest' | 'next'): Promise<string | undefined> {
+async function npmTaggedVersion(packageName: string, tag: 'latest' | 'next', signal?: AbortSignal): Promise<string | undefined> {
+  assertInstallActive(signal)
   const key = cacheKey(packageName, tag)
   const hit = latestCache.get(key)
   if (hit !== undefined && Date.now() - hit.at < LATEST_CACHE_TTL_MS) return hit.version
+  const timeoutSignal = AbortSignal.timeout(5_000)
+  const requestSignal = signal === undefined ? timeoutSignal : AbortSignal.any([signal, timeoutSignal])
   try {
-    const response = await fetch(`https://registry.npmjs.org/${encodeURIComponent(packageName)}/${tag}`, { signal: AbortSignal.timeout(5_000) })
+    const response = await fetch(`https://registry.npmjs.org/${encodeURIComponent(packageName)}/${tag}`, { signal: requestSignal })
+    assertInstallActive(signal)
     if (!response.ok) return undefined
     const manifest = await response.json() as PackageManifest
+    assertInstallActive(signal)
     if (typeof manifest.version !== 'string') return undefined
     latestCache.set(key, { version: manifest.version, at: Date.now() })
     return manifest.version
-  } catch {
+  } catch (error) {
+    if (signal?.aborted === true) throw new DependencyInstallCancelledError()
     return undefined
   }
 }
 
-async function npmLatestVersion(packageName: string): Promise<string | undefined> {
+async function npmLatestVersion(packageName: string, signal?: AbortSignal): Promise<string | undefined> {
   if (isOfficialRuntimePackage(packageName)) {
-    return await npmTaggedVersion(packageName, 'next') ?? await npmTaggedVersion(packageName, 'latest')
+    const next = await npmTaggedVersion(packageName, 'next', signal)
+    assertInstallActive(signal)
+    if (next !== undefined) return next
+    return await npmTaggedVersion(packageName, 'latest', signal)
   }
-  return npmTaggedVersion(packageName, 'latest')
+  return npmTaggedVersion(packageName, 'latest', signal)
 }
 
 /**
@@ -391,7 +427,7 @@ export function applyRequiredBuildPolicies(source: string): string {
   return lines.join(eol)
 }
 
-async function ensureRequiredBuildPolicies(runtime: DependencyRuntime): Promise<void> {
+async function ensureRequiredBuildPolicies(runtime: DependencyRuntime, signal?: AbortSignal): Promise<void> {
   const path = resolve(profileDirectory(runtime), 'pnpm-workspace.yaml')
   let source: string
   try {
@@ -400,8 +436,12 @@ async function ensureRequiredBuildPolicies(runtime: DependencyRuntime): Promise<
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
     source = ''
   }
+  assertInstallActive(signal)
   const next = applyRequiredBuildPolicies(source)
-  if (next !== source) await writeFile(path, next, 'utf8')
+  if (next !== source) {
+    assertInstallActive(signal)
+    await writeFile(path, next, 'utf8')
+  }
 }
 
 type Semver = {
@@ -460,14 +500,20 @@ export async function runtimeSupportsOfficialTurnNavigator(runtime: DependencyRu
 }
 
 /** 返回当前 profile 中固定管理插件的实际安装版本与 npm latest 状态。 */
-export async function dependencyStatuses(runtime: DependencyRuntime = resolveDependencyRuntime()): Promise<readonly DependencyStatus[]> {
+export async function dependencyStatuses(runtime: DependencyRuntime = resolveDependencyRuntime(), signal?: AbortSignal): Promise<readonly DependencyStatus[]> {
+  assertInstallActive(signal)
   const bundleNames = await profileBundleNames(runtime)
-  return Promise.all(MANAGED_DEPENDENCIES.map(async entry => {
+  assertInstallActive(signal)
+  const statuses = await Promise.all(MANAGED_DEPENDENCIES.map(async entry => {
     const [status, totalDownloads] = await Promise.all([readStatus(entry), npmTotalDownloads(entry.packageName)])
+    assertInstallActive(signal)
     return { ...status, totalDownloads }
   }))
+  assertInstallActive(signal)
+  return statuses
   async function readStatus(dependency: typeof MANAGED_DEPENDENCIES[number]): Promise<DependencyStatus> {
     const version = await installedPackageVersion(dependency.packageName, runtime)
+    assertInstallActive(signal)
     // Desktop 本身已由 DSH runtime 启动。若宿主没有通过公开兼容路径暴露
     // runtime 目录，仍应显示为已安装，但不能伪造版本或提供升级操作。
     if (version === undefined && runtime.environmentKind === 'desktop' && isOfficialRuntimePackage(dependency.packageName)) {
@@ -475,7 +521,8 @@ export async function dependencyStatuses(runtime: DependencyRuntime = resolveDep
     }
     const declared = isOfficialRuntimePackage(dependency.packageName) || isManagedPackageDeclared(dependency.packageName, bundleNames)
     if (version === undefined || !isManagedPackageInstalled({ installedVersion: version, declared })) return { ...dependency, installed: false, updateAvailable: false }
-    const latestVersion = await npmLatestVersion(dependency.packageName)
+    const latestVersion = await npmLatestVersion(dependency.packageName, signal)
+    assertInstallActive(signal)
     return { ...dependency, installed: true, version, latestVersion, updateAvailable: latestVersion !== undefined && newerVersion(version, latestVersion) }
   }
 }
@@ -519,8 +566,9 @@ export function canRequestParentReload(
 }
 
 /** 响应已经发出后再通知父进程；通知失败不能变成未捕获异常。 */
-export function scheduleParentPluginReload(delayMs = 150): void {
+export function scheduleParentPluginReload(delayMs = 150, isActive: () => boolean = () => true): void {
   const timer = setTimeout(() => {
+    if (!isActive()) return
     try { requestDesktopHotUpdate() } catch { /* 宿主必须留下来接收安装结果 */ }
   }, delayMs)
   timer.unref?.()
@@ -531,7 +579,7 @@ export function isRestartableInstallError(error: unknown): boolean {
   return /完全退出桌面端|正在运行的插件|pnpm 仓库不一致/.test(message)
 }
 
-async function recordPendingUpdate(packageName: string, version: string, runtime: DependencyRuntime): Promise<void> {
+async function recordPendingUpdate(packageName: string, version: string, runtime: DependencyRuntime, signal?: AbortSignal): Promise<void> {
   const pendingPath = resolve(profileDirectory(runtime), PROFILE_PENDING_UPDATES_FILE)
   let packages: Array<{ packageName: string; version: string }> = []
   try {
@@ -549,20 +597,23 @@ async function recordPendingUpdate(packageName: string, version: string, runtime
   }
   packages = packages.filter((item) => item.packageName !== packageName)
   packages.push({ packageName, version })
+  assertInstallActive(signal)
   await writeFile(pendingPath, `${JSON.stringify({ packages }, undefined, 2)}\n`, 'utf8')
 }
 
-async function removePendingUpdate(packageName: string, runtime: DependencyRuntime): Promise<void> {
+async function removePendingUpdate(packageName: string, runtime: DependencyRuntime, signal?: AbortSignal): Promise<void> {
   const pendingPath = resolve(profileDirectory(runtime), PROFILE_PENDING_UPDATES_FILE)
   try {
     const parsed = JSON.parse(await readFile(pendingPath, 'utf8')) as { packages?: unknown }
     if (!Array.isArray(parsed.packages)) return
     const packages = parsed.packages.filter((item) => item === null || typeof item !== 'object' || (item as { packageName?: unknown }).packageName !== packageName)
     if (packages.length === parsed.packages.length) return
+    assertInstallActive(signal)
     if (packages.length === 0) {
       await unlink(pendingPath)
       return
     }
+    assertInstallActive(signal)
     await writeFile(pendingPath, `${JSON.stringify({ packages }, undefined, 2)}\n`, 'utf8')
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
@@ -570,7 +621,7 @@ async function removePendingUpdate(packageName: string, runtime: DependencyRunti
 }
 
 /** pnpm add 不会写 bundles。官方 Desktop 直接调宿主 pnpm 时，要自己把插件挂进 profile。 */
-export async function declareProfileBundle(packageName: string, runtime: DependencyRuntime): Promise<void> {
+export async function declareProfileBundle(packageName: string, runtime: DependencyRuntime, signal?: AbortSignal): Promise<void> {
   if (isOfficialRuntimePackage(packageName)) return
   const manifestPath = resolve(profileDirectory(runtime), 'package.json')
   let manifest: ProfileManifest
@@ -583,10 +634,11 @@ export async function declareProfileBundle(packageName: string, runtime: Depende
   const bundles = manifest.dsh?.profile?.bundles ?? []
   if (bundles.includes(packageName)) return
   manifest.dsh = { ...manifest.dsh, profile: { ...manifest.dsh?.profile, bundles: [...bundles, packageName] } }
+  assertInstallActive(signal)
   await writeFile(manifestPath, `${JSON.stringify(manifest, undefined, 2)}\n`, 'utf8')
 }
 
-async function recordDeclaredVersion(packageName: string, version: string, runtime: DependencyRuntime): Promise<void> {
+async function recordDeclaredVersion(packageName: string, version: string, runtime: DependencyRuntime, signal?: AbortSignal): Promise<void> {
   const manifestPath = resolve(profileDirectory(runtime), 'package.json')
   let manifest: { dependencies?: Record<string, string> }
   try {
@@ -596,6 +648,7 @@ async function recordDeclaredVersion(packageName: string, version: string, runti
     manifest = {}
   }
   manifest.dependencies = { ...manifest.dependencies, [packageName]: version }
+  assertInstallActive(signal)
   await writeFile(manifestPath, `${JSON.stringify(manifest, undefined, 2)}\n`, 'utf8')
 }
 export type InstallProgressPhase = 'resolving' | 'downloading' | 'linking' | 'building' | null
@@ -724,14 +777,30 @@ async function waitUntilPluginMounted(
   version: string,
   runtime: DependencyRuntime,
   timeoutMs = PLUGIN_MOUNT_TIMEOUT_MS,
+  signal?: AbortSignal,
 ): Promise<void> {
   const deadline = Date.now() + timeoutMs
   while (Date.now() <= deadline) {
+    assertInstallActive(signal)
     const bundles = await profileBundleNames(runtime)
+    assertInstallActive(signal)
     const inBundles = isOfficialRuntimePackage(packageName) || isManagedPackageDeclared(packageName, bundles)
     const installed = await installedPackageVersion(packageName, runtime)
+    assertInstallActive(signal)
     if (inBundles && installed === version) return
-    await new Promise(resolve => setTimeout(resolve, 80))
+    await new Promise<void>((resolve, reject) => {
+      const timer = setTimeout(done, 80)
+      const onAbort = (): void => {
+        clearTimeout(timer)
+        signal?.removeEventListener('abort', onAbort)
+        reject(new DependencyInstallCancelledError())
+      }
+      function done() {
+        signal?.removeEventListener('abort', onAbort)
+        resolve()
+      }
+      signal?.addEventListener('abort', onAbort, { once: true })
+    })
   }
   throw pluginUnchangedError()
 }
@@ -841,11 +910,27 @@ export function pluginExecArgv(args: readonly string[] = process.execArgv): stri
   return args.filter(arg => !/^--(?:inspect|inspect-brk|debug|debug-brk)(?:=|$)/.test(arg))
 }
 
+export type DependencyInstallHooks = {
+  /** 可选观察/测试注入点；在 Profile 写盘边界调用，调用后再次检查取消状态。 */
+  beforeProfileWrite?: (target: string) => void | Promise<void>
+}
+
+interface InstallSession {
+  generation: number
+  controller: AbortController
+  signal: AbortSignal
+  hooks: DependencyInstallHooks
+}
+
 const activePluginChildren = new Set<ChildProcess>()
 const activeDesktopPluginHandles = new Set<DesktopPnpmHandle>()
+const terminatedPluginChildren = new WeakSet<ChildProcess>()
+const cancelledDesktopPluginHandles = new WeakSet<DesktopPnpmHandle>()
+let activeInstallSession: InstallSession | undefined
 
 function terminatePluginChild(child: ChildProcess): void {
-  if (child.exitCode !== null || child.killed) return
+  if (terminatedPluginChildren.has(child) || child.exitCode !== null || child.killed) return
+  terminatedPluginChildren.add(child)
   if (process.platform === 'win32' && child.pid !== undefined) {
     const killer = spawn('taskkill', ['/pid', String(child.pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' })
     killer.once('error', () => { child.kill('SIGTERM') })
@@ -855,30 +940,45 @@ function terminatePluginChild(child: ChildProcess): void {
   child.kill('SIGTERM')
 }
 
-/** 插件停用时终止仍在运行的安装进程，避免热更新后遗留 pnpm。 */
+function cancelDesktopPluginHandle(handle: DesktopPnpmHandle): void {
+  if (cancelledDesktopPluginHandles.has(handle)) return
+  cancelledDesktopPluginHandles.add(handle)
+  handle.cancel()
+}
+
+/** 插件停用时使全部在途安装失效，并终止仍在运行的安装进程。 */
 export function disposeDependencyInstaller(): void {
+  installerGeneration += 1
+  activeInstallSession?.controller.abort()
   for (const child of activePluginChildren) terminatePluginChild(child)
-  for (const handle of activeDesktopPluginHandles) handle.cancel()
+  for (const handle of activeDesktopPluginHandles) cancelDesktopPluginHandle(handle)
 }
 
 export function monitorPluginChild(
   child: ChildProcess,
   timeoutMs = PLUGIN_INSTALL_TIMEOUT_MS,
   environmentKind: DependencyRuntime['environmentKind'] = 'cli',
+  signal?: AbortSignal,
 ): Promise<void> {
   return new Promise((resolvePromise, reject) => {
     activePluginChildren.add(child)
     let output = ''
     let settled = false
+    let timeout: NodeJS.Timeout | undefined
     const collect = (chunk: Buffer): void => {
       const text = String(chunk)
       output = `${output}${text}`.slice(-64 * 1024)
       noteInstallOutput(text)
     }
+    const onAbort = (): void => {
+      terminatePluginChild(child)
+      finish(new DependencyInstallCancelledError())
+    }
     const finish = (error?: Error): void => {
       if (settled) return
       settled = true
-      clearTimeout(timeout)
+      if (timeout !== undefined) clearTimeout(timeout)
+      signal?.removeEventListener('abort', onAbort)
       activePluginChildren.delete(child)
       error === undefined ? resolvePromise() : reject(error)
     }
@@ -886,89 +986,136 @@ export function monitorPluginChild(
     child.stderr?.on('data', collect)
     child.once('error', () => { finish(new Error('无法启动 DSH 插件安装命令。请确认 Node.js 与 pnpm 可用后重试。')) })
     child.once('exit', code => { finish(code === 0 ? undefined : pluginCommandError(output, environmentKind)) })
-    const timeout = setTimeout(() => {
+    timeout = setTimeout(() => {
       terminatePluginChild(child)
       finish(new Error('插件安装超时，已终止安装进程。请检查网络后重试。'))
     }, timeoutMs)
     timeout.unref?.()
+    if (signal?.aborted === true) onAbort()
+    else signal?.addEventListener('abort', onAbort, { once: true })
   })
 }
 
-function monitorDesktopPlugin(handle: DesktopPnpmHandle, timeoutMs = PLUGIN_INSTALL_TIMEOUT_MS): Promise<void> {
+function monitorDesktopPlugin(handle: DesktopPnpmHandle, timeoutMs = PLUGIN_INSTALL_TIMEOUT_MS, signal?: AbortSignal): Promise<void> {
   return new Promise((resolvePromise, reject) => {
     activeDesktopPluginHandles.add(handle)
     let output = ''
     let settled = false
+    let timeout: NodeJS.Timeout | undefined
     const collect = (chunk: Buffer | string): void => {
       const text = String(chunk)
       output = `${output}${text}`.slice(-64 * 1024)
       noteInstallOutput(text)
     }
+    const onAbort = (): void => {
+      cancelDesktopPluginHandle(handle)
+      finish(new DependencyInstallCancelledError())
+    }
     const finish = (error?: Error): void => {
       if (settled) return
       settled = true
-      clearTimeout(timeout)
+      if (timeout !== undefined) clearTimeout(timeout)
+      signal?.removeEventListener('abort', onAbort)
       activeDesktopPluginHandles.delete(handle)
       error === undefined ? resolvePromise() : reject(error)
     }
     handle.stdout?.on('data', collect)
     handle.stderr?.on('data', collect)
-    handle.stdout?.once('error', () => { handle.cancel(); finish(new Error('无法读取 DSH Desktop 插件安装输出。')) })
-    handle.stderr?.once('error', () => { handle.cancel(); finish(new Error('无法读取 DSH Desktop 插件安装输出。')) })
+    handle.stdout?.once('error', () => { cancelDesktopPluginHandle(handle); finish(new Error('无法读取 DSH Desktop 插件安装输出。')) })
+    handle.stderr?.once('error', () => { cancelDesktopPluginHandle(handle); finish(new Error('无法读取 DSH Desktop 插件安装输出。')) })
     void handle.done.then(
       outcome => { finish(outcome.exitCode === 0 && outcome.signal === null ? undefined : pluginCommandError(output, 'desktop')) },
       () => { finish(pluginCommandError(output, 'desktop')) },
     )
-    const timeout = setTimeout(() => {
-      handle.cancel()
+    timeout = setTimeout(() => {
+      cancelDesktopPluginHandle(handle)
       finish(new Error('插件安装超时，已终止安装进程。请检查网络后重试。'))
     }, timeoutMs)
     timeout.unref?.()
+    if (signal?.aborted === true) onAbort()
+    else signal?.addEventListener('abort', onAbort, { once: true })
   })
 }
 
-export function runDshPlugin(args: readonly string[], runtime: DependencyRuntime = resolveDependencyRuntime(), timeoutMs = PLUGIN_INSTALL_TIMEOUT_MS): Promise<void> {
+export function runDshPlugin(
+  args: readonly string[],
+  runtime: DependencyRuntime = resolveDependencyRuntime(),
+  timeoutMs = PLUGIN_INSTALL_TIMEOUT_MS,
+  signal?: AbortSignal,
+): Promise<void> {
+  assertInstallActive(signal)
   const desktopPnpm = runtime.desktopPnpm
   if (desktopPnpm !== undefined) {
-    const handle = withPnpmEntry(() => desktopPnpm.runPlugin(args, runtime.profileDir))
-    return monitorDesktopPlugin(handle, timeoutMs)
+    const handle = withPnpmEntry(() => desktopPnpm.runPlugin(args, runtime.profileDir, signal))
+    try {
+      assertInstallActive(signal)
+    } catch (error) {
+      cancelDesktopPluginHandle(handle)
+      throw error
+    }
+    return monitorDesktopPlugin(handle, timeoutMs, signal)
   }
   const packageManager = runtime.packageManager
   if (packageManager !== undefined) {
+    assertInstallActive(signal)
     const child = spawn(packageManager.command, [...packageManager.args, ...args], {
       cwd: runtime.profileDir,
       env: { ...pluginSpawnEnv(), ...runtime.pluginEnv, ...packageManager.env },
       windowsHide: true,
       stdio: ['ignore', 'pipe', 'pipe'],
+      signal,
     })
-    return monitorPluginChild(child, timeoutMs, 'desktop')
+    return monitorPluginChild(child, timeoutMs, 'desktop', signal)
   }
   const entry = runtime.cliEntry ?? resolveDshCliEntry()
   if (isOfficialDesktopHostEntry(entry)) throw new Error('无法定位 DSH CLI。请从 DSH 命令启动 Web 服务后重试。')
+  assertInstallActive(signal)
   const child = spawn(process.execPath, [...pluginExecArgv(), entry, 'plugin', '--profile', runtime.profileName, ...args], {
     cwd: process.cwd(),
     env: { ...pluginSpawnEnv(), ...runtime.pluginEnv },
     windowsHide: true,
     stdio: ['ignore', 'pipe', 'pipe'],
+    signal,
   })
-  return monitorPluginChild(child, timeoutMs, runtime.environmentKind)
+  return monitorPluginChild(child, timeoutMs, runtime.environmentKind, signal)
 }
 
 /** 并发安装互斥：pnpm 锁文件竞争会触发 EPERM/EBUSY，同一时间只允许一个安装进程。 */
 let installing = false
+
+function beginInstallSession(hooks: DependencyInstallHooks): InstallSession {
+  if (installing) throw new Error('已有依赖安装正在进行，请等待完成后再试。')
+  installing = true
+  const controller = new AbortController()
+  const session: InstallSession = { generation: installerGeneration, controller, signal: controller.signal, hooks }
+  activeInstallSession = session
+  return session
+}
+
+async function beforeProfileWrite(session: InstallSession, target: string): Promise<void> {
+  await session.hooks.beforeProfileWrite?.(target)
+  assertInstallActive(session.signal)
+}
+
+function finishInstallSession(session: InstallSession): void {
+  if (activeInstallSession === session) {
+    activeInstallSession = undefined
+    installing = false
+  }
+}
 
 /** 仅允许安装固定依赖，避免把浏览器输入转成任意命令。 */
 export async function installDependency(
   id: string | null,
   requestHotUpdate: () => boolean = requestDesktopHotUpdate,
   runtime: DependencyRuntime = resolveDependencyRuntime(),
+  hooks: DependencyInstallHooks = {},
 ): Promise<readonly DependencyStatus[]> {
-  if (installing) throw new Error('已有依赖安装正在进行，请等待完成后再试。')
-  installing = true
+  const session = beginInstallSession(hooks)
   try {
-    return await installDependenciesLocked([id], requestHotUpdate, runtime)
+    return await installDependenciesLocked([id], requestHotUpdate, runtime, session)
   } finally {
-    installing = false
+    finishInstallSession(session)
   }
 }
 
@@ -986,17 +1133,18 @@ export function updatableDependencyIds(statuses: readonly DependencyStatus[]): M
 export async function updateAllDependencies(
   requestHotUpdate: () => boolean = requestDesktopHotUpdate,
   runtime: DependencyRuntime = resolveDependencyRuntime(),
+  hooks: DependencyInstallHooks = {},
 ): Promise<UpdateAllDependenciesResult> {
-  if (installing) throw new Error('已有依赖安装正在进行，请等待完成后再试。')
-  installing = true
+  const session = beginInstallSession(hooks)
   try {
-    const current = await dependencyStatuses(runtime)
+    const current = await dependencyStatuses(runtime, session.signal)
+    assertInstallActive(session.signal)
     const ids = updatableDependencyIds(current)
     if (ids.length === 0) return { dependencies: current, updatedCount: 0 }
-    const dependencies = await installDependenciesLocked(ids, requestHotUpdate, runtime)
+    const dependencies = await installDependenciesLocked(ids, requestHotUpdate, runtime, session)
     return { dependencies, updatedCount: ids.length }
   } finally {
-    installing = false
+    finishInstallSession(session)
   }
 }
 
@@ -1004,44 +1152,74 @@ async function installDependenciesLocked(
   ids: readonly (string | null)[],
   requestHotUpdate: () => boolean,
   runtime: DependencyRuntime,
+  session: InstallSession,
 ): Promise<readonly DependencyStatus[]> {
+  const { signal } = session
+  assertInstallActive(signal)
   const dependencies = [...new Set(ids)].map((id) => {
     const dependency = managedDependency(id)
     if (dependency === undefined) throw new Error('不支持安装该依赖。')
     return dependency
   })
   const declared = await declaredPluginNames(runtime)
+  assertInstallActive(signal)
   const requestedTargets = await Promise.all(dependencies.map(async (dependency) => {
-    const latestVersion = await npmLatestVersion(dependency.packageName)
+    const latestVersion = await npmLatestVersion(dependency.packageName, signal)
+    assertInstallActive(signal)
     if (latestVersion === undefined) throw new Error('无法获取 npm 最新版本，请检查网络或 npm registry 后重试。')
     const packageName = resolveDshPluginTarget(dependency.packageName, declared)
-    const version = packageName === dependency.packageName ? latestVersion : await npmLatestVersion(packageName)
+    const version = packageName === dependency.packageName ? latestVersion : await npmLatestVersion(packageName, signal)
+    assertInstallActive(signal)
     if (version === undefined) throw new Error('无法获取 npm 最新版本，请检查网络或 npm registry 后重试。')
     return { packageName, version }
   }))
+  assertInstallActive(signal)
   const requestedVersions = new Map(requestedTargets.map(target => [target.packageName, target.version]))
   const targetPackages = directPackagesForInstall(requestedTargets.map(target => target.packageName), declared)
   const targets = await Promise.all(targetPackages.map(async (packageName) => {
     const requestedVersion = requestedVersions.get(packageName)
     if (requestedVersion !== undefined) return { packageName, version: requestedVersion }
-    const version = await installedPackageVersion(packageName, runtime) ?? await npmLatestVersion(packageName)
+    let version = await installedPackageVersion(packageName, runtime)
+    assertInstallActive(signal)
+    version ??= await npmLatestVersion(packageName, signal)
+    assertInstallActive(signal)
     if (version === undefined) throw new Error('无法读取 Suite 成员版本，请检查 npm 安装后重试。')
     return { packageName, version }
   }))
+  assertInstallActive(signal)
   beginInstallProgress(targets.map(target => `${target.packageName}@${target.version}`).join(', '))
   try {
     const remove = [...new Set(targets.flatMap(target => pluginsToRemoveBeforeInstall(declared, target.packageName)))]
-    await ensureRequiredBuildPolicies(runtime)
+    await beforeProfileWrite(session, 'pnpm-workspace.yaml')
+    await ensureRequiredBuildPolicies(runtime, signal)
+    assertInstallActive(signal)
     for (const target of targets) {
-      if (!isOfficialRuntimePackage(target.packageName)) await removeUnmountedPackagePath(target.packageName, runtime)
-      await recordPendingUpdate(target.packageName, target.version, runtime)
-    }
-    if (remove.length > 0) await runDshPlugin(['remove', ...remove], runtime)
-    if (runtime.desktopPnpm === undefined && requestHotUpdate()) {
-      for (const target of targets) {
-        if (!isOfficialRuntimePackage(target.packageName)) await recordDeclaredVersion(target.packageName, target.version, runtime)
+      assertInstallActive(signal)
+      if (!isOfficialRuntimePackage(target.packageName)) {
+        await beforeProfileWrite(session, `remove:${target.packageName}`)
+        await removeUnmountedPackagePath(target.packageName, runtime, signal)
       }
-      return dependencyStatuses(runtime)
+      assertInstallActive(signal)
+      await beforeProfileWrite(session, `pending:${target.packageName}`)
+      await recordPendingUpdate(target.packageName, target.version, runtime, signal)
+    }
+    if (remove.length > 0) {
+      assertInstallActive(signal)
+      await runDshPlugin(['remove', ...remove], runtime, PLUGIN_INSTALL_TIMEOUT_MS, signal)
+      assertInstallActive(signal)
+    }
+    assertInstallActive(signal)
+    if (runtime.desktopPnpm === undefined && requestHotUpdate()) {
+      assertInstallActive(signal)
+      for (const target of targets) {
+        assertInstallActive(signal)
+        if (!isOfficialRuntimePackage(target.packageName)) {
+          await beforeProfileWrite(session, `declared:${target.packageName}`)
+          await recordDeclaredVersion(target.packageName, target.version, runtime, signal)
+        }
+      }
+      assertInstallActive(signal)
+      return await dependencyStatuses(runtime, signal)
     }
     const officialTargets = targets.filter(target => isOfficialRuntimePackage(target.packageName))
     const communityTargets = targets.filter(target => !isOfficialRuntimePackage(target.packageName))
@@ -1050,15 +1228,28 @@ async function installDependenciesLocked(
       ...(communityTargets.length === 0 ? [] : [communityTargets]),
     ]
     for (const batch of batches) {
-      await runDshPlugin(['add', '--config.minimumReleaseAge=0', ...batch.map(target => `${target.packageName}@${target.version}`), '--registry=https://registry.npmjs.org/'], runtime)
+      assertInstallActive(signal)
+      await runDshPlugin(['add', '--config.minimumReleaseAge=0', ...batch.map(target => `${target.packageName}@${target.version}`), '--registry=https://registry.npmjs.org/'], runtime, PLUGIN_INSTALL_TIMEOUT_MS, signal)
+      assertInstallActive(signal)
       for (const target of batch) {
-        if (runtime.packageManager !== undefined) await declareProfileBundle(target.packageName, runtime)
-        await waitUntilPluginMounted(target.packageName, target.version, runtime)
-        if (!isOfficialRuntimePackage(target.packageName)) await recordDeclaredVersion(target.packageName, target.version, runtime)
-        await removePendingUpdate(target.packageName, runtime)
+        if (runtime.packageManager !== undefined) {
+          await beforeProfileWrite(session, `bundle:${target.packageName}`)
+          await declareProfileBundle(target.packageName, runtime, signal)
+        }
+        assertInstallActive(signal)
+        await waitUntilPluginMounted(target.packageName, target.version, runtime, PLUGIN_MOUNT_TIMEOUT_MS, signal)
+        assertInstallActive(signal)
+        if (!isOfficialRuntimePackage(target.packageName)) {
+          await beforeProfileWrite(session, `declared:${target.packageName}`)
+          await recordDeclaredVersion(target.packageName, target.version, runtime, signal)
+        }
+        assertInstallActive(signal)
+        await beforeProfileWrite(session, `pending-remove:${target.packageName}`)
+        await removePendingUpdate(target.packageName, runtime, signal)
       }
     }
-    return dependencyStatuses(runtime)
+    assertInstallActive(signal)
+    return await dependencyStatuses(runtime, signal)
   } finally {
     endInstallProgress()
   }
