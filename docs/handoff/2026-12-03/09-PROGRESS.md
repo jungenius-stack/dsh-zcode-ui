@@ -273,7 +273,7 @@ CI：
 - [x] 2.2 迁移 90 角色 — DONE
 - [x] 2.3 组件状态矩阵 — DONE
 - [x] 2.4 生成覆盖率与缺口 — DONE
-- [ ] 2.5 重建偏离登记
+- [ ] 2.5 重建偏离登记 — 草案完成，待裁决
 - [ ] 2.6 文档真值统一
 
 **2.1/2.2 验收证据（2026-12-04）**：
@@ -330,6 +330,25 @@ references 空 80：无明确父角色（含 colors primitive 色板不在 90 �
 未执行：model/components/批准基线/src/样式/令牌值修改；旧 COVERAGE-MATRIX 替换；
           部署、发布、推送、打 tag。
 回滚点：本提交（2.4）。
+```
+
+**2.5 分类草案（2026-12-04，待裁决）**：
+
+```text
+命令：只读扫描 DEVIATIONS / COVERAGE-MATRIX 🔀 / baseline consumedBy / generated tokens / src 注释；
+      回查 TurnNavigator、uiFontSizeBase、userBubble、settingsTitle 当前实现；
+      扫描草案中的 model 角色引用。
+输出：docs/design-language/deviations-draft.md 完成分类 39 条：
+      deviation 14 / scope-exclusion 7 / verification-gap 7 / aligned-reference 11；
+      另列 6 条分类不确定（C11、F6、fontWeightBold、turnNavigatorEnter、
+      workspacePanel 角色映射、工具卡背景）。
+重点复查：TurnNavigator 当前 24×10/8×2；uiFontSizeBase 已消费 --ui-font-size；
+          userBubble 已 5%/8% + data-v4；settingsTitle 宽屏已 30px。
+角色引用：草案 49 处角色 ID 全部存在于 model.json。
+边界：56 个 consumable 未被 P0 引用只算矩阵覆盖边界，不自动算 deviation。
+未执行：正式 DEVIATIONS.md 修改；deviations.json/schema/生成器/校验器；
+        模型/基线/src/样式/令牌修改；部署、发布、推送、打 tag。
+回滚点：本提交（2.5 草案）。
 ```
 
 **验收证据**：
