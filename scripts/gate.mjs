@@ -94,8 +94,11 @@ const run = (args, label) => {
 
 const results = []
 const add = (lane, check, status, reason) => results.push(makeResult({ lane, check, status, reason }))
-const firstLine = text => text.split('\n').map(line => line.trim()).find(Boolean) ?? ''
-const lastLines = (text, count = 6) => text.trim().split('\n').slice(-count).join(' | ')
+const firstLine = text => text.split('\n').map(line => line.trim()).find(Boolean) ?? '无输出'
+const lastLines = (text, count = 6) => {
+  const trimmed = text.trim()
+  return trimmed === '' ? '进程非零退出且无输出' : trimmed.split('\n').slice(-count).join(' | ')
+}
 
 function parseJsonOutput(text) {
   try { return JSON.parse(text) } catch { /* 继续尝试最后一行 */ }

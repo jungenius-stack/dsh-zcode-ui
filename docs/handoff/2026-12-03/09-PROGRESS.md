@@ -424,6 +424,20 @@ references 空 80：无明确父角色（含 colors primitive 色板不在 90 �
 回滚点：本提交（2.6b-2b）。
 ```
 
+**2.6b-2b 热修：gate 空输出兜底（2026-12-04）**：
+
+```text
+缺陷：布局脚本非零退出且 stdout/stderr 都为空时，lastLines('') 返回空串，
+      lane-result 因“缺少原因”抛错，gate 自身崩溃。
+修复：lastLines 空输出返回“进程非零退出且无输出”；
+      firstLine 空输出返回“无输出”。
+回归：gate-selftest 新增“布局脚本空输出失败”夹具，gate 正常汇总 FAIL，不抛 lane-result 异常。
+验证：node --test tests/gate-selftest.test.mjs 8/8；
+      npm run test:tools 127 项 # fail 0；npm run gate 524/524、关键跳过 0。
+未执行：部署、发布、推送、打 tag。
+回滚点：本提交（gate 空输出兜底）。
+```
+
 **2.6b 后续待处理（历史与禁改范围保留）**：
 
 ```text
