@@ -481,7 +481,7 @@ references 空 80：无明确父角色（含 colors primitive 色板不在 90 �
 
 - [x] 3.1 令牌三层重构 — 第一步 DONE（未切换运行时）
 - [x] 3.2 死令牌与字面量清理 — 生成源切换 DONE（未删令牌/字面量）
-- [ ] 3.3 主题信号归一化 — 3.3a / 3.3b-1 DONE（owner/dispose 已接入）
+- [ ] 3.3 主题信号归一化 — 3.3a / 3.3b-1 / 3.3b-2a DONE
 - [ ] 3.4 生命周期层
 - [ ] 3.5 焦点与状态修复
 - [ ] 3.6 行为测试
@@ -568,6 +568,23 @@ gate：524 项中 523 PASS，唯一 FAIL 为 verify-bundle-freshness：
       未改设置页/会话区/侧栏视觉。
 未执行：部署、发布、推送、打 tag。
 回滚点：本提交（3.3b-1）。
+```
+
+**3.3b-2a 验收证据（2026-12-04）**：
+
+```text
+命令：npm run typecheck；npm run test:unit；node tests/run-assertions.mjs；npm run test:layout；
+      npm run gate:host；npm run test:tools；npm run gate
+输出：per-rail disposers/originalDom/scheduler/animatedScrollers 已建立；
+      scroll/pointer/focus/click 监听、flash timeout、preview 双 rAF、click rAF 统一清理；
+      cancelScrollAnimation 幂等；stop 恢复按钮/rail/preview 样式、ARIA 与标记，清空 rails；
+      重新 observe 不重复绑定；turn-rail-cleanup 10/10；test:tools 177 项 # fail 0；
+      typecheck 通过；test:unit 426 通过/1 跳过；assertions 66 PASS/3 N/A/0 FAIL；
+      test:layout 23 项通过；gate:host 13 PASS/1 N/A；gate 524/524、关键跳过 0。
+边界：未改轮次导航视觉/几何/动效参数；未改气泡/cost-meter/设置图标；
+      未改令牌/模型/基线/deviations。
+未执行：部署、发布、推送、打 tag。
+回滚点：本提交（3.3b-2a）。
 ```
 
 **验收证据**：

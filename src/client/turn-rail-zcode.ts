@@ -17,7 +17,7 @@
  * 规格来源：优化UI插件区/ZCODE-INDEX-SPEC.md（CDP 实测，非推测）。
  */
 
-import { animateScroll, conversationScroller, scrollAnims } from './scroll-anim.ts'
+import { animateScroll, cancelScrollAnimation, conversationScroller } from './scroll-anim.ts'
 
 const NAV_SELECTOR = 'nav[data-dcu-official-turn-navigator]'
 const BUTTON_SELECTOR = 'button'
@@ -41,18 +41,155 @@ const WAVE: readonly [number, number, boolean][] = [
 /** 当前轮（滚动所在位置）的静息强调：ZCode 实测 opacity .9 + 全前景色。 */
 const ACTIVE_OPACITY = '0.9'
 
+type StyleSnapshot = Map<string, string | null>
+type AttributeSnapshot = Map<string, string | null>
+type MarkedRail = HTMLElement & { __dcuZcodeBound?: boolean; __dcuSmoothBound?: boolean }
+
+interface ButtonSnapshot {
+  style: StyleSnapshot
+  attributes: AttributeSnapshot
+}
+
+interface RailDomSnapshot {
+  railStyle: StyleSnapshot
+  railAttributes: AttributeSnapshot
+  markers: { zcodeBound: boolean | undefined; smoothBound: boolean | undefined }
+  buttons: Map<HTMLElement, ButtonSnapshot>
+  previews: Map<HTMLElement, StyleSnapshot>
+}
+
+interface RailScheduler {
+  timeout(callback: () => void, ms: number): number
+  raf(callback: () => void): number
+  clear(): void
+}
+
 interface RailState {
   buttons: HTMLElement[]
   activeIndex: number | null
   /** 是否已真正写过一次样式；undefined = 有待写（配合 syncButtonCount 重建）。 */
   applied?: boolean
+  disposers: Array<() => void>
+  originalDom: RailDomSnapshot
+  scheduler: RailScheduler
+  animatedScrollers: Set<HTMLElement>
+  clickCleanups: Set<() => void>
 }
 
-const rails = new WeakMap<HTMLElement, RailState>()
+const rails = new Map<HTMLElement, RailState>()
 let observer: MutationObserver | undefined
 /** 窗口/容器尺寸变化时重算内容高（切会话不改 DOM，但会改视口高度 → clamp 边界变）。 */
 let sizeObserver: ResizeObserver | undefined
 let bound = false
+
+const BUTTON_STYLE_KEYS = ['--dcu-zcode-scale', '--dcu-zcode-opacity', '--dcu-zcode-color']
+const BUTTON_ATTRIBUTE_KEYS = ['aria-posinset', 'aria-setsize']
+const RAIL_STYLE_KEYS = ['--dcu-rail-content-h', '--dcu-rail-slot-top']
+const RAIL_ATTRIBUTE_KEYS = ['aria-busy', 'data-dcu-rail-unloaded']
+const PREVIEW_STYLE_KEYS = ['--dcu-preview-top', '--dcu-preview-shift']
+
+function snapshotStyle(element: HTMLElement, keys: string[]): StyleSnapshot {
+  const snapshot: StyleSnapshot = new Map()
+  for (const key of keys) {
+    const value = element.style.getPropertyValue(key)
+    snapshot.set(key, value === '' ? null : value)
+  }
+  return snapshot
+}
+
+function restoreStyle(element: HTMLElement, snapshot: StyleSnapshot): void {
+  for (const [key, value] of snapshot) {
+    if (value === null) element.style.removeProperty(key)
+    else element.style.setProperty(key, value)
+  }
+}
+
+function snapshotAttributes(element: HTMLElement, keys: string[]): AttributeSnapshot {
+  const snapshot: AttributeSnapshot = new Map()
+  for (const key of keys) snapshot.set(key, element.getAttribute(key))
+  return snapshot
+}
+
+function restoreAttributes(element: HTMLElement, snapshot: AttributeSnapshot): void {
+  for (const [key, value] of snapshot) {
+    if (value === null) element.removeAttribute(key)
+    else element.setAttribute(key, value)
+  }
+}
+
+function snapshotButton(button: HTMLElement): ButtonSnapshot {
+  return {
+    style: snapshotStyle(button, BUTTON_STYLE_KEYS),
+    attributes: snapshotAttributes(button, BUTTON_ATTRIBUTE_KEYS),
+  }
+}
+
+function ensureButtonSnapshot(state: RailState, button: HTMLElement): void {
+  if (state.originalDom.buttons.has(button)) return
+  state.originalDom.buttons.set(button, snapshotButton(button))
+}
+
+function ensurePreviewSnapshot(state: RailState, preview: HTMLElement): void {
+  if (state.originalDom.previews.has(preview)) return
+  state.originalDom.previews.set(preview, snapshotStyle(preview, PREVIEW_STYLE_KEYS))
+}
+
+function snapshotRailDom(rail: MarkedRail): RailDomSnapshot {
+  const snapshot: RailDomSnapshot = {
+    railStyle: snapshotStyle(rail, RAIL_STYLE_KEYS),
+    railAttributes: snapshotAttributes(rail, RAIL_ATTRIBUTE_KEYS),
+    markers: { zcodeBound: rail.__dcuZcodeBound, smoothBound: rail.__dcuSmoothBound },
+    buttons: new Map(),
+    previews: new Map(),
+  }
+  rail.querySelectorAll<HTMLElement>(BUTTON_SELECTOR).forEach(button => snapshot.buttons.set(button, snapshotButton(button)))
+  const preview = rail.querySelector<HTMLElement>(PREVIEW_SELECTOR)
+  if (preview !== null) snapshot.previews.set(preview, snapshotStyle(preview, PREVIEW_STYLE_KEYS))
+  return snapshot
+}
+
+function restoreRailDom(rail: MarkedRail, state: RailState): void {
+  for (const [button, snapshot] of state.originalDom.buttons) {
+    restoreStyle(button, snapshot.style)
+    restoreAttributes(button, snapshot.attributes)
+  }
+  for (const [preview, snapshot] of state.originalDom.previews) restoreStyle(preview, snapshot)
+  restoreStyle(rail, state.originalDom.railStyle)
+  restoreAttributes(rail, state.originalDom.railAttributes)
+  if (state.originalDom.markers.zcodeBound === undefined) delete rail.__dcuZcodeBound
+  else rail.__dcuZcodeBound = state.originalDom.markers.zcodeBound
+  if (state.originalDom.markers.smoothBound === undefined) delete rail.__dcuSmoothBound
+  else rail.__dcuSmoothBound = state.originalDom.markers.smoothBound
+}
+
+function createScheduler(): RailScheduler {
+  const timeouts = new Set<number>()
+  const rafs = new Set<number>()
+  return {
+    timeout(callback, ms) {
+      const id = window.setTimeout(() => {
+        timeouts.delete(id)
+        callback()
+      }, ms)
+      timeouts.add(id)
+      return id
+    },
+    raf(callback) {
+      const id = requestAnimationFrame(() => {
+        rafs.delete(id)
+        callback()
+      })
+      rafs.add(id)
+      return id
+    },
+    clear() {
+      for (const id of timeouts) window.clearTimeout(id)
+      for (const id of rafs) cancelAnimationFrame(id)
+      timeouts.clear()
+      rafs.clear()
+    },
+  }
+}
 
 function applyHover(rail: HTMLElement, hoverIndex: number | null): void {
   const state = rails.get(rail)
@@ -90,8 +227,10 @@ function applyHover(rail: HTMLElement, hoverIndex: number | null): void {
      双 rAF 后宿主已完成内容渲染与布局，量到的 height 才对应本条。
      再叠一层 setTimeout(0) 是因为宿主在 rAF 之后还有一次状态提交。 */
   if (hoverIndex !== null) {
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => { setTimeout(() => { fixPreviewOffset(rail) }, 0) })
+    state.scheduler.raf(() => {
+      state.scheduler.raf(() => {
+        state.scheduler.timeout(() => { fixPreviewOffset(rail) }, 0)
+      })
     })
   }
 }
@@ -130,7 +269,9 @@ function indexFromPoint(rail: HTMLElement, clientY: number): number | null {
 function applyAriaMetadata(rail: HTMLElement, buttons: HTMLElement[]): void {
   const size = buttons.length
   let unloaded = 0
+  const state = rails.get(rail)
   buttons.forEach((button, index) => {
+    if (state !== undefined) ensureButtonSnapshot(state, button)
     button.setAttribute('aria-posinset', String(index + 1))
     button.setAttribute('aria-setsize', String(size))
     if (button.className.includes('Unloaded')) unloaded += 1
@@ -146,10 +287,26 @@ function applyAriaMetadata(rail: HTMLElement, buttons: HTMLElement[]): void {
 
 function syncButtonCount(rail: HTMLElement): void {
   const buttons = Array.from(rail.querySelectorAll<HTMLElement>(BUTTON_SELECTOR))
+  let state = rails.get(rail)
+  if (state === undefined) {
+    state = {
+      buttons: [],
+      activeIndex: null,
+      applied: false,
+      disposers: [],
+      originalDom: snapshotRailDom(rail as MarkedRail),
+      scheduler: createScheduler(),
+      animatedScrollers: new Set(),
+      clickCleanups: new Set(),
+    }
+    rails.set(rail, state)
+  }
+  buttons.forEach(button => ensureButtonSnapshot(state, button))
   applyAriaMetadata(rail, buttons)
-  const state = rails.get(rail)
-  if (state === undefined || state.buttons.length !== buttons.length) {
-    rails.set(rail, { buttons, activeIndex: null, applied: false })
+  if (state.buttons.length !== buttons.length) {
+    state.buttons = buttons
+    state.activeIndex = null
+    state.applied = false
     buttons.forEach((button) => {
       button.style.setProperty('--dcu-zcode-scale', '1')
       button.style.setProperty('--dcu-zcode-opacity', IDLE_OPACITY)
@@ -160,33 +317,45 @@ function syncButtonCount(rail: HTMLElement): void {
 }
 
 function bindRail(rail: HTMLElement): void {
-  if (rails.has(rail) && (rail as HTMLElement & { __dcuZcodeBound?: boolean }).__dcuZcodeBound === true) {
+  const marked = rail as MarkedRail
+  const existing = rails.get(rail)
+  if (existing !== undefined && marked.__dcuZcodeBound === true) {
     syncButtonCount(rail)
     return
   }
-  ;(rail as HTMLElement & { __dcuZcodeBound?: boolean }).__dcuZcodeBound = true
-  installClickSmooth(rail)
   syncButtonCount(rail)
+  const state = rails.get(rail)
+  if (state === undefined) return
+  marked.__dcuZcodeBound = true
+  state.disposers.push(installClickSmooth(rail, state))
   // 先应用一次静息态，让「当前轮」的强调立即生效（否则要等第一次 hover）。
   applyHover(rail, null)
+  const listen = <K extends keyof HTMLElementEventMap>(
+    type: K,
+    listener: (event: HTMLElementEventMap[K]) => void,
+    options?: boolean | AddEventListenerOptions,
+  ): void => {
+    rail.addEventListener(type, listener, options)
+    state.disposers.push(() => rail.removeEventListener(type, listener, options))
+  }
   // 宿主滚动时会改 aria-current，跟着重算一次静息强调。
-  rail.addEventListener('scroll', () => { applyHover(rail, rails.get(rail)?.activeIndex ?? null) }, true)
-  rail.addEventListener('pointermove', (event) => {
+  listen('scroll', () => { applyHover(rail, rails.get(rail)?.activeIndex ?? null) }, true)
+  listen('pointermove', (event) => {
     applyHover(rail, indexFromPoint(rail, event.clientY))
   })
-  rail.addEventListener('pointerleave', () => {
+  listen('pointerleave', () => {
     applyHover(rail, null)
   })
   /* 键盘焦点波：ZCode 在 onFocus 时也会触发 ±2 条的递进（源码 visualFocus）。
      指针事件不会因 focus 触发，必须单独接 focusin/focusout，否则键盘用户
      看不到任何焦点反馈（2026-10-26 验收实测：focus 第 10 条时 litIdx=-1）。 */
-  rail.addEventListener('focusin', (event) => {
+  listen('focusin', (event) => {
     const target = event.target
     if (!(target instanceof HTMLElement)) return
     const index = rails.get(rail)?.buttons.indexOf(target) ?? -1
     if (index >= 0) applyHover(rail, index)
   })
-  rail.addEventListener('focusout', (event) => {
+  listen('focusout', (event) => {
     const next = event.relatedTarget
     if (next instanceof Node && rail.contains(next)) return
     applyHover(rail, null)
@@ -321,6 +490,8 @@ const PREVIEW_NORMAL_H = 98
 function fixPreviewOffset(rail: HTMLElement): void {
   const preview = rail.querySelector<HTMLElement>(PREVIEW_SELECTOR)
   if (preview === null) return
+  const state = rails.get(rail)
+  if (state !== undefined) ensurePreviewSnapshot(state, preview)
   const railRect = rail.getBoundingClientRect()
   const rect = preview.getBoundingClientRect()
   if (rect.height <= 0) return
@@ -343,7 +514,6 @@ function fixPreviewOffset(rail: HTMLElement): void {
    *   previewTop = 刻度顶相对导航的偏移 = center - 5（每条刻度高 10px，中心距顶 5px）
    * 这里直接读被 hover 的按钮几何，不猜。
    */
-  const state = rails.get(rail)
   const hoverIndex = state?.activeIndex
   const activeButton = hoverIndex !== null && hoverIndex !== undefined
     ? state?.buttons[hoverIndex]
@@ -383,24 +553,25 @@ function fixPreviewOffset(rail: HTMLElement): void {
  */
 const CLICK_FEEDBACK_MS = 260
 
-function flashClickedTick(rail: HTMLElement, button: HTMLElement): void {
+function flashClickedTick(rail: HTMLElement, button: HTMLElement, state: RailState): void {
   button.style.setProperty('--dcu-zcode-scale', '2.6')
   button.style.setProperty('--dcu-zcode-opacity', '1')
   button.style.setProperty('--dcu-zcode-color', 'var(--dsw-alias-label-primary)')
-  window.setTimeout(() => {
+  state.scheduler.timeout(() => {
     // 交还：把当前 hover 状态重新应用一次，避免与指针位置脱节。
-    const state = rails.get(rail)
-    if (state !== undefined) {
-      state.applied = false
-      applyHover(rail, state.activeIndex)
+    const current = rails.get(rail)
+    if (current !== undefined) {
+      current.applied = false
+      applyHover(rail, current.activeIndex)
     }
   }, CLICK_FEEDBACK_MS)
 }
 
-function installClickSmooth(rail: HTMLElement): void {
-  if ((rail as HTMLElement & { __dcuSmoothBound?: boolean }).__dcuSmoothBound === true) return
-  ;(rail as HTMLElement & { __dcuSmoothBound?: boolean }).__dcuSmoothBound = true
-  rail.addEventListener('click', (event) => {
+function installClickSmooth(rail: HTMLElement, state: RailState): () => void {
+  const marked = rail as MarkedRail
+  if (marked.__dcuSmoothBound === true) return () => {}
+  marked.__dcuSmoothBound = true
+  const clickListener = (event: MouseEvent): void => {
     const target = event.target
     if (!(target instanceof Element)) return
     const button = target.closest('button')
@@ -410,46 +581,44 @@ function installClickSmooth(rail: HTMLElement): void {
     // 已加载的轮次才有意义；markUnloaded 的按钮点下去会触发异步加载，交给宿主。
     if (button.className.includes('Unloaded')) return
 
-    /*
-     * 核心：**彻底阻止宿主的瞬跳**，而不是"放行再回滚"。
-     *
-     * 实测（2026-10-26 四轮验收，高频 5ms 采样）：
-     *   "放行 → setTimeout(0) 回滚" 会留下 280~700ms 的闪跳窗口：
-     *   604ms 起点 4214 → 670ms 宿主已跳到 64269 → 989ms 我才开始回滚，
-     *   用户先看到"跳到远处的另一处"，再看到"慢慢滑回来"，全程 10 个可见步。
-     *   原因是 setTimeout 的下界不是 0ms，且宿主跳转在渲染上先于我的回滚落地。
-     *
-     * 改为：**preventDefault + stopPropagation 直接掐断**，宿主拿不到这次点击，
-     * 再由我读目标位置自己要滚到哪里。
-     *
-     * 目标位置从哪来？宿主的按钮带 `data-index`，但没有暴露「该轮对应的 scrollTop」。
-     * 所以这里用一个**无副作用的探测**：临时阻止事件、记录 scrollTop，
-     * 然后**主动调用宿主同一次点击但只读结果**是做不到的（宿主没有公开 API）。
-     * 因此改为**几何推算**：用相邻轮次在本轮的相对位置估算目标滚动量。
-     * —— 但实测发现宿主每轮高度差异很大（含代码块/工具调用），几何推算误差大。
-     *
-     * 最终采用：仍然放行宿主跳转，但把回滚提前到**同一个任务内同步完成**，
-     * 借助 `scroll` 事件的 capture 阶段在宿主写入后立刻截获并回滚，
-     * 从而把闪跳窗口压到 1 帧以内（宿主写入与我的回滚在同一帧渲染前）。
-     */
+    /* 保留原有“放行宿主跳转 → capture scroll 同步回滚 → 自己缓动”的口径；
+       这里只把临时监听、rAF 与动画 scroller 纳入 per-rail 清理。 */
     const from = scroller.scrollTop
-    flashClickedTick(rail, button)
+    flashClickedTick(rail, button, state)
     let hijacked = false
+    let cleaned = false
+    const cleanup = (): void => {
+      if (cleaned) return
+      cleaned = true
+      scroller.removeEventListener('scroll', onScroll, true)
+      state.clickCleanups.delete(cleanup)
+    }
     const onScroll = (): void => {
       if (hijacked) return
       const now = scroller.scrollTop
       if (Math.abs(now - from) < 4) return
       hijacked = true
       scroller.scrollTop = from
-      scroller.removeEventListener('scroll', onScroll, true)
+      cleanup()
       animateScroll(scroller, now)
+      state.animatedScrollers.add(scroller)
     }
+    state.clickCleanups.add(cleanup)
     scroller.addEventListener('scroll', onScroll, true)
     // 兜底：若宿主这一下没有改 scrollTop（比如点的是当前轮），1 帧后自行卸掉监听。
-    requestAnimationFrame(() => {
-      if (!hijacked) scroller.removeEventListener('scroll', onScroll, true)
+    state.scheduler.raf(() => {
+      if (!hijacked) cleanup()
     })
-  }, true)
+  }
+  rail.addEventListener('click', clickListener, true)
+  let disposed = false
+  return () => {
+    if (disposed) return
+    disposed = true
+    rail.removeEventListener('click', clickListener, true)
+    for (const cleanup of [...state.clickCleanups]) cleanup()
+    state.clickCleanups.clear()
+  }
 }
 
 /** 启动：宿主导航是懒挂载的，用 MutationObserver 等它出现。 */
@@ -506,6 +675,13 @@ export function stopZcodeTurnRail(): void {
   observer = undefined
   sizeObserver?.disconnect()
   sizeObserver = undefined
+  for (const [rail, state] of rails) {
+    state.scheduler.clear()
+    for (const dispose of state.disposers) dispose()
+    for (const scroller of state.animatedScrollers) cancelScrollAnimation(scroller)
+    restoreRailDom(rail as MarkedRail, state)
+  }
+  rails.clear()
   bound = false
 }
 
