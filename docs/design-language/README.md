@@ -250,6 +250,18 @@ node scripts/generate-token-maps.mjs --check
 
 不读取 `prefers-color-scheme`，显式浅色不会被系统深色误切。`syncZCodeTheme` 复用该函数，但忽略自身镜像 class，避免移除宿主属性后被旧 class 锁死。皮肤 `DARK_SELECTOR` 覆盖四种信号，特异性均为 `(0,3,1)`，高于浅色 `(0,2,1)`；皮肤版本升至 `1.6.1`。本步未改 style owner/refcount 或 dispose 恢复。
 
+## 样式、属性与主题 class 所有权（阶段 3.3b-1）
+
+新增 `owned-style.ts` / `owned-attribute.ts` / `owned-classes.ts`：
+
+- 每次安装生成唯一 owner，按 key/element/class 集合引用计数；
+- 最后一个 owner dispose 才删除 style、恢复属性或恢复 class 原始状态；
+- dispose 幂等；
+- 同 key style 内容冲突时更新为新内容并 `console.warn`，不静默复用；
+- `installSkin`、`installThemeStyle`、`installComposerVisuals`、`installConversationLayout`、`syncZCodeTheme` 已接入。
+
+本步未改 CSS/令牌值、主题解析结果、皮肤版本或 listener/timer 清理。
+
 ## 谁生成、谁校验、什么时候重跑
 
 ```bash

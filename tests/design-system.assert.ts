@@ -857,7 +857,7 @@ assert.match(
 )
 assert.match(
   skinSource,
-  /setAttribute\(SKIN_ATTRIBUTE, SKIN_VERSION\)/,
+  /installOwnedAttribute\(doc\.documentElement, SKIN_ATTRIBUTE, SKIN_VERSION\)/,
   'SKIN_VERSION 必须写进 data-dsh-zcode-skin 属性，否则 DevTools 里看不出皮肤版本',
 )
 // 与包版本解耦：不允许写成"等于 package.json 版本"的形态（那会引入一条必然漂移的耦合）。

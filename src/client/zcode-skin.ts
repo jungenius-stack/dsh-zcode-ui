@@ -27,6 +27,8 @@
  */
 
 import { renderTokenBlock, ZCODE_DARK, ZCODE_LIGHT, ZCODE_STRUCTURAL } from './zcode-tokens.ts'
+import { installOwnedAttribute } from './owned-attribute.ts'
+import { installOwnedStyle } from './owned-style.ts'
 
 /**
  * 皮肤版本；**改动令牌口径时递增**，便于排查线上残留。
@@ -128,23 +130,10 @@ export function renderSkinCss(): string {
  */
 export function installSkin(doc: Document | undefined = globalThis.document): () => void {
   if (doc === undefined) return () => {}
-
-  let tag = doc.querySelector<HTMLStyleElement>(`style[data-plugin-css="${STYLE_TAG_ID}"]`)
-  if (tag === null) {
-    tag = doc.createElement('style')
-    tag.dataset.plugin = 'dsh-zcode-ui'
-    tag.dataset.pluginCss = STYLE_TAG_ID
-    doc.head.appendChild(tag)
-  }
-  tag.textContent = renderSkinCss()
-
-  const root = doc.documentElement
-  const previous = root.getAttribute(SKIN_ATTRIBUTE)
-  root.setAttribute(SKIN_ATTRIBUTE, SKIN_VERSION)
-
+  const disposeStyle = installOwnedStyle(doc, { dataPluginCss: STYLE_TAG_ID }, renderSkinCss(), { plugin: 'dsh-zcode-ui' })
+  const disposeAttribute = installOwnedAttribute(doc.documentElement, SKIN_ATTRIBUTE, SKIN_VERSION)
   return () => {
-    tag?.remove()
-    if (previous === null) root.removeAttribute(SKIN_ATTRIBUTE)
-    else root.setAttribute(SKIN_ATTRIBUTE, previous)
+    disposeAttribute()
+    disposeStyle()
   }
 }
