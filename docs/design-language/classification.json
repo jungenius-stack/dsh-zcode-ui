@@ -225,7 +225,8 @@
     },
     "radii.workspacePanel": {
       "layer": "component",
-      "type": "dimension"
+      "type": "dimension",
+      "referenceOnlyReason": "原生窗口框，插件不渲染；16px 弹层令牌是另一角色"
     },
     "radii.xl": {
       "layer": "primitive",

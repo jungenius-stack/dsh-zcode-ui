@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "approvalId": "user-approved-2026-12-04-2.6a-metadata",
+  "approvedAt": "2026-12-04",
+  "approvedBy": "jungenius-stack",
+  "baseline": "docs/baselines/zcode-4.1.2.json",
+  "baselineSha256": "90d9bc003795b8abb7cb4c097d87765d22fd17838da666b05a0e35c184e2c0fe",
+  "evidenceManifest": "docs/baselines/evidence/2026-12-03/evidence-manifest.json",
+  "evidenceManifestSha256": "7d3c1797a833133f4bf1aa40781a6f15c922743bddf437f8b736fd196e3b59c5",
+  "asar": {
+    "version": "4.1.2",
+    "sha256": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+    "mtime": "2026-11-30T13:17:10.000Z",
+    "styles": [
+      {
+        "path": "/out/renderer/assets/styles-BBAJDbtu.css",
+        "size": 493689,
+        "sha256": "3cd9d32fc96e44e49b9879a2142f55d1533217171245f0fbc139bb753ddf6745"
+      }
+    ]
+  },
+  "notes": "2.6a 用户批准：仅修正 turnNavigatorItem/uiFontSizeBase/workspacePanel 消费元数据，并将 radii.workspacePanel 标为 referenceOnly；不改角色值、证据、样式或令牌。asar SHA 与 styles 指纹不变。"
+}

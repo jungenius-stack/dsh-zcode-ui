@@ -31,7 +31,7 @@
 
 | 项 | 值 |
 | --- | --- |
-| 批准记录 | `docs/baselines/approvals/2026-12-03.json`（user-approved-2026-12-03-1.5-baseline） |
+| 批准记录 | `docs/baselines/approvals/2026-12-04.json`（user-approved-2026-12-04-2.6a-metadata） |
 | 上游版本 | 4.1.2（verifiedOn 2026-12-02） |
 | asar SHA-256 | `272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627` |
 | 证据清单 | `docs/baselines/evidence/2026-12-03/evidence-manifest.json`（9 文件 / 90 角色） |
