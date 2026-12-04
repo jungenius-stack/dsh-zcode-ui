@@ -16,17 +16,18 @@
   ```bash
   ./node_modules/.bin/playwright install chromium
   ```
-- `pnpm` 在本机不可直接用（版本与 Node 不匹配），脚本一律走 `npm run` / `node`。
+- `pnpm` **仅用于安装依赖**；开发与验证统一使用 `npm run` / `node`。
 
-## 四层验证
+## 五层验证
 
 | 层级 | 命令 | 说明 |
 | --- | --- | --- |
 | 类型 | `npm run typecheck` | `tsc --noEmit`，覆盖 `src` 与 `tests` |
 | 单元/集成 | `npm run test:unit`（或 `node node_modules/vitest/vitest.mjs run`） | 58 文件（用例数见 [`docs/BASELINE.md`](docs/BASELINE.md)） |
-| 断言套件 | `node tests/run-assertions.mjs` | 源码级契约断言，69 个脚本（通过 / 跳过见 [`docs/BASELINE.md`](docs/BASELINE.md)；含 `design-system.assert.ts`：字号刻度、动效意图、外来内容契约） |
-| 真机布局 | `npm run test:layout` | 23 个 Chromium 脚本，量真实几何与交互（含可读性与溢出：对比度 ≥4.5:1、标签不得截断、折叠轨不得横向溢出） |
-| **快速门禁（推荐）** | `npm run gate` | 上面四层串成一条；耗时见 [`docs/BASELINE.md`](docs/BASELINE.md) 实跑快照（分钟级，不是几十秒） |
+| 工具自测 | `npm run test:tools` | 生成器、校验器、门禁与文档回归 |
+| 断言套件 | `node tests/run-assertions.mjs` | 源码级契约断言，69 个脚本（通过 / 跳过见 [`docs/BASELINE.md`](docs/BASELINE.md)） |
+| 真机布局 | `npm run test:layout` | 23 个 Chromium 脚本，量真实几何与交互 |
+| **快速门禁（推荐）** | `npm run gate` | 上面各层串成一条；耗时见 [`docs/BASELINE.md`](docs/BASELINE.md) 实跑快照 |
 
 **本仓库是插件，不是独立 App**：没有 `dev` / `start` 脚本，界面必须由宿主加载（`dsh web --no-open --port <n>`）。
 日常改动的基线验证是 `npm run typecheck` + `npm run test:unit`；提交前再跑 `npm run gate`。
@@ -52,11 +53,38 @@ CLI 默认取 DSH 桌面版 App 内的那份，可用 `DCU_DSH_BIN` 覆盖；版
 ## CI
 
 `.github/workflows/ci.yml` 与本地 `pre-push` 跑同一份 `node scripts/gate.mjs`，并额外执行
-`pnpm run test:tools` 与 `npm run build` 后的 `dist/` ↔ `lib/` 逐文件比对。
+`npm run test:tools` 与 `npm run build` 后的 `dist/` ↔ `lib/` 逐文件比对。
 CI 必须启用干净构建 lane（不要传 `--skip-clean-build`）。
 
 远端是否已实际运行见 README「已知限制」的 CI 条目：仓库侧 workflow 已入库，
 但在带 `workflow` scope 的推送成功前，状态是 **BLOCKED**，不是通过。
+
+## 生成物规则
+
+以下文件禁止手改，必须修改真源后重跑生成器：
+
+- `docs/ZCODE-DESIGN.md` ← model / components / deviations / 批准基线；
+- `docs/DEVIATIONS.md` ← `docs/design-language/deviations.json`；
+- `docs/design-language/generated/*` ← model + components。
+
+常用命令：
+
+```bash
+node scripts/generate-design-model.mjs
+node scripts/generate-design-docs.mjs
+node scripts/generate-deviations.mjs
+node scripts/generate-zcode-design.mjs
+node scripts/verify-design-model.mjs
+node scripts/verify-design-docs.mjs
+node scripts/verify-deviations.mjs
+node scripts/verify-zcode-design.mjs
+```
+
+真源入口：
+
+- `docs/design-language/model.json`
+- `docs/design-language/components.json`
+- `docs/design-language/deviations.json`
 
 ## 提交
 

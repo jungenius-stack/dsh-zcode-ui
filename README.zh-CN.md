@@ -46,7 +46,7 @@
 ---
 
 > [!NOTE]
-> **自 2.0.0 起为稳定版（当前源码版本 2.3.11）。** 皮肤里的每一个视觉值都能追溯到对 ZCode 的实机测量（CDP 计算样式或源码提取），由 69 个契约断言、58 个单元/集成测试文件与 23 个真机布局脚本守护——`npm run gate` 一条命令全跑，`pre-push` 钩子在任何东西进入 GitHub 之前执行同一道门禁。已知限制依旧如实列在 [`docs/KNOWN-ISSUES.md`](docs/KNOWN-ISSUES.md) 里。
+> **自 2.0.0 起为稳定版（当前源码版本 2.3.11）。** ZCode 派生值有版本化证据；插件自有值登记为偏离。仓库由 69 个契约断言、58 个单元/集成测试文件与 23 个真机布局脚本守护——`npm run gate` 一条命令全跑，`pre-push` 钩子在任何东西进入 GitHub 之前执行同一道门禁。已知限制依旧如实列在 [`docs/KNOWN-ISSUES.md`](docs/KNOWN-ISSUES.md) 里。
 > **非常欢迎纠错和改进建议**——请直接开一个 [issue](https://github.com/jungenius-stack/dsh-zcode-ui/issues)。最有用的反馈很简短：你期望看到什么、实际发生了什么，如果是视觉问题就附一张截图。
 
 DSH ZCode UI 把 DSH Web 的界面重新绘制成 ZCode（智谱 Zai）的视觉语言：侧栏、工作区会话树、头部搜索、输入框全部采用 ZCode 的几何、配色与图标，明暗两套主题都是。
@@ -57,11 +57,7 @@ DSH ZCode UI 把 DSH Web 的界面重新绘制成 ZCode（智谱 Zai）的视觉
 
 ## 成熟度
 
-2.0.0 是六周设计继承工作的收官版本。每一个视觉决策——848 / 1104px 正文列、32px 行高、两套弹窗语法、
-动效令牌、启动画面——背后都是一条对 ZCode 本身的实测记录，而不是目测。完整台账在
-[`docs/ZCODE-DESIGN.md`](docs/ZCODE-DESIGN.md)；被发现并关闭的缺口读起来就是 30+ 轮审计的
-变更史（会话区排版、弹窗家族、轮次轨动效、启动画面、标题栏去重）——每一项都以
-前后对照测量收口。
+2.0.0 是六周设计继承工作的收官版本。ZCode 派生值——包括 848 / 1104px 正文列、32px 行高、弹窗语法、动效令牌与启动画面——都绑定到批准的 4.1.2 基线及其版本化证据；插件自有值显式登记在 [`docs/DEVIATIONS.md`](docs/DEVIATIONS.md)。当前生成规范见 [`docs/ZCODE-DESIGN.md`](docs/ZCODE-DESIGN.md)，历史审计轨迹保留在 [`docs/history/`](docs/history/)。
 
 ## 你会得到什么
 
@@ -267,7 +263,7 @@ localStorage.removeItem('dcu-virtual-skip')      // 关掉（回到默认）
 - **兼容性边界：构建在 0.2.0-rc.2，日常运行在 0.2.1-rc.2。** `engines.dsh` 与 11 个 peer 的下界都是 `>=0.2.0-rc.2`（因为 `devDependencies` 钉在那里，本仓从未在更早的宿主上编译过）。上界保持 `<0.3.0-0` 是有意的：作者本人每天在 0.2.1-rc.2 上用它，收窄会把你挡在版本门禁外；但 0.2.1 确实没有进入构建与门禁——这个差别写在这里，而不是藏在一个看起来很宽的范围里。
 - **实机反馈的 7 个界面问题里，有 4 个不归本插件。** 它们被查到属于计费插件与 context-pilot（费用重复显示、状态栏拥挤），以及宿主内置控件；已记录在案，没有静默忽略。
 - **上游两个 issue（[#40](https://github.com/MichengAI/dsh-codex-ui/issues/40)、[#41](https://github.com/MichengAI/dsh-codex-ui/issues/41)）经探测未复现**（macOS、四种窗口尺寸）。两句都已不再是「未结」：上游于 2026-10-13 以 `state_reason=completed` 关闭（2026-10-18 复核）。非 macOS 平台、真实系统缩放、全屏/分屏仍未验证。
-- **CI workflow 已入库，但远端实际运行处于 BLOCKED。** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) 已在仓库内，push/PR 上执行：`pnpm install --frozen-lockfile`、`node scripts/gate.mjs`（含干净构建 lane）、`pnpm run test:tools`，以及 `node scripts/verify-clean-build.mjs --dist dist`。它**尚未**在 GitHub 上真正跑过：当前分支未推送，且推送凭据历史上只有 `repo` scope（没有 `workflow` scope 时 GitHub 拒绝更新 workflow 文件）。在带 `workflow` scope 的推送成功前，CI 状态应记为 **BLOCKED**，不得写成通过。在那之前，门禁只在本地的 `pre-push` 上跑。本机 `node_modules` 处于手工修补状态（为绕开 `tsdown` 的依赖缺口），重新 `npm install` 后可能需要重新打补丁。
+- **CI workflow 已入库，但远端实际运行处于 BLOCKED。** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) 已在仓库内，push/PR 上执行：`pnpm install --frozen-lockfile`、`node scripts/gate.mjs`（含干净构建 lane）、`pnpm run test:tools`，以及 `node scripts/verify-clean-build.mjs --dist dist`。它**尚未**在 GitHub 上真正跑过：当前分支未推送，且推送凭据当前只有 `repo` scope（没有 `workflow` scope 时 GitHub 拒绝更新 workflow 文件）。在带 `workflow` scope 的推送成功前，CI 状态应记为 **BLOCKED**，不得写成通过。在那之前，门禁只在本地的 `pre-push` 上跑。本机 `node_modules` 处于手工修补状态（为绕开 `tsdown` 的依赖缺口），重新 `npm install` 后可能需要重新打补丁。
 
 ## 参考资料与致谢
 
@@ -284,7 +280,10 @@ localStorage.removeItem('dcu-virtual-skip')      // 关掉（回到默认）
 
 - [`AGENTS.md`](AGENTS.md) —— 每个 Agent 会话必须先读的入口规则。
 - [`docs/CHARTER.md`](docs/CHARTER.md) —— 以后所有优化、测试、发布与部署的最高总纲。
-- [`docs/ZCODE-DESIGN.md`](docs/ZCODE-DESIGN.md) —— 从 ZCode 提取的完整设计规范。
+- [`docs/ZCODE-DESIGN.md`](docs/ZCODE-DESIGN.md) —— 当前生成的设计规范。
+- [`docs/design-language/generated/coverage.md`](docs/design-language/generated/coverage.md) —— 角色与组件覆盖表。
+- [`docs/design-language/generated/gaps.md`](docs/design-language/generated/gaps.md) —— 证据、测试与覆盖缺口。
+- [`docs/DEVIATIONS.md`](docs/DEVIATIONS.md) —— 有意偏离、范围排除、证据缺口与已对齐参考。
 - [`docs/KNOWN-ISSUES.md`](docs/KNOWN-ISSUES.md) —— 已知问题、跳过的断言、环境遗留、发布前检查清单。
 - [`docs/UPSTREAM-CHANGELOG.md`](docs/UPSTREAM-CHANGELOG.md) —— fork 点之前的上游更新日志。
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) —— 怎么构建、怎么验证、怎么提交。
@@ -303,7 +302,7 @@ localStorage.removeItem('dcu-virtual-skip')      // 关掉（回到默认）
 ```bash
 pnpm install --frozen-lockfile
 npm run build          # tsc --noEmit && tsdown  → dist/
-npm run build:sync     # 构建并原子同步到 lib/ 与桌面 profile
+npm run build:sync     # build + sync:repo（构建并同步仓库 lib/，不部署）
 npm run gate           # 类型 + 断言 + vitest + 23 个浏览器脚本
 npm run gate:host      # 隔离真实宿主的兼容性重型档
 ```
@@ -312,7 +311,7 @@ npm run gate:host      # 隔离真实宿主的兼容性重型档
 
 改完 `src` 要先构建并同步，再安装或提交。新功能应复用 DSH 既有插槽与公共服务，不要依赖宿主私有 DOM，也不要写会话记录。
 
-所有脚本都是 `package.json` 里的普通条目；文档统一使用 `npm run <script>`（例如 `npm run build`、`npm run gate`）。依赖用 pnpm 装好之后，`pnpm run <script>` 与之等价。
+所有脚本都是 `package.json` 里的普通条目。开发与验证统一使用 `npm run <script>` 或 `node <script>`；`pnpm` 仅用于安装依赖。
 
 ## License
 
