@@ -34,6 +34,7 @@ export const LANES = Object.freeze({
   'artifact-manifest': { label: '产物 manifest', critical: true },
   'clean-build': { label: '干净构建', critical: true },
   sentinel: { label: '上游哨兵', critical: true },
+  'design-docs': { label: '设计文档', critical: true },
   'gate-host': { label: '活宿主门禁', critical: true },
 })
 
