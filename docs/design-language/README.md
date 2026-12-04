@@ -11,7 +11,7 @@
 | primitive | **47** |
 | semantic | **28** |
 | component | **15** |
-| referenceOnly | **5** |
+| referenceOnly | **6** |
 | references 非空 | **10** |
 | references 为空 | **80** |
 
@@ -92,13 +92,14 @@ ID 与批准基线完全一致，**不重命名**。ID 前缀是基线分类，�
 
 ## referenceOnly 清单
 
-当前共 5 个：
+当前共 6 个：
 
 1. `radii.shadowSm`：对应 `.shadow-md`，不是本档；
-2. `motion.reducedMotion`：命中次数元数据，不是消费角色；
-3. `motion.workflowMotion`：当前未复刻；
-4. `components.pluginPageMarker`：活体识别标记，不是消费角色；
-5. `components.composerThoughtSlider`：DSH 无对应渲染面。
+2. `radii.workspacePanel`：DSH 无对应渲染面；
+3. `motion.reducedMotion`：命中次数元数据，不是消费角色；
+4. `motion.workflowMotion`：当前未复刻；
+5. `components.pluginPageMarker`：活体识别标记，不是消费角色；
+6. `components.composerThoughtSlider`：DSH 无对应渲染面。
 
 ## 组件状态矩阵（阶段 2.3）
 
