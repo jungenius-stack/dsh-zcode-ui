@@ -5,19 +5,15 @@ import { homedir } from 'node:os'
 import { basename, delimiter, dirname, isAbsolute, join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { npmTotalDownloads } from './npm-downloads.ts'
+import { DependencyInstallCancelledError, installSignalWithTimeout, throwIfInstallCancelled } from './install-cancellation.ts'
 import { MANAGED_DEPENDENCIES, SUITE_MEMBER_PACKAGES, SUITE_PACKAGE, managedDependency, type ManagedDependencyId } from './dependencies.ts'
+
+export { DependencyInstallCancelledError } from './install-cancellation.ts'
 
 export const PROFILE_PENDING_UPDATES_FILE = '.dsh-pending-updates.json'
 export const APPLY_PLUGIN_UPDATES_IPC = 'apply-plugin-updates'
 export const PLUGIN_INSTALL_TIMEOUT_MS = 10 * 60 * 1000
 export const PLUGIN_MOUNT_TIMEOUT_MS = 15_000
-
-export class DependencyInstallCancelledError extends Error {
-  constructor() {
-    super('依赖安装已取消。')
-    this.name = 'DependencyInstallCancelledError'
-  }
-}
 
 let installerGeneration = 0
 
@@ -34,7 +30,7 @@ export function assertDependencyInstallGeneration(generation: number): void {
 }
 
 function assertInstallActive(signal?: AbortSignal): void {
-  if (signal?.aborted === true) throw new DependencyInstallCancelledError()
+  throwIfInstallCancelled(signal)
 }
 
 type PackageManifest = { version?: string }
@@ -381,8 +377,7 @@ async function npmTaggedVersion(packageName: string, tag: 'latest' | 'next', sig
   const key = cacheKey(packageName, tag)
   const hit = latestCache.get(key)
   if (hit !== undefined && Date.now() - hit.at < LATEST_CACHE_TTL_MS) return hit.version
-  const timeoutSignal = AbortSignal.timeout(5_000)
-  const requestSignal = signal === undefined ? timeoutSignal : AbortSignal.any([signal, timeoutSignal])
+  const requestSignal = installSignalWithTimeout(signal, 5_000)
   try {
     const response = await fetch(`https://registry.npmjs.org/${encodeURIComponent(packageName)}/${tag}`, { signal: requestSignal })
     assertInstallActive(signal)
@@ -505,7 +500,7 @@ export async function dependencyStatuses(runtime: DependencyRuntime = resolveDep
   const bundleNames = await profileBundleNames(runtime)
   assertInstallActive(signal)
   const statuses = await Promise.all(MANAGED_DEPENDENCIES.map(async entry => {
-    const [status, totalDownloads] = await Promise.all([readStatus(entry), npmTotalDownloads(entry.packageName)])
+    const [status, totalDownloads] = await Promise.all([readStatus(entry), npmTotalDownloads(entry.packageName, signal)])
     assertInstallActive(signal)
     return { ...status, totalDownloads }
   }))

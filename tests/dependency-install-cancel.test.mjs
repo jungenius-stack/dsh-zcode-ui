@@ -206,21 +206,50 @@ test('mount 等待中 dispose：立即退出等待并拒绝，不 hot update', a
   assert.equal(handle.cancelCount, 0)
 })
 
-test('updateAll 在 npm 查询中 dispose 同样取消', async (t) => {
+test('updateAll 下载统计挂起时 dispose 快速拒绝，且新安装可开始', async (t) => {
   isolate(t)
   const { profile } = await profileFixture(t)
   const query = deferred()
   const fetched = deferred()
+  const secondStarted = deferred()
+  const secondHandle = fakeHandle()
+  let firstFetch = true
   let spawnCalls = 0
-  t.mock.method(globalThis, 'fetch', async () => { fetched.resolve(); return query.promise })
-  const runtime = runtimeFor(profile, () => { spawnCalls += 1; throw new Error('不应 spawn') })
+  t.mock.method(globalThis, 'fetch', async (_input, init) => {
+    if (firstFetch) {
+      firstFetch = false
+      fetched.resolve(init.signal)
+      return query.promise
+    }
+    return versionResponse()
+  })
+  const runtime = runtimeFor(profile, () => {
+    spawnCalls += 1
+    secondStarted.resolve()
+    return secondHandle.handle
+  })
   const promise = updateAllDependencies(() => { throw new Error('不应 hot update') }, runtime)
   const rejection = assert.rejects(promise, DependencyInstallCancelledError)
-  await fetched.promise
+  const requestSignal = await fetched.promise
   disposeDependencyInstaller()
-  query.resolve(new Response(JSON.stringify({}), { status: 200 }))
-  await rejection
+  assert.equal(requestSignal.aborted, true)
+  let timer
+  const result = await Promise.race([
+    rejection.then(() => 'cancelled'),
+    new Promise(resolve => { timer = setTimeout(() => resolve('timeout'), 500) }),
+  ])
+  clearTimeout(timer)
+  assert.equal(result, 'cancelled')
   assert.equal(spawnCalls, 0)
+
+  const second = installDependency('ui', () => { throw new Error('不应 hot update') }, runtime)
+  const secondRejection = assert.rejects(second, DependencyInstallCancelledError)
+  await secondStarted.promise
+  disposeDependencyInstaller()
+  secondHandle.done.resolve({ exitCode: 0, signal: null })
+  await secondRejection
+  assert.equal(spawnCalls, 1)
+  query.resolve(new Response(JSON.stringify({}), { status: 200 }))
 })
 
 test('monitor abort 只终止一次，finish 移除 abort listener 并释放 active Set', async (t) => {
