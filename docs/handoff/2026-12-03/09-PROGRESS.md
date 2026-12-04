@@ -682,6 +682,30 @@ gate：524 项中 523 PASS，唯一 FAIL 为 verify-bundle-freshness：
 回滚点：本提交（3.4-1）。
 ```
 
+**3.4-1 取消盲区修复验收证据（2026-12-05）**：
+
+```text
+命令：node --import tsx --test tests/npm-downloads-cancel.test.mjs tests/dependency-install-cancel.test.mjs tests/host-effect-transaction.test.mjs；
+      npm run typecheck；npm run test:tools；npm run test:unit；node tests/run-assertions.mjs；
+      npm run build；npm run sync:repo；npm run gate；npm run gate:host
+输出：取消专项 17/17；test:tools 241 项 # fail 0；typecheck 通过；
+      test:unit 426 通过/1 跳过；assertions 66 PASS/3 N/A/0 FAIL；
+      build/sync:repo 通过；gate 524/524、0 FAIL、0 SKIP、4 N/A、关键跳过 0；
+      gate:host 14 PASS/0 N/A、关键跳过 0。
+修复：npmTotalDownloads(packageName, signal?) 支持安装取消；acquireQuery 队列可取消；
+      metadata/downloads fetch 均合并 install signal 与 5 秒 timeout；
+      取消错误不被 catch 吞成 undefined；dependencyStatuses 将 signal 传入下载统计。
+pending 语义：关于页先发起的共享请求不因安装取消而 abort，安装调用方立即拒绝并释放 installing；
+            安装先发起的请求持有内部 controller，取消会 abort 底层 fetch。
+回归：下载统计挂起时 dispose 不释放 fetch，安装 Promise 快速拒绝且新安装可开始；
+      队列请求可取消；metadata 与 downloads fetch 均验证 signal 传播；
+      关于页/安装两种 pending 归属分别验证。
+边界：未改 src/client/、session-migration.ts、视觉值、布局参数、宿主锚点、令牌、模型、批准基线或 deviations；
+      lib/ 仅通过 build + sync:repo 生成，未手改；catalogs effect 事务边界不变。
+未执行：部署、发布、推送、打 tag；远端 CI、Windows/Linux 真机；活动 DSH 保持旧版。
+回滚点：本提交（3.4-1 取消盲区修复）。
+```
+
 **验收证据**：
 
 ```text
