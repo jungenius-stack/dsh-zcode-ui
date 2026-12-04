@@ -274,7 +274,7 @@ CI：
 - [x] 2.3 组件状态矩阵 — DONE
 - [x] 2.4 生成覆盖率与缺口 — DONE
 - [x] 2.5 重建偏离登记 — DONE
-- [ ] 2.6 文档真值统一 — 2.6a DONE
+- [ ] 2.6 文档真值统一 — 2.6a / 2.6b-1 DONE
 
 **2.1/2.2 验收证据（2026-12-04）**：
 
@@ -372,13 +372,35 @@ references 空 80：无明确父角色（含 colors primitive 色板不在 90 �
 回滚点：本提交（2.6a）。
 ```
 
-**2.6b 待处理（按用户要求本阶段不改）**：
+**2.6b-1 验收证据（2026-12-04）**：
 
 ```text
-1. docs/COVERAGE-MATRIX.md F6：旧“保留 DSH 品牌色”与当前 #000/#fff 实现冲突；
-2. docs/design-language/README.md 的 referenceOnly/consumable 数字需随 2.6a 更新；
-3. HANDOFF/KNOWN-ISSUES 中引用旧偏离登记或元数据的说明统一到 docs/DEVIATIONS.md；
-4. ZCODE-DESIGN 与 COVERAGE-MATRIX 的冲突由 2.6 文档真值统一处理。
+命令：node scripts/generate-zcode-design.mjs；node scripts/verify-zcode-design.mjs；
+      node --test tests/zcode-design-doc.test.mjs；npm run test:tools；npm run typecheck；
+      node --import tsx tests/docs-baseline.assert.ts；npm run gate
+输出：docs/ZCODE-DESIGN.md 14 章，由 model/components/deviations/baseline + baseline facts 生成；
+      包含输入 SHA、三层模型、颜色/排版/间距/圆角/阴影/动效、六 P0 状态、
+      active deviation 摘要、证据/批准入口；旧 §9/§9.3/§10/§12 保留兼容入口。
+      旧文档归档：docs/history/COVERAGE-MATRIX-v2.2.0.md、docs/history/ZCODE-DESIGN-legacy.md；
+      docs/COVERAGE-MATRIX.md 改为退役指路，指向 generated coverage/gaps/metrics 与历史归档。
+      引用更新：docs/CHARTER.md、docs/SIDEBAR-STRUCTURE-DIFF.md、tests/hover-tip.assert.ts、
+                docs/design-language/README.md；历史文件内容未改。
+      zcode-design-doc 5/5；test:tools 116 项 # fail 0；typecheck / docs-baseline 通过；
+      gate 523/523、0 SKIP、4 N/A、关键跳过 0。
+未执行：README/README.zh-CN/HANDOFF/KNOWN-ISSUES/CONTRIBUTING/src/lib/model/components/
+        deviations/批准基线/样式/令牌修改；部署、发布、推送、打 tag。
+回滚点：本提交（2.6b-1）。
+```
+
+**2.6b 后续待处理（受“暂不改”约束保留）**：
+
+```text
+1. README/README.zh-CN/CONTRIBUTING/HANDOFF/KNOWN-ISSUES 中的旧路径与章节引用；
+2. CHANGELOG 与 handoff 历史记录中的旧路径（历史内容，不改写）；
+3. deviations.json / deviations-draft / DEVIATIONS.md 中 COVERAGE-MATRIX 行号证据：
+   当前由退役指路文件说明应对照 docs/history/COVERAGE-MATRIX-v2.2.0.md；
+4. src/lib 中的旧 §9/§9.3/§10/§12 引用：新 ZCODE-DESIGN 已保留兼容章节，源码不改；
+5. baseline/model 的 docs/ZCODE-DESIGN.md 消费引用：批准真源不改，路径仍有效。
 ```
 
 **验收证据**：

@@ -11,7 +11,7 @@
 
 因此本文档逐条声明：**哪些差异是有意保留、哪些受宿主约束、哪些确实待办**。
 
-来源：`docs/ZCODE-DESIGN.md` §5（ZCode 侧栏布局提取）、评审报告 §3.4。
+来源：`docs/history/ZCODE-DESIGN-legacy.md` §5（ZCode 侧栏布局历史提取）、评审报告 §3.4。
 
 ---
 
