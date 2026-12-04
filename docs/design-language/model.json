@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "source": {
     "baseline": "docs/baselines/zcode-4.1.2.json",
-    "baselineSha256": "f4c2dc412480a8b34f5c7f7f885511fbc35c1eb795323dea161d866c3ef9d4f8",
+    "baselineSha256": "90d9bc003795b8abb7cb4c097d87765d22fd17838da666b05a0e35c184e2c0fe",
     "version": "4.1.2",
     "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
     "verifiedOn": "2026-12-02",
@@ -833,7 +833,7 @@
       "consumption": {
         "consumedBy": [
           "src/client/official-turn-navigator.ts 锚点",
-          "src/client/TurnNavigator.tsx 自绘轨道（36×10/12×2，差异已登记）"
+          "src/client/TurnNavigator.tsx 自绘轨道（24×10/8×2，与基线 computed 一致）"
         ]
       },
       "references": []
@@ -1344,9 +1344,8 @@
         ]
       },
       "consumption": {
-        "consumedBy": [
-          "src/client/zcode-tokens.ts --dsw-radius-panel（16px，0 消费点，注释所称宿主 28px 未复现）"
-        ]
+        "referenceOnly": true,
+        "reason": "原生窗口框，插件不渲染；16px 弹层令牌是另一角色"
       },
       "references": []
     },
@@ -2174,7 +2173,7 @@
       },
       "consumption": {
         "consumedBy": [
-          "src/client/zcode-tokens.ts --dsw-font-size-base（当前固定 14px，不跟随宿主）"
+          "src/client/zcode-tokens.ts --dsw-font-size-base:var(--ui-font-size,14px)"
         ]
       },
       "references": []

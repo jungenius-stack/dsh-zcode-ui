@@ -1,10 +1,10 @@
 {
   "roles": {
     "totalRoles": 90,
-    "referenceOnlyRoles": 5,
-    "consumableRoles": 85,
+    "referenceOnlyRoles": 6,
+    "consumableRoles": 84,
     "rolesReferencedByApplicableStates": 29,
-    "consumableRolesNotReferenced": 56,
+    "consumableRolesNotReferenced": 55,
     "rolesByEvidenceStatus": {
       "live": 6,
       "static": 84,

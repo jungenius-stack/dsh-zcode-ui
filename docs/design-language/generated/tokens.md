@@ -255,7 +255,7 @@
 - value：`{"defaultPx":14,"minPx":12,"maxPx":20}`
 - evidence：`static`（baselineStatus：`static`）
 - references：—
-- consumption：`src/client/zcode-tokens.ts --dsw-font-size-base（当前固定 14px，不跟随宿主）`
+- consumption：`src/client/zcode-tokens.ts --dsw-font-size-base:var(--ui-font-size,14px)`
 - deprecated：—
 
 ## primitive / duration
@@ -788,7 +788,7 @@
 - value：`{"itemWidthPx":24,"itemHeightPx":10,"tickWidthPx":8,"tickHeightPx":2,"radiusPx":4,"focusRingPx":2,"focusOffsetPx":2,"tickDurationMs":150}`
 - evidence：`static`（baselineStatus：`static`）
 - references：—
-- consumption：`src/client/official-turn-navigator.ts 锚点`, `src/client/TurnNavigator.tsx 自绘轨道（36×10/12×2，差异已登记）`
+- consumption：`src/client/official-turn-navigator.ts 锚点`, `src/client/TurnNavigator.tsx 自绘轨道（24×10/8×2，与基线 computed 一致）`
 - deprecated：—
 
 ### `components.userBubble`
@@ -806,7 +806,7 @@
 - value：`{"windowsPx":6,"macOS26PlusPx":12,"macOSOlderPx":6,"nonDesktopPx":12}`
 - evidence：`static`（baselineStatus：`static`）
 - references：—
-- consumption：`src/client/zcode-tokens.ts --dsw-radius-panel（16px，0 消费点，注释所称宿主 28px 未复现）`
+- consumption：referenceOnly：原生窗口框，插件不渲染；16px 弹层令牌是另一角色
 - deprecated：—
 
 ### `spacing.conversationInset`

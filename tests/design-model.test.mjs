@@ -53,7 +53,7 @@ test('f) 90 角色全部通过，且 model 等于生成结果', () => {
   assert.equal(result.ok, true, result.errors.join('\n'))
   assert.equal(result.stats.roles, 90)
   assert.deepEqual(result.stats.layers, { primitive: 47, semantic: 28, component: 15 })
-  assert.equal(result.stats.referenceOnly, 5)
+  assert.equal(result.stats.referenceOnly, 6)
   assert.equal(result.stats.nonEmptyReferences, 10)
   assert.equal(result.stats.emptyReferences, 80)
 

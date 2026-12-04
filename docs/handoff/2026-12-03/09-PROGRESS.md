@@ -274,7 +274,7 @@ CI：
 - [x] 2.3 组件状态矩阵 — DONE
 - [x] 2.4 生成覆盖率与缺口 — DONE
 - [x] 2.5 重建偏离登记 — DONE
-- [ ] 2.6 文档真值统一
+- [ ] 2.6 文档真值统一 — 2.6a DONE
 
 **2.1/2.2 验收证据（2026-12-04）**：
 
@@ -351,14 +351,34 @@ references 空 80：无明确父角色（含 colors primitive 色板不在 90 �
 回滚点：本提交（2.5）。
 ```
 
-**2.6 待处理元数据修正清单（不在本阶段修改）**：
+**2.6a 验收证据（2026-12-04）**：
 
 ```text
-1. model components.turnNavigatorItem.consumedBy：36×10/12×2 → 当前 24×10/8×2；
-2. model typography.uiFontSizeBase.consumedBy：固定 14px → 当前消费 var(--ui-font-size,14px)；
-3. model radii.workspacePanel.consumedBy：区分原生窗口 6/12px 角色与 16px 弹层令牌；
-4. docs/COVERAGE-MATRIX.md F6：旧“保留 DSH 品牌色”与当前 #000/#fff 实现冲突；
-5. 旧 DEVIATIONS 12 行视图已由 deviations.json 生成物替代，后续只改 JSON。
+命令：node scripts/generate-design-model.mjs；node scripts/generate-design-model.mjs --check；
+      node scripts/generate-design-docs.mjs；node scripts/verify-design-docs.mjs；
+      node --import tsx scripts/baseline.mjs；node scripts/verify-zcode-baseline.mjs；
+      node scripts/verify-design-model.mjs；node scripts/verify-components.mjs；
+      node scripts/verify-design-docs.mjs；node scripts/verify-deviations.mjs；
+      npm run test:tools；npm run typecheck；node --import tsx tests/docs-baseline.assert.ts；npm run gate
+输出：baseline SHA f4c2dc412480a8b34f5c7f7f885511fbc35c1eb795323dea161d866c3ef9d4f8
+      → 90d9bc003795b8abb7cb4c097d87765d22fd17838da666b05a0e35c184e2c0fe；
+      evidence manifest SHA 7d3c1797… 不变；asar SHA/styles 指纹不变；
+      新批准记录 docs/baselines/approvals/2026-12-04.json，approvedBy=jungenius-stack；
+      model referenceOnly 5→6 / consumable 85→84 / 未引用 56→55；
+      generate --check、verify-design-docs、docs-baseline 均通过；
+      test:tools 111 项 # fail 0；typecheck 通过；gate 523/523、关键跳过 0。
+未执行：COVERAGE-MATRIX/ZCODE-DESIGN/README/HANDOFF/KNOWN-ISSUES/src/样式/令牌修改；
+        部署、发布、推送、打 tag。
+回滚点：本提交（2.6a）。
+```
+
+**2.6b 待处理（按用户要求本阶段不改）**：
+
+```text
+1. docs/COVERAGE-MATRIX.md F6：旧“保留 DSH 品牌色”与当前 #000/#fff 实现冲突；
+2. docs/design-language/README.md 的 referenceOnly/consumable 数字需随 2.6a 更新；
+3. HANDOFF/KNOWN-ISSUES 中引用旧偏离登记或元数据的说明统一到 docs/DEVIATIONS.md；
+4. ZCODE-DESIGN 与 COVERAGE-MATRIX 的冲突由 2.6 文档真值统一处理。
 ```
 
 **验收证据**：

@@ -4,7 +4,7 @@
 
 ## 汇总
 
-- 角色：90 总计 / 5 referenceOnly / 85 consumable
+- 角色：90 总计 / 6 referenceOnly / 84 consumable
 - 组件状态：60 总计 / 42 applicable / 18 N/A
 - 覆盖：33 full / 9 partial / 0 applicable none
 - applicableCoverage=0.785714；evidenceCoverage=1；testCoverage=0.785714
@@ -45,7 +45,7 @@
 | components.settingsTitle | component | composite | live | — | `src/client/zcode-tokens.ts --dsw-font-size-settings-title-lg（base+16px=30px）`, `src/client/settings-page-styles.ts .dcu-settings-heading h1（@media ≥1024px 消费 lg 档）` |
 | components.startupBadge | component | dimension | static | — | `src/client/startup-splash.ts .dcu-splash-badge` |
 | components.switchDefault | component | dimension | live | — | `src/client/settings-page-styles.ts .dcu-settings-switch（已对齐）` |
-| components.turnNavigatorItem | component | dimension | static | ✅ | `src/client/official-turn-navigator.ts 锚点`, `src/client/TurnNavigator.tsx 自绘轨道（36×10/12×2，差异已登记）` |
+| components.turnNavigatorItem | component | dimension | static | ✅ | `src/client/official-turn-navigator.ts 锚点`, `src/client/TurnNavigator.tsx 自绘轨道（24×10/8×2，与基线 computed 一致）` |
 | components.userBubble | component | dimension | static | — | `src/client/user-bubble-collapse.ts 折叠交互`, `src/client/conversation-layout.ts 气泡几何（宿主 .IzP3Va_userRow/.IzP3Va_userStack + [data-v4-user-input-bubble]）` |
 | motion.collapse | primitive | composite | static | ✅ | `src/client/zcode-theme.ts --dcu-motion-collapse-duration/ease` |
 | motion.defaultTransition | primitive | composite | static | ✅ | `src/client/zcode-theme.ts --dcu-motion-feedback-duration/ease` |
@@ -67,7 +67,7 @@
 | radii.shadowSm | semantic | shadow | static | — | referenceOnly：consumedBy 明确写着“对应 .shadow-md，不是本档” |
 | radii.sm | primitive | dimension | static | — | `src/client/zcode-tokens.ts --dsw-radius-sm`, `src/client/CodexSidebar.tsx .dcu-menu-kbd` |
 | radii.startupBadgeShadow | component | shadow | static | — | `src/client/startup-splash.ts .dcu-splash-badge（规范化后逐字一致）` |
-| radii.workspacePanel | component | dimension | static | — | `src/client/zcode-tokens.ts --dsw-radius-panel（16px，0 消费点，注释所称宿主 28px 未复现）` |
+| radii.workspacePanel | component | dimension | static | — | referenceOnly：原生窗口框，插件不渲染；16px 弹层令牌是另一角色 |
 | radii.xl | primitive | dimension | static | ✅ | `src/client/zcode-tokens.ts --dsw-radius-xl`, `userBubble 默认类` |
 | radii.xs | primitive | dimension | static | ✅ | `src/client/zcode-tokens.ts --dsw-radius-xs` |
 | spacing.base | primitive | dimension | static | — | `src/client/zcode-theme.ts --dcu-space-1/2/3/4/6 = 4/8/12/16/24px` |
@@ -102,7 +102,7 @@
 | typography.trackingNormal | primitive | number | static | — | `src/client letter-spacing:0/normal declarations` |
 | typography.trackingTight | primitive | number | static | — | `settingsTitleLg`, `src/client/conversation-layout.ts 0.025em wide 对应角色` |
 | typography.trackingWide | primitive | number | static | — | `src/client/conversation-layout.ts letter-spacing:0.025em` |
-| typography.uiFontSizeBase | primitive | dimension | static | — | `src/client/zcode-tokens.ts --dsw-font-size-base（当前固定 14px，不跟随宿主）` |
+| typography.uiFontSizeBase | primitive | dimension | static | — | `src/client/zcode-tokens.ts --dsw-font-size-base:var(--ui-font-size,14px)` |
 
 ## 组件覆盖
 
@@ -124,6 +124,7 @@
 | motion.reducedMotion | primitive | composite | 命中次数元数据，不是消费角色 |
 | motion.workflowMotion | primitive | composite | 当前未复刻 |
 | radii.shadowSm | semantic | shadow | consumedBy 明确写着“对应 .shadow-md，不是本档” |
+| radii.workspacePanel | component | dimension | 原生窗口框，插件不渲染；16px 弹层令牌是另一角色 |
 
 ## N/A 清单
 

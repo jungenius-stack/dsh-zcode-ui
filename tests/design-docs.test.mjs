@@ -70,10 +70,10 @@ test('c) N/A 不计入 applicable 分母', () => {
 test('d) referenceOnly 不计入 consumable 分母', () => {
   const metrics = expected.metrics.roles
   assert.equal(metrics.totalRoles, 90)
-  assert.equal(metrics.referenceOnlyRoles, 5)
-  assert.equal(metrics.consumableRoles, 85)
+  assert.equal(metrics.referenceOnlyRoles, 6)
+  assert.equal(metrics.consumableRoles, 84)
   assert.equal(metrics.rolesReferencedByApplicableStates, 29)
-  assert.equal(metrics.consumableRolesNotReferenced, 56)
+  assert.equal(metrics.consumableRolesNotReferenced, 55)
   assert.deepEqual(metrics.rolesByEvidenceStatus, { live: 6, static: 84, inferred: 0 })
 })
 

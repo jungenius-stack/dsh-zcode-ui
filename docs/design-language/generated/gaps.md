@@ -22,7 +22,7 @@
 
 ## consumable 但无组件状态引用
 
-共 56 个。
+共 55 个。
 
 | 角色 ID | layer | type | evidence | 消费点 |
 | --- | --- | --- | --- | --- |
@@ -55,7 +55,6 @@
 | radii.shadowMd | semantic | shadow | static | `src/client/zcode-theme.ts --dcu-tip-shadow（几何与 alpha 等价）` |
 | radii.sm | primitive | dimension | static | `src/client/zcode-tokens.ts --dsw-radius-sm`, `src/client/CodexSidebar.tsx .dcu-menu-kbd` |
 | radii.startupBadgeShadow | component | shadow | static | `src/client/startup-splash.ts .dcu-splash-badge（规范化后逐字一致）` |
-| radii.workspacePanel | component | dimension | static | `src/client/zcode-tokens.ts --dsw-radius-panel（16px，0 消费点，注释所称宿主 28px 未复现）` |
 | spacing.base | primitive | dimension | static | `src/client/zcode-theme.ts --dcu-space-1/2/3/4/6 = 4/8/12/16/24px` |
 | spacing.conversationInset | component | dimension | static | `src/client/conversation-layout.ts 会话列宽度/内距候选角色` |
 | spacing.half | primitive | dimension | static | `src/client 2px 光学/发丝级间距` |
@@ -81,7 +80,7 @@
 | typography.trackingNormal | primitive | number | static | `src/client letter-spacing:0/normal declarations` |
 | typography.trackingTight | primitive | number | static | `settingsTitleLg`, `src/client/conversation-layout.ts 0.025em wide 对应角色` |
 | typography.trackingWide | primitive | number | static | `src/client/conversation-layout.ts letter-spacing:0.025em` |
-| typography.uiFontSizeBase | primitive | dimension | static | `src/client/zcode-tokens.ts --dsw-font-size-base（当前固定 14px，不跟随宿主）` |
+| typography.uiFontSizeBase | primitive | dimension | static | `src/client/zcode-tokens.ts --dsw-font-size-base:var(--ui-font-size,14px)` |
 
 ## 有实现无测试
 
