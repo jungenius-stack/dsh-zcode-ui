@@ -1,0 +1,2183 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "baseline": "docs/baselines/zcode-4.1.2.json",
+    "baselineSha256": "f4c2dc412480a8b34f5c7f7f885511fbc35c1eb795323dea161d866c3ef9d4f8",
+    "version": "4.1.2",
+    "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+    "verifiedOn": "2026-12-02",
+    "roleCount": 90
+  },
+  "roles": [
+    {
+      "id": "colors.background",
+      "layer": "semantic",
+      "type": "color",
+      "value": {
+        "light": "#f8f8f8",
+        "dark": "#161616"
+      },
+      "description": "Zai light / dark",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/colors-r2.md §2.1"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-tokens.ts ZCODE_LIGHT/ZCODE_DARK background aliases",
+          "docs/ZCODE-DESIGN.md"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "colors.border",
+      "layer": "semantic",
+      "type": "color",
+      "value": {
+        "light": "rgba(13,13,13,0.102)",
+        "dark": "rgba(255,255,255,0.102)"
+      },
+      "description": "Zai light / dark",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/colors-r2.md §2.1, D10"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-tokens.ts border/scrollbar aliases"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "colors.borderHover",
+      "layer": "semantic",
+      "type": "color",
+      "value": {
+        "light": "rgba(13,13,13,0.149)",
+        "dark": "rgba(255,255,255,0.149)"
+      },
+      "description": "Zai light / dark",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/colors-r2.md §2.1, D1"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-tokens.ts hover border aliases",
+          "src/client/zcode-tokens.ts --dsw-focus-ring-color"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "colors.brand",
+      "layer": "semantic",
+      "type": "color",
+      "value": {
+        "light": "#000000",
+        "dark": "#ffffff"
+      },
+      "description": "Zai light / dark",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/colors-r2.md §2.1"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-tokens.ts --dcu-primary mapping"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "colors.card",
+      "layer": "semantic",
+      "type": "color",
+      "value": {
+        "light": "#ffffff",
+        "dark": "#2b2b2b"
+      },
+      "description": "Zai light / dark",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/colors-r2.md §2.1"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-tokens.ts card aliases"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "colors.destructive",
+      "layer": "semantic",
+      "type": "color",
+      "value": {
+        "light": "#e03131",
+        "dark": "#ff5c5c"
+      },
+      "description": "Zai light / dark；状态填充档",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/colors-r2.md §2.1, D6"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-tokens.ts state destructive fill",
+          "src/client/zcode-theme.ts state error text（AA 偏离另记）"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "colors.foreground",
+      "layer": "semantic",
+      "type": "color",
+      "value": {
+        "lightApprox": "#171717",
+        "darkApprox": "#f5f5f5"
+      },
+      "description": "Zai light / dark",
+      "evidence": {
+        "status": "live",
+        "baselineStatus": "live+static",
+        "refs": [
+          "analysis/colors-r2.md §2.1–2.2",
+          "zcode-plugins-live.json headings H2 插件",
+          "zcode-settings.json items .text-foreground（命令面板）",
+          "docs/LIVE-COMPARE-2026-12-02.md §二"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-tokens.ts foreground aliases",
+          "src/client/settings-page-styles.ts"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "colors.foregroundSubtle",
+      "layer": "semantic",
+      "type": "color",
+      "value": {
+        "lightAlpha": 0.7,
+        "darkAlpha": 0.6,
+        "lightLive": "rgba(23,23,23,0.702)",
+        "darkLive": null
+      },
+      "description": "Zai light / dark",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static+live-light-only",
+        "refs": [
+          "analysis/colors-r2.md §2.1",
+          "zcode-settings.json items .text-foreground-subtle（命令面板）"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-tokens.ts secondary aliases",
+          "docs/LIVE-COMPARE-2026-12-02.md §二"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "colors.foregroundSubtlest",
+      "layer": "semantic",
+      "type": "color",
+      "value": {
+        "lightAlpha": 0.4,
+        "darkAlpha": 0.3,
+        "lightLive": "rgba(22,22,22,0.400)",
+        "darkLive": null
+      },
+      "description": "Zai light / dark（不是 :root 基底的 40%/30%，也不是旧文档误写的 70%）",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static+live-light-only",
+        "refs": [
+          "analysis/colors-r2.md §2.1",
+          "zcode-settings.json items .text-foreground-subtlest（命令面板）"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-tokens.ts subtlest aliases",
+          "docs/HANDOFF.md §8.2",
+          "docs/LIVE-COMPARE-2026-12-02.md §二"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "colors.iconBlue",
+      "layer": "semantic",
+      "type": "color",
+      "value": {
+        "light": "#0066dd",
+        "dark": "#80beff"
+      },
+      "description": "Zai light / dark；--color-icon-blue = --color-terminal-bright-blue",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/colors-r2.md:151 §2.1, D2"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-tokens.ts --dsw-alias-icon-blue（亮 #0066dd / 暗 #80beff，与 terminal-blue 分角色）"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "colors.input",
+      "layer": "semantic",
+      "type": "color",
+      "value": {
+        "light": "#ffffff",
+        "dark": "#2b2b2b"
+      },
+      "description": "Zai light / dark",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/colors-r2.md §2.1"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-tokens.ts input aliases"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "colors.menu",
+      "layer": "semantic",
+      "type": "color",
+      "value": {
+        "light": "#ffffff",
+        "dark": "#2b2b2b"
+      },
+      "description": "Zai light / dark",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/colors-r2.md §2.1"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-tokens.ts --dsw-specific-menu",
+          "src/client/zcode-theme.ts --dcu-tip-bg"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "colors.panel",
+      "layer": "semantic",
+      "type": "color",
+      "value": {
+        "light": "#ffffff",
+        "dark": "#202020"
+      },
+      "description": "Zai light / dark",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/colors-r2.md §2.1"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-tokens.ts panel aliases"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "colors.primary",
+      "layer": "semantic",
+      "type": "color",
+      "value": {
+        "light": "#000000",
+        "dark": "#ffffff"
+      },
+      "description": "Zai light / dark",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/colors-r2.md §2.1"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-tokens.ts --dcu-primary mapping"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "colors.selected",
+      "layer": "semantic",
+      "type": "color",
+      "value": {
+        "lightAlpha": 0.051,
+        "darkAlpha": 0.102
+      },
+      "description": "Zai light / dark",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/colors-r2.md §2.1"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-tokens.ts selected aliases"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "colors.sidebar",
+      "layer": "semantic",
+      "type": "color",
+      "value": {
+        "light": "#f0f0f0",
+        "dark": "#161616"
+      },
+      "description": "Zai light / dark",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/colors-r2.md §2.1"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-tokens.ts ZCODE_LIGHT/ZCODE_DARK sidebar aliases"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "colors.success",
+      "layer": "semantic",
+      "type": "color",
+      "value": {
+        "light": "#1e8a3e",
+        "dark": "#46bf72"
+      },
+      "description": "Zai light / dark；状态填充档",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/colors-r2.md §2.1, D6"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-tokens.ts state success fill",
+          "src/client/zcode-theme.ts state success text（AA 偏离另记）"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "colors.surface",
+      "layer": "semantic",
+      "type": "color",
+      "value": {
+        "lightAlpha": 0.031,
+        "darkAlpha": 0.051
+      },
+      "description": "Zai light / dark",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/colors-r2.md §2.1, D4"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-tokens.ts surface aliases",
+          "src/client/zcode-tokens.ts --dsw-specific-bubble"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "colors.terminalBlue",
+      "layer": "semantic",
+      "type": "color",
+      "value": {
+        "light": "#0b7fff",
+        "dark": "#4099ff"
+      },
+      "description": "Zai light / dark；不是 --color-icon-blue",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/colors-r2.md §2.1, D1–D2"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-tokens.ts --dsw-focus-ring-color",
+          "src/client/zcode-theme.ts --dcu-focus（宿主最大宗焦点角色另为 border-hover）"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "colors.tooltip",
+      "layer": "semantic",
+      "type": "color",
+      "value": {
+        "light": "#f0f0f0",
+        "dark": "#2b2b2b"
+      },
+      "description": "Zai light / dark",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/colors-r2.md §2.1, D9"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-tokens.ts tooltip aliases",
+          "src/client/zcode-theme.ts --dcu-tip-bg"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "colors.tooltipForeground",
+      "layer": "semantic",
+      "type": "color",
+      "value": {
+        "light": "#0d0d0d",
+        "dark": "#f8f8f8"
+      },
+      "description": "Zai light / dark",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/colors-r2.md §2.1, D9"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-tokens.ts --dsw-alias-tooltip-label"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "colors.userMessageBubble",
+      "layer": "semantic",
+      "type": "color",
+      "value": {
+        "lightAlpha": 0.051,
+        "darkAlpha": 0.078
+      },
+      "description": "Zai light / dark；v4 属性选择器，不是 --color-surface",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/colors-r2.md §2.1, D4",
+          "analysis/components-r2.md §4.6"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-tokens.ts --dsw-specific-bubble（rgba 0.05 / 0.08，与 0.051 / 0.078 为 8-bit 量化差）"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "colors.warning",
+      "layer": "semantic",
+      "type": "color",
+      "value": {
+        "light": "#e07b00",
+        "dark": "#ff8a30"
+      },
+      "description": "Zai light / dark；状态填充档",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/colors-r2.md §2.1, D6"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-tokens.ts state warning fill",
+          "src/client/zcode-theme.ts state warning text（AA 偏离另记）"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "components.alertDialog",
+      "layer": "component",
+      "type": "dimension",
+      "value": {
+        "maxWidthPx": 448,
+        "paddingPx": 20,
+        "gapPx": 20,
+        "radiusPx": 16,
+        "exitMs": 100,
+        "backgroundAlpha": 0.98
+      },
+      "description": "alert-dialog content",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/components-r2.md §4.1, §6.2, §7 #3–4"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/archive-confirm.ts width/padding/radius/shadow/duration 已对齐；底色 100% vs 98% 待活体"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "components.composerThoughtSlider",
+      "layer": "component",
+      "type": "composite",
+      "value": {
+        "trackHeightPx": 24,
+        "thumbPx": 28,
+        "inputHeightPx": 32,
+        "inlineInsetPx": 14
+      },
+      "description": "宿主 composer 组件；插件未实现，不判缺陷",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/components-r2.md §4.2, §6.2"
+        ]
+      },
+      "consumption": {
+        "referenceOnly": true,
+        "reason": "DSH 无对应渲染面"
+      },
+      "references": []
+    },
+    {
+      "id": "components.dialog",
+      "layer": "component",
+      "type": "dimension",
+      "value": {
+        "radiusPx": 16,
+        "paddingPx": 16,
+        "gapPx": 16,
+        "fontSizePx": 14,
+        "lineHeightPx": 22.75,
+        "exitMs": 100
+      },
+      "description": "普通 dialog content",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/components-r2.md §4.1"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client 对话框/归档确认设计对照"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "components.installedGroupHeading",
+      "layer": "component",
+      "type": "dimension",
+      "value": {
+        "fontSizePx": 14,
+        "lineHeightPx": 21,
+        "fontWeight": 500,
+        "heightPx": 28,
+        "gapPx": 6,
+        "y": 181
+      },
+      "description": "ZCode 插件页分组标题",
+      "evidence": {
+        "status": "live",
+        "baselineStatus": "live+static",
+        "refs": [
+          "zcode-plugins-live.json headings H3 已安装 4",
+          "analysis/components-r2.md §6.2"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/settings-page-styles.ts 插件分组标题候选对照"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "components.kbd",
+      "layer": "component",
+      "type": "dimension",
+      "value": {
+        "heightPx": 16,
+        "radiusPx": 6,
+        "paddingXPx": 6,
+        "fontSizePx": 10,
+        "fontWeight": 500
+      },
+      "description": "ZCode 实际 kbd 变体，不是 shadcn 默认",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/components-r2.md §4.7",
+          "tests/design-system.assert.ts 菜单行键帽注释"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/CodexSidebar.tsx .dcu-menu-kbd（几何对齐；min-width 16px 为插件自设）"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "components.pluginPageMarker",
+      "layer": "component",
+      "type": "composite",
+      "value": {
+        "selector": "h2.text-ui-settings-title",
+        "requiresVisibleText": "插件",
+        "zcodeHasDataPluginPanel": false
+      },
+      "description": "ZCode 设置 → 插件页活体识别；不是 data-plugin-panel",
+      "evidence": {
+        "status": "live",
+        "baselineStatus": "live",
+        "refs": [
+          "zcode-plugins-live.json headings/bodyText/buttons",
+          "docs/LIVE-COMPARE-2026-12-02.md §一"
+        ]
+      },
+      "consumption": {
+        "referenceOnly": true,
+        "reason": "活体识别标记，不是消费角色"
+      },
+      "references": []
+    },
+    {
+      "id": "components.settingsTitle",
+      "layer": "component",
+      "type": "composite",
+      "value": {
+        "fontSizePx": 30,
+        "lineHeightPx": 36,
+        "fontWeight": 600,
+        "letterSpacingPx": -0.75,
+        "color": "oklch(0.205 0 0)",
+        "liveViewport": [
+          1728,
+          1084
+        ]
+      },
+      "description": "设置页 H2；插件/常规/外观三页 lg 活体",
+      "evidence": {
+        "status": "live",
+        "baselineStatus": "live+static",
+        "refs": [
+          "analysis/typography-r2.md §2.2–2.3",
+          "analysis/components-r2.md §6.2",
+          "zcode-plugins-live.json headings H2 插件 x574.5 y53 w59.164 h36",
+          "zcode-settings-常规-live.json:670 起",
+          "zcode-settings-外观-live.json:670 起"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-tokens.ts --dsw-font-size-settings-title-lg（base+16px=30px）",
+          "src/client/settings-page-styles.ts .dcu-settings-heading h1（@media ≥1024px 消费 lg 档）"
+        ]
+      },
+      "references": [
+        "typography.settingsTitle",
+        "typography.settingsTitleLg"
+      ]
+    },
+    {
+      "id": "components.startupBadge",
+      "layer": "component",
+      "type": "dimension",
+      "value": {
+        "widthPx": 96,
+        "heightPx": 96,
+        "radiusPx": 24,
+        "shadowAlpha": 0.2
+      },
+      "description": "启动页独立标度",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/geometry-r2.md §5.1, §6.3"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/startup-splash.ts .dcu-splash-badge"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "components.switchDefault",
+      "layer": "component",
+      "type": "dimension",
+      "value": {
+        "widthPx": 32,
+        "heightPx": 18,
+        "paddingPx": 1,
+        "thumbPx": 16,
+        "checkedTravelPx": 14
+      },
+      "description": "data-size=default；插件页活体",
+      "evidence": {
+        "status": "live",
+        "baselineStatus": "live+static",
+        "refs": [
+          "analysis/components-r2.md §6.2",
+          "zcode-plugins-live.json switches BUTTON geom 32×18"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/settings-page-styles.ts .dcu-settings-switch（已对齐）"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "components.turnNavigatorItem",
+      "layer": "component",
+      "type": "dimension",
+      "value": {
+        "itemWidthPx": 24,
+        "itemHeightPx": 10,
+        "tickWidthPx": 8,
+        "tickHeightPx": 2,
+        "radiusPx": 4,
+        "focusRingPx": 2,
+        "focusOffsetPx": 2,
+        "tickDurationMs": 150
+      },
+      "description": "宿主官方 v4-turn-navigator；data-testid 仍存在",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/components-r2.md §4.3, §6.2, §7 #7"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/official-turn-navigator.ts 锚点",
+          "src/client/TurnNavigator.tsx 自绘轨道（36×10/12×2，差异已登记）"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "components.userBubble",
+      "layer": "component",
+      "type": "dimension",
+      "value": {
+        "defaultRadiusPx": 12,
+        "defaultTailRadiusPx": 2,
+        "squircleRadiusPx": 24,
+        "paddingXPx": 16,
+        "paddingYPx": 12,
+        "gapPx": 8,
+        "maxWidthPx": 576
+      },
+      "description": "v4 用户气泡；JSX 与后续 CSS 分支竞争，运行时终态未查证",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static-runtime-unverified",
+        "refs": [
+          "analysis/geometry-r2.md §5.2, D2",
+          "analysis/components-r2.md §4.6"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/user-bubble-collapse.ts 折叠交互",
+          "src/client/conversation-layout.ts 气泡几何（宿主 .IzP3Va_userRow/.IzP3Va_userStack + [data-v4-user-input-bubble]）"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "motion.collapse",
+      "layer": "primitive",
+      "type": "composite",
+      "value": {
+        "durationMs": 300,
+        "browserDefaultEasing": "cubic-bezier(.42,0,.58,1)"
+      },
+      "description": "[data-zcode-collapsible-animate-close=true]；CSS 关键字 ease-in-out",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/motion-r2.md §2.2, §3.1"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-theme.ts --dcu-motion-collapse-duration/ease"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "motion.defaultTransition",
+      "layer": "primitive",
+      "type": "composite",
+      "value": {
+        "durationMs": 150,
+        "timingFunction": "cubic-bezier(0.4,0,0.2,1)"
+      },
+      "description": ":root,:host 通用过渡；.transition* 引用 34 次",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/motion-r2.md §0 #2, §2.2"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-theme.ts --dcu-motion-feedback-duration/ease"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "motion.duration100",
+      "layer": "primitive",
+      "type": "duration",
+      "value": {
+        "durationMs": 100
+      },
+      "description": "dialog 独立 duration-100 类 + data-closed:animate-out；不是连写变体",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/components-r2.md §0 #1, §4.1",
+          "analysis/motion-r2.md §2.2"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/archive-confirm.ts ARCHIVE_EXIT_MS=100（数值一致，旧注释写法待修）"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "motion.easeOut",
+      "layer": "primitive",
+      "type": "string",
+      "value": {
+        "timingFunction": "cubic-bezier(0,0,0.2,1)"
+      },
+      "description": "全局位移曲线；不是 --ease-in-out",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/motion-r2.md §2.2, D.2"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-theme.ts --dcu-motion-move-ease"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "motion.move",
+      "layer": "primitive",
+      "type": "duration",
+      "value": {
+        "durationMs": 200
+      },
+      "description": "duration-200 + ease-out；侧栏 JS 与 switch 沙箱旁证",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/motion-r2.md §0 #5, §2.2, §2.5"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-theme.ts --dcu-motion-move-duration/ease",
+          "src/client/CodexWorkspaceBrowser.tsx disclosure duration/ease"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "motion.reducedMotion",
+      "layer": "primitive",
+      "type": "composite",
+      "value": {
+        "cssBlocks": 22,
+        "jsOccurrences": 28
+      },
+      "description": "CSS 逐组件停动画 + JS matchMedia 取消动画；不是全局 0ms 令牌",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/motion-r2.md §0 #4, §2.4, §2.5"
+        ]
+      },
+      "consumption": {
+        "referenceOnly": true,
+        "reason": "命中次数元数据，不是消费角色"
+      },
+      "references": []
+    },
+    {
+      "id": "motion.turnNavigatorEnter",
+      "layer": "component",
+      "type": "duration",
+      "value": {
+        "durationMs": 180
+      },
+      "description": "轮次导航单组件；prefers-reduced-motion:no-preference",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/components-r2.md §4.3"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/TurnNavigator.tsx 当前无 enter 动画，差异已登记"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "motion.workflowMotion",
+      "layer": "primitive",
+      "type": "composite",
+      "value": {
+        "fastMs": 120,
+        "baseMs": 160,
+        "enterMs": 200,
+        "inkMs": 320,
+        "beatMs": 1600,
+        "easeVarRefs": 53
+      },
+      "description": ".wf-motion 工作流组件私有档",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/motion-r2.md §2.3"
+        ]
+      },
+      "consumption": {
+        "referenceOnly": true,
+        "reason": "当前未复刻"
+      },
+      "references": []
+    },
+    {
+      "id": "motion.zcodeEnter",
+      "layer": "primitive",
+      "type": "duration",
+      "value": {
+        "durationMs": 260,
+        "varRefsEach": 2
+      },
+      "description": "流式文字/聊天加载私有族，不是插件通用 enter 档",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/motion-r2.md §2.3"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-theme.ts --dcu-motion-enter 为 150ms/.2,0,0,1，已裁决不机械跟随"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "motion.zcodeReveal",
+      "layer": "primitive",
+      "type": "duration",
+      "value": {
+        "durationMs": 300,
+        "varRefsEach": 2
+      },
+      "description": "流式 reveal 私有族",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/motion-r2.md §2.3"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "当前 src/client 无同名消费；作为宿主角色存档"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "radii.2xl",
+      "layer": "primitive",
+      "type": "dimension",
+      "value": {
+        "px": 16
+      },
+      "description": "全局圆角令牌；16px 根字号",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/geometry-r2.md §3",
+          "analysis/components-r2.md §4.1"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-tokens.ts --dsw-radius-2xl",
+          "src/client/archive-confirm.ts"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "radii.3xl",
+      "layer": "primitive",
+      "type": "dimension",
+      "value": {
+        "px": 24
+      },
+      "description": "全局圆角令牌 + 启动徽标；16px 根字号",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/geometry-r2.md §3, §5.1, D1"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/startup-splash.ts .dcu-splash-badge（字面量 24px）",
+          "当前无 --dsw-radius-3xl 令牌"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "radii.full",
+      "layer": "primitive",
+      "type": "composite",
+      "value": {
+        "visualIntent": "pill/circle",
+        "numericEquivalence": false
+      },
+      "description": "全圆形状；不同上下文字面量不同",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/geometry-r2.md §2, §4, D6"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client switch 999px",
+          "src/client/CodexSidebar.tsx 搜索胶囊 9999px"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "radii.lg",
+      "layer": "primitive",
+      "type": "dimension",
+      "value": {
+        "px": 8
+      },
+      "description": "全局圆角令牌；16px 根字号",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/geometry-r2.md §3"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-tokens.ts --dsw-radius-lg"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "radii.md",
+      "layer": "primitive",
+      "type": "dimension",
+      "value": {
+        "px": 6
+      },
+      "description": "全局圆角令牌；16px 根字号",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/geometry-r2.md §3"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-tokens.ts --dsw-radius-md"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "radii.shadow2xl",
+      "layer": "semantic",
+      "type": "shadow",
+      "value": {
+        "alphaApprox": 0.251
+      },
+      "description": "alert-dialog 使用 .shadow-2xl",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/geometry-r2.md §6.3",
+          "analysis/components-r2.md §4.1"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/archive-confirm.ts rgba(0,0,0,.25)（近似等价）"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "radii.shadowMd",
+      "layer": "semantic",
+      "type": "shadow",
+      "value": {
+        "alphaApprox": 0.102
+      },
+      "description": "普通 dialog 使用 .shadow-md",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/geometry-r2.md §3, §6.3",
+          "analysis/components-r2.md §4.1"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-theme.ts --dcu-tip-shadow（几何与 alpha 等价）"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "radii.shadowSm",
+      "layer": "semantic",
+      "type": "shadow",
+      "value": {
+        "alphaApprox": 0.102
+      },
+      "description": "全局阴影声明；CSS 无 var 引用，实际同效果走 .shadow-sm 类",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/geometry-r2.md §3, D4"
+        ]
+      },
+      "consumption": {
+        "referenceOnly": true,
+        "reason": "consumedBy 明确写着“对应 .shadow-md，不是本档”"
+      },
+      "references": []
+    },
+    {
+      "id": "radii.sm",
+      "layer": "primitive",
+      "type": "dimension",
+      "value": {
+        "px": 4
+      },
+      "description": "全局圆角令牌；16px 根字号",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/geometry-r2.md §3"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-tokens.ts --dsw-radius-sm",
+          "src/client/CodexSidebar.tsx .dcu-menu-kbd"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "radii.startupBadgeShadow",
+      "layer": "component",
+      "type": "shadow",
+      "value": {
+        "alpha": 0.2
+      },
+      "description": "启动页 96×96 徽标；独立于应用内圆角标度",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/geometry-r2.md §5.1, §6.3"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/startup-splash.ts .dcu-splash-badge（规范化后逐字一致）"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "radii.workspacePanel",
+      "layer": "component",
+      "type": "dimension",
+      "value": {
+        "windowsPx": 6,
+        "macOS26PlusPx": 12,
+        "macOSOlderPx": 6,
+        "nonDesktopPx": 12
+      },
+      "description": "运行时 --workspace-panel-radius；平台分支，不是面板令牌",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/geometry-r2.md §5.3, D3"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-tokens.ts --dsw-radius-panel（16px，0 消费点，注释所称宿主 28px 未复现）"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "radii.xl",
+      "layer": "primitive",
+      "type": "dimension",
+      "value": {
+        "px": 12
+      },
+      "description": "全局圆角令牌；16px 根字号",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/geometry-r2.md §3",
+          "analysis/components-r2.md §4.6"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-tokens.ts --dsw-radius-xl",
+          "userBubble 默认类"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "radii.xs",
+      "layer": "primitive",
+      "type": "dimension",
+      "value": {
+        "px": 2
+      },
+      "description": "全局圆角令牌；16px 根字号",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/geometry-r2.md §3"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-tokens.ts --dsw-radius-xs"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "spacing.base",
+      "layer": "primitive",
+      "type": "dimension",
+      "value": {
+        "px": 4,
+        "varRefs": 933,
+        "calcMultiplierDeclarations": 849,
+        "distinctMultipliers": 69
+      },
+      "description": "Tailwind 间距基数；rem 按 16px 根字号换算",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/geometry-r2.md §3–4.2"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-theme.ts --dcu-space-1/2/3/4/6 = 4/8/12/16/24px"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "spacing.conversationInset",
+      "layer": "component",
+      "type": "dimension",
+      "value": {
+        "basePx": 16,
+        "min800Px": 48
+      },
+      "description": "会话列响应式内缩；运行时变量",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/geometry-r2.md §3"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/conversation-layout.ts 会话列宽度/内距候选角色"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "spacing.four",
+      "layer": "primitive",
+      "type": "dimension",
+      "value": {
+        "px": 16
+      },
+      "description": "calc(var(--spacing) * N) 高频乘数",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/geometry-r2.md §4.2"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-theme.ts --dcu-space-4"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "spacing.half",
+      "layer": "primitive",
+      "type": "dimension",
+      "value": {
+        "px": 2
+      },
+      "description": "calc(var(--spacing) * N) 高频乘数",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/geometry-r2.md §4.2"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client 2px 光学/发丝级间距"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "spacing.one",
+      "layer": "primitive",
+      "type": "dimension",
+      "value": {
+        "px": 4
+      },
+      "description": "calc(var(--spacing) * N) 高频乘数",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/geometry-r2.md §4.2"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-theme.ts --dcu-space-1"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "spacing.oneAndHalf",
+      "layer": "primitive",
+      "type": "dimension",
+      "value": {
+        "px": 6
+      },
+      "description": "calc(var(--spacing) * N) 高频乘数",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/geometry-r2.md §4.2"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client 6px 间距（如键帽 px-1.5）"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "spacing.six",
+      "layer": "primitive",
+      "type": "dimension",
+      "value": {
+        "px": 24
+      },
+      "description": "calc(var(--spacing) * N) 高频乘数",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/geometry-r2.md §4.2"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-theme.ts --dcu-space-6"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "spacing.three",
+      "layer": "primitive",
+      "type": "dimension",
+      "value": {
+        "px": 12
+      },
+      "description": "calc(var(--spacing) * N) 高频乘数",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/geometry-r2.md §4.2"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-theme.ts --dcu-space-3"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "spacing.two",
+      "layer": "primitive",
+      "type": "dimension",
+      "value": {
+        "px": 8
+      },
+      "description": "calc(var(--spacing) * N) 高频乘数",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/geometry-r2.md §4.2"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-theme.ts --dcu-space-2"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "typography.fontMono",
+      "layer": "primitive",
+      "type": "fontFamily",
+      "value": {
+        "runtimeFamily": null
+      },
+      "description": ":root,:host 基档；ja/ko 有覆盖",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/typography-r2.md §2.1, D5"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-tokens.ts --dsh-font-family-code-default"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "typography.fontSans",
+      "layer": "primitive",
+      "type": "fontFamily",
+      "value": {
+        "runtimeFamily": null
+      },
+      "description": ":root,:host 基档",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/typography-r2.md §2.1, D5"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-tokens.ts --dsw-font-family"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "typography.fontSize2xs",
+      "layer": "primitive",
+      "type": "dimension",
+      "value": {
+        "base14Px": 9,
+        "base12Px": 7,
+        "base20Px": 15
+      },
+      "description": "text-ui 七档",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/typography-r2.md §2.2"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-tokens.ts --dsw-font-size-2xs"
+        ]
+      },
+      "references": [
+        "typography.uiFontSizeBase"
+      ]
+    },
+    {
+      "id": "typography.fontSizeBase",
+      "layer": "primitive",
+      "type": "dimension",
+      "value": {
+        "base14Px": 14,
+        "base12Px": 12,
+        "base20Px": 20
+      },
+      "description": "text-ui 七档",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/typography-r2.md §2.2"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-tokens.ts --dsw-font-size-base"
+        ]
+      },
+      "references": [
+        "typography.uiFontSizeBase"
+      ]
+    },
+    {
+      "id": "typography.fontSizeCaption",
+      "layer": "primitive",
+      "type": "dimension",
+      "value": {
+        "base14Px": 13,
+        "base12Px": 11,
+        "base20Px": 19
+      },
+      "description": "text-ui 七档",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/typography-r2.md §2.2"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-tokens.ts --dsw-font-size-caption"
+        ]
+      },
+      "references": [
+        "typography.uiFontSizeBase"
+      ]
+    },
+    {
+      "id": "typography.fontSizeLg",
+      "layer": "primitive",
+      "type": "dimension",
+      "value": {
+        "base14Px": 16,
+        "base12Px": 14,
+        "base20Px": 22
+      },
+      "description": "text-ui 七档",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/typography-r2.md §2.2"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-tokens.ts --dsw-font-size-lg"
+        ]
+      },
+      "references": [
+        "typography.uiFontSizeBase"
+      ]
+    },
+    {
+      "id": "typography.fontSizeSm",
+      "layer": "primitive",
+      "type": "dimension",
+      "value": {
+        "base14Px": 12,
+        "base12Px": 10,
+        "base20Px": 18
+      },
+      "description": "text-ui 七档",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/typography-r2.md §2.2"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-tokens.ts --dsw-font-size-sm"
+        ]
+      },
+      "references": [
+        "typography.uiFontSizeBase"
+      ]
+    },
+    {
+      "id": "typography.fontSizeXl",
+      "layer": "primitive",
+      "type": "dimension",
+      "value": {
+        "base14Px": 18,
+        "base12Px": 16,
+        "base20Px": 24
+      },
+      "description": "text-ui 七档",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/typography-r2.md §2.2"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-tokens.ts --dsw-font-size-xl"
+        ]
+      },
+      "references": [
+        "typography.uiFontSizeBase"
+      ]
+    },
+    {
+      "id": "typography.fontSizeXs",
+      "layer": "primitive",
+      "type": "dimension",
+      "value": {
+        "base14Px": 10,
+        "base12Px": 8,
+        "base20Px": 16
+      },
+      "description": "text-ui 七档",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/typography-r2.md §2.2"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-tokens.ts --dsw-font-size-xs"
+        ]
+      },
+      "references": [
+        "typography.uiFontSizeBase"
+      ]
+    },
+    {
+      "id": "typography.fontWeightBold",
+      "layer": "primitive",
+      "type": "fontWeight",
+      "value": {
+        "weight": 700
+      },
+      "description": "全局字重令牌；宿主用量低",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/typography-r2.md §2.3, D6"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "当前 src/client 无 700 声明，差异已登记"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "typography.fontWeightMedium",
+      "layer": "primitive",
+      "type": "fontWeight",
+      "value": {
+        "weight": 500
+      },
+      "description": "全局字重令牌",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/typography-r2.md §2.3"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client font-weight:500 declarations"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "typography.fontWeightNormal",
+      "layer": "primitive",
+      "type": "fontWeight",
+      "value": {
+        "weight": 400
+      },
+      "description": "全局字重令牌",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/typography-r2.md §2.3"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client font-weight:400 declarations"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "typography.fontWeightSemibold",
+      "layer": "primitive",
+      "type": "fontWeight",
+      "value": {
+        "weight": 600
+      },
+      "description": "全局字重令牌",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/typography-r2.md §2.3"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client font-weight:600 declarations",
+          "settingsTitleLg"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "typography.leadingNormal",
+      "layer": "primitive",
+      "type": "number",
+      "value": {
+        "ratio": 1.5,
+        "at14Px": 21
+      },
+      "description": "全局行高令牌",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/typography-r2.md §2.3, D4"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/conversation-layout.ts 21px（换算一致，px 不随字号缩放）"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "typography.leadingRelaxed",
+      "layer": "primitive",
+      "type": "number",
+      "value": {
+        "ratio": 1.625,
+        "at14Px": 22.75
+      },
+      "description": "全局行高令牌",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/typography-r2.md §2.3"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client 局部 line-height:1.625"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "typography.leadingSnug",
+      "layer": "primitive",
+      "type": "number",
+      "value": {
+        "ratio": 1.375
+      },
+      "description": "全局行高令牌",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/typography-r2.md §2.3"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client 行高以 px 为主，未建立对应令牌"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "typography.leadingTight",
+      "layer": "primitive",
+      "type": "number",
+      "value": {
+        "ratio": 1.25
+      },
+      "description": "全局行高令牌",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/typography-r2.md §2.3"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client 行高以 px 为主，未建立对应令牌"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "typography.proseLineHeight",
+      "layer": "primitive",
+      "type": "number",
+      "value": {
+        "ratio": 1.75,
+        "at14Px": 24.5
+      },
+      "description": ".prose 富文本；14px 基准",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/typography-r2.md §2.3, §5.1（24.5px 另有历史活体记录）"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/conversation-layout.ts 24.5px / ZCODE_LINE_HEIGHT"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "typography.settingsTitle",
+      "layer": "semantic",
+      "type": "composite",
+      "value": {
+        "base14Px": 24,
+        "lineHeightPx": 32,
+        "fontWeight": 600,
+        "letterSpacingPx": -0.6
+      },
+      "description": "设置页 H2；lg 断点以上；14px 基准",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/typography-r2.md §2.2–2.3, D3, D7"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-tokens.ts --dsw-font-size-settings-title（base+10px=24px）",
+          "src/client/settings-page-styles.ts .dcu-settings-heading h1 消费该令牌"
+        ]
+      },
+      "references": [
+        "typography.uiFontSizeBase"
+      ]
+    },
+    {
+      "id": "typography.settingsTitleLg",
+      "layer": "semantic",
+      "type": "composite",
+      "value": {
+        "base14Px": 30,
+        "lineHeightPx": 36,
+        "fontWeight": 600,
+        "letterSpacingPx": -0.75
+      },
+      "description": "设置页 H2；lg 断点以上；14px 基准",
+      "evidence": {
+        "status": "live",
+        "baselineStatus": "live+static",
+        "refs": [
+          "analysis/typography-r2.md §2.2–2.3",
+          "zcode-plugins-live.json headings H2 插件",
+          "zcode-settings-常规-live.json:670 起 H2 常规",
+          "zcode-settings-外观-live.json:670 起 H2 外观",
+          "docs/LIVE-COMPARE-2026-12-02.md §三"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-tokens.ts --dsw-font-size-settings-title-lg（base+16px=30px）",
+          "src/client/settings-page-styles.ts @media(min-width:1024px) h1 消费该令牌"
+        ]
+      },
+      "references": [
+        "typography.uiFontSizeBase"
+      ]
+    },
+    {
+      "id": "typography.trackingNormal",
+      "layer": "primitive",
+      "type": "number",
+      "value": {
+        "at14Px": 0
+      },
+      "description": "全局字距令牌",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/typography-r2.md §2.3"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client letter-spacing:0/normal declarations"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "typography.trackingTight",
+      "layer": "primitive",
+      "type": "number",
+      "value": {
+        "at14Px": -0.35,
+        "at30Px": -0.75
+      },
+      "description": "全局字距令牌",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static+live-at30",
+        "refs": [
+          "analysis/typography-r2.md §2.3",
+          "zcode-plugins-live.json H2 插件 letterSpacing=-0.75px"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "settingsTitleLg",
+          "src/client/conversation-layout.ts 0.025em wide 对应角色"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "typography.trackingWide",
+      "layer": "primitive",
+      "type": "number",
+      "value": {
+        "at14Px": 0.35
+      },
+      "description": "全局字距令牌",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/typography-r2.md §2.3, D7"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/conversation-layout.ts letter-spacing:0.025em"
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "typography.uiFontSizeBase",
+      "layer": "primitive",
+      "type": "dimension",
+      "value": {
+        "defaultPx": 14,
+        "minPx": 12,
+        "maxPx": 20
+      },
+      "description": "界面全局可调基准，默认值",
+      "evidence": {
+        "status": "static",
+        "baselineStatus": "static",
+        "refs": [
+          "analysis/typography-r2.md §2.2"
+        ]
+      },
+      "consumption": {
+        "consumedBy": [
+          "src/client/zcode-tokens.ts --dsw-font-size-base（当前固定 14px，不跟随宿主）"
+        ]
+      },
+      "references": []
+    }
+  ]
+}

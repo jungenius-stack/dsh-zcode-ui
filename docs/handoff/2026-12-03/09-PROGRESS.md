@@ -269,12 +269,30 @@ CI：
 
 ## 阶段 2：统一设计语言模型
 
-- [ ] 2.1 模型 Schema
-- [ ] 2.2 迁移 90 角色
+- [x] 2.1 模型 Schema — DONE
+- [x] 2.2 迁移 90 角色 — DONE
 - [ ] 2.3 组件状态矩阵
 - [ ] 2.4 生成覆盖率与缺口
 - [ ] 2.5 重建偏离登记
 - [ ] 2.6 文档真值统一
+
+**2.1/2.2 验收证据（2026-12-04）**：
+
+```text
+命令：node scripts/generate-design-model.mjs；node scripts/generate-design-model.mjs --check；
+      node scripts/verify-design-model.mjs；node --test tests/design-model.test.mjs；
+      npm run test:tools；npm run typecheck；npm run gate；
+      node --import tsx tests/docs-baseline.assert.ts
+输出：model 90 角色 / primitive 47 / semantic 28 / component 15 / referenceOnly 5 /
+      references 非空 10 / 空 80；生成器 --check 幂等；校验器 exit 0；
+      design-model 10/10（a–f + 自引用/缺失引用/deprecated/状态映射/roleCount/SHA/元数据漂移）；
+      test:tools 82 项 # fail 0；typecheck / docs-baseline 通过；gate 520/520、关键跳过 0。
+referenceOnly：radii.shadowSm、motion.reducedMotion、motion.workflowMotion、
+               components.pluginPageMarker、components.composerThoughtSlider。
+references 空 80：无明确父角色（含 colors primitive 色板不在 90 角色内的已知边界），不猜名字。
+未执行：基线/src/视觉值修改；部署、发布、推送、打 tag。
+回滚点：本提交（2.1/2.2）。
+```
 
 **验收证据**：
 

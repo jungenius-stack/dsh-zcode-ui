@@ -1,11 +1,23 @@
 # 设计语言模型（阶段 2.1）
 
-> 当前状态：schema 草案，仅定义模型结构；尚未生成 `model.json`，尚未迁移 90 角色。
-> 证据锚仍是 `docs/baselines/zcode-4.1.2.json`，本目录不替代、不修改批准基线。
+> 当前状态：90 个批准基线角色已迁移为类型化 `model.json`；模型由生成器产出，校验器与回归测试已接入 `test:tools`。
+> 证据锚仍是 `docs/baselines/zcode-4.1.2.json`，本目录不替代、不修改批准基线，也不改任何视觉实现或令牌值。
+
+## 模型统计
+
+| 项 | 值 |
+|---|---|
+| 角色总数 | **90** |
+| primitive | **47** |
+| semantic | **28** |
+| component | **15** |
+| referenceOnly | **5** |
+| references 非空 | **10** |
+| references 为空 | **80** |
 
 ## 三层含义
 
-| layer | 含义 | 当前基线的例子 |
+| layer | 含义 | 当前模型的例子 |
 |---|---|---|
 | `primitive` | 原始色板、字号刻度、间距基数、圆角刻度、动效时长与曲线 | `spacing.base`、`radii.xs`、`motion.defaultTransition` |
 | `semantic` | 背景、前景、边框、交互、焦点、状态、滚动条等用途化角色 | `colors.background`、`colors.border`、`colors.terminalBlue` |
@@ -15,14 +27,21 @@ ID 与批准基线完全一致，**不重命名**。ID 前缀是基线分类，�
 
 ## 基线是证据锚，model 是类型化视图
 
-`model.json` 必须由生成器从 `zcode-4.1.2.json` 生成，不允许手写第二套角色数据：
+`model.json` 由 `scripts/generate-design-model.mjs` 从以下输入生成，不允许手写：
+
+- `docs/baselines/zcode-4.1.2.json`：角色值、证据、消费点的唯一真源；
+- `docs/design-language/classification.json`：每个角色的 `layer` / `type` / `referenceOnlyReason`，属于模型结构元数据，不是第二套角色值；
+- `docs/design-language/references.json`：每个角色的显式 `references` 数组，不靠名字猜。
+
+生成规则：
 
 - `id`：基线 key；
 - `value`：基线 `computed` 对象，或 `{ "tokenRef": "<角色 ID>" }`；
 - `description`：基线 `scope`；
 - `evidence.refs`：基线证据引用数组；
-- `consumption.consumedBy`：基线消费点；
-- `layer` / `type` / `references` / `referenceOnly` 理由：模型结构元数据，由生成器的分类表与引用表提供。
+- `evidence.baselineStatus`：基线原始状态；
+- `consumption.consumedBy`：基线消费点；标记 referenceOnly 的角色改存理由；
+- `layer` / `type` / `references` / `referenceOnly` 理由：来自分类表与引用表。
 
 批准基线的 SHA 写入 `source.baselineSha256`。基线变化而 model 未重生成，校验器必须报红。
 
@@ -42,18 +61,16 @@ ID 与批准基线完全一致，**不重命名**。ID 前缀是基线分类，�
 
 ## 引用关系与已知边界
 
-`references` 记录角色之间的 layer 引用；primitive 根角色允许空数组。
+`references` 记录角色之间的显式派生/消费关系；允许同层 primitive 派生（例如字号档相对 `uiFontSizeBase`），但禁止自引用、缺失 ID、更高层反向引用与环。
+
+当前 10 条非空引用全部有直接证据：
+
+- 9 个 typography 角色（`fontSize2xs` … `fontSizeXl`、`settingsTitle`、`settingsTitleLg`）的 `raw` 明确包含 `var(--ui-font-size)`，因此引用 `typography.uiFontSizeBase`；
+- `components.settingsTitle` 的 `raw` 明确包含 `text-ui-settings-title` 与 `lg:text-ui-settings-title-lg`，且 source/computed 与两个 typography 角色一致，因此引用 `typography.settingsTitle` 与 `typography.settingsTitleLg`。
+
+其余 80 个角色写 `[]`：没有明确父角色，不做名字猜测。包括 primitive 根角色、字面量/复合组件值，以及下面的颜色边界。
 
 > colors 的 primitive 色板不在当前 90 角色内，semantic 颜色暂时 references: []，这是已知的模型边界，不是漏填。
-
-校验器必须检查：
-
-- `references` 不允许自引用；
-- `references` 中每个 ID 必须存在；
-- `deprecated.replacement` 必须存在；
-- `source.roleCount === roles.length`；
-- `source.baselineSha256 === 基线文件真实 SHA`；
-- model 角色集合与基线角色集合必须完全一致，无新增、无删除、无重命名。
 
 ## 已确认的分类修正
 
@@ -65,29 +82,51 @@ ID 与批准基线完全一致，**不重命名**。ID 前缀是基线分类，�
 | `radii.full` | `primitive` | `composite` | 保留 `visualIntent` + `numericEquivalence` 对象 |
 | `components.pluginPageMarker` | `component` | `composite` | `referenceOnly: true`；理由：活体识别标记，不是消费角色 |
 | `typography.settingsTitle` / `typography.settingsTitleLg` | `semantic` | `composite` | 正常 `consumedBy` |
-| `motion.reducedMotion` | `primitive` | `number` | `referenceOnly: true`；理由：命中次数元数据，不是消费角色 |
-| `motion.workflowMotion` | `primitive` | `duration` | `referenceOnly: true`；理由：当前未复刻 |
-| `components.composerThoughtSlider` | `component` | `dimension` | `referenceOnly: true`；理由：DSH 无对应渲染面 |
+| `motion.defaultTransition` | `primitive` | `composite` | 正常 `consumedBy` |
+| `motion.collapse` | `primitive` | `composite` | 正常 `consumedBy` |
+| `motion.reducedMotion` | `primitive` | `composite` | `referenceOnly: true`；理由：命中次数元数据，不是消费角色 |
+| `motion.workflowMotion` | `primitive` | `composite` | `referenceOnly: true`；理由：当前未复刻 |
+| `components.composerThoughtSlider` | `component` | `composite` | `referenceOnly: true`；理由：DSH 无对应渲染面 |
 
 普通 `value` 对象至少有一个属性；空对象不合法。复合值统一用 `type: composite`，保留完整 `computed` 对象。
 
+## referenceOnly 清单
+
+当前共 5 个：
+
+1. `radii.shadowSm`：对应 `.shadow-md`，不是本档；
+2. `motion.reducedMotion`：命中次数元数据，不是消费角色；
+3. `motion.workflowMotion`：当前未复刻；
+4. `components.pluginPageMarker`：活体识别标记，不是消费角色；
+5. `components.composerThoughtSlider`：DSH 无对应渲染面。
+
 ## 谁生成、谁校验、什么时候重跑
 
-阶段 2.1 迁移时将新增：
-
 ```bash
-node scripts/generate-design-model.mjs   # 从批准基线 + 分类/引用表生成 docs/design-language/model.json
-node scripts/verify-design-model.mjs     # schema + 角色集合 + SHA + references + deprecated 校验
+node scripts/generate-design-model.mjs          # 生成 docs/design-language/model.json
+node scripts/generate-design-model.mjs --check  # 只检查漂移，不写文件
+node scripts/verify-design-model.mjs            # schema + 跨记录规则校验
 ```
+
+校验器检查：
+
+- AJV schema；
+- 角色集合与基线完全一致，无新增、无删除、无重命名；
+- `source.roleCount === roles.length`；
+- `source.baselineSha256 === 基线文件真实 SHA`；
+- `references` 无自引用、ID 全部存在、无环、无反向高层引用；
+- `deprecated.replacement` 存在；
+- `evidence.status` 映射符合上表；
+- model 的 value/description/evidence/consumption/references 逐字段等于生成结果。
 
 重跑时机：
 
 1. `docs/baselines/zcode-4.1.2.json` 的值、证据或角色集合变化；
-2. 分类表、引用表或 referenceOnly 理由变化；
+2. `classification.json`、`references.json` 或 referenceOnly 理由变化；
 3. schema 升级。
 
 基线或生成配置变化后，必须重跑生成器并提交 `model.json`；只改基线不重生成，校验器必须失败。
 
 ## 当前交付范围
 
-本提交只包含 `schema.json` 与本说明；不包含 `model.json`、生成器、校验器或角色迁移。
+本阶段包含 `schema.json`、`classification.json`、`references.json`、`model.json`、生成器、校验器与 `tests/design-model.test.mjs`；不包含任何 `src/`、样式、令牌值或批准基线修改。

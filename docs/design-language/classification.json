@@ -1,0 +1,371 @@
+{
+  "schemaVersion": 1,
+  "sourceBaseline": "docs/baselines/zcode-4.1.2.json",
+  "roles": {
+    "colors.background": {
+      "layer": "semantic",
+      "type": "color"
+    },
+    "colors.border": {
+      "layer": "semantic",
+      "type": "color"
+    },
+    "colors.borderHover": {
+      "layer": "semantic",
+      "type": "color"
+    },
+    "colors.brand": {
+      "layer": "semantic",
+      "type": "color"
+    },
+    "colors.card": {
+      "layer": "semantic",
+      "type": "color"
+    },
+    "colors.destructive": {
+      "layer": "semantic",
+      "type": "color"
+    },
+    "colors.foreground": {
+      "layer": "semantic",
+      "type": "color"
+    },
+    "colors.foregroundSubtle": {
+      "layer": "semantic",
+      "type": "color"
+    },
+    "colors.foregroundSubtlest": {
+      "layer": "semantic",
+      "type": "color"
+    },
+    "colors.iconBlue": {
+      "layer": "semantic",
+      "type": "color"
+    },
+    "colors.input": {
+      "layer": "semantic",
+      "type": "color"
+    },
+    "colors.menu": {
+      "layer": "semantic",
+      "type": "color"
+    },
+    "colors.panel": {
+      "layer": "semantic",
+      "type": "color"
+    },
+    "colors.primary": {
+      "layer": "semantic",
+      "type": "color"
+    },
+    "colors.selected": {
+      "layer": "semantic",
+      "type": "color"
+    },
+    "colors.sidebar": {
+      "layer": "semantic",
+      "type": "color"
+    },
+    "colors.success": {
+      "layer": "semantic",
+      "type": "color"
+    },
+    "colors.surface": {
+      "layer": "semantic",
+      "type": "color"
+    },
+    "colors.terminalBlue": {
+      "layer": "semantic",
+      "type": "color"
+    },
+    "colors.tooltip": {
+      "layer": "semantic",
+      "type": "color"
+    },
+    "colors.tooltipForeground": {
+      "layer": "semantic",
+      "type": "color"
+    },
+    "colors.userMessageBubble": {
+      "layer": "semantic",
+      "type": "color"
+    },
+    "colors.warning": {
+      "layer": "semantic",
+      "type": "color"
+    },
+    "components.alertDialog": {
+      "layer": "component",
+      "type": "dimension"
+    },
+    "components.composerThoughtSlider": {
+      "layer": "component",
+      "type": "composite",
+      "referenceOnlyReason": "DSH 无对应渲染面"
+    },
+    "components.dialog": {
+      "layer": "component",
+      "type": "dimension"
+    },
+    "components.installedGroupHeading": {
+      "layer": "component",
+      "type": "dimension"
+    },
+    "components.kbd": {
+      "layer": "component",
+      "type": "dimension"
+    },
+    "components.pluginPageMarker": {
+      "layer": "component",
+      "type": "composite",
+      "referenceOnlyReason": "活体识别标记，不是消费角色"
+    },
+    "components.settingsTitle": {
+      "layer": "component",
+      "type": "composite"
+    },
+    "components.startupBadge": {
+      "layer": "component",
+      "type": "dimension"
+    },
+    "components.switchDefault": {
+      "layer": "component",
+      "type": "dimension"
+    },
+    "components.turnNavigatorItem": {
+      "layer": "component",
+      "type": "dimension"
+    },
+    "components.userBubble": {
+      "layer": "component",
+      "type": "dimension"
+    },
+    "motion.collapse": {
+      "layer": "primitive",
+      "type": "composite"
+    },
+    "motion.defaultTransition": {
+      "layer": "primitive",
+      "type": "composite"
+    },
+    "motion.duration100": {
+      "layer": "primitive",
+      "type": "duration"
+    },
+    "motion.easeOut": {
+      "layer": "primitive",
+      "type": "string"
+    },
+    "motion.move": {
+      "layer": "primitive",
+      "type": "duration"
+    },
+    "motion.reducedMotion": {
+      "layer": "primitive",
+      "type": "composite",
+      "referenceOnlyReason": "命中次数元数据，不是消费角色"
+    },
+    "motion.turnNavigatorEnter": {
+      "layer": "component",
+      "type": "duration"
+    },
+    "motion.workflowMotion": {
+      "layer": "primitive",
+      "type": "composite",
+      "referenceOnlyReason": "当前未复刻"
+    },
+    "motion.zcodeEnter": {
+      "layer": "primitive",
+      "type": "duration"
+    },
+    "motion.zcodeReveal": {
+      "layer": "primitive",
+      "type": "duration"
+    },
+    "radii.2xl": {
+      "layer": "primitive",
+      "type": "dimension"
+    },
+    "radii.3xl": {
+      "layer": "primitive",
+      "type": "dimension"
+    },
+    "radii.full": {
+      "layer": "primitive",
+      "type": "composite"
+    },
+    "radii.lg": {
+      "layer": "primitive",
+      "type": "dimension"
+    },
+    "radii.md": {
+      "layer": "primitive",
+      "type": "dimension"
+    },
+    "radii.shadow2xl": {
+      "layer": "semantic",
+      "type": "shadow"
+    },
+    "radii.shadowMd": {
+      "layer": "semantic",
+      "type": "shadow"
+    },
+    "radii.shadowSm": {
+      "layer": "semantic",
+      "type": "shadow",
+      "referenceOnlyReason": "consumedBy 明确写着“对应 .shadow-md，不是本档”"
+    },
+    "radii.sm": {
+      "layer": "primitive",
+      "type": "dimension"
+    },
+    "radii.startupBadgeShadow": {
+      "layer": "component",
+      "type": "shadow"
+    },
+    "radii.workspacePanel": {
+      "layer": "component",
+      "type": "dimension"
+    },
+    "radii.xl": {
+      "layer": "primitive",
+      "type": "dimension"
+    },
+    "radii.xs": {
+      "layer": "primitive",
+      "type": "dimension"
+    },
+    "spacing.base": {
+      "layer": "primitive",
+      "type": "dimension"
+    },
+    "spacing.conversationInset": {
+      "layer": "component",
+      "type": "dimension"
+    },
+    "spacing.four": {
+      "layer": "primitive",
+      "type": "dimension"
+    },
+    "spacing.half": {
+      "layer": "primitive",
+      "type": "dimension"
+    },
+    "spacing.one": {
+      "layer": "primitive",
+      "type": "dimension"
+    },
+    "spacing.oneAndHalf": {
+      "layer": "primitive",
+      "type": "dimension"
+    },
+    "spacing.six": {
+      "layer": "primitive",
+      "type": "dimension"
+    },
+    "spacing.three": {
+      "layer": "primitive",
+      "type": "dimension"
+    },
+    "spacing.two": {
+      "layer": "primitive",
+      "type": "dimension"
+    },
+    "typography.fontMono": {
+      "layer": "primitive",
+      "type": "fontFamily"
+    },
+    "typography.fontSans": {
+      "layer": "primitive",
+      "type": "fontFamily"
+    },
+    "typography.fontSize2xs": {
+      "layer": "primitive",
+      "type": "dimension"
+    },
+    "typography.fontSizeBase": {
+      "layer": "primitive",
+      "type": "dimension"
+    },
+    "typography.fontSizeCaption": {
+      "layer": "primitive",
+      "type": "dimension"
+    },
+    "typography.fontSizeLg": {
+      "layer": "primitive",
+      "type": "dimension"
+    },
+    "typography.fontSizeSm": {
+      "layer": "primitive",
+      "type": "dimension"
+    },
+    "typography.fontSizeXl": {
+      "layer": "primitive",
+      "type": "dimension"
+    },
+    "typography.fontSizeXs": {
+      "layer": "primitive",
+      "type": "dimension"
+    },
+    "typography.fontWeightBold": {
+      "layer": "primitive",
+      "type": "fontWeight"
+    },
+    "typography.fontWeightMedium": {
+      "layer": "primitive",
+      "type": "fontWeight"
+    },
+    "typography.fontWeightNormal": {
+      "layer": "primitive",
+      "type": "fontWeight"
+    },
+    "typography.fontWeightSemibold": {
+      "layer": "primitive",
+      "type": "fontWeight"
+    },
+    "typography.leadingNormal": {
+      "layer": "primitive",
+      "type": "number"
+    },
+    "typography.leadingRelaxed": {
+      "layer": "primitive",
+      "type": "number"
+    },
+    "typography.leadingSnug": {
+      "layer": "primitive",
+      "type": "number"
+    },
+    "typography.leadingTight": {
+      "layer": "primitive",
+      "type": "number"
+    },
+    "typography.proseLineHeight": {
+      "layer": "primitive",
+      "type": "number"
+    },
+    "typography.settingsTitle": {
+      "layer": "semantic",
+      "type": "composite"
+    },
+    "typography.settingsTitleLg": {
+      "layer": "semantic",
+      "type": "composite"
+    },
+    "typography.trackingNormal": {
+      "layer": "primitive",
+      "type": "number"
+    },
+    "typography.trackingTight": {
+      "layer": "primitive",
+      "type": "number"
+    },
+    "typography.trackingWide": {
+      "layer": "primitive",
+      "type": "number"
+    },
+    "typography.uiFontSizeBase": {
+      "layer": "primitive",
+      "type": "dimension"
+    }
+  }
+}
