@@ -94,8 +94,10 @@ function ChannelBrowserTree({ openSession, archiveSession, deleteSession, forkSe
           if (!disposed) setPollError(t('channels.loadError'))
         })
         .finally(() => {
-          window.clearTimeout(timeout)
-          if (activeTimeout === timeout) activeTimeout = undefined
+          if (activeTimeout === timeout) {
+            window.clearTimeout(timeout)
+            activeTimeout = undefined
+          }
           if (active === controller) active = undefined
         })
     }
