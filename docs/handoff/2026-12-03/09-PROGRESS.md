@@ -479,12 +479,27 @@ references 空 80：无明确父角色（含 colors primitive 色板不在 90 �
 
 ## 阶段 3：令牌、组件与生命周期correctness
 
-- [ ] 3.1 令牌三层重构
+- [x] 3.1 令牌三层重构 — 第一步 DONE（未切换运行时）
 - [ ] 3.2 死令牌与字面量清理
 - [ ] 3.3 主题信号归一化
 - [ ] 3.4 生命周期层
 - [ ] 3.5 焦点与状态修复
 - [ ] 3.6 行为测试
+
+**3.1 第一步验收证据（2026-12-04）**：
+
+```text
+命令：node scripts/generate-token-maps.mjs --check；node --test tests/token-layers.test.mjs
+输出：token-layers.json 207 条：primitive 64 / semantic 64 / component 1 / compatibility 78；
+      modelRole 映射 79；未分类 0；compatibility 每条均有理由；
+      生成映射与当前 ZCODE_LIGHT/ZCODE_DARK/ZCODE_STRUCTURAL 逐 token 比较 0 diff；
+      token-layers 回归 8/8；Node 22.23.4 下 test:tools 137 项 # fail 0；
+      typecheck 通过；gate 524/524、0 SKIP、4 N/A、关键跳过 0。
+边界：未修改 src/client/zcode-tokens.ts、zcode-theme.ts、settings-page-styles.ts 或任何样式/令牌值；
+      零 diff 达成，下一步才进入 3.2 切换/清理。
+未执行：部署、发布、推送、打 tag。
+回滚点：本提交（3.1 第一步）。
+```
 
 **验收证据**：
 

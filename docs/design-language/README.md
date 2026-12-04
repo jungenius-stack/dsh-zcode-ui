@@ -212,6 +212,18 @@ node scripts/verify-doc-governance.mjs
 
 该校验已纳入 `test:tools` 与 `gate` 的 `doc-governance` lane。**阶段 2 完成，进入阶段 3。**
 
+## 令牌三层 inventory（阶段 3.1）
+
+`token-layers.json` 只读清点 `ZCODE_LIGHT` / `ZCODE_DARK` / `ZCODE_STRUCTURAL`，记录每个 token 的主题、layer、type、modelRoleRefs、兼容理由与当前消费点。本阶段不切换运行时令牌。
+
+- 总数 **207**：primitive **64** / semantic **64** / component **1** / compatibility **78**；
+- modelRole 映射 **79** 个 token；未分类 **0**；
+- `scripts/generate-token-maps.mjs` 从 inventory + model 生成临时映射；
+- `node scripts/generate-token-maps.mjs --check` 与当前 `src/client/zcode-tokens.ts` 逐 token 比较：**0 diff**；
+- `tests/token-layers.test.mjs` 锁定分层规则、引用完整性与 characterization。
+
+compatibility 清单及逐项理由见 `token-layers.json`；`src/client/zcode-tokens.ts` 未修改。
+
 ## 谁生成、谁校验、什么时候重跑
 
 ```bash
@@ -241,4 +253,4 @@ node scripts/verify-design-model.mjs            # schema + 跨记录规则校验
 
 ## 当前交付范围
 
-本阶段包含 `schema.json`、`classification.json`、`references.json`、`model.json`、生成器、校验器、`tests/design-model.test.mjs`，阶段 2.3 的 `components.json`、`components.schema.json`、`scripts/verify-components.mjs`、`tests/components.test.mjs`，阶段 2.4 的 `generated/` 四个文件、`scripts/generate-design-docs.mjs`、`scripts/verify-design-docs.mjs`、`tests/design-docs.test.mjs`，阶段 2.5 的 `deviations-draft.md`、`deviations.json`、`deviations.schema.json`、`scripts/verify-deviations.mjs`、`scripts/generate-deviations.mjs`、`tests/deviations.test.mjs`，以及阶段 2.6b-1 的 `docs/ZCODE-DESIGN.md`、`scripts/generate-zcode-design.mjs`、`scripts/verify-zcode-design.mjs`、`tests/zcode-design-doc.test.mjs` 与 `docs/history/` 归档；2.6b-1 不修改 `src/`、样式、令牌值或批准基线。
+本阶段包含 `schema.json`、`classification.json`、`references.json`、`model.json`、生成器、校验器、`tests/design-model.test.mjs`，阶段 2.3 的 `components.json`、`components.schema.json`、`scripts/verify-components.mjs`、`tests/components.test.mjs`，阶段 2.4 的 `generated/` 四个文件、`scripts/generate-design-docs.mjs`、`scripts/verify-design-docs.mjs`、`tests/design-docs.test.mjs`，阶段 2.5 的 `deviations-draft.md`、`deviations.json`、`deviations.schema.json`、`scripts/verify-deviations.mjs`、`scripts/generate-deviations.mjs`、`tests/deviations.test.mjs`，阶段 2.6b-1 的 `docs/ZCODE-DESIGN.md`、`scripts/generate-zcode-design.mjs`、`scripts/verify-zcode-design.mjs`、`tests/zcode-design-doc.test.mjs` 与 `docs/history/` 归档，以及阶段 3.1 的 `token-layers.json`、`scripts/generate-token-maps.mjs`、`scripts/lib/token-layers.mjs`、`tests/token-layers.test.mjs`；3.1 不修改 `src/`、样式、令牌值或批准基线。

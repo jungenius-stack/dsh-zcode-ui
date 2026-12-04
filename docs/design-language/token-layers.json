@@ -1,0 +1,4158 @@
+{
+  "schemaVersion": 1,
+  "source": "src/client/zcode-tokens.ts",
+  "tokens": [
+    {
+      "name": "--dsh-font-family-code-default",
+      "themes": [
+        "structural"
+      ],
+      "layer": "semantic",
+      "type": "fontFamily",
+      "refs": [
+        {
+          "theme": "structural",
+          "roleId": "typography.fontMono",
+          "literal": "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", \"PingFang SC\", \"Noto Sans CJK SC\", monospace"
+        }
+      ],
+      "modelRoleRefs": [
+        "typography.fontMono"
+      ],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsh-scrollbar-thumb-border",
+      "themes": [
+        "structural"
+      ],
+      "layer": "compatibility",
+      "type": "dimension",
+      "value": {
+        "structural": "3px"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主滚动条几何，model 未覆盖",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsh-scrollbar-width",
+      "themes": [
+        "structural"
+      ],
+      "layer": "compatibility",
+      "type": "dimension",
+      "value": {
+        "structural": "14px"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主滚动条几何，model 未覆盖",
+      "consumedBy": [
+        "src/client/conversation-layout.ts:61"
+      ]
+    },
+    {
+      "name": "--dsw-alias-background-secondary",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "#ffffff",
+        "dark": "#2b2b2b"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主需要但 model 未覆盖的 token",
+      "consumedBy": [
+        "src/client/CodexWorkspaceBrowser.tsx:303",
+        "src/client/conversation-header.ts:41"
+      ]
+    },
+    {
+      "name": "--dsw-alias-bg-base",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.background",
+          "literal": "#f8f8f8"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.background",
+          "literal": "#161616"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.background"
+      ],
+      "consumedBy": [
+        "src/client/CodexSidebar.tsx:145",
+        "src/client/ConnectorsSection.tsx:25",
+        "src/client/conversation-layout.ts:238",
+        "src/client/new-conversation-style.ts:18",
+        "src/client/settings-page-styles.ts:41",
+        "src/client/settings-page-styles.ts:44",
+        "src/client/settings-page-styles.ts:45",
+        "src/client/settings-page-styles.ts:52",
+        "src/client/settings-page-styles.ts:57",
+        "src/client/settings-page-styles.ts:181"
+      ]
+    },
+    {
+      "name": "--dsw-alias-bg-document-preview",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "#f5f5f5",
+        "dark": "#161616"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主背景/填充别名，model 未覆盖该用途角色",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-bg-document-selection",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "rgba(11, 127, 255, 0.4)",
+        "dark": "rgba(64, 153, 255, 0.4)"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主背景/填充别名，model 未覆盖该用途角色",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-bg-l1",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "#ffffff",
+        "dark": "#202020"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主背景/填充别名，model 未覆盖该用途角色",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-bg-l2",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "#ffffff",
+        "dark": "#2b2b2b"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主背景/填充别名，model 未覆盖该用途角色",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-bg-layer-1",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.panel",
+          "literal": "#ffffff"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.panel",
+          "literal": "#202020"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.panel"
+      ],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-bg-layer-2",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.card",
+          "literal": "#ffffff"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.card",
+          "literal": "#2b2b2b"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.card"
+      ],
+      "consumedBy": [
+        "src/client/CodexSidebar.tsx:376"
+      ]
+    },
+    {
+      "name": "--dsw-alias-bg-layer-3",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.card",
+          "literal": "#ffffff"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.card",
+          "literal": "#2b2b2b"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.card"
+      ],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-bg-layer-4",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "#f0f0f0",
+        "dark": "#363636"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主背景/填充别名，model 未覆盖该用途角色",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-bg-mask-1",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "rgba(13, 13, 13, 0.24)",
+        "dark": "rgba(0, 0, 0, 0.5)"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主遮罩 token，model 未覆盖",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-bg-mask-2",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "rgba(13, 13, 13, 0.12)",
+        "dark": "rgba(0, 0, 0, 0.2)"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主遮罩 token，model 未覆盖",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-bg-mask-3",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "rgba(13, 13, 13, 0.48)",
+        "dark": "rgba(0, 0, 0, 0.48)"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主遮罩 token，model 未覆盖",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-bg-mask-drop",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "rgba(255, 255, 255, 0.7)",
+        "dark": "rgba(43, 43, 43, 0.7)"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主遮罩 token，model 未覆盖",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-bg-mask-photo",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "rgba(0, 0, 0, 0.88)",
+        "dark": "rgba(0, 0, 0, 0.88)"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主遮罩 token，model 未覆盖",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-bg-module-platform",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.selected",
+          "literal": "#efefef"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.selected",
+          "literal": "#3a3a3a"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.selected"
+      ],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-bg-multi-select",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.selected",
+          "literal": "#f0f0f0"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.selected",
+          "literal": "#363636"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.selected"
+      ],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-bg-overlay",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.menu",
+          "literal": "#ffffff"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.menu",
+          "literal": "#2b2b2b"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.menu"
+      ],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-bg-skeleton",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.surface",
+          "literal": "rgba(13, 13, 13, 0.03)"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.surface",
+          "literal": "rgba(255, 255, 255, 0.05)"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.surface"
+      ],
+      "consumedBy": [
+        "src/client/AboutSection.tsx:42",
+        "src/client/AboutSection.tsx:47",
+        "src/client/AboutSection.tsx:48",
+        "src/client/ConnectorsSection.tsx:28",
+        "src/client/ConnectorsSection.tsx:34",
+        "src/client/ConnectorsSection.tsx:35"
+      ]
+    },
+    {
+      "name": "--dsw-alias-border-inverted",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "rgba(13, 13, 13, 0.06)",
+        "dark": "rgba(255, 255, 255, 0.06)"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主需要但 model 未覆盖的 token",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-border-inverted2",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "rgba(13, 13, 13, 0.1)",
+        "dark": "rgba(255, 255, 255, 0.1)"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主需要但 model 未覆盖的 token",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-border-l1",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "rgba(13, 13, 13, 0.06)",
+        "dark": "rgba(255, 255, 255, 0.06)"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主需要但 model 未覆盖的 token",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-border-l2",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.border",
+          "literal": "rgba(13, 13, 13, 0.1)"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.border",
+          "literal": "rgba(255, 255, 255, 0.1)"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.border"
+      ],
+      "consumedBy": [
+        "src/client/AboutSection.tsx:37",
+        "src/client/AboutSection.tsx:38",
+        "src/client/AboutSection.tsx:45",
+        "src/client/CodexWorkspaceBrowser.tsx:303",
+        "src/client/CodexWorkspaceBrowser.tsx:304",
+        "src/client/ConnectorsSection.tsx:25",
+        "src/client/conversation-layout.ts:201",
+        "src/client/conversation-layout.ts:236",
+        "src/client/conversation-layout.ts:264",
+        "src/client/conversation-layout.ts:305",
+        "src/client/conversation-layout.ts:422",
+        "src/client/conversation-layout.ts:432"
+      ]
+    },
+    {
+      "name": "--dsw-alias-border-l2-darkmode-thin",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "rgba(13, 13, 13, 0.1)",
+        "dark": "rgba(255, 255, 255, 0.06)"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主需要但 model 未覆盖的 token",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-border-l3",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "rgba(13, 13, 13, 0.12)",
+        "dark": "rgba(255, 255, 255, 0.16)"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主需要但 model 未覆盖的 token",
+      "consumedBy": [
+        "src/client/CodexSidebar.tsx:348"
+      ]
+    },
+    {
+      "name": "--dsw-alias-border-l4",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.borderHover",
+          "literal": "rgba(13, 13, 13, 0.16)"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.borderHover",
+          "literal": "rgba(255, 255, 255, 0.2)"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.borderHover"
+      ],
+      "consumedBy": [
+        "src/client/zcode-theme.ts:481"
+      ]
+    },
+    {
+      "name": "--dsw-alias-border-subtle",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.border",
+          "literal": "rgba(13, 13, 13, 0.1)"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.border",
+          "literal": "rgba(255, 255, 255, 0.1)"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.border"
+      ],
+      "consumedBy": [
+        "src/client/conversation-header.ts:41",
+        "src/client/conversation-header.ts:54"
+      ]
+    },
+    {
+      "name": "--dsw-alias-brand-primary",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.brand",
+          "literal": "#000000"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.brand",
+          "literal": "#ffffff"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.brand"
+      ],
+      "consumedBy": [
+        "src/client/settings-page-styles.ts:151"
+      ]
+    },
+    {
+      "name": "--dsw-alias-brand-primary-invert",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "#ffffff",
+        "dark": "#000000"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主需要但 model 未覆盖的 token",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-brand-primary-new-colorprimary-new-color",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.brand",
+          "literal": "#000000"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.brand",
+          "literal": "#ffffff"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.brand"
+      ],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-brand-text",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.brand",
+          "literal": "#000000"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.brand",
+          "literal": "#ffffff"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.brand"
+      ],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-button-contrast-fill",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "#262626",
+        "dark": "#fafafa"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主按钮族 token，model 未覆盖对应按钮角色",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-button-elevated-fill",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "#ffffff",
+        "dark": "#2b2b2b"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主按钮族 token，model 未覆盖对应按钮角色",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-button-floating-fill",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "#ffffff",
+        "dark": "#2b2b2b"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主按钮族 token，model 未覆盖对应按钮角色",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-button-floating-hover",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "#f0f0f0",
+        "dark": "#363636"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主按钮族 token，model 未覆盖对应按钮角色",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-button-ghost-active-border",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.borderHover",
+          "literal": "rgba(13, 13, 13, 0.15)"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.borderHover",
+          "literal": "rgba(255, 255, 255, 0.2)"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.borderHover"
+      ],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-button-ghost-active-fill",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "#f0f0f0",
+        "dark": "#363636"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主按钮族 token，model 未覆盖对应按钮角色",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-button-ghost-active-hover",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "#e6e6e6",
+        "dark": "#3f3f3f"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主按钮族 token，model 未覆盖对应按钮角色",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-button-info-fill",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.brand",
+          "literal": "#000000"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.brand",
+          "literal": "#ffffff"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.brand"
+      ],
+      "consumedBy": [
+        "src/client/conversation-header.ts:46",
+        "src/client/conversation-header.ts:53"
+      ]
+    },
+    {
+      "name": "--dsw-alias-button-info-hover",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "#262626",
+        "dark": "#e5e5e5"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主按钮族 token，model 未覆盖对应按钮角色",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-button-primary-dimmed",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "rgba(0, 0, 0, 0.08)",
+        "dark": "rgba(255, 255, 255, 0.16)"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主按钮族 token，model 未覆盖对应按钮角色",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-button-primary-fill",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.brand",
+          "literal": "#000000"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.brand",
+          "literal": "#ffffff"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.brand"
+      ],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-button-primary-hover",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "#262626",
+        "dark": "#e5e5e5"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主按钮族 token，model 未覆盖对应按钮角色",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-button-tool-bar-fill",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "rgba(84, 85, 87, 0.5)",
+        "dark": "rgba(84, 85, 87, 0.5)"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主按钮族 token，model 未覆盖对应按钮角色",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-button-tool-bar-fill-invisible",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "rgba(31, 31, 31, 0.36)",
+        "dark": "rgba(31, 31, 31, 0.36)"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主按钮族 token，model 未覆盖对应按钮角色",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-button-tool-bar-hover",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "rgba(84, 85, 87, 0.6)",
+        "dark": "rgba(84, 85, 87, 0.6)"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主按钮族 token，model 未覆盖对应按钮角色",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-code-diff-added",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "rgba(30, 138, 62, 0.08)",
+        "dark": "rgba(70, 191, 114, 0.12)"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主 diff 表面 token，model 未覆盖",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-code-diff-deleted",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "rgba(224, 49, 49, 0.08)",
+        "dark": "rgba(255, 92, 92, 0.12)"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主 diff 表面 token，model 未覆盖",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-file-diff-added-bg",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "#eaf7ee",
+        "dark": "#1f3124"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主 diff 表面 token，model 未覆盖",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-file-diff-added-gutter",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "#f0faf3",
+        "dark": "#132016"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主 diff 表面 token，model 未覆盖",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-file-diff-added-marker",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.success",
+          "literal": "#1e8a3e"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.success",
+          "literal": "#46bf72"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.success"
+      ],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-file-diff-deleted-bg",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "#fcece9",
+        "dark": "#3c1f1b"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主 diff 表面 token，model 未覆盖",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-file-diff-deleted-gutter",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "#fdf2f0",
+        "dark": "#28130e"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主 diff 表面 token，model 未覆盖",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-file-diff-deleted-marker",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.destructive",
+          "literal": "#e03131"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.destructive",
+          "literal": "#ff5c5c"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.destructive"
+      ],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-fill-l1",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "rgba(13, 13, 13, 0.03)",
+        "dark": "rgba(255, 255, 255, 0.05)"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主背景/填充别名，model 未覆盖该用途角色",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-fill-l2",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.selected",
+          "literal": "rgba(13, 13, 13, 0.05)"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.selected",
+          "literal": "rgba(255, 255, 255, 0.08)"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.selected"
+      ],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-fill-tertiary",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.selected",
+          "literal": "rgba(13, 13, 13, 0.05)"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.selected",
+          "literal": "rgba(255, 255, 255, 0.08)"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.selected"
+      ],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-fill-tsp-secondary",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "rgba(13, 13, 13, 0.03)",
+        "dark": "rgba(255, 255, 255, 0.05)"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主背景/填充别名，model 未覆盖该用途角色",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-icon-blue",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.iconBlue",
+          "literal": "#0066dd"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.iconBlue",
+          "literal": "#80beff"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.iconBlue"
+      ],
+      "consumedBy": [
+        "src/client/CodexSidebar.tsx:456"
+      ]
+    },
+    {
+      "name": "--dsw-alias-interactive-bg-active",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.selected",
+          "literal": "rgba(13, 13, 13, 0.05)"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.selected",
+          "literal": "rgba(255, 255, 255, 0.1)"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.selected"
+      ],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-interactive-bg-hover",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.surface",
+          "literal": "rgba(13, 13, 13, 0.05)"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.surface",
+          "literal": "rgba(255, 255, 255, 0.05)"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.surface"
+      ],
+      "consumedBy": [
+        "src/client/AboutSection.tsx:38",
+        "src/client/DesktopNavigationControls.tsx:8",
+        "src/client/composer-visuals.ts:31",
+        "src/client/conversation-header.ts:60",
+        "src/client/settings-page-styles.ts:50"
+      ]
+    },
+    {
+      "name": "--dsw-alias-interactive-bg-hover-accent",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "rgba(11, 127, 255, 0.12)",
+        "dark": "rgba(64, 153, 255, 0.16)"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主需要但 model 未覆盖的 token",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-interactive-bg-hover-danger",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "rgba(224, 49, 49, 0.05)",
+        "dark": "rgba(255, 92, 92, 0.12)"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主需要但 model 未覆盖的 token",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-interactive-bg-hover-solid",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "#f0f0f0",
+        "dark": "#2b2b2b"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主需要但 model 未覆盖的 token",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-label-caption",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.foregroundSubtlest",
+          "literal": "rgba(23, 23, 23, 0.4)"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.foregroundSubtlest",
+          "literal": "rgba(212, 212, 212, 0.4)"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.foregroundSubtlest"
+      ],
+      "consumedBy": [
+        "src/client/InputHistoryDock.tsx:19"
+      ]
+    },
+    {
+      "name": "--dsw-alias-label-deep-diving",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.terminalBlue",
+          "literal": "#0b7fff"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.terminalBlue",
+          "literal": "#4099ff"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.terminalBlue"
+      ],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-label-deep-diving-shimmer",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "rgba(11, 127, 255, 0.3)",
+        "dark": "rgba(64, 153, 255, 0.3)"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主文字别名，model 未覆盖该用途角色",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-label-dimmed",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.foregroundSubtlest",
+          "literal": "rgba(23, 23, 23, 0.4)"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.foregroundSubtlest",
+          "literal": "rgba(212, 212, 212, 0.3)"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.foregroundSubtlest"
+      ],
+      "consumedBy": [
+        "src/client/CodexSidebar.tsx:639",
+        "src/client/CodexSidebar.tsx:646",
+        "src/client/conversation-layout.ts:365",
+        "src/client/conversation-layout.ts:383",
+        "src/client/conversation-layout.ts:387",
+        "src/client/conversation-layout.ts:395",
+        "src/client/conversation-layout.ts:445",
+        "src/client/zcode-theme.ts:444"
+      ]
+    },
+    {
+      "name": "--dsw-alias-label-document-preview",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "#5c5c5c",
+        "dark": "#adadad"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主文字别名，model 未覆盖该用途角色",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-label-error",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.destructive",
+          "literal": "#e03131"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.destructive",
+          "literal": "#ff5c5c"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.destructive"
+      ],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-label-primary",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.foreground",
+          "literal": "#171717"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.foreground",
+          "literal": "#f5f5f5"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.foreground"
+      ],
+      "consumedBy": [
+        "src/client/AboutSection.tsx:37",
+        "src/client/AboutSection.tsx:38",
+        "src/client/AboutSection.tsx:51",
+        "src/client/CodexWorkspaceBrowser.tsx:303",
+        "src/client/CodexWorkspaceBrowser.tsx:304",
+        "src/client/ConnectorsSection.tsx:25",
+        "src/client/DesktopNavigationControls.tsx:7",
+        "src/client/TurnNavigator.tsx:36",
+        "src/client/TurnNavigator.tsx:37",
+        "src/client/TurnNavigator.tsx:40",
+        "src/client/composer-tool-menus.ts:7",
+        "src/client/composer-tool-menus.ts:15"
+      ]
+    },
+    {
+      "name": "--dsw-alias-label-primary-bluish",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "#262626",
+        "dark": "#d4d4d4"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主文字别名，model 未覆盖该用途角色",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-label-primary-dimmed",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.foregroundSubtle",
+          "literal": "rgba(23, 23, 23, 0.6)"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.foregroundSubtle",
+          "literal": "rgba(212, 212, 212, 0.6)"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.foregroundSubtle"
+      ],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-label-primary-foreground",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "#ffffff",
+        "dark": "#000000"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主文字别名，model 未覆盖该用途角色",
+      "consumedBy": [
+        "src/client/settings-page-styles.ts:155"
+      ]
+    },
+    {
+      "name": "--dsw-alias-label-primary-inverted",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "#ffffff",
+        "dark": "#262626"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主文字别名，model 未覆盖该用途角色",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-label-quaternary",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.foregroundSubtlest",
+          "literal": "rgba(23, 23, 23, 0.35)"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.foregroundSubtlest",
+          "literal": "rgba(212, 212, 212, 0.35)"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.foregroundSubtlest"
+      ],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-label-secondary",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.foregroundSubtle",
+          "literal": "rgba(23, 23, 23, 0.6)"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.foregroundSubtle",
+          "literal": "rgba(212, 212, 212, 0.6)"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.foregroundSubtle"
+      ],
+      "consumedBy": [
+        "src/client/AboutSection.tsx:37",
+        "src/client/AboutSection.tsx:38",
+        "src/client/AboutSection.tsx:51",
+        "src/client/ConnectorsSection.tsx:25",
+        "src/client/composer-tool-menus.ts:42",
+        "src/client/conversation-layout.ts:239",
+        "src/client/new-conversation-style.ts:36"
+      ]
+    },
+    {
+      "name": "--dsw-alias-label-shimmer",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "rgba(13, 13, 13, 0.3)",
+        "dark": "rgba(255, 255, 255, 0.45)"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主文字别名，model 未覆盖该用途角色",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-label-tertiary",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.foregroundSubtlest",
+          "literal": "rgba(23, 23, 23, 0.5)"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.foregroundSubtlest",
+          "literal": "rgba(212, 212, 212, 0.5)"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.foregroundSubtlest"
+      ],
+      "consumedBy": [
+        "src/client/AboutSection.tsx:37",
+        "src/client/AboutSection.tsx:39",
+        "src/client/ConnectorsSection.tsx:25",
+        "src/client/TurnNavigator.tsx:33",
+        "src/client/TurnNavigator.tsx:39",
+        "src/client/conversation-header.ts:52",
+        "src/client/conversation-header.ts:57"
+      ]
+    },
+    {
+      "name": "--dsw-alias-link",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.terminalBlue",
+          "literal": "#0b7fff"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.terminalBlue",
+          "literal": "#4099ff"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.terminalBlue"
+      ],
+      "consumedBy": [
+        "src/client/CodexWorkspaceBrowser.tsx:210",
+        "src/client/CodexWorkspaceBrowser.tsx:218"
+      ]
+    },
+    {
+      "name": "--dsw-alias-markdown-citation",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "#f0f0f0",
+        "dark": "#2b2b2b"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主 Markdown 表面 token，model 未覆盖",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-markdown-code-block",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.input",
+          "literal": "#ffffff"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.input",
+          "literal": "#2b2b2b"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.input"
+      ],
+      "consumedBy": [
+        "src/client/conversation-layout.ts:261",
+        "src/client/conversation-layout.ts:272"
+      ]
+    },
+    {
+      "name": "--dsw-alias-markdown-code-block-banner",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.input",
+          "literal": "#ffffff"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.input",
+          "literal": "#2b2b2b"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.input"
+      ],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-markdown-code-editor-bg",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "#ffffff",
+        "dark": "#24292e"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主 Markdown 表面 token，model 未覆盖",
+      "consumedBy": [
+        "src/client/conversation-layout.ts:301",
+        "src/client/conversation-layout.ts:303"
+      ]
+    },
+    {
+      "name": "--dsw-alias-markdown-code-editor-fg",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "#24292e",
+        "dark": "#e1e4e8"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主 Markdown 表面 token，model 未覆盖",
+      "consumedBy": [
+        "src/client/conversation-layout.ts:302",
+        "src/client/conversation-layout.ts:304"
+      ]
+    },
+    {
+      "name": "--dsw-alias-markdown-code-segment-selected",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.input",
+          "literal": "#ffffff"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.input",
+          "literal": "#2b2b2b"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.input"
+      ],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-markdown-code-segment-unselected",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "#f0f0f0",
+        "dark": "#202020"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主 Markdown 表面 token，model 未覆盖",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-markdown-inline-code",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "rgba(230, 230, 230, 0.5)",
+        "dark": "rgba(54, 54, 54, 0.5)"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主 Markdown 表面 token，model 未覆盖",
+      "consumedBy": [
+        "src/client/conversation-layout.ts:313"
+      ]
+    },
+    {
+      "name": "--dsw-alias-markdown-placeholder",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "#f5f5f5",
+        "dark": "#2b2b2b"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主 Markdown 表面 token，model 未覆盖",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-markdown-tag",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "#e6e6e6",
+        "dark": "#363636"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主 Markdown 表面 token，model 未覆盖",
+      "consumedBy": [
+        "src/client/CodexSidebar.tsx:162",
+        "src/client/CodexSidebar.tsx:348",
+        "src/client/CodexWorkspaceBrowser.tsx:210"
+      ]
+    },
+    {
+      "name": "--dsw-alias-menu-group-header-fill",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "rgba(248, 248, 248, 0.94)",
+        "dark": "rgba(32, 32, 32, 0.94)"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主需要但 model 未覆盖的 token",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-menu-icon",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.foregroundSubtle",
+          "literal": "rgba(23, 23, 23, 0.6)"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.foregroundSubtle",
+          "literal": "rgba(212, 212, 212, 0.6)"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.foregroundSubtle"
+      ],
+      "consumedBy": [
+        "src/client/NewConversationSuggestions.tsx:27"
+      ]
+    },
+    {
+      "name": "--dsw-alias-onboarding-accent",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.brand",
+          "literal": "#000000"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.brand",
+          "literal": "#ffffff"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.brand"
+      ],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-onboarding-card-fill",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "#ffffff",
+        "dark": "#2b2b2b"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主需要但 model 未覆盖的 token",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-onboarding-checkbox-border",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.borderHover",
+          "literal": "rgba(13, 13, 13, 0.15)"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.borderHover",
+          "literal": "rgba(255, 255, 255, 0.2)"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.borderHover"
+      ],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-onboarding-secondary-fill",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "#f0f0f0",
+        "dark": "#363636"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主需要但 model 未覆盖的 token",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-scrollbar-bg-l1",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "dimension",
+      "value": {
+        "light": "rgba(10, 10, 10, 0.1)",
+        "dark": "rgba(255, 255, 255, 0.1)"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主滚动条角色，model 未覆盖",
+      "consumedBy": [
+        "src/client/zcode-theme.ts:465"
+      ]
+    },
+    {
+      "name": "--dsw-alias-scrollbar-bg-l2",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "dimension",
+      "value": {
+        "light": "rgba(10, 10, 10, 0.1)",
+        "dark": "rgba(255, 255, 255, 0.1)"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主滚动条角色，model 未覆盖",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-scrollbar-hover-l1",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "dimension",
+      "value": {
+        "light": "rgba(64, 64, 64, 0.3)",
+        "dark": "rgba(212, 212, 212, 0.3)"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主滚动条角色，model 未覆盖",
+      "consumedBy": [
+        "src/client/zcode-theme.ts:467"
+      ]
+    },
+    {
+      "name": "--dsw-alias-scrollbar-hover-l2",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "dimension",
+      "value": {
+        "light": "rgba(64, 64, 64, 0.3)",
+        "dark": "rgba(212, 212, 212, 0.3)"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主滚动条角色，model 未覆盖",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-separator-primary",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.border",
+          "literal": "rgba(13, 13, 13, 0.1)"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.border",
+          "literal": "rgba(255, 255, 255, 0.1)"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.border"
+      ],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-settings-card-fill",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.input",
+          "literal": "#ffffff"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.input",
+          "literal": "#2b2b2b"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.input"
+      ],
+      "consumedBy": [
+        "src/client/settings-page-styles.ts:46",
+        "src/client/settings-page-styles.ts:49",
+        "src/client/settings-page-styles.ts:50",
+        "src/client/zcode-theme.ts:300"
+      ]
+    },
+    {
+      "name": "--dsw-alias-settings-card-stroke",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.border",
+          "literal": "rgba(13, 13, 13, 0.1)"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.border",
+          "literal": "rgba(255, 255, 255, 0.1)"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.border"
+      ],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-state-business-primary",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.brand",
+          "literal": "#000000"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.brand",
+          "literal": "#ffffff"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.brand"
+      ],
+      "consumedBy": [
+        "src/client/AboutSection.tsx:37",
+        "src/client/CodexWorkspaceBrowser.tsx:210",
+        "src/client/CodexWorkspaceBrowser.tsx:211",
+        "src/client/CodexWorkspaceBrowser.tsx:215",
+        "src/client/CodexWorkspaceBrowser.tsx:219",
+        "src/client/CodexWorkspaceBrowser.tsx:291",
+        "src/client/CodexWorkspaceBrowser.tsx:303",
+        "src/client/CodexWorkspaceBrowser.tsx:329"
+      ]
+    },
+    {
+      "name": "--dsw-alias-state-business-tertiary",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "#f0f0f0",
+        "dark": "#2b2b2b"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主需要但 model 未覆盖的 token",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-state-error-primary",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.destructive",
+          "literal": "#e03131"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.destructive",
+          "literal": "#ff5c5c"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.destructive"
+      ],
+      "consumedBy": [
+        "src/client/AboutSection.tsx:37",
+        "src/client/zcode-theme.ts:446"
+      ]
+    },
+    {
+      "name": "--dsw-alias-state-error-secondary",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.destructive",
+          "literal": "#e03131"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.destructive",
+          "literal": "#ff5c5c"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.destructive"
+      ],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-state-idle-primary",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "#a2a2a2",
+        "dark": "#5c5c5c"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主需要但 model 未覆盖的 token",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-state-success-primary",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.success",
+          "literal": "#1e8a3e"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.success",
+          "literal": "#46bf72"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.success"
+      ],
+      "consumedBy": [
+        "src/client/CodexWorkspaceBrowser.tsx:292",
+        "src/client/zcode-theme.ts:491",
+        "src/client/zcode-theme.ts:492"
+      ]
+    },
+    {
+      "name": "--dsw-alias-state-success-secondary",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.success",
+          "literal": "#1e8a3e"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.success",
+          "literal": "#46bf72"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.success"
+      ],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-state-success-tertiary",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "rgba(30, 138, 62, 0.12)",
+        "dark": "rgba(70, 191, 114, 0.16)"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主需要但 model 未覆盖的 token",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-state-warn-label",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.warning",
+          "literal": "#e07b00"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.warning",
+          "literal": "#ff8a30"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.warning"
+      ],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-state-warn-primary",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.warning",
+          "literal": "#e07b00"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.warning",
+          "literal": "#ff8a30"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.warning"
+      ],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-state-warn-secondary",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.warning",
+          "literal": "#e07b00"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.warning",
+          "literal": "#ff8a30"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.warning"
+      ],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-state-warn-tertiary",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "rgba(224, 123, 0, 0.12)",
+        "dark": "rgba(255, 138, 48, 0.16)"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主需要但 model 未覆盖的 token",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-state-warning-primary",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.warning",
+          "literal": "#e07b00"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.warning",
+          "literal": "#ff8a30"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.warning"
+      ],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-switch-thumb",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "#ffffff",
+        "dark": "#f8f8f8"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主需要但 model 未覆盖的 token",
+      "consumedBy": [
+        "src/client/settings-page-styles.ts:154"
+      ]
+    },
+    {
+      "name": "--dsw-alias-terminal-blue",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.terminalBlue",
+          "literal": "#0b7fff"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.terminalBlue",
+          "literal": "#4099ff"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.terminalBlue"
+      ],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-toast-bg",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "#fff",
+        "dark": "#2b2b2b"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主需要但 model 未覆盖的 token",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-toast-label",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.foreground",
+          "literal": "#171717"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.foreground",
+          "literal": "#f5f5f5"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.foreground"
+      ],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-tooltip-bg",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.tooltip",
+          "literal": "#f0f0f0"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.tooltip",
+          "literal": "#2b2b2b"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.tooltip"
+      ],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-tooltip-key-bg",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "#e6e6e6",
+        "dark": "#363636"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主需要但 model 未覆盖的 token",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-tooltip-label",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.tooltipForeground",
+          "literal": "#0d0d0d"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.tooltipForeground",
+          "literal": "#f8f8f8"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.tooltipForeground"
+      ],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-turn-trigger-bg",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "#f5f5f5",
+        "dark": "#2b2b2b"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主需要但 model 未覆盖的 token",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-alias-turn-trigger-bg-hover",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "compatibility",
+      "type": "color",
+      "value": {
+        "light": "rgba(13, 13, 13, 0.05)",
+        "dark": "rgba(255, 255, 255, 0.05)"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主需要但 model 未覆盖的 token",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-focus-ring-color",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.terminalBlue",
+          "literal": "var(--dsw-alias-terminal-blue)"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.terminalBlue",
+          "literal": "var(--dsw-alias-terminal-blue)"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.terminalBlue"
+      ],
+      "consumedBy": [
+        "src/client/AboutSection.tsx:37",
+        "src/client/AboutSection.tsx:38",
+        "src/client/AboutSection.tsx:40",
+        "src/client/AboutSection.tsx:51",
+        "src/client/CodexSidebar.tsx:484",
+        "src/client/CodexSidebar.tsx:719",
+        "src/client/CodexSidebar.tsx:726",
+        "src/client/CodexWorkspaceBrowser.tsx:305",
+        "src/client/CodexWorkspaceBrowser.tsx:366",
+        "src/client/DesktopNavigationControls.tsx:10",
+        "src/client/TurnNavigator.tsx:41",
+        "src/client/archive-confirm.ts:48"
+      ]
+    },
+    {
+      "name": "--dsw-font-family",
+      "themes": [
+        "structural"
+      ],
+      "layer": "semantic",
+      "type": "fontFamily",
+      "refs": [
+        {
+          "theme": "structural",
+          "roleId": "typography.fontSans",
+          "literal": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\""
+        }
+      ],
+      "modelRoleRefs": [
+        "typography.fontSans"
+      ],
+      "consumedBy": [
+        "src/client/CodexSidebar.tsx:110",
+        "src/client/CodexSidebar.tsx:164",
+        "src/client/CodexSidebar.tsx:166",
+        "src/client/CodexSidebar.tsx:356",
+        "src/client/CodexWorkspaceBrowser.tsx:203",
+        "src/client/CodexWorkspaceBrowser.tsx:210",
+        "src/client/CodexWorkspaceBrowser.tsx:218",
+        "src/client/CodexWorkspaceBrowser.tsx:290",
+        "src/client/CodexWorkspaceBrowser.tsx:302",
+        "src/client/CodexWorkspaceBrowser.tsx:303",
+        "src/client/CodexWorkspaceBrowser.tsx:322",
+        "src/client/CodexWorkspaceBrowser.tsx:348"
+      ]
+    },
+    {
+      "name": "--dsw-font-size-2xs",
+      "themes": [
+        "structural"
+      ],
+      "layer": "primitive",
+      "type": "dimension",
+      "refs": [
+        {
+          "theme": "structural",
+          "roleId": "typography.fontSize2xs",
+          "literal": "calc(var(--dsw-font-size-base) - 5px)"
+        }
+      ],
+      "modelRoleRefs": [
+        "typography.fontSize2xs"
+      ],
+      "consumedBy": [
+        "src/client/CodexSidebar.tsx:356"
+      ]
+    },
+    {
+      "name": "--dsw-font-size-base",
+      "themes": [
+        "structural"
+      ],
+      "layer": "primitive",
+      "type": "dimension",
+      "refs": [
+        {
+          "theme": "structural",
+          "roleId": "typography.uiFontSizeBase",
+          "literal": "var(--ui-font-size,14px)"
+        }
+      ],
+      "modelRoleRefs": [
+        "typography.uiFontSizeBase"
+      ],
+      "consumedBy": [
+        "src/client/AboutSection.tsx:37",
+        "src/client/CodexSidebar.tsx:110",
+        "src/client/CodexSidebar.tsx:163",
+        "src/client/CodexSidebar.tsx:348",
+        "src/client/CodexSidebar.tsx:360",
+        "src/client/CodexWorkspaceBrowser.tsx:220",
+        "src/client/CodexWorkspaceBrowser.tsx:290",
+        "src/client/CodexWorkspaceBrowser.tsx:293",
+        "src/client/CodexWorkspaceBrowser.tsx:322",
+        "src/client/CodexWorkspaceBrowser.tsx:344",
+        "src/client/CodexWorkspaceBrowser.tsx:358",
+        "src/client/archive-confirm.ts:44"
+      ]
+    },
+    {
+      "name": "--dsw-font-size-caption",
+      "themes": [
+        "structural"
+      ],
+      "layer": "primitive",
+      "type": "dimension",
+      "refs": [
+        {
+          "theme": "structural",
+          "roleId": "typography.fontSizeCaption",
+          "literal": "calc(var(--dsw-font-size-base) - 1px)"
+        }
+      ],
+      "modelRoleRefs": [
+        "typography.fontSizeCaption"
+      ],
+      "consumedBy": [
+        "src/client/AboutSection.tsx:37",
+        "src/client/CodexSidebar.tsx:165",
+        "src/client/CodexSidebar.tsx:189",
+        "src/client/CodexSidebar.tsx:196",
+        "src/client/CodexWorkspaceBrowser.tsx:301",
+        "src/client/composer-tool-menus.ts:6",
+        "src/client/composer-tool-menus.ts:42",
+        "src/client/conversation-header.ts:52",
+        "src/client/settings-page-styles.ts:74",
+        "src/client/settings-page-styles.ts:90",
+        "src/client/settings-page-styles.ts:133",
+        "src/client/settings-page-styles.ts:139"
+      ]
+    },
+    {
+      "name": "--dsw-font-size-display",
+      "themes": [
+        "structural"
+      ],
+      "layer": "compatibility",
+      "type": "dimension",
+      "value": {
+        "structural": "calc(var(--dsw-font-size-base) + 20px)"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "页面级展示字号，model 未覆盖",
+      "consumedBy": [
+        "src/client/new-conversation-style.ts:15"
+      ]
+    },
+    {
+      "name": "--dsw-font-size-headline",
+      "themes": [
+        "structural"
+      ],
+      "layer": "compatibility",
+      "type": "dimension",
+      "value": {
+        "structural": "calc(var(--dsw-font-size-base) + 8px)"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "页面级展示字号，model 未覆盖",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-font-size-lg",
+      "themes": [
+        "structural"
+      ],
+      "layer": "primitive",
+      "type": "dimension",
+      "refs": [
+        {
+          "theme": "structural",
+          "roleId": "typography.fontSizeLg",
+          "literal": "calc(var(--dsw-font-size-base) + 2px)"
+        }
+      ],
+      "modelRoleRefs": [
+        "typography.fontSizeLg"
+      ],
+      "consumedBy": [
+        "src/client/archive-confirm.ts:43",
+        "src/client/conversation-layout.ts:354",
+        "src/client/settings-page-styles.ts:116"
+      ]
+    },
+    {
+      "name": "--dsw-font-size-settings-title",
+      "themes": [
+        "structural"
+      ],
+      "layer": "semantic",
+      "type": "composite",
+      "refs": [
+        {
+          "theme": "structural",
+          "roleId": "typography.settingsTitle",
+          "literal": "calc(var(--dsw-font-size-base) + 10px)"
+        }
+      ],
+      "modelRoleRefs": [
+        "typography.settingsTitle"
+      ],
+      "consumedBy": [
+        "src/client/settings-page-styles.ts:108",
+        "src/client/settings-page-styles.ts:210"
+      ]
+    },
+    {
+      "name": "--dsw-font-size-settings-title-lg",
+      "themes": [
+        "structural"
+      ],
+      "layer": "semantic",
+      "type": "composite",
+      "refs": [
+        {
+          "theme": "structural",
+          "roleId": "typography.settingsTitleLg",
+          "literal": "calc(var(--dsw-font-size-base) + 16px)"
+        }
+      ],
+      "modelRoleRefs": [
+        "typography.settingsTitleLg"
+      ],
+      "consumedBy": [
+        "src/client/settings-page-styles.ts:210"
+      ]
+    },
+    {
+      "name": "--dsw-font-size-sm",
+      "themes": [
+        "structural"
+      ],
+      "layer": "primitive",
+      "type": "dimension",
+      "refs": [
+        {
+          "theme": "structural",
+          "roleId": "typography.fontSizeSm",
+          "literal": "calc(var(--dsw-font-size-base) - 2px)"
+        }
+      ],
+      "modelRoleRefs": [
+        "typography.fontSizeSm"
+      ],
+      "consumedBy": [
+        "src/client/AboutSection.tsx:37",
+        "src/client/AboutSection.tsx:38",
+        "src/client/AboutSection.tsx:39",
+        "src/client/AboutSection.tsx:51",
+        "src/client/CodexSidebar.tsx:197",
+        "src/client/CodexSidebar.tsx:213",
+        "src/client/CodexSidebar.tsx:238",
+        "src/client/CodexSidebar.tsx:239",
+        "src/client/CodexSidebar.tsx:343",
+        "src/client/CodexSidebar.tsx:354",
+        "src/client/CodexSidebar.tsx:356",
+        "src/client/CodexWorkspaceBrowser.tsx:210"
+      ]
+    },
+    {
+      "name": "--dsw-font-size-title",
+      "themes": [
+        "structural"
+      ],
+      "layer": "compatibility",
+      "type": "dimension",
+      "value": {
+        "structural": "calc(var(--dsw-font-size-base) + 6px)"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "页面级展示字号，model 未覆盖",
+      "consumedBy": [
+        "src/client/AboutSection.tsx:37"
+      ]
+    },
+    {
+      "name": "--dsw-font-size-xl",
+      "themes": [
+        "structural"
+      ],
+      "layer": "primitive",
+      "type": "dimension",
+      "refs": [
+        {
+          "theme": "structural",
+          "roleId": "typography.fontSizeXl",
+          "literal": "calc(var(--dsw-font-size-base) + 4px)"
+        }
+      ],
+      "modelRoleRefs": [
+        "typography.fontSizeXl"
+      ],
+      "consumedBy": [
+        "src/client/ConnectorsSection.tsx:25",
+        "src/client/conversation-layout.ts:353"
+      ]
+    },
+    {
+      "name": "--dsw-font-size-xs",
+      "themes": [
+        "structural"
+      ],
+      "layer": "primitive",
+      "type": "dimension",
+      "refs": [
+        {
+          "theme": "structural",
+          "roleId": "typography.fontSizeXs",
+          "literal": "calc(var(--dsw-font-size-base) - 4px)"
+        }
+      ],
+      "modelRoleRefs": [
+        "typography.fontSizeXs"
+      ],
+      "consumedBy": [
+        "src/client/CodexSidebar.tsx:164"
+      ]
+    },
+    {
+      "name": "--dsw-radius-2xl",
+      "themes": [
+        "structural"
+      ],
+      "layer": "primitive",
+      "type": "dimension",
+      "refs": [
+        {
+          "theme": "structural",
+          "roleId": "radii.2xl",
+          "literal": "16px"
+        }
+      ],
+      "modelRoleRefs": [
+        "radii.2xl"
+      ],
+      "consumedBy": [
+        "src/client/CodexSidebar.tsx:345",
+        "src/client/CodexSidebar.tsx:386",
+        "src/client/TurnNavigator.tsx:35",
+        "src/client/archive-confirm.ts:41",
+        "src/client/conversation-layout.ts:556",
+        "src/client/conversation-layout.ts:558"
+      ]
+    },
+    {
+      "name": "--dsw-radius-full",
+      "themes": [
+        "structural"
+      ],
+      "layer": "primitive",
+      "type": "composite",
+      "refs": [
+        {
+          "theme": "structural",
+          "roleId": "radii.full",
+          "literal": "999px"
+        }
+      ],
+      "modelRoleRefs": [
+        "radii.full"
+      ],
+      "consumedBy": [
+        "src/client/AboutSection.tsx:37",
+        "src/client/CodexSidebar.tsx:635",
+        "src/client/CodexWorkspaceBrowser.tsx:210",
+        "src/client/CodexWorkspaceBrowser.tsx:292",
+        "src/client/CodexWorkspaceBrowser.tsx:330",
+        "src/client/TurnNavigator.tsx:34",
+        "src/client/composer-tool-menus.ts:6",
+        "src/client/conversation-layout.ts:237"
+      ]
+    },
+    {
+      "name": "--dsw-radius-lg",
+      "themes": [
+        "structural"
+      ],
+      "layer": "primitive",
+      "type": "dimension",
+      "refs": [
+        {
+          "theme": "structural",
+          "roleId": "radii.lg",
+          "literal": "8px"
+        }
+      ],
+      "modelRoleRefs": [
+        "radii.lg"
+      ],
+      "consumedBy": [
+        "src/client/AboutSection.tsx:37",
+        "src/client/AboutSection.tsx:38",
+        "src/client/CodexSidebar.tsx:158",
+        "src/client/CodexSidebar.tsx:163",
+        "src/client/CodexSidebar.tsx:165",
+        "src/client/CodexSidebar.tsx:166",
+        "src/client/CodexSidebar.tsx:253",
+        "src/client/CodexSidebar.tsx:343",
+        "src/client/CodexSidebar.tsx:348",
+        "src/client/CodexSidebar.tsx:424",
+        "src/client/CodexSidebar.tsx:425",
+        "src/client/CodexSidebar.tsx:465"
+      ]
+    },
+    {
+      "name": "--dsw-radius-md",
+      "themes": [
+        "structural"
+      ],
+      "layer": "primitive",
+      "type": "dimension",
+      "refs": [
+        {
+          "theme": "structural",
+          "roleId": "radii.md",
+          "literal": "6px"
+        }
+      ],
+      "modelRoleRefs": [
+        "radii.md"
+      ],
+      "consumedBy": [
+        "src/client/AboutSection.tsx:47",
+        "src/client/CodexSidebar.tsx:164",
+        "src/client/CodexSidebar.tsx:356",
+        "src/client/CodexWorkspaceBrowser.tsx:244",
+        "src/client/CodexWorkspaceBrowser.tsx:287",
+        "src/client/CodexWorkspaceBrowser.tsx:366",
+        "src/client/ConnectorsSection.tsx:34",
+        "src/client/composer-tool-menus.ts:30",
+        "src/client/composer-tool-menus.ts:52",
+        "src/client/conversation-header.ts:46",
+        "src/client/conversation-layout.ts:158",
+        "src/client/conversation-layout.ts:306"
+      ]
+    },
+    {
+      "name": "--dsw-radius-panel",
+      "themes": [
+        "structural"
+      ],
+      "layer": "semantic",
+      "type": "dimension",
+      "refs": [
+        {
+          "theme": "structural",
+          "roleId": "radii.2xl",
+          "literal": "16px"
+        }
+      ],
+      "modelRoleRefs": [
+        "radii.2xl"
+      ],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-radius-sm",
+      "themes": [
+        "structural"
+      ],
+      "layer": "primitive",
+      "type": "dimension",
+      "refs": [
+        {
+          "theme": "structural",
+          "roleId": "radii.sm",
+          "literal": "4px"
+        }
+      ],
+      "modelRoleRefs": [
+        "radii.sm"
+      ],
+      "consumedBy": [
+        "src/client/AboutSection.tsx:48",
+        "src/client/CodexWorkspaceBrowser.tsx:290",
+        "src/client/ConnectorsSection.tsx:35",
+        "src/client/TurnNavigator.tsx:33",
+        "src/client/conversation-layout.ts:315"
+      ]
+    },
+    {
+      "name": "--dsw-radius-xl",
+      "themes": [
+        "structural"
+      ],
+      "layer": "primitive",
+      "type": "dimension",
+      "refs": [
+        {
+          "theme": "structural",
+          "roleId": "radii.xl",
+          "literal": "12px"
+        }
+      ],
+      "modelRoleRefs": [
+        "radii.xl"
+      ],
+      "consumedBy": [
+        "src/client/AboutSection.tsx:37",
+        "src/client/CodexWorkspaceBrowser.tsx:290",
+        "src/client/ConnectorsSection.tsx:25",
+        "src/client/conversation-layout.ts:203",
+        "src/client/conversation-layout.ts:271",
+        "src/client/conversation-layout.ts:423",
+        "src/client/conversation-layout.ts:472",
+        "src/client/conversation-layout.ts:524",
+        "src/client/new-conversation-style.ts:18",
+        "src/client/new-conversation-style.ts:24",
+        "src/client/settings-page-styles.ts:70",
+        "src/client/settings-page-styles.ts:80"
+      ]
+    },
+    {
+      "name": "--dsw-radius-xs",
+      "themes": [
+        "structural"
+      ],
+      "layer": "primitive",
+      "type": "dimension",
+      "refs": [
+        {
+          "theme": "structural",
+          "roleId": "radii.xs",
+          "literal": "2px"
+        }
+      ],
+      "modelRoleRefs": [
+        "radii.xs"
+      ],
+      "consumedBy": [
+        "src/client/AboutSection.tsx:40",
+        "src/client/AboutSection.tsx:51",
+        "src/client/conversation-layout.ts:203"
+      ]
+    },
+    {
+      "name": "--dsw-shadow-lv1",
+      "themes": [
+        "structural"
+      ],
+      "layer": "compatibility",
+      "type": "shadow",
+      "value": {
+        "structural": "0 1px 2px 0 rgba(0, 0, 0, 0.05)"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主阴影阶梯，model 仅覆盖 selected shadow 角色",
+      "consumedBy": [
+        "src/client/conversation-layout.ts:240",
+        "src/client/conversation-layout.ts:557",
+        "src/client/conversation-layout.ts:558"
+      ]
+    },
+    {
+      "name": "--dsw-shadow-lv1-blur",
+      "themes": [
+        "structural"
+      ],
+      "layer": "compatibility",
+      "type": "shadow",
+      "value": {
+        "structural": "0 2px 6px 0 rgba(0, 0, 0, 0.03)"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主阴影阶梯，model 仅覆盖 selected shadow 角色",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-shadow-lv2",
+      "themes": [
+        "structural"
+      ],
+      "layer": "compatibility",
+      "type": "shadow",
+      "value": {
+        "structural": "0 2px 8px 0 rgba(0, 0, 0, 0.04), 0 1px 3px 0 rgba(0, 0, 0, 0.06)"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主阴影阶梯，model 仅覆盖 selected shadow 角色",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-shadow-lv3",
+      "themes": [
+        "structural"
+      ],
+      "layer": "compatibility",
+      "type": "shadow",
+      "value": {
+        "structural": "0 0 1px 0 rgba(0, 0, 0, 0.2), 0 8px 24px 0 rgba(0, 0, 0, 0.08)"
+      },
+      "modelRoleRefs": [],
+      "compatibilityReason": "宿主阴影阶梯，model 仅覆盖 selected shadow 角色",
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-specific-bubble",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "component",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.userMessageBubble",
+          "literal": "rgba(13, 13, 13, 0.05)"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.userMessageBubble",
+          "literal": "rgba(255, 255, 255, 0.08)"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.userMessageBubble"
+      ],
+      "consumedBy": [
+        "src/client/conversation-layout.ts:193"
+      ]
+    },
+    {
+      "name": "--dsw-specific-input-major",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.input",
+          "literal": "#ffffff"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.input",
+          "literal": "#2b2b2b"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.input"
+      ],
+      "consumedBy": [
+        "src/client/CodexSidebar.tsx:374",
+        "src/client/zcode-theme.ts:411"
+      ]
+    },
+    {
+      "name": "--dsw-specific-menu-item-hover",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "semantic",
+      "type": "color",
+      "refs": [
+        {
+          "theme": "light",
+          "roleId": "colors.selected",
+          "literal": "#f0f0f0"
+        },
+        {
+          "theme": "dark",
+          "roleId": "colors.selected",
+          "literal": "#363636"
+        }
+      ],
+      "modelRoleRefs": [
+        "colors.selected"
+      ],
+      "consumedBy": [
+        "src/client/AboutSection.tsx:37",
+        "src/client/composer-tool-menus.ts:31",
+        "src/client/composer-tool-menus.ts:53",
+        "src/client/zcode-theme.ts:443"
+      ]
+    },
+    {
+      "name": "--dsw-static-amber-100",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "rgba(224, 123, 0, 0.12)",
+        "dark": "rgba(255, 138, 48, 0.16)"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-amber-400",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "#e07b00",
+        "dark": "#ff8a30"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-amber-500",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "#e07b00",
+        "dark": "#ff8a30"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-amber-600",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "#e07b00",
+        "dark": "#ff8a30"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-amber-900",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "rgba(224, 123, 0, 0.12)",
+        "dark": "rgba(255, 138, 48, 0.16)"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-blue-100",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "rgba(11, 127, 255, 0.12)",
+        "dark": "rgba(64, 153, 255, 0.16)"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-blue-300",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "#5ca7ff",
+        "dark": "#80beff"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-blue-400",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "#0b7fff",
+        "dark": "#4099ff"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-blue-450",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "#0b7fff",
+        "dark": "#4099ff"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-blue-500",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "#0b7fff",
+        "dark": "#4099ff"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-deepseek-100",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "rgba(11, 127, 255, 0.12)",
+        "dark": "rgba(64, 153, 255, 0.16)"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-deepseek-200",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "rgba(11, 127, 255, 0.16)",
+        "dark": "rgba(64, 153, 255, 0.2)"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-deepseek-300",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "rgba(11, 127, 255, 0.24)",
+        "dark": "rgba(64, 153, 255, 0.3)"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-deepseek-400",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "#0b7fff",
+        "dark": "#4099ff"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-deepseek-450",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "#0b7fff",
+        "dark": "#4099ff"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-deepseek-50",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "rgba(11, 127, 255, 0.06)",
+        "dark": "rgba(64, 153, 255, 0.08)"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-deepseek-500",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "#0b7fff",
+        "dark": "#4099ff"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-deepseek-600",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "#0066dd",
+        "dark": "#80beff"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-deepseek-800",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "rgba(11, 127, 255, 0.12)",
+        "dark": "rgba(64, 153, 255, 0.16)"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-green-100",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "rgba(30, 138, 62, 0.12)",
+        "dark": "rgba(70, 191, 114, 0.16)"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-green-400",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "#1e8a3e",
+        "dark": "#46bf72"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-green-500",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "#1e8a3e",
+        "dark": "#46bf72"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-green-500-a08",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "rgba(30, 138, 62, 0.08)",
+        "dark": "rgba(70, 191, 114, 0.08)"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-green-500-a12",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "rgba(30, 138, 62, 0.12)",
+        "dark": "rgba(70, 191, 114, 0.12)"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-green-900",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "rgba(30, 138, 62, 0.12)",
+        "dark": "rgba(70, 191, 114, 0.16)"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-neutral-bluish-00",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "#0d0d0d",
+        "dark": "#f8f8f8"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-neutral-bluish-100",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "#e6e6e6",
+        "dark": "#3f3f3f"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-neutral-bluish-1000",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "#0d0d0d",
+        "dark": "#161616"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-neutral-bluish-150",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "#f0f0f0",
+        "dark": "#363636"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-neutral-bluish-200",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "#3a3a3a",
+        "dark": "#b8b8b8"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-neutral-bluish-300",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "#545454",
+        "dark": "#9a9a9a"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-neutral-bluish-400",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "#6b6b6b",
+        "dark": "#747474"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-neutral-bluish-50",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "#f8f8f8",
+        "dark": "#d4d4d4"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-neutral-bluish-500",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "#8f8f8f",
+        "dark": "#5c5c5c"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-neutral-bluish-60",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "#f0f0f0",
+        "dark": "#2b2b2b"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-neutral-bluish-600",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "#b8b8b8",
+        "dark": "#4a4a4a"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-neutral-bluish-700",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "#cfcfcf",
+        "dark": "#3f3f3f"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-neutral-bluish-75",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "#f0f0f0",
+        "dark": "#2b2b2b"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-neutral-bluish-750",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "#dcdcdc",
+        "dark": "#363636"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-neutral-bluish-800",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "#e6e6e6",
+        "dark": "#2b2b2b"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-neutral-bluish-850",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "#f0f0f0",
+        "dark": "#202020"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-neutral-bluish-875",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "#f0f0f0",
+        "dark": "#202020"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-neutral-bluish-950",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "#f8f8f8",
+        "dark": "#161616"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-red-100",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "rgba(224, 49, 49, 0.12)",
+        "dark": "rgba(255, 92, 92, 0.16)"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-red-400",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "#e03131",
+        "dark": "#ff5c5c"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-red-400-a12",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "rgba(224, 49, 49, 0.12)",
+        "dark": "rgba(255, 92, 92, 0.12)"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-red-500",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "#e03131",
+        "dark": "#ff5c5c"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-red-600",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "#e03131",
+        "dark": "#ff5c5c"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-red-600-a08",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "rgba(224, 49, 49, 0.08)",
+        "dark": "rgba(255, 92, 92, 0.08)"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    },
+    {
+      "name": "--dsw-static-red-900",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "layer": "primitive",
+      "type": "color",
+      "value": {
+        "light": "rgba(224, 49, 49, 0.12)",
+        "dark": "rgba(255, 92, 92, 0.16)"
+      },
+      "modelRoleRefs": [],
+      "consumedBy": []
+    }
+  ]
+}
