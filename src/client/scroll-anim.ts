@@ -81,6 +81,13 @@ export function chromeSmoothEase(t: number): number {
 export interface ScrollAnim { frame: number }
 export const scrollAnims = new WeakMap<HTMLElement, ScrollAnim>()
 
+/** 取消指定 scroller 的滚动动画；幂等。 */
+export function cancelScrollAnimation(scroller: HTMLElement): void {
+  const running = scrollAnims.get(scroller)
+  if (running !== undefined) cancelAnimationFrame(running.frame)
+  scrollAnims.delete(scroller)
+}
+
 export function conversationScroller(): HTMLElement | null {
   return document.querySelector<HTMLElement>('[data-conversation-scroll]')
 }

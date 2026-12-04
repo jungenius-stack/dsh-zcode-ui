@@ -262,6 +262,18 @@ node scripts/generate-token-maps.mjs --check
 
 本步未改 CSS/令牌值、主题解析结果、皮肤版本或 listener/timer 清理。
 
+## 轮次导航完整卸载（阶段 3.3b-2a）
+
+`turn-rail-zcode.ts` 的 per-rail 状态新增 `disposers`、`originalDom`、scheduler 与动画 scroller 记录：
+
+- scroll / pointer / focus / click 监听全部由 disposer 管理；
+- flash timeout、preview 双 rAF + timeout、click rAF 统一调度并在 stop 时清理；
+- `scroll-anim.ts` 新增幂等 `cancelScrollAnimation(scroller)`；
+- stop 断开 observer、取消 timer/rAF/scroll animation、恢复按钮/rail/preview 样式与 ARIA、恢复标记并清空 rails；
+- 重新 observe 不重复绑定。
+
+本步未改轮次导航视觉、几何或动效参数。
+
 ## 谁生成、谁校验、什么时候重跑
 
 ```bash

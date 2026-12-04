@@ -199,7 +199,7 @@ assert.ok(
 )
 assert.match(
   read('turn-rail-zcode.ts'),
-  /import \{ animateScroll, conversationScroller, scrollAnims \} from '\.\/scroll-anim\.ts'/,
+  /import \{ animateScroll, cancelScrollAnimation, conversationScroller \} from '\.\/scroll-anim\.ts'/,
   '平滑滚动实现必须来自 scroll-anim.ts（第 27 轮重构已消灭副本，别在 rail 里再写一份）',
 )
 assert.match(

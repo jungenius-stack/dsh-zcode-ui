@@ -105,7 +105,7 @@ assert.match(
 // ── 6. 点击平滑滚动 + reduced-motion 瞬跳（04-open-gaps G1）───────────────
 assert.match(
   railSource,
-  /rail\.addEventListener\('click', \(event\) => \{[\s\S]*?\}, true\)/,
+  /rail\.addEventListener\('click', clickListener, true\)/,
   'click 必须在 capture 阶段（第三参 true）拦截，否则宿主的瞬跳先落地，平滑滚动救不回来',
 )
 assert.match(
@@ -131,7 +131,7 @@ assert.match(
   '顶对齐后垂直补偿恒为 0px：任何非 0 值都会在宿主钳制区变成双重位移',
 )
 assert.equal(
-  (railSource.match(/--dcu-preview-shift/g) || []).length,
+  (railSource.match(/setProperty\('--dcu-preview-shift'/g) || []).length,
   1,
   '--dcu-preview-shift 全文件只允许出现一次（恒 0px 的唯一写入点）；多出来意味着有人恢复了垂直补偿逻辑',
 )
