@@ -50,6 +50,14 @@ try {
     const svg = document.querySelector('.dcu-wb-running svg')
     const box = document.querySelector('.dcu-wb-running')
     const cs = getComputedStyle(svg)
+    const animationName = cs.animationName
+    const duration = cs.animationDuration
+    const timing = cs.animationTimingFunction
+    const iteration = cs.animationIterationCount
+    // 旋转会放大 getBoundingClientRect(); 先记录动画契约，再冻结 transform 测静态几何。
+    svg.style.animation = 'none'
+    svg.style.transform = 'none'
+    const staticCs = getComputedStyle(svg)
     const rect = svg.getBoundingClientRect()
     const boxRect = box.getBoundingClientRect()
     return {
@@ -57,11 +65,10 @@ try {
       viewBox: svg.getAttribute('viewBox'),
       width: svg.getAttribute('width'), height: svg.getAttribute('height'),
       rectW: Math.round(rect.width), rectH: Math.round(rect.height),
-      stroke: cs.stroke, strokeWidth: cs.strokeWidth, fill: cs.fill,
-      cap: cs.strokeLinecap, join: cs.strokeLinejoin,
-      animationName: cs.animationName, duration: cs.animationDuration,
-      timing: cs.animationTimingFunction, iteration: cs.animationIterationCount,
-      transitionProperty: cs.transitionProperty,
+      stroke: staticCs.stroke, strokeWidth: staticCs.strokeWidth, fill: staticCs.fill,
+      cap: staticCs.strokeLinecap, join: staticCs.strokeLinejoin,
+      animationName, duration, timing, iteration,
+      transitionProperty: staticCs.transitionProperty,
       boxW: Math.round(boxRect.width), boxH: Math.round(boxRect.height),
       offsetLeft: Math.round(rect.left - boxRect.left), offsetTop: Math.round(rect.top - boxRect.top),
     }

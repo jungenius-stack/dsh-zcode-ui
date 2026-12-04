@@ -597,8 +597,8 @@ async function enterStoredSession(services: SessionMigrationServices, sessionId:
   return {
     detach: () => {
       if (detached) return
-      detached = true
       detach()
+      detached = true
     },
     releasePreparation: () => {
       if (released) return
