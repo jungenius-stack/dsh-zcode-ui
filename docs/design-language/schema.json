@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsh-zcode-ui.local/design-language/schema.json",
+  "title": "DSH ZCode UI design language model",
+  "description": "Typed view generated from docs/baselines/zcode-4.1.2.json. The baseline remains the evidence anchor; this model adds layer/type/description/consumption metadata without duplicating role values. AJV validates structure; verify-design-model.mjs additionally checks role-set equality, baseline SHA, reference existence/self-reference, deprecated replacement, and roleCount.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "source", "roles"],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["baseline", "baselineSha256", "version", "asarSha", "roleCount"],
+      "properties": {
+        "baseline": {
+          "const": "docs/baselines/zcode-4.1.2.json"
+        },
+        "baselineSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "校验器必须与 docs/baselines/zcode-4.1.2.json 的真实 SHA-256 完全相等。"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "asarSha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "verifiedOn": {
+          "type": "string",
+          "minLength": 1
+        },
+        "roleCount": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "校验器必须检查 source.roleCount === roles.length。"
+        }
+      }
+    },
+    "roles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/role"
+      }
+    }
+  },
+  "$defs": {
+    "roleId": {
+      "type": "string",
+      "pattern": "^(colors|typography|spacing|radii|motion|components)\\.[A-Za-z0-9]+$"
+    },
+    "role": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "layer", "type", "value", "description", "evidence", "consumption", "references"],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/roleId"
+        },
+        "layer": {
+          "enum": ["primitive", "semantic", "component"]
+        },
+        "type": {
+          "enum": ["color", "dimension", "fontFamily", "fontWeight", "duration", "shadow", "number", "string", "composite"]
+        },
+        "value": {
+          "$ref": "#/$defs/value"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence"
+        },
+        "consumption": {
+          "$ref": "#/$defs/consumption"
+        },
+        "references": {
+          "description": "Role IDs this role derives from or consumes, following primitive → semantic → component. Primitive roots and semantic colors may use an empty array. Validator must reject self-reference and missing IDs.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/roleId"
+          }
+        },
+        "deprecated": {
+          "$ref": "#/$defs/deprecated"
+        }
+      }
+    },
+    "value": {
+      "description": "Computed value from the baseline, or a token reference. Baseline computed values are objects; token references use { tokenRef: '<role id>' }.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["tokenRef"],
+          "properties": {
+            "tokenRef": {
+              "$ref": "#/$defs/roleId"
+            }
+          }
+        },
+        {
+          "type": ["string", "number", "boolean", "array"]
+        },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "not": {
+            "required": ["tokenRef"]
+          }
+        }
+      ]
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "baselineStatus", "refs"],
+      "properties": {
+        "status": {
+          "enum": ["live", "static", "inferred"],
+          "description": "Mapping from baselineStatus: live+static→live; static+live-light-only→static; static+live-at30→static; static-runtime-unverified→static; static→static; live→live; inferred→inferred."
+        },
+        "baselineStatus": {
+          "enum": ["live+static", "static+live-light-only", "static+live-at30", "static-runtime-unverified", "static", "live", "inferred"]
+        },
+        "refs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "consumption": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["consumedBy"],
+          "properties": {
+            "consumedBy": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["referenceOnly", "reason"],
+          "properties": {
+            "referenceOnly": {
+              "const": true
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      ]
+    },
+    "deprecated": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["replacement"],
+      "properties": {
+        "replacement": {
+          "$ref": "#/$defs/roleId",
+          "description": "校验器必须确认 replacement 指向的角色存在。"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}
