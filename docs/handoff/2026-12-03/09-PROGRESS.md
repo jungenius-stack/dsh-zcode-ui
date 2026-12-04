@@ -643,9 +643,10 @@ gate：524 项中 523 PASS，唯一 FAIL 为 verify-bundle-freshness：
 
 ```text
 命令：node --test tests/lifecycle-harness.test.mjs；npm run test:tools；npm run typecheck；npm run gate
-输出：lifecycle-harness 16/16；test:tools 222 项 # fail 0；typecheck 通过；
+输出：lifecycle-harness 18/18；test:tools 224 项 # fail 0；typecheck 通过；
       gate 524/524、0 FAIL、0 SKIP、4 N/A、关键跳过 0。
-契约：完整安装/恢复 DOM 全局，bare/window timer/rAF/observer 共享实现；
+契约：完整安装/恢复 DOM 全局（含 bare AbortController/AbortSignal），bare/window timer/rAF/observer 共享实现；
+      JSDOM 构造或 patch 失败时释放并发锁并恢复已安装全局；
       只 patch JSDOM EventTarget，listener 支持 capture/once/AbortSignal；
       fake clock 控制 Date.now/timer/rAF timestamp；记录 queueMicrotask 并提供 flush；
       显式声明不拦截原生 Promise 微任务；支持 install/dispose 10 次与迟到回调注入；

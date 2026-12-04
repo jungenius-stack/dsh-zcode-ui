@@ -317,7 +317,7 @@ node scripts/generate-token-maps.mjs --check
 
 `tests/helpers/lifecycle-harness.mjs` 提供可复用的 JSDOM 生命周期夹具：
 
-- 完整安装/恢复 DOM 全局，bare 与 window 的 timer/rAF/observer 共享同一实现；
+- 完整安装/恢复 DOM 全局（含 bare `AbortController` / `AbortSignal`），bare/window 的 timer/rAF/observer 共享同一实现；
 - 只 patch JSDOM EventTarget，记录 capture 匹配、once 与 AbortSignal 失效；
 - fake clock 统一控制 `Date.now`、timer 与 rAF timestamp；
 - 记录显式 `queueMicrotask` 并提供 `flushMicrotasks`；**不拦截原生 Promise 的微任务调度**；
