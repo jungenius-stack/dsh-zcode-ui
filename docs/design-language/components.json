@@ -1,0 +1,1623 @@
+{
+  "schemaVersion": 1,
+  "sourceModel": "docs/design-language/model.json",
+  "components": [
+    {
+      "id": "settings-page",
+      "name": "设置页",
+      "description": "独立设置视图，包含导航、搜索、分区与连接/关于/文档子区。",
+      "variants": [
+        {
+          "id": "theme",
+          "name": "主题",
+          "values": [
+            "light",
+            "dark"
+          ]
+        },
+        {
+          "id": "layout",
+          "name": "布局",
+          "values": [
+            "narrow",
+            "wide"
+          ]
+        }
+      ],
+      "states": [
+        {
+          "id": "default",
+          "applicable": true,
+          "reason": null,
+          "target": "[data-dcu-settings-page]",
+          "roleRefs": [
+            "colors.background",
+            "colors.panel",
+            "colors.border",
+            "typography.fontSans",
+            "typography.fontSizeBase"
+          ],
+          "hostAnchors": [
+            "_section",
+            "_title",
+            "_heading"
+          ],
+          "aria": {
+            "role": "region",
+            "name": "settings.title",
+            "requirements": []
+          },
+          "evidence": [
+            "src/client/CodexSettingsPage.tsx::CodexSettingsPage",
+            "src/client/settings-page-styles.ts::settingsPageStyles"
+          ],
+          "tests": [
+            "tests/settings-page.spec.ts::设置 portal 使用主侧栏宽度，重新打开与折叠时保持展开宽度"
+          ],
+          "deviationIds": [],
+          "coverage": "full",
+          "gaps": []
+        },
+        {
+          "id": "hover",
+          "applicable": true,
+          "reason": null,
+          "target": ".dcu-settings-link:hover",
+          "roleRefs": [
+            "colors.surface",
+            "colors.foreground"
+          ],
+          "hostAnchors": [],
+          "aria": null,
+          "evidence": [
+            "src/client/settings-page-styles.ts::.dcu-settings-back:hover,.dcu-settings-link:hover"
+          ],
+          "tests": [],
+          "deviationIds": [],
+          "coverage": "partial",
+          "gaps": [
+            "设置导航 hover 无专门交互测试"
+          ]
+        },
+        {
+          "id": "focus",
+          "applicable": true,
+          "reason": null,
+          "target": ".dcu-settings-link:focus-visible",
+          "roleRefs": [
+            "colors.terminalBlue"
+          ],
+          "hostAnchors": [],
+          "aria": {
+            "role": "button",
+            "name": "当前分区可见文案",
+            "requirements": [
+              "focus-visible 必须有可见焦点环"
+            ]
+          },
+          "evidence": [
+            "src/client/settings-page-styles.ts::.dcu-settings-page :focus-visible",
+            "src/client/settings-page-styles.ts::.dcu-settings-link:focus-visible"
+          ],
+          "tests": [
+            "tests/night-audit-batch-17.assert.mjs::设置导航 focus-visible",
+            "tests/settings-page.spec.ts::Shift+Tab 在设置内部循环，隐藏的迟挂载 dialog 不拦截 Escape"
+          ],
+          "deviationIds": [],
+          "coverage": "full",
+          "gaps": []
+        },
+        {
+          "id": "disabled",
+          "applicable": true,
+          "reason": null,
+          "target": ".dcu-settings-switch:disabled",
+          "roleRefs": [
+            "colors.foregroundSubtle",
+            "colors.surface"
+          ],
+          "hostAnchors": [],
+          "aria": {
+            "role": "switch",
+            "name": "开关可见标签",
+            "requirements": [
+              "disabled 时不可操作",
+              "aria-checked 保留当前值"
+            ]
+          },
+          "evidence": [
+            "src/client/settings-page-styles.ts::.dcu-settings-switch:disabled",
+            "src/client/SettingsDocumentAction.tsx::SettingsDocumentAction"
+          ],
+          "tests": [
+            "tests/settings-document.spec.ts::高级配置行展示说明，打开期间阻止重复请求"
+          ],
+          "deviationIds": [],
+          "coverage": "full",
+          "gaps": []
+        },
+        {
+          "id": "loading",
+          "applicable": true,
+          "reason": null,
+          "target": ".dcu-connector-skeleton",
+          "roleRefs": [
+            "colors.surface",
+            "typography.fontSizeBase",
+            "motion.defaultTransition"
+          ],
+          "hostAnchors": [],
+          "aria": {
+            "role": "status",
+            "name": "connectors.loading",
+            "requirements": [
+              "加载占位行 aria-hidden"
+            ]
+          },
+          "evidence": [
+            "src/client/ConnectorsSection.tsx::ConnectorSkeleton",
+            "src/client/AboutSection.tsx::AboutSection"
+          ],
+          "tests": [],
+          "deviationIds": [],
+          "coverage": "partial",
+          "gaps": [
+            "设置子区加载骨架无专门测试"
+          ]
+        },
+        {
+          "id": "empty",
+          "applicable": true,
+          "reason": null,
+          "target": ".dcu-settings-empty",
+          "roleRefs": [
+            "colors.foregroundSubtle",
+            "typography.fontSizeCaption"
+          ],
+          "hostAnchors": [],
+          "aria": {
+            "role": "status",
+            "name": "settings.noResults",
+            "requirements": []
+          },
+          "evidence": [
+            "src/client/CodexSettingsPage.tsx::filterSettingsRows",
+            "src/client/ConnectorsSection.tsx::ConnectorsSection"
+          ],
+          "tests": [
+            "tests/settings-page.spec.ts::搜索保留未知插件，空结果不会误选页面，条目分组覆盖新增项"
+          ],
+          "deviationIds": [],
+          "coverage": "full",
+          "gaps": []
+        },
+        {
+          "id": "error",
+          "applicable": true,
+          "reason": null,
+          "target": ".dcu-about-message[data-error=true]",
+          "roleRefs": [
+            "colors.destructive",
+            "colors.foreground"
+          ],
+          "hostAnchors": [],
+          "aria": {
+            "role": "alert",
+            "name": "错误文案",
+            "requirements": [
+              "错误必须可被辅助技术感知"
+            ]
+          },
+          "evidence": [
+            "src/client/AboutSection.tsx::AboutSection",
+            "src/client/ConnectorsSection.tsx::ConnectorsSection",
+            "src/client/SettingsDocumentAction.tsx::SettingsDocumentAction"
+          ],
+          "tests": [
+            "tests/settings-document.spec.ts::元数据加载失败时即使没有配置文件信息也显示错误",
+            "tests/settings-resilience.spec.ts::关于页已有数据刷新失败时保留内容并显示非阻断提示"
+          ],
+          "deviationIds": [],
+          "coverage": "full",
+          "gaps": []
+        },
+        {
+          "id": "selected",
+          "applicable": true,
+          "reason": null,
+          "target": ".dcu-settings-link[aria-current=page]",
+          "roleRefs": [
+            "colors.selected",
+            "typography.fontWeightMedium"
+          ],
+          "hostAnchors": [
+            "_section",
+            "_title"
+          ],
+          "aria": {
+            "role": "button",
+            "name": "当前设置分区名称",
+            "requirements": [
+              "aria-current=page"
+            ]
+          },
+          "evidence": [
+            "src/client/CodexSettingsPage.tsx::CodexSettingsPage",
+            "src/client/settings-page-styles.ts::.dcu-settings-link[aria-current=page]"
+          ],
+          "tests": [
+            "tests/settings-page.spec.ts::关闭后普通入口回到常规，快捷入口仍能指定分区",
+            "tests/night-audit-batch-13.assert.mjs::设置导航 aria-current"
+          ],
+          "deviationIds": [],
+          "coverage": "full",
+          "gaps": []
+        },
+        {
+          "id": "expanded",
+          "applicable": false,
+          "reason": "页面打开/关闭属于路由与挂载生命周期，aria-expanded 属于触发按钮",
+          "target": null,
+          "roleRefs": [],
+          "hostAnchors": [],
+          "aria": null,
+          "evidence": [],
+          "tests": [],
+          "deviationIds": [],
+          "coverage": "none",
+          "gaps": []
+        },
+        {
+          "id": "collapsed",
+          "applicable": false,
+          "reason": "页面打开/关闭属于路由与挂载生命周期，aria-expanded 属于触发按钮",
+          "target": null,
+          "roleRefs": [],
+          "hostAnchors": [],
+          "aria": null,
+          "evidence": [],
+          "tests": [],
+          "deviationIds": [],
+          "coverage": "none",
+          "gaps": []
+        }
+      ]
+    },
+    {
+      "id": "sidebar",
+      "name": "侧栏",
+      "description": "应用侧栏、工作区/会话树、搜索与扩展面板。",
+      "variants": [
+        {
+          "id": "theme",
+          "name": "主题",
+          "values": [
+            "light",
+            "dark"
+          ]
+        },
+        {
+          "id": "mode",
+          "name": "形态",
+          "values": [
+            "expanded",
+            "compact"
+          ]
+        }
+      ],
+      "states": [
+        {
+          "id": "default",
+          "applicable": true,
+          "reason": null,
+          "target": ".dcu-root",
+          "roleRefs": [
+            "colors.sidebar",
+            "colors.border",
+            "typography.fontSans",
+            "typography.fontSizeBase"
+          ],
+          "hostAnchors": [
+            "_6Qf49G_sidebarCol",
+            "_8HJdBW_group",
+            "_item_4ub78_90",
+            "_text_1rdzk_17"
+          ],
+          "aria": {
+            "role": "complementary",
+            "name": "sidebar.label",
+            "requirements": []
+          },
+          "evidence": [
+            "src/client/CodexSidebar.tsx::CodexSidebar",
+            "src/client/CodexWorkspaceBrowser.tsx::CodexWorkspaceBrowser"
+          ],
+          "tests": [
+            "tests/session-tree.assert.ts::共用会话行必须是 treeitem 且可聚焦",
+            "tests/session-tree-pending.integration.spec.ts::任务树从 SessionSummary 快照渲染等待回答状态"
+          ],
+          "deviationIds": [],
+          "coverage": "full",
+          "gaps": []
+        },
+        {
+          "id": "hover",
+          "applicable": true,
+          "reason": null,
+          "target": ".dcu-wb-session:hover",
+          "roleRefs": [
+            "colors.selected",
+            "colors.foreground"
+          ],
+          "hostAnchors": [
+            "_item_4ub78_90"
+          ],
+          "aria": null,
+          "evidence": [
+            "src/client/CodexWorkspaceBrowser.tsx::.dcu-wb-session:hover",
+            "src/client/CodexSidebar.tsx::.dcu-icon:hover"
+          ],
+          "tests": [
+            "tests/session-tree.assert.ts::会话行 hover 隐藏时间",
+            "tests/settings-integration.assert.ts::会话悬停显示快捷操作"
+          ],
+          "deviationIds": [],
+          "coverage": "full",
+          "gaps": []
+        },
+        {
+          "id": "focus",
+          "applicable": true,
+          "reason": null,
+          "target": ".dcu-wb-session:focus-visible",
+          "roleRefs": [
+            "colors.terminalBlue"
+          ],
+          "hostAnchors": [
+            "_item_4ub78_90"
+          ],
+          "aria": {
+            "role": "treeitem",
+            "name": "会话标题",
+            "requirements": [
+              "键盘可达",
+              "focus-visible 焦点环"
+            ]
+          },
+          "evidence": [
+            "src/client/CodexWorkspaceBrowser.tsx::.dcu-wb-session:focus-visible",
+            "src/client/CodexSidebar.tsx::.dcu-extensions-toggle:focus-visible"
+          ],
+          "tests": [
+            "tests/settings-integration.assert.ts::键盘聚焦会话行必须像悬停一样露出快捷操作",
+            "tests/tree-keyboard.spec.ts::treeitem 键盘导航"
+          ],
+          "deviationIds": [],
+          "coverage": "full",
+          "gaps": []
+        },
+        {
+          "id": "disabled",
+          "applicable": true,
+          "reason": null,
+          "target": ".dcu-menu button:disabled",
+          "roleRefs": [
+            "colors.foregroundSubtle"
+          ],
+          "hostAnchors": [],
+          "aria": {
+            "role": "menuitem",
+            "name": "菜单项可见文案",
+            "requirements": [
+              "disabled 时不可操作"
+            ]
+          },
+          "evidence": [
+            "src/client/CodexSidebar.tsx::.dcu-menu button:disabled",
+            "src/client/session-tree.tsx::sessionMenu"
+          ],
+          "tests": [],
+          "deviationIds": [],
+          "coverage": "partial",
+          "gaps": [
+            "侧栏禁用菜单项无专门测试"
+          ]
+        },
+        {
+          "id": "loading",
+          "applicable": true,
+          "reason": null,
+          "target": ".dcu-wb-running,.dcu-wb-pending",
+          "roleRefs": [
+            "colors.foregroundSubtle",
+            "typography.fontSizeSm",
+            "motion.defaultTransition"
+          ],
+          "hostAnchors": [
+            "_item_4ub78_90"
+          ],
+          "aria": {
+            "role": "img",
+            "name": "sessions.running",
+            "requirements": [
+              "运行态必须对辅助技术可见"
+            ]
+          },
+          "evidence": [
+            "src/client/session-tree.tsx::SessionState",
+            "src/client/CodexWorkspaceBrowser.tsx::.dcu-wb-pending"
+          ],
+          "tests": [
+            "tests/session-row-interaction.spec.ts::运行中会话显示 running",
+            "tests/session-tree-pending.integration.spec.ts::任务树从 SessionSummary 快照渲染等待回答状态"
+          ],
+          "deviationIds": [],
+          "coverage": "full",
+          "gaps": []
+        },
+        {
+          "id": "empty",
+          "applicable": true,
+          "reason": null,
+          "target": ".dcu-wb-empty",
+          "roleRefs": [
+            "colors.foregroundSubtle",
+            "typography.fontSizeBase"
+          ],
+          "hostAnchors": [
+            "_8HJdBW_group"
+          ],
+          "aria": null,
+          "evidence": [
+            "src/client/CodexWorkspaceBrowser.tsx::.dcu-wb-empty",
+            "src/client/CodexSidebar.tsx::.dcu-search-empty"
+          ],
+          "tests": [
+            "tests/night7-gaps.assert.mjs::空态排版 14px/21px",
+            "tests/session-tree-pending.integration.spec.ts::空置顶在 dragleave 清掉蓝线后仍能接收项目"
+          ],
+          "deviationIds": [],
+          "coverage": "full",
+          "gaps": []
+        },
+        {
+          "id": "error",
+          "applicable": true,
+          "reason": null,
+          "target": ".dcu-wb-error[role=alert]",
+          "roleRefs": [
+            "colors.destructive"
+          ],
+          "hostAnchors": [],
+          "aria": {
+            "role": "alert",
+            "name": "错误文案",
+            "requirements": []
+          },
+          "evidence": [
+            "src/client/CodexWorkspaceBrowser.tsx::CodexWorkspaceBrowser",
+            "src/client/session-row-actions.tsx::SessionModals"
+          ],
+          "tests": [
+            "tests/session-tree-pending.integration.spec.ts::偏好读取 HTTP %s 保留本地分组并提示尚未同步"
+          ],
+          "deviationIds": [],
+          "coverage": "full",
+          "gaps": []
+        },
+        {
+          "id": "selected",
+          "applicable": true,
+          "reason": null,
+          "target": ".dcu-wb-session[aria-selected=true]",
+          "roleRefs": [
+            "colors.selected",
+            "typography.fontWeightMedium"
+          ],
+          "hostAnchors": [
+            "_item_4ub78_90"
+          ],
+          "aria": {
+            "role": "treeitem",
+            "name": "当前会话标题",
+            "requirements": [
+              "aria-selected=true"
+            ]
+          },
+          "evidence": [
+            "src/client/session-tree.tsx::SessionRow",
+            "src/client/CodexWorkspaceBrowser.tsx::renderGroup"
+          ],
+          "tests": [
+            "tests/session-tree.assert.ts::treeitem aria-selected",
+            "tests/design-system.assert.ts::当前会话时间色"
+          ],
+          "deviationIds": [],
+          "coverage": "full",
+          "gaps": [
+            "项目当前态以 aria-expanded 表达，未伪造项目 aria-selected"
+          ]
+        },
+        {
+          "id": "expanded",
+          "applicable": true,
+          "reason": null,
+          "target": ".dcu-expanded-shell,.dcu-wb-project-head[aria-expanded=true]",
+          "roleRefs": [
+            "colors.sidebar",
+            "motion.collapse"
+          ],
+          "hostAnchors": [
+            "_6Qf49G_sidebarCol",
+            "_8HJdBW_group"
+          ],
+          "aria": {
+            "role": "treeitem",
+            "name": "项目标题",
+            "requirements": [
+              "aria-expanded=true"
+            ]
+          },
+          "evidence": [
+            "src/client/CodexSidebar.tsx::.dcu-expanded-shell",
+            "src/client/CodexWorkspaceBrowser.tsx::.dcu-wb-project-head[aria-expanded=true]"
+          ],
+          "tests": [
+            "tests/workspace-browser.assert.ts::expandedForCurrentSession",
+            "tests/session-tree-pending.integration.spec.ts::custom group menu renames without changing identity, membership, order or expansion"
+          ],
+          "deviationIds": [],
+          "coverage": "full",
+          "gaps": []
+        },
+        {
+          "id": "collapsed",
+          "applicable": true,
+          "reason": null,
+          "target": ".dcu-root.dcu-compact,.dcu-wb-project-head[aria-expanded=false]",
+          "roleRefs": [
+            "colors.sidebar",
+            "motion.collapse"
+          ],
+          "hostAnchors": [
+            "_6Qf49G_sidebarCol"
+          ],
+          "aria": {
+            "role": "treeitem",
+            "name": "项目标题",
+            "requirements": [
+              "aria-expanded=false"
+            ]
+          },
+          "evidence": [
+            "src/client/CodexSidebar.tsx::.dcu-root.dcu-compact",
+            "src/client/CodexWorkspaceBrowser.tsx::DisclosureBody"
+          ],
+          "tests": [
+            "tests/workspace-browser.assert.ts::projectSessionWindow expanded=false",
+            "tests/sidebar-drag.spec.ts::侧栏拖动收起"
+          ],
+          "deviationIds": [],
+          "coverage": "full",
+          "gaps": []
+        }
+      ]
+    },
+    {
+      "id": "composer",
+      "name": "输入区",
+      "description": "宿主输入卡壳、编辑区、附件、发送键与工具触发器。",
+      "variants": [
+        {
+          "id": "theme",
+          "name": "主题",
+          "values": [
+            "light",
+            "dark"
+          ]
+        },
+        {
+          "id": "width",
+          "name": "宽度",
+          "values": [
+            "narrow",
+            "wide"
+          ]
+        }
+      ],
+      "states": [
+        {
+          "id": "default",
+          "applicable": true,
+          "reason": null,
+          "target": "[data-composer-card]",
+          "roleRefs": [
+            "colors.input",
+            "colors.border",
+            "typography.fontSans",
+            "typography.fontSizeBase",
+            "radii.2xl"
+          ],
+          "hostAnchors": [
+            "[class$=_primary]",
+            "[class*=\"_add\"]",
+            "[class*=\"wXeviG_trigger\"]"
+          ],
+          "aria": null,
+          "evidence": [
+            "src/client/CodexSidebar.tsx::composer styles",
+            "src/client/composer-visuals.ts::COMPOSER_VISUAL_STYLES"
+          ],
+          "tests": [
+            "scripts/verify-composer-style.mjs::输入壳几何与发送键",
+            "tests/conversation-visuals.assert.ts::输入卡片由编辑区和工具栏自然撑高"
+          ],
+          "deviationIds": [],
+          "coverage": "full",
+          "gaps": []
+        },
+        {
+          "id": "hover",
+          "applicable": true,
+          "reason": null,
+          "target": "[data-composer-card] button[class*=\"_add\"]:hover",
+          "roleRefs": [
+            "colors.surface",
+            "colors.foreground"
+          ],
+          "hostAnchors": [
+            "[class*=\"_add\"]"
+          ],
+          "aria": null,
+          "evidence": [
+            "src/client/composer-visuals.ts::加号 hover",
+            "src/client/CodexSidebar.tsx::发送键 hover"
+          ],
+          "tests": [
+            "tests/night-audit-batch-19.assert.mjs::加号 hover/focus 底",
+            "tests/design-system.assert.ts::composer visuals"
+          ],
+          "deviationIds": [],
+          "coverage": "full",
+          "gaps": []
+        },
+        {
+          "id": "focus",
+          "applicable": true,
+          "reason": null,
+          "target": "[data-composer-card] :is(button,select):focus-visible",
+          "roleRefs": [
+            "colors.terminalBlue"
+          ],
+          "hostAnchors": [
+            "[class$=_primary]",
+            "[class*=\"_add\"]"
+          ],
+          "aria": {
+            "role": "button",
+            "name": "操作可见名称",
+            "requirements": [
+              "focus-visible 焦点环"
+            ]
+          },
+          "evidence": [
+            "src/client/CodexSidebar.tsx::composer focus-visible",
+            "src/client/composer-visuals.ts::加号 focus-visible"
+          ],
+          "tests": [
+            "tests/night-audit-batch-19.assert.mjs::加号 hover/focus 底",
+            "tests/design-system.assert.ts::composer visuals"
+          ],
+          "deviationIds": [],
+          "coverage": "full",
+          "gaps": []
+        },
+        {
+          "id": "disabled",
+          "applicable": true,
+          "reason": null,
+          "target": "[data-composer-card] button[class$=_primary]:disabled",
+          "roleRefs": [
+            "colors.foregroundSubtle",
+            "colors.surface"
+          ],
+          "hostAnchors": [
+            "[class$=_primary]"
+          ],
+          "aria": {
+            "role": "button",
+            "name": "发送",
+            "requirements": [
+              "disabled 时不可提交"
+            ]
+          },
+          "evidence": [
+            "src/client/CodexSidebar.tsx::发送键 :hover:not(:disabled)",
+            "src/client/NewConversationSuggestions.tsx::NewConversationSuggestions"
+          ],
+          "tests": [],
+          "deviationIds": [],
+          "coverage": "partial",
+          "gaps": [
+            "发送键 disabled 无专门交互测试"
+          ]
+        },
+        {
+          "id": "loading",
+          "applicable": true,
+          "reason": null,
+          "target": "[data-composer-card]",
+          "roleRefs": [
+            "colors.foregroundSubtle",
+            "motion.defaultTransition"
+          ],
+          "hostAnchors": [],
+          "aria": {
+            "role": "status",
+            "name": "提交中",
+            "requirements": [
+              "submitting/adjudicating 期间 root 应暴露 aria-busy=true"
+            ]
+          },
+          "evidence": [
+            "src/client/InputHistoryDock.tsx::InputHistoryDock",
+            "src/client/new-conversation-draft.ts::prefillNewConversation"
+          ],
+          "tests": [
+            "tests/input-history-dock.spec.ts::消息与命令历史、附件保护和卸载",
+            "tests/new-conversation.spec.ts::任务建议只写空白草稿，保留原文、附件、提及和提交状态"
+          ],
+          "deviationIds": [],
+          "coverage": "full",
+          "gaps": [
+            "宿主 phase 尚未映射到 root aria-busy；测试覆盖 phase，不覆盖 DOM 状态"
+          ]
+        },
+        {
+          "id": "empty",
+          "applicable": true,
+          "reason": null,
+          "target": "[data-composer-card] [data-input-scroll]",
+          "roleRefs": [
+            "colors.foregroundSubtle",
+            "typography.fontSizeBase"
+          ],
+          "hostAnchors": [],
+          "aria": {
+            "role": "textbox",
+            "name": "消息",
+            "requirements": [
+              "空草稿保留 placeholder"
+            ]
+          },
+          "evidence": [
+            "src/client/InputHistoryDock.tsx::InputHistoryHint",
+            "src/client/new-conversation-draft.ts::prefillNewConversation"
+          ],
+          "tests": [
+            "tests/new-conversation.spec.ts::任务建议只写空白草稿，保留原文、附件、提及和提交状态",
+            "tests/input-history-keyboard.spec.ts::空草稿历史召回"
+          ],
+          "deviationIds": [],
+          "coverage": "full",
+          "gaps": []
+        },
+        {
+          "id": "error",
+          "applicable": true,
+          "reason": null,
+          "target": "[data-composer-card]",
+          "roleRefs": [
+            "colors.destructive"
+          ],
+          "hostAnchors": [],
+          "aria": {
+            "role": "alert",
+            "name": "提交失败文案",
+            "requirements": [
+              "claimed 失败应提供可访问错误提示"
+            ]
+          },
+          "evidence": [
+            "src/client/InputHistoryDock.tsx::InputHistoryDock",
+            "src/client/input-history.ts::InputHistory"
+          ],
+          "tests": [
+            "tests/input-history-dock.spec.ts::消息与命令历史、附件保护和卸载"
+          ],
+          "deviationIds": [],
+          "coverage": "full",
+          "gaps": [
+            "claimed 状态无专用错误 DOM/aria 映射"
+          ]
+        },
+        {
+          "id": "selected",
+          "applicable": false,
+          "reason": "当前权限模式是子 chip 的状态，不是输入区根组件状态",
+          "target": null,
+          "roleRefs": [],
+          "hostAnchors": [],
+          "aria": null,
+          "evidence": [],
+          "tests": [],
+          "deviationIds": [],
+          "coverage": "none",
+          "gaps": []
+        },
+        {
+          "id": "expanded",
+          "applicable": false,
+          "reason": "输入区随内容自适应增高，没有展开/折叠结构；附件轨道与工具菜单是子组件",
+          "target": null,
+          "roleRefs": [],
+          "hostAnchors": [],
+          "aria": null,
+          "evidence": [],
+          "tests": [],
+          "deviationIds": [],
+          "coverage": "none",
+          "gaps": []
+        },
+        {
+          "id": "collapsed",
+          "applicable": false,
+          "reason": "输入区随内容自适应增高，没有展开/折叠结构；附件轨道与工具菜单是子组件",
+          "target": null,
+          "roleRefs": [],
+          "hostAnchors": [],
+          "aria": null,
+          "evidence": [],
+          "tests": [],
+          "deviationIds": [],
+          "coverage": "none",
+          "gaps": []
+        }
+      ]
+    },
+    {
+      "id": "user-bubble",
+      "name": "用户气泡",
+      "description": "v4 用户消息气泡与长文本折叠控制。",
+      "variants": [
+        {
+          "id": "theme",
+          "name": "主题",
+          "values": [
+            "light",
+            "dark"
+          ]
+        },
+        {
+          "id": "length",
+          "name": "内容长度",
+          "values": [
+            "short",
+            "overflow"
+          ]
+        }
+      ],
+      "states": [
+        {
+          "id": "default",
+          "applicable": true,
+          "reason": null,
+          "target": "[data-v4-user-input-bubble]",
+          "roleRefs": [
+            "colors.userMessageBubble",
+            "colors.border",
+            "typography.fontSizeBase",
+            "radii.xl",
+            "radii.xs",
+            "spacing.four",
+            "spacing.three"
+          ],
+          "hostAnchors": [
+            "gOeFyG_card",
+            "IzP3Va_userRow",
+            "IzP3Va_userStack"
+          ],
+          "aria": null,
+          "evidence": [
+            "src/client/conversation-layout.ts::v4 user bubble",
+            "src/client/user-bubble-collapse.ts::syncUserBubble"
+          ],
+          "tests": [
+            "tests/user-bubble-collapse.spec.ts::短气泡不折叠、不注入按钮"
+          ],
+          "deviationIds": [],
+          "coverage": "full",
+          "gaps": []
+        },
+        {
+          "id": "hover",
+          "applicable": true,
+          "reason": null,
+          "target": ".dcu-bubble-toggle:hover",
+          "roleRefs": [
+            "colors.foreground",
+            "colors.userMessageBubble"
+          ],
+          "hostAnchors": [
+            "gOeFyG_card"
+          ],
+          "aria": null,
+          "evidence": [
+            "src/client/conversation-layout.ts::.dcu-bubble-toggle:hover"
+          ],
+          "tests": [],
+          "deviationIds": [],
+          "coverage": "partial",
+          "gaps": [
+            "toggle hover 无专门交互测试"
+          ]
+        },
+        {
+          "id": "focus",
+          "applicable": true,
+          "reason": null,
+          "target": ".dcu-bubble-toggle:focus-visible",
+          "roleRefs": [
+            "colors.terminalBlue"
+          ],
+          "hostAnchors": [
+            "gOeFyG_card"
+          ],
+          "aria": {
+            "role": "button",
+            "name": "展开/收起",
+            "requirements": [
+              "focus-visible 必须有可见焦点环"
+            ]
+          },
+          "evidence": [
+            "src/client/user-bubble-collapse.ts::ensureToggle",
+            "src/client/conversation-layout.ts::.dcu-bubble-toggle"
+          ],
+          "tests": [],
+          "deviationIds": [],
+          "coverage": "partial",
+          "gaps": [
+            "缺 focus-visible 样式；无焦点态测试"
+          ]
+        },
+        {
+          "id": "disabled",
+          "applicable": false,
+          "reason": "toggle 无 disabled 分支，气泡本体是展示容器",
+          "target": null,
+          "roleRefs": [],
+          "hostAnchors": [],
+          "aria": null,
+          "evidence": [],
+          "tests": [],
+          "deviationIds": [],
+          "coverage": "none",
+          "gaps": []
+        },
+        {
+          "id": "loading",
+          "applicable": false,
+          "reason": "用户消息提交后才出现，无流式/加载分支",
+          "target": null,
+          "roleRefs": [],
+          "hostAnchors": [],
+          "aria": null,
+          "evidence": [],
+          "tests": [],
+          "deviationIds": [],
+          "coverage": "none",
+          "gaps": []
+        },
+        {
+          "id": "empty",
+          "applicable": false,
+          "reason": "由已提交的用户消息创建；仅附件消息也有内容，不是空气泡",
+          "target": null,
+          "roleRefs": [],
+          "hostAnchors": [],
+          "aria": null,
+          "evidence": [],
+          "tests": [],
+          "deviationIds": [],
+          "coverage": "none",
+          "gaps": []
+        },
+        {
+          "id": "error",
+          "applicable": false,
+          "reason": "错误/重试行属于宿主消息结构，不是 v4 用户气泡组件状态",
+          "target": null,
+          "roleRefs": [],
+          "hostAnchors": [],
+          "aria": null,
+          "evidence": [],
+          "tests": [],
+          "deviationIds": [],
+          "coverage": "none",
+          "gaps": []
+        },
+        {
+          "id": "selected",
+          "applicable": false,
+          "reason": "无组件选中态；原生文本选择不算组件状态",
+          "target": null,
+          "roleRefs": [],
+          "hostAnchors": [],
+          "aria": null,
+          "evidence": [],
+          "tests": [],
+          "deviationIds": [],
+          "coverage": "none",
+          "gaps": []
+        },
+        {
+          "id": "expanded",
+          "applicable": true,
+          "reason": null,
+          "target": "[data-v4-user-input-bubble][data-dcu-bubble-state=expanded]",
+          "roleRefs": [
+            "colors.userMessageBubble",
+            "motion.collapse"
+          ],
+          "hostAnchors": [
+            "gOeFyG_card"
+          ],
+          "aria": {
+            "role": "button",
+            "name": "收起",
+            "requirements": [
+              "aria-expanded=true"
+            ]
+          },
+          "evidence": [
+            "src/client/user-bubble-collapse.ts::apply",
+            "src/client/conversation-layout.ts::[data-dcu-bubble-state=expanded]"
+          ],
+          "tests": [
+            "tests/user-bubble-collapse.spec.ts::点击展开取 max(scrollHeight,120)，再点收起"
+          ],
+          "deviationIds": [],
+          "coverage": "full",
+          "gaps": []
+        },
+        {
+          "id": "collapsed",
+          "applicable": true,
+          "reason": null,
+          "target": "[data-v4-user-input-bubble][data-dcu-bubble-state=collapsed]",
+          "roleRefs": [
+            "colors.userMessageBubble",
+            "motion.collapse"
+          ],
+          "hostAnchors": [
+            "gOeFyG_card"
+          ],
+          "aria": {
+            "role": "button",
+            "name": "展开",
+            "requirements": [
+              "aria-expanded=false"
+            ]
+          },
+          "evidence": [
+            "src/client/user-bubble-collapse.ts::apply",
+            "src/client/conversation-layout.ts::[data-dcu-bubble-state=collapsed]"
+          ],
+          "tests": [
+            "tests/user-bubble-collapse.spec.ts::长气泡折叠到 120px 并出现「展开」钮"
+          ],
+          "deviationIds": [],
+          "coverage": "full",
+          "gaps": []
+        }
+      ]
+    },
+    {
+      "id": "tool-menu",
+      "name": "工具菜单",
+      "description": "输入区工具触发的临时菜单、过滤框与菜单项。",
+      "variants": [
+        {
+          "id": "theme",
+          "name": "主题",
+          "values": [
+            "light",
+            "dark"
+          ]
+        },
+        {
+          "id": "placement",
+          "name": "定位",
+          "values": [
+            "inline",
+            "portal"
+          ]
+        },
+        {
+          "id": "source",
+          "name": "来源",
+          "values": [
+            "tool",
+            "project",
+            "suggestion"
+          ]
+        }
+      ],
+      "states": [
+        {
+          "id": "default",
+          "applicable": true,
+          "reason": null,
+          "target": "[data-dcu-tool-menu]",
+          "roleRefs": [
+            "colors.menu",
+            "colors.border",
+            "radii.lg",
+            "radii.md",
+            "typography.fontSizeBase"
+          ],
+          "hostAnchors": [
+            "_viewport",
+            "_itemIcon",
+            "_footer",
+            "_surface_ri079"
+          ],
+          "aria": {
+            "role": "menu",
+            "name": "触发器可访问名称",
+            "requirements": []
+          },
+          "evidence": [
+            "src/client/composer-tool-menus.ts::COMPOSER_TOOL_MENU_STYLE",
+            "src/client/composer-tool-menus.ts::mount"
+          ],
+          "tests": [
+            "tests/composer-trigger-menu.spec.ts::点击指令按钮后，不把 @ 建议菜单的内部列表当作工具弹窗",
+            "scripts/verify-composer-tools.mjs::菜单壳几何"
+          ],
+          "deviationIds": [],
+          "coverage": "full",
+          "gaps": []
+        },
+        {
+          "id": "hover",
+          "applicable": true,
+          "reason": null,
+          "target": "[data-dcu-tool-menu] [role=menuitem]:hover",
+          "roleRefs": [
+            "colors.surface",
+            "colors.foreground"
+          ],
+          "hostAnchors": [
+            "_itemIcon",
+            "_selected"
+          ],
+          "aria": null,
+          "evidence": [
+            "src/client/composer-tool-menus.ts::menuitem hover"
+          ],
+          "tests": [],
+          "deviationIds": [],
+          "coverage": "partial",
+          "gaps": [
+            "菜单项 hover 无专门交互测试"
+          ]
+        },
+        {
+          "id": "focus",
+          "applicable": true,
+          "reason": null,
+          "target": "[data-dcu-tool-filter]:focus-visible",
+          "roleRefs": [
+            "colors.terminalBlue"
+          ],
+          "hostAnchors": [
+            "_viewport"
+          ],
+          "aria": {
+            "role": "searchbox",
+            "name": "搜索",
+            "requirements": [
+              "focus-visible 焦点环"
+            ]
+          },
+          "evidence": [
+            "src/client/composer-tool-menus.ts::[data-dcu-tool-filter]:focus-visible"
+          ],
+          "tests": [
+            "tests/night-audit-batch-15.assert.mjs::tool-filter focus-visible"
+          ],
+          "deviationIds": [],
+          "coverage": "full",
+          "gaps": []
+        },
+        {
+          "id": "disabled",
+          "applicable": true,
+          "reason": null,
+          "target": "[data-dcu-tool-menu] :is([role=menuitem],[role=option]):disabled",
+          "roleRefs": [
+            "colors.foregroundSubtle"
+          ],
+          "hostAnchors": [
+            "_itemIcon"
+          ],
+          "aria": {
+            "role": "menuitem",
+            "name": "菜单项可见文案",
+            "requirements": [
+              "disabled 时不可操作"
+            ]
+          },
+          "evidence": [
+            "src/client/composer-tool-menus.ts:::hover:not(:disabled)",
+            "src/client/composer-tool-menus.ts::keydown first enabled"
+          ],
+          "tests": [],
+          "deviationIds": [],
+          "coverage": "partial",
+          "gaps": [
+            "禁用菜单项无专门测试"
+          ]
+        },
+        {
+          "id": "loading",
+          "applicable": false,
+          "reason": "菜单无加载分支",
+          "target": null,
+          "roleRefs": [],
+          "hostAnchors": [],
+          "aria": null,
+          "evidence": [],
+          "tests": [],
+          "deviationIds": [],
+          "coverage": "none",
+          "gaps": []
+        },
+        {
+          "id": "empty",
+          "applicable": true,
+          "reason": null,
+          "target": "[data-dcu-tool-empty]",
+          "roleRefs": [
+            "colors.foregroundSubtle",
+            "typography.fontSizeCaption"
+          ],
+          "hostAnchors": [
+            "_viewport"
+          ],
+          "aria": {
+            "role": "status",
+            "name": "无匹配项",
+            "requirements": []
+          },
+          "evidence": [
+            "src/client/composer-tool-menus.ts::data-dcu-tool-empty",
+            "src/client/composer-tool-menus.ts::filter input"
+          ],
+          "tests": [],
+          "deviationIds": [],
+          "coverage": "partial",
+          "gaps": [
+            "过滤空态无专门测试"
+          ]
+        },
+        {
+          "id": "error",
+          "applicable": false,
+          "reason": "菜单无错误分支",
+          "target": null,
+          "roleRefs": [],
+          "hostAnchors": [],
+          "aria": null,
+          "evidence": [],
+          "tests": [],
+          "deviationIds": [],
+          "coverage": "none",
+          "gaps": []
+        },
+        {
+          "id": "selected",
+          "applicable": true,
+          "reason": null,
+          "target": "[data-dcu-tool-menu] [aria-selected=true],[data-dcu-tool-menu] [aria-checked=true]",
+          "roleRefs": [
+            "colors.selected",
+            "typography.fontWeightMedium"
+          ],
+          "hostAnchors": [
+            "_selected"
+          ],
+          "aria": {
+            "role": "menuitemradio",
+            "name": "当前菜单项",
+            "requirements": [
+              "aria-selected=true 或 aria-checked=true"
+            ]
+          },
+          "evidence": [
+            "src/client/composer-tool-menus.ts::selected menu item",
+            "src/client/composer-tool-menus.ts::suggestion option selected"
+          ],
+          "tests": [
+            "scripts/verify-composer-tools.mjs::host_selected/aria-selected"
+          ],
+          "deviationIds": [],
+          "coverage": "full",
+          "gaps": []
+        },
+        {
+          "id": "expanded",
+          "applicable": false,
+          "reason": "菜单是临时浮层，开/关由触发器管理，菜单本体无 disclosure 结构",
+          "target": null,
+          "roleRefs": [],
+          "hostAnchors": [],
+          "aria": null,
+          "evidence": [],
+          "tests": [],
+          "deviationIds": [],
+          "coverage": "none",
+          "gaps": []
+        },
+        {
+          "id": "collapsed",
+          "applicable": false,
+          "reason": "菜单是临时浮层，开/关由触发器管理，菜单本体无 disclosure 结构",
+          "target": null,
+          "roleRefs": [],
+          "hostAnchors": [],
+          "aria": null,
+          "evidence": [],
+          "tests": [],
+          "deviationIds": [],
+          "coverage": "none",
+          "gaps": []
+        }
+      ]
+    },
+    {
+      "id": "turn-navigator",
+      "name": "轮次导航",
+      "description": "官方/自绘轮次索引、hover 波与当前轮状态。",
+      "variants": [
+        {
+          "id": "theme",
+          "name": "主题",
+          "values": [
+            "light",
+            "dark"
+          ]
+        },
+        {
+          "id": "renderer",
+          "name": "渲染器",
+          "values": [
+            "official",
+            "self-drawn"
+          ]
+        }
+      ],
+      "states": [
+        {
+          "id": "default",
+          "applicable": true,
+          "reason": null,
+          "target": "[data-dcu-official-turn-navigator],.dcu-turn-navigator",
+          "roleRefs": [
+            "colors.foregroundSubtle",
+            "components.turnNavigatorItem",
+            "typography.fontSizeSm"
+          ],
+          "hostAnchors": [],
+          "aria": {
+            "role": "navigation",
+            "name": "turns.label",
+            "requirements": []
+          },
+          "evidence": [
+            "src/client/TurnNavigator.tsx::TurnNavigator",
+            "src/client/official-turn-navigator.ts::markOfficialTurnNavigators"
+          ],
+          "tests": [
+            "tests/turn-navigator.spec.ts::旧版 useSession.chat 仍可渲染轮次导航",
+            "tests/official-turn-navigator.spec.ts::实际官方导航不依赖宿主层级也能获得稳定标记"
+          ],
+          "deviationIds": [],
+          "coverage": "full",
+          "gaps": []
+        },
+        {
+          "id": "hover",
+          "applicable": true,
+          "reason": null,
+          "target": "[data-dcu-official-turn-navigator] button:hover,.dcu-turn-link:hover",
+          "roleRefs": [
+            "colors.foreground",
+            "components.turnNavigatorItem",
+            "motion.defaultTransition"
+          ],
+          "hostAnchors": [],
+          "aria": null,
+          "evidence": [
+            "src/client/TurnNavigator.tsx::moveHover",
+            "src/client/turn-rail-zcode.ts::applyHover"
+          ],
+          "tests": [
+            "tests/conversation-visuals.assert.ts::data-hovering",
+            "tests/night-audit-batch-7.assert.mjs::hover 递进"
+          ],
+          "deviationIds": [],
+          "coverage": "full",
+          "gaps": []
+        },
+        {
+          "id": "focus",
+          "applicable": true,
+          "reason": null,
+          "target": "[data-dcu-official-turn-navigator] button:focus-visible,.dcu-turn-link:focus-visible",
+          "roleRefs": [
+            "colors.terminalBlue",
+            "components.turnNavigatorItem"
+          ],
+          "hostAnchors": [],
+          "aria": {
+            "role": "button",
+            "name": "turns.jump",
+            "requirements": [
+              "focus-visible 焦点环"
+            ]
+          },
+          "evidence": [
+            "src/client/TurnNavigator.tsx::.dcu-turn-link:focus-visible",
+            "src/client/turn-rail-zcode.ts::focusin/focusout"
+          ],
+          "tests": [
+            "tests/night-audit-batch-7.assert.mjs::focusin/focusout",
+            "tests/design-system.assert.ts::official turn navigator focus ring"
+          ],
+          "deviationIds": [],
+          "coverage": "full",
+          "gaps": []
+        },
+        {
+          "id": "disabled",
+          "applicable": false,
+          "reason": "轮次按钮无 disabled 状态",
+          "target": null,
+          "roleRefs": [],
+          "hostAnchors": [],
+          "aria": null,
+          "evidence": [],
+          "tests": [],
+          "deviationIds": [],
+          "coverage": "none",
+          "gaps": []
+        },
+        {
+          "id": "loading",
+          "applicable": true,
+          "reason": null,
+          "target": "[data-dcu-official-turn-navigator][aria-busy=true]",
+          "roleRefs": [
+            "colors.foregroundSubtle",
+            "motion.defaultTransition"
+          ],
+          "hostAnchors": [],
+          "aria": {
+            "role": "navigation",
+            "name": "turns.label",
+            "requirements": [
+              "aria-busy=true"
+            ]
+          },
+          "evidence": [
+            "src/client/turn-rail-zcode.ts::aria-busy"
+          ],
+          "tests": [
+            "tests/night-audit-batch-7.assert.mjs::aria-busy"
+          ],
+          "deviationIds": [],
+          "coverage": "full",
+          "gaps": []
+        },
+        {
+          "id": "empty",
+          "applicable": true,
+          "reason": null,
+          "target": "[data-dcu-official-turn-empty]",
+          "roleRefs": [
+            "colors.foregroundSubtle"
+          ],
+          "hostAnchors": [],
+          "aria": null,
+          "evidence": [
+            "src/client/TurnNavigator.tsx::turns.length === 0",
+            "src/client/official-turn-navigator.ts::markEmptyMarks"
+          ],
+          "tests": [
+            "tests/turn-navigator.spec.ts::alpha.5 尚未注入 useChat 时轮次导航安全返回空态"
+          ],
+          "deviationIds": [],
+          "coverage": "full",
+          "gaps": [
+            "自绘空态返回 null，无可见/可访问空提示"
+          ]
+        },
+        {
+          "id": "error",
+          "applicable": false,
+          "reason": "导航不渲染错误；聊天错误在其他组件",
+          "target": null,
+          "roleRefs": [],
+          "hostAnchors": [],
+          "aria": null,
+          "evidence": [],
+          "tests": [],
+          "deviationIds": [],
+          "coverage": "none",
+          "gaps": []
+        },
+        {
+          "id": "selected",
+          "applicable": true,
+          "reason": null,
+          "target": "[data-dcu-official-turn-navigator] button[aria-current],.dcu-turn-link[aria-current]",
+          "roleRefs": [
+            "colors.foreground",
+            "components.turnNavigatorItem",
+            "motion.turnNavigatorEnter"
+          ],
+          "hostAnchors": [],
+          "aria": {
+            "role": "button",
+            "name": "turns.jump",
+            "requirements": [
+              "aria-current"
+            ]
+          },
+          "evidence": [
+            "src/client/TurnNavigator.tsx::aria-current",
+            "src/client/turn-rail-zcode.ts::current turn"
+          ],
+          "tests": [
+            "tests/conversation-visuals.assert.ts::aria-current",
+            "tests/night-audit-batch-7.assert.mjs::aria-current"
+          ],
+          "deviationIds": [],
+          "coverage": "full",
+          "gaps": []
+        },
+        {
+          "id": "expanded",
+          "applicable": false,
+          "reason": "无 disclosure 结构；hover 预览浮层不算展开/折叠",
+          "target": null,
+          "roleRefs": [],
+          "hostAnchors": [],
+          "aria": null,
+          "evidence": [],
+          "tests": [],
+          "deviationIds": [],
+          "coverage": "none",
+          "gaps": []
+        },
+        {
+          "id": "collapsed",
+          "applicable": false,
+          "reason": "无 disclosure 结构；hover 预览浮层不算展开/折叠",
+          "target": null,
+          "roleRefs": [],
+          "hostAnchors": [],
+          "aria": null,
+          "evidence": [],
+          "tests": [],
+          "deviationIds": [],
+          "coverage": "none",
+          "gaps": []
+        }
+      ]
+    }
+  ]
+}

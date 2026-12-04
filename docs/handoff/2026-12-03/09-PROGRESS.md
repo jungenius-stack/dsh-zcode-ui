@@ -271,7 +271,7 @@ CI：
 
 - [x] 2.1 模型 Schema — DONE
 - [x] 2.2 迁移 90 角色 — DONE
-- [ ] 2.3 组件状态矩阵
+- [x] 2.3 组件状态矩阵 — DONE
 - [ ] 2.4 生成覆盖率与缺口
 - [ ] 2.5 重建偏离登记
 - [ ] 2.6 文档真值统一
@@ -292,6 +292,24 @@ referenceOnly：radii.shadowSm、motion.reducedMotion、motion.workflowMotion、
 references 空 80：无明确父角色（含 colors primitive 色板不在 90 角色内的已知边界），不猜名字。
 未执行：基线/src/视觉值修改；部署、发布、推送、打 tag。
 回滚点：本提交（2.1/2.2）。
+```
+
+**2.3 验收证据（2026-12-04）**：
+
+```text
+命令：node scripts/verify-components.mjs；node --test tests/components.test.mjs；
+      npm run test:tools；npm run typecheck；npm run gate；
+      node --import tsx tests/docs-baseline.assert.ts
+输出：components 6 个 P0 / 60 状态 / applicable 42 / N/A 18 /
+      full 33 / partial 9 / none 18 / gaps 13；校验器 exit 0；
+      components 回归 11/11（缺 P0、roleRef/hostAnchor 不存在、N/A 缺理由、
+      applicable 无 roleRef、coverage 不一致、重复状态、partial 缺 gap、referenceOnly、缺引用文件）；
+      test:tools 93 项 # fail 0；typecheck / docs-baseline 通过；gate 520/520、关键跳过 0。
+边界：settings-page expanded/collapsed、composer selected/expanded/collapsed、
+      tool-menu expanded/collapsed 均按裁决 N/A；user-bubble focus applicable，
+      gap=“缺 focus-visible 样式；无焦点态测试”。
+未执行：model/批准基线/src/样式/令牌值修改；部署、发布、推送、打 tag。
+回滚点：本提交（2.3）。
 ```
 
 **验收证据**：

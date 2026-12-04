@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsh-zcode-ui.local/design-language/components.schema.json",
+  "title": "DSH ZCode UI component state matrix",
+  "description": "Component/state view over docs/design-language/model.json. Role values are never copied; roleRefs only reference model role IDs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "sourceModel", "components"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "sourceModel": { "const": "docs/design-language/model.json" },
+    "components": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": { "$ref": "#/$defs/component" }
+    }
+  },
+  "$defs": {
+    "roleId": {
+      "type": "string",
+      "pattern": "^(colors|typography|spacing|radii|motion|components)\\.[A-Za-z0-9]+$"
+    },
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "description", "variants", "states"],
+      "properties": {
+        "id": {
+          "enum": ["settings-page", "sidebar", "composer", "user-bubble", "tool-menu", "turn-navigator"]
+        },
+        "name": { "type": "string", "minLength": 1 },
+        "description": { "type": "string", "minLength": 1 },
+        "variants": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "name", "values"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "name": { "type": "string", "minLength": 1 },
+              "values": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
+        },
+        "states": {
+          "type": "array",
+          "minItems": 10,
+          "maxItems": 10,
+          "items": { "$ref": "#/$defs/state" }
+        }
+      }
+    },
+    "state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "applicable", "reason", "target", "roleRefs", "hostAnchors", "aria", "evidence", "tests", "deviationIds", "coverage", "gaps"],
+      "properties": {
+        "id": {
+          "enum": ["default", "hover", "focus", "disabled", "loading", "empty", "error", "selected", "expanded", "collapsed"]
+        },
+        "applicable": { "type": "boolean" },
+        "reason": { "type": ["string", "null"] },
+        "target": { "type": ["string", "null"] },
+        "roleRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/roleId" }
+        },
+        "hostAnchors": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "aria": { "$ref": "#/$defs/aria" },
+        "evidence": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "tests": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "deviationIds": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "coverage": { "enum": ["full", "partial", "none"] },
+        "gaps": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "applicable": { "const": false } },
+            "required": ["applicable"]
+          },
+          "then": {
+            "properties": {
+              "reason": { "type": "string", "minLength": 1 },
+              "target": { "type": "null" },
+              "roleRefs": { "maxItems": 0 },
+              "hostAnchors": { "maxItems": 0 },
+              "aria": { "type": "null" },
+              "evidence": { "maxItems": 0 },
+              "tests": { "maxItems": 0 },
+              "coverage": { "const": "none" },
+              "gaps": { "maxItems": 0 }
+            }
+          },
+          "else": {
+            "properties": {
+              "reason": { "type": "null" },
+              "target": { "type": "string", "minLength": 1 },
+              "roleRefs": { "minItems": 1 }
+            }
+          }
+        }
+      ]
+    },
+    "aria": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["role", "name", "requirements"],
+          "properties": {
+            "role": { "type": ["string", "null"] },
+            "name": { "type": ["string", "null"] },
+            "requirements": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

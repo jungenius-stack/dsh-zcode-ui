@@ -100,6 +100,38 @@ ID 与批准基线完全一致，**不重命名**。ID 前缀是基线分类，�
 4. `components.pluginPageMarker`：活体识别标记，不是消费角色；
 5. `components.composerThoughtSlider`：DSH 无对应渲染面。
 
+## 组件状态矩阵（阶段 2.3）
+
+`components.json` 是 `model.json` 之上的组件/状态视图，**只引用角色 ID，不复制角色值**。当前覆盖六个 P0 组件：
+
+| 组件 | 状态数 | applicable | N/A |
+|---|---:|---:|---:|
+| `settings-page` | 10 | 8 | 2 |
+| `sidebar` | 10 | 10 | 0 |
+| `composer` | 10 | 7 | 3 |
+| `user-bubble` | 10 | 5 | 5 |
+| `tool-menu` | 10 | 6 | 4 |
+| `turn-navigator` | 10 | 6 | 4 |
+| **合计** | **60** | **42** | **18** |
+
+规则：
+
+- 每个 applicable 状态必须写 `target`（root 或具体子目标选择器）与至少一个 `roleRefs`；
+- 复合组件的 hover/focus/disabled/selected 必须能指出具体子目标，指不出就 N/A；
+- `hostAnchors` 只能使用 `src/client/host-anchor-contract.ts` 的真实锚点；
+- N/A 只表示该状态在组件上不存在，不表示没测试或没证据；缺测试/缺证据写 `gaps`；
+- `coverage=full` 表示 evidence 与 tests 都存在；`partial` 表示只有其一；`none` 表示两者都没有；
+- 当前 33 个 full、9 个 partial、18 个 none（N/A），共 13 条 gap；
+- `deviationIds` 目前全部为 `[]`：`docs/DEVIATIONS.md` 尚无机器可读偏离 ID，矩阵不发明编号。
+
+校验命令：
+
+```bash
+node scripts/verify-components.mjs
+```
+
+校验器检查 AJV schema、六个 P0、每组件 10 状态、roleRef 存在且非 referenceOnly、hostAnchor 存在、coverage 与 evidence/tests 一致、partial/none 必须有 gap，以及引用文件存在。
+
 ## 谁生成、谁校验、什么时候重跑
 
 ```bash
@@ -129,4 +161,4 @@ node scripts/verify-design-model.mjs            # schema + 跨记录规则校验
 
 ## 当前交付范围
 
-本阶段包含 `schema.json`、`classification.json`、`references.json`、`model.json`、生成器、校验器与 `tests/design-model.test.mjs`；不包含任何 `src/`、样式、令牌值或批准基线修改。
+本阶段包含 `schema.json`、`classification.json`、`references.json`、`model.json`、生成器、校验器、`tests/design-model.test.mjs`，以及阶段 2.3 的 `components.json`、`components.schema.json`、`scripts/verify-components.mjs`、`tests/components.test.mjs`；不包含任何 `src/`、样式、令牌值或批准基线修改。
