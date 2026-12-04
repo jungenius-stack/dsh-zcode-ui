@@ -1,0 +1,100 @@
+{
+  "roles": {
+    "totalRoles": 90,
+    "referenceOnlyRoles": 5,
+    "consumableRoles": 85,
+    "rolesReferencedByApplicableStates": 29,
+    "consumableRolesNotReferenced": 56,
+    "rolesByEvidenceStatus": {
+      "live": 6,
+      "static": 84,
+      "inferred": 0
+    }
+  },
+  "states": {
+    "totalStates": 60,
+    "applicableStates": 42,
+    "notApplicableStates": 18,
+    "fullStates": 33,
+    "partialStates": 9,
+    "applicableNoneStates": 0,
+    "gapCount": 13,
+    "applicableCoverage": 0.785714,
+    "evidenceCoverage": 1,
+    "testCoverage": 0.785714
+  },
+  "components": {
+    "settings-page": {
+      "totalStates": 10,
+      "applicableStates": 8,
+      "notApplicableStates": 2,
+      "fullStates": 6,
+      "partialStates": 2,
+      "applicableNoneStates": 0,
+      "gapCount": 2,
+      "applicableCoverage": 0.75,
+      "evidenceCoverage": 1,
+      "testCoverage": 0.75
+    },
+    "sidebar": {
+      "totalStates": 10,
+      "applicableStates": 10,
+      "notApplicableStates": 0,
+      "fullStates": 9,
+      "partialStates": 1,
+      "applicableNoneStates": 0,
+      "gapCount": 2,
+      "applicableCoverage": 0.9,
+      "evidenceCoverage": 1,
+      "testCoverage": 0.9
+    },
+    "composer": {
+      "totalStates": 10,
+      "applicableStates": 7,
+      "notApplicableStates": 3,
+      "fullStates": 6,
+      "partialStates": 1,
+      "applicableNoneStates": 0,
+      "gapCount": 3,
+      "applicableCoverage": 0.857143,
+      "evidenceCoverage": 1,
+      "testCoverage": 0.857143
+    },
+    "user-bubble": {
+      "totalStates": 10,
+      "applicableStates": 5,
+      "notApplicableStates": 5,
+      "fullStates": 3,
+      "partialStates": 2,
+      "applicableNoneStates": 0,
+      "gapCount": 2,
+      "applicableCoverage": 0.6,
+      "evidenceCoverage": 1,
+      "testCoverage": 0.6
+    },
+    "tool-menu": {
+      "totalStates": 10,
+      "applicableStates": 6,
+      "notApplicableStates": 4,
+      "fullStates": 3,
+      "partialStates": 3,
+      "applicableNoneStates": 0,
+      "gapCount": 3,
+      "applicableCoverage": 0.5,
+      "evidenceCoverage": 1,
+      "testCoverage": 0.5
+    },
+    "turn-navigator": {
+      "totalStates": 10,
+      "applicableStates": 6,
+      "notApplicableStates": 4,
+      "fullStates": 6,
+      "partialStates": 0,
+      "applicableNoneStates": 0,
+      "gapCount": 1,
+      "applicableCoverage": 1,
+      "evidenceCoverage": 1,
+      "testCoverage": 1
+    }
+  }
+}

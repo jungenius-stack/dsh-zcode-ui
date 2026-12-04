@@ -272,7 +272,7 @@ CI：
 - [x] 2.1 模型 Schema — DONE
 - [x] 2.2 迁移 90 角色 — DONE
 - [x] 2.3 组件状态矩阵 — DONE
-- [ ] 2.4 生成覆盖率与缺口
+- [x] 2.4 生成覆盖率与缺口 — DONE
 - [ ] 2.5 重建偏离登记
 - [ ] 2.6 文档真值统一
 
@@ -310,6 +310,26 @@ references 空 80：无明确父角色（含 colors primitive 色板不在 90 �
       gap=“缺 focus-visible 样式；无焦点态测试”。
 未执行：model/批准基线/src/样式/令牌值修改；部署、发布、推送、打 tag。
 回滚点：本提交（2.3）。
+```
+
+**2.4 验收证据（2026-12-04）**：
+
+```text
+命令：node scripts/generate-design-docs.mjs；node scripts/verify-design-docs.mjs；
+      node --test tests/design-docs.test.mjs；npm run test:tools；npm run typecheck；npm run gate
+输出：generated/ 四文件由 model + components 生成，verify-design-docs 逐字节一致；
+      90 角色 / 5 referenceOnly / 85 consumable / 29 被引用 / 56 未引用；
+      evidence status live 6 / static 84 / inferred 0；
+      60 状态 / 42 applicable / 18 N/A / 33 full / 9 partial / 0 applicable none / 13 gaps；
+      applicableCoverage=0.785714；evidenceCoverage=1；testCoverage=0.785714；
+      design-docs 9/9；test:tools 102 项 # fail 0；typecheck 通过；
+      gate 最终 521/521、0 SKIP、4 N/A、关键跳过 0，design-docs lane PASS。
+门禁波动：前两次 full gate 在高负载（load average 20+）下分别出现
+          verify-running-indicator / verify-sidebar-transition 计时型布局失败；
+          两脚本单独复跑均 PASS，第三次 full gate 521/521。未改布局脚本或放宽断言。
+未执行：model/components/批准基线/src/样式/令牌值修改；旧 COVERAGE-MATRIX 替换；
+          部署、发布、推送、打 tag。
+回滚点：本提交（2.4）。
 ```
 
 **验收证据**：

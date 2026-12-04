@@ -132,6 +132,30 @@ node scripts/verify-components.mjs
 
 校验器检查 AJV schema、六个 P0、每组件 10 状态、roleRef 存在且非 referenceOnly、hostAnchor 存在、coverage 与 evidence/tests 一致、partial/none 必须有 gap，以及引用文件存在。
 
+## 生成覆盖率、缺口与令牌文档（阶段 2.4）
+
+以下四个文件全部由 `scripts/generate-design-docs.mjs` 从 `model.json` + `components.json` 生成，禁止手改：
+
+- `generated/coverage.md`：角色覆盖、组件覆盖、referenceOnly 与 N/A 清单；
+- `generated/gaps.md`：partial/none、consumable 未引用角色、有实现无测试、有测试无证据；N/A 只在附录；
+- `generated/tokens.md`：按 layer/type 展示角色值、证据、references、消费点与 deprecated；
+- `generated/metrics.json`：机器可读指标。
+
+当前口径：90 角色 / 5 referenceOnly / 85 consumable；29 个 consumable 角色被 applicable 状态引用，56 个未引用；60 状态 / 42 applicable / 18 N/A；33 full / 9 partial / 0 applicable none / 13 gaps。applicableCoverage=0.785714，evidenceCoverage=1，testCoverage=0.785714。
+
+分母规则：
+
+- N/A 不计入 applicable 覆盖率分母；
+- referenceOnly 不计入 consumable 角色分母；
+- 每组指标同时保存在 `metrics.json` 的 `states` 与 `components` 中。
+
+```bash
+node scripts/generate-design-docs.mjs   # 生成四个文件
+node scripts/verify-design-docs.mjs     # 临时重生成并逐字节比较，漂移即红
+```
+
+`verify-design-docs` 已纳入 `test:tools` 与 `gate` 的 `design-docs` lane。旧 `docs/COVERAGE-MATRIX.md` 暂不替换，留到 2.5/2.6。
+
 ## 谁生成、谁校验、什么时候重跑
 
 ```bash
@@ -161,4 +185,4 @@ node scripts/verify-design-model.mjs            # schema + 跨记录规则校验
 
 ## 当前交付范围
 
-本阶段包含 `schema.json`、`classification.json`、`references.json`、`model.json`、生成器、校验器、`tests/design-model.test.mjs`，以及阶段 2.3 的 `components.json`、`components.schema.json`、`scripts/verify-components.mjs`、`tests/components.test.mjs`；不包含任何 `src/`、样式、令牌值或批准基线修改。
+本阶段包含 `schema.json`、`classification.json`、`references.json`、`model.json`、生成器、校验器、`tests/design-model.test.mjs`，阶段 2.3 的 `components.json`、`components.schema.json`、`scripts/verify-components.mjs`、`tests/components.test.mjs`，以及阶段 2.4 的 `generated/` 四个文件、`scripts/generate-design-docs.mjs`、`scripts/verify-design-docs.mjs`、`tests/design-docs.test.mjs`；不包含任何 `src/`、样式、令牌值或批准基线修改。
