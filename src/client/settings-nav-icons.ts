@@ -47,13 +47,75 @@ export function settingsNavIconId(label: string): SettingsNavIconId | undefined 
   return undefined
 }
 
+const ABOUT_LAST_ATTR = 'data-dcu-settings-about-last'
+const NAV_ICON_ATTR = 'data-dcu-nav-icon'
+
+interface ButtonState {
+  originalAboutLastAttr: string | null
+  originalOrder: string
+  originalOrderPriority: string
+}
+
+interface SvgState {
+  originalInnerHTML: string
+  originalAttributes: ReadonlyArray<readonly [string, string]>
+}
+
+const buttonStates = new WeakMap<HTMLButtonElement, ButtonState>()
+const svgStates = new WeakMap<SVGElement, SvgState>()
+const trackedButtons = new Set<HTMLButtonElement>()
+const trackedSvgs = new Set<SVGElement>()
+let rootObserver: MutationObserver | undefined
+let owners = 0
+let applying = false
+let frame: number | undefined
+const pendingRoots = new Set<ParentNode>()
+
+function restoreAttribute(element: Element, name: string, value: string | null): void {
+  if (value === null) element.removeAttribute(name)
+  else element.setAttribute(name, value)
+}
+
+function restoreSvg(svg: SVGElement): void {
+  const state = svgStates.get(svg)
+  if (state === undefined) return
+  const names = new Set(state.originalAttributes.map(([name]) => name))
+  for (const attribute of [...svg.attributes]) {
+    if (!names.has(attribute.name)) svg.removeAttribute(attribute.name)
+  }
+  for (const [name, value] of state.originalAttributes) svg.setAttribute(name, value)
+  svg.innerHTML = state.originalInnerHTML
+  svgStates.delete(svg)
+  trackedSvgs.delete(svg)
+}
+
+function restoreButton(button: HTMLButtonElement): void {
+  const state = buttonStates.get(button)
+  if (state === undefined) return
+  restoreAttribute(button, ABOUT_LAST_ATTR, state.originalAboutLastAttr)
+  if (state.originalOrder === '') button.style.removeProperty('order')
+  else button.style.setProperty('order', state.originalOrder, state.originalOrderPriority)
+  buttonStates.delete(button)
+  trackedButtons.delete(button)
+}
+
 export function applySettingsNavIcon(button: HTMLButtonElement): boolean {
   const id = settingsNavIconId(button.textContent ?? '')
   if (id === undefined) return false
   let changed = false
   if (id === 'about') {
-    if (!button.hasAttribute('data-dcu-settings-about-last')) {
-      button.setAttribute('data-dcu-settings-about-last', '')
+    let state = buttonStates.get(button)
+    if (state === undefined) {
+      state = {
+        originalAboutLastAttr: button.getAttribute(ABOUT_LAST_ATTR),
+        originalOrder: button.style.getPropertyValue('order'),
+        originalOrderPriority: button.style.getPropertyPriority('order'),
+      }
+      buttonStates.set(button, state)
+    }
+    const aboutLastValue = state.originalAboutLastAttr === null ? '' : state.originalAboutLastAttr
+    if (button.getAttribute(ABOUT_LAST_ATTR) !== aboutLastValue) {
+      button.setAttribute(ABOUT_LAST_ATTR, aboutLastValue)
       changed = true
     }
     if (button.style.getPropertyValue('order') !== ABOUT_SETTINGS_NAV_ORDER
@@ -64,57 +126,117 @@ export function applySettingsNavIcon(button: HTMLButtonElement): boolean {
   }
   const svg = button.querySelector('svg')
   if (svg === null) return changed
-  if (svg.getAttribute('data-dcu-nav-icon') === id) return changed
-  svg.setAttribute('data-dcu-nav-icon', id)
-  svg.setAttribute('viewBox', id === 'archive' ? '0 0 20 20' : id === 'about' ? '0 0 14 14' : '0 0 16 16')
-  svg.setAttribute('fill', 'none')
-  svg.innerHTML = SETTINGS_NAV_ICON_HTML[id]
-  return true
-}
-
-export function applySettingsNavIcons(root: ParentNode): number {
-  let changed = 0
-  for (const button of root.querySelectorAll<HTMLButtonElement>('[role="dialog"] nav button')) {
-    if (applySettingsNavIcon(button)) changed += 1
+  let state = svgStates.get(svg)
+  if (state === undefined) {
+    state = {
+      originalInnerHTML: svg.innerHTML,
+      originalAttributes: [...svg.attributes].map(attribute => [attribute.name, attribute.value] as const),
+    }
+    svgStates.set(svg, state)
+  }
+  const viewBox = id === 'archive' ? '0 0 20 20' : id === 'about' ? '0 0 14 14' : '0 0 16 16'
+  const attributes: ReadonlyArray<readonly [string, string]> = [
+    [NAV_ICON_ATTR, id], ['viewBox', viewBox], ['fill', 'none'],
+  ]
+  const iconChanged = svg.getAttribute(NAV_ICON_ATTR) !== id
+  for (const [name, value] of attributes) {
+    if (svg.getAttribute(name) !== value) {
+      svg.setAttribute(name, value)
+      changed = true
+    }
+  }
+  if (iconChanged) {
+    svg.innerHTML = SETTINGS_NAV_ICON_HTML[id]
+    changed = true
   }
   return changed
+}
+
+function cleanupTrackedNodes(): void {
+  for (const svg of [...trackedSvgs]) {
+    const button = svg.closest<HTMLButtonElement>('[role="dialog"] nav button')
+    if (!svg.isConnected || button?.querySelector('svg') !== svg) restoreSvg(svg)
+  }
+  for (const button of [...trackedButtons]) {
+    if (!button.isConnected) restoreButton(button)
+  }
+}
+
+export function applySettingsNavIcons(root: ParentNode, track = false): number {
+  cleanupTrackedNodes()
+  let changed = 0
+  for (const button of root.querySelectorAll<HTMLButtonElement>('[role="dialog"] nav button')) {
+    const modified = applySettingsNavIcon(button)
+    if (track) {
+      const svg = button.querySelector('svg')
+      if (buttonStates.has(button)) trackedButtons.add(button)
+      if (svg !== null && svgStates.has(svg)) trackedSvgs.add(svg)
+    }
+    if (modified) changed += 1
+  }
+  return changed
+}
+
+function applyPendingRoots(): void {
+  if (applying || owners === 0) return
+  applying = true
+  const roots = [...pendingRoots]
+  pendingRoots.clear()
+  try { for (const root of roots) applySettingsNavIcons(root, true) }
+  finally { applying = false }
+}
+
+function schedule(): void {
+  if (owners === 0 || frame !== undefined) return
+  frame = window.requestAnimationFrame(() => {
+    frame = undefined
+    applyPendingRoots()
+  })
 }
 
 /** 设置壳只给少数分区画专用图标，这里把已安装插件的导航改成侧栏同款。 */
 export function observeSettingsNavIcons(): () => void {
   if (typeof document === 'undefined' || document.body === null) return () => {}
-  let applying = false
-  let frame: number | undefined
-  const pendingRoots = new Set<ParentNode>([document])
-  const apply = (): void => {
-    if (applying) return
-    applying = true
-    const roots = [...pendingRoots]
-    pendingRoots.clear()
-    try { for (const root of roots) applySettingsNavIcons(root) }
-    finally { applying = false }
-  }
-  const schedule = (): void => {
-    if (frame !== undefined) return
-    frame = window.requestAnimationFrame(() => { frame = undefined; apply() })
-  }
-  apply()
-  const observer = new MutationObserver(records => {
-    for (const record of records) {
-      const target = record.target.nodeType === 1 ? record.target as Element : record.target.parentElement
-      const button = target?.closest('[role="dialog"] nav button')
-      if (button !== null && button !== undefined) pendingRoots.add(button.closest('[role="dialog"]') ?? document)
-      for (const node of record.addedNodes) {
-        if (!(node instanceof Element)) continue
-        if (node.matches('[role="dialog"] nav button')) pendingRoots.add(node.closest('[role="dialog"]') ?? document)
-        else if (node.querySelector('[role="dialog"] nav button') !== null) pendingRoots.add(node)
+  owners += 1
+  if (owners === 1) {
+    pendingRoots.add(document)
+    applyPendingRoots()
+    rootObserver = new MutationObserver(records => {
+      if (owners === 0) return
+      for (const record of records) {
+        const target = record.target.nodeType === 1 ? record.target as Element : record.target.parentElement
+        const button = target?.closest('[role="dialog"] nav button')
+        if (button !== null && button !== undefined) pendingRoots.add(button.closest('[role="dialog"]') ?? document)
+        for (const node of record.addedNodes) {
+          if (!(node instanceof Element)) continue
+          if (node.matches('[role="dialog"] nav button')) pendingRoots.add(node.closest('[role="dialog"]') ?? document)
+          else if (node.querySelector('[role="dialog"] nav button') !== null) pendingRoots.add(node)
+        }
+        for (const node of record.removedNodes) {
+          if (!(node instanceof Element)) continue
+          if (node.matches('button')
+            || node.querySelector('[role="dialog"] nav button') !== null) pendingRoots.add(document)
+        }
       }
-    }
-    if (pendingRoots.size > 0) schedule()
-  })
-  observer.observe(document.body, { childList: true, subtree: true })
+      if (pendingRoots.size > 0) schedule()
+    })
+    rootObserver.observe(document.body, { childList: true, subtree: true })
+  }
+  let disposed = false
   return () => {
-    observer.disconnect()
+    if (disposed) return
+    disposed = true
+    owners -= 1
+    if (owners > 0) return
+    owners = 0
+    rootObserver?.disconnect()
+    rootObserver = undefined
     if (frame !== undefined) window.cancelAnimationFrame(frame)
+    frame = undefined
+    pendingRoots.clear()
+    for (const svg of [...trackedSvgs]) restoreSvg(svg)
+    for (const button of [...trackedButtons]) restoreButton(button)
+    trackedSvgs.clear()
+    trackedButtons.clear()
   }
 }

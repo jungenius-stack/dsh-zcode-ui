@@ -300,6 +300,19 @@ node scripts/generate-token-maps.mjs --check
 
 本步未改溢出判定、补偿样式或阈值。
 
+## 设置导航图标生命周期（阶段 3.3b-2b-3）
+
+`settings-nav-icons.ts` 为每个被修改的按钮与 SVG 保存原始快照：
+
+- 最后 dispose 恢复 SVG innerHTML、全部 attributes、about 标记与 order 值/优先级；
+- 多 owner 引用计数，重复安装共享一个 root observer 与一条 rAF 调度；
+- dispose 断开 observer、取消挂起帧，迟到回调不再修改 DOM；
+- 运行中替换 SVG 时恢复旧节点并绑定新节点，新增导航按钮同样受管理；
+- 按钮脱离 DOM 时恢复并释放追踪，避免反复打开设置累积强引用；
+- 重新安装捕获新快照，dispose 幂等。
+
+本步未改图标路径、viewBox/fill 目标值、置底 order、布局参数或宿主锚点。
+
 ## 谁生成、谁校验、什么时候重跑
 
 ```bash

@@ -2,7 +2,7 @@
 
 > 执行者：WorkBuddy AI（小克）  
 > 开始日期：2026-12-03  
-> 当前阶段：阶段 1、2 完成；阶段 3 进行中（当前 3.3b-2b-2 已提交，下一步 3.3b-2b-3）
+> 当前阶段：阶段 1、2 完成；阶段 3 进行中（3.3 完成，下一步 3.4）
 > 当前分支：`align/zcode-4.1.2`
 
 ## 状态口径
@@ -481,7 +481,7 @@ references 空 80：无明确父角色（含 colors primitive 色板不在 90 �
 
 - [x] 3.1 令牌三层重构 — 第一步 DONE（未切换运行时）
 - [x] 3.2 死令牌与字面量清理 — 生成源切换 DONE（未删令牌/字面量）
-- [ ] 3.3 主题信号归一化 — 3.3a / 3.3b-1 / 3.3b-2a / 3.3b-2b-1 / 3.3b-2b-2 DONE
+- [x] 3.3 主题信号归一化 — 3.3a / 3.3b-1 / 3.3b-2a / 3.3b-2b-1 / 3.3b-2b-2 / 3.3b-2b-3 DONE
 - [ ] 3.4 生命周期层
 - [ ] 3.5 焦点与状态修复
 - [ ] 3.6 行为测试
@@ -619,6 +619,24 @@ gate：524 项中 523 PASS，唯一 FAIL 为 verify-bundle-freshness：
       未改令牌/模型/基线/deviations。
 未执行：部署、发布、推送、打 tag。
 回滚点：本提交（3.3b-2b-2）。
+```
+
+**3.3b-2b-3 验收证据（2026-12-04）**：
+
+```text
+命令：npm run build；npm run sync:repo；npm run test:tools；npm run gate:host；npm run gate
+输出：settings-nav-icons-cleanup 13/13，连同既有 settings-nav-icons 断言 14/14；
+      恢复 SVG innerHTML/全部 attributes、about 标记与 order 值/优先级；
+      多 owner 共享 observer/rAF，dispose 幂等并取消挂起帧，迟到回调不再改 DOM；
+      运行中新增/替换/移除节点均正确清理；未识别按钮不进入追踪集合；
+      重新安装捕获新快照；build/sync:repo 通过，仓库 lib 指纹 aaec…→a3adc29b2c584cbc…；
+      test:tools 206 项 # fail 0；typecheck 通过；
+      gate:host 13 PASS/1 N/A、关键跳过 0；gate 524/524、0 FAIL、0 SKIP、4 N/A、关键跳过 0。
+审查：只读复核先发现脱离 DOM 节点与未识别按钮的强引用残留，均已修复并复核闭环。
+边界：未改图标路径/viewBox/fill 目标值、置底 order、布局参数或宿主锚点；
+      未改令牌/模型/批准基线/deviations。
+未执行：部署、发布、推送、打 tag；远端 CI、Windows/Linux 真机；活动 DSH 仍保持旧版。
+回滚点：本提交（3.3b-2b-3）。
 ```
 
 **验收证据**：
