@@ -274,7 +274,7 @@ CI：
 - [x] 2.3 组件状态矩阵 — DONE
 - [x] 2.4 生成覆盖率与缺口 — DONE
 - [x] 2.5 重建偏离登记 — DONE
-- [ ] 2.6 文档真值统一 — 2.6a / 2.6b-1 DONE
+- [ ] 2.6 文档真值统一 — 2.6a / 2.6b-1 / 2.6b-2a DONE
 
 **2.1/2.2 验收证据（2026-12-04）**：
 
@@ -392,15 +392,32 @@ references 空 80：无明确父角色（含 colors primitive 色板不在 90 �
 回滚点：本提交（2.6b-1）。
 ```
 
-**2.6b 后续待处理（受“暂不改”约束保留）**：
+**2.6b-2a 验收证据（2026-12-04）**：
 
 ```text
-1. README/README.zh-CN/CONTRIBUTING/HANDOFF/KNOWN-ISSUES 中的旧路径与章节引用；
-2. CHANGELOG 与 handoff 历史记录中的旧路径（历史内容，不改写）；
-3. deviations.json / deviations-draft / DEVIATIONS.md 中 COVERAGE-MATRIX 行号证据：
+命令：git diff --check；npm run typecheck；node --import tsx tests/docs-baseline.assert.ts；
+      本地 Markdown 链接检查（README/README.zh-CN/HANDOFF/KNOWN-ISSUES/CONTRIBUTING/09-PROGRESS）
+输出：README 双语修正过度宣称，确认 848/1104、peer >=0.2.0-rc.2、版本 2.3.11；
+      CI 写明仓库 workflow 已创建、远端未推送/缺 workflow scope、BLOCKED；
+      增加 coverage/gaps/ZCODE-DESIGN/DEVIATIONS 入口；命令统一 npm run/node，pnpm 仅安装。
+      HANDOFF 顶部更新到 2.6b-2a，文件地图增加 model/components/deviations/generated/history；
+      下一步改为阶段 3，删除旧 P0 七条目检，历史记录保留。
+      KNOWN-ISSUES 增加当前摘要、四个活宿主脚本、CI BLOCKED、高负载计时布局偶发失败；
+      旧 ZCODE-DESIGN 行号证据改指 docs/history/，当前入口指 generated/新规范。
+      CONTRIBUTING 增加生成物禁止手改规则、真源入口与 test:tools 命令。
+      typecheck / docs-baseline 通过；Markdown 链接 78 条，broken 0；git diff --check 通过。
+未执行：CHANGELOG/模型/基线/生成物/src/样式/令牌修改；部署、发布、推送、打 tag。
+回滚点：本提交（2.6b-2a）。
+```
+
+**2.6b 后续待处理（历史与禁改范围保留）**：
+
+```text
+1. CHANGELOG 与 handoff 历史记录中的旧路径（历史内容，不改写）；
+2. deviations.json / deviations-draft / DEVIATIONS.md 中 COVERAGE-MATRIX 行号证据：
    当前由退役指路文件说明应对照 docs/history/COVERAGE-MATRIX-v2.2.0.md；
-4. src/lib 中的旧 §9/§9.3/§10/§12 引用：新 ZCODE-DESIGN 已保留兼容章节，源码不改；
-5. baseline/model 的 docs/ZCODE-DESIGN.md 消费引用：批准真源不改，路径仍有效。
+3. src/lib 中的旧 §9/§9.3/§10/§12 引用：新 ZCODE-DESIGN 已保留兼容章节，源码不改；
+4. baseline/model 的 docs/ZCODE-DESIGN.md 消费引用：批准真源不改，路径仍有效。
 ```
 
 **验收证据**：

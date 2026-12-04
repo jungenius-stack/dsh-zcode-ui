@@ -5,7 +5,16 @@
 维护原则：**宁可显式记录，不要静默留白**。任何「跑不绿但暂时不动」的测试都必须在此登记原因，
 避免后续维护者把已知的存量漂移误当成新引入的回归。
 
-最后更新：2026-10-18（基线数字不再手写——静态计数见 `docs/baseline.json` 与 `docs/BASELINE.md`，由 `tests/docs-baseline.assert.ts` 守护）
+最后更新：2026-12-04（基线数字不再手写——静态计数见 `docs/baseline.json` 与 `docs/BASELINE.md`，由 `tests/docs-baseline.assert.ts` 守护）
+
+## 0. 当前状态摘要（2026-12-04）
+
+- 版本 **2.3.11**，分支 `align/zcode-4.1.2`；阶段 1、阶段 2 已完成，当前 2.6b-2a。
+- 当前覆盖与缺口入口：[`coverage.md`](design-language/generated/coverage.md)、[`gaps.md`](design-language/generated/gaps.md)、[`metrics.json`](design-language/generated/metrics.json)。
+- 当前设计规范：[`docs/ZCODE-DESIGN.md`](ZCODE-DESIGN.md)；偏离真源：[`docs/DEVIATIONS.md`](DEVIATIONS.md)。
+- CI 远端 **BLOCKED**：`.github/workflows/ci.yml` 已创建，但分支未推送，推送凭据缺 `workflow` scope；不得记为通过。
+- 高负载下计时型布局脚本出现过偶发失败，单独复跑通过；阶段 6 改为抗负载测试，**不放宽阈值**。
+- 旧 COVERAGE-MATRIX / ZCODE-DESIGN 已归档到 [`docs/history/`](history/)；历史行号证据应对照归档文件。
 
 ---
 
@@ -83,7 +92,7 @@
 
 | 位置 | 原 Codex 设计 | 现行 ZCode 设计 | 影响 |
 | --- | --- | --- | --- |
-| 侧栏导航层级 | 导航文字（`--dcu-sidebar-navigation`）比项目标题更淡，是独立层级 | ZCODE-DESIGN §2 只有 primary/secondary/tertiary/icon 四档，无"导航档"；`--dcu-sidebar-navigation` 与 primary 同值，主菜单直接用 primary | 导航与标题不再有深浅差 |
+| 侧栏导航层级 | 导航文字（`--dcu-sidebar-navigation`）比项目标题更淡，是独立层级 | docs/history/ZCODE-DESIGN-legacy.md §2 只有 primary/secondary/tertiary/icon 四档，无"导航档"；`--dcu-sidebar-navigation` 与 primary 同值，主菜单直接用 primary | 导航与标题不再有深浅差 |
 | 毛玻璃降级 | `@supports not (backdrop-filter)` 时恢复**实底**保证可读 | 玻璃层本身半透明，另由 `body[data-we-appwindow]` 关闭模糊；可读性依赖宿主背景 + 主题文字色 | 不支持毛玻璃时不再有独立实底兜底 |
 | 任务频道/定时页签 | 整行切换器（`border-bottom` 分隔），字号与主导航同级(14px)，选中加粗(600) | ZCode **分段控件**：`--dcu-surface` 底 + 1px 边框 + 8px 圆角，字号 12px(sm)，选中用底色而非字重 | 页签形态与层级语义都变了 |
 | 项目文件夹图标 | 区分「当前展开」（官方实心）/「其他展开」（线框）/「收起」（闭合） | 只区分展开（`ZIconFolderOpen`）/收起（`ZIconFolder`） | 当前项不再有独立图标样式 |
@@ -114,14 +123,14 @@
 
 | 位置 | 原状 | 现行 | 原因 |
 | --- | --- | --- | --- |
-| 字号刻度 | 七档只覆盖 10–18px；`20px` / `22px` / `34px` 三处页面级大字靠 §3.2「例外登记」存活 | 补 `title`(20px) / `headline`(22px) / `display`(34px) 三档，**值与原例外逐一对齐** | 例外会繁殖——一处「暂不归并」会变成后来人照抄的借口。收归后**零视觉变化**，只是把破例变成有据（ZCODE-DESIGN §3.1） |
+| 字号刻度 | 七档只覆盖 10–18px；`20px` / `22px` / `34px` 三处页面级大字靠 §3.2「例外登记」存活 | 补 `title`(20px) / `headline`(22px) / `display`(34px) 三档，**值与原例外逐一对齐** | 例外会繁殖——一处「暂不归并」会变成后来人照抄的借口。收归后**零视觉变化**，只是把破例变成有据（docs/history/ZCODE-DESIGN-legacy.md §3.1） |
 | `11px` ×4 | 夹在 `xs`(10px) 与 `sm`(12px) 之间的孤值 | **归一为 `sm`(12px)** | 补一档等于把孤值合法化，刻度会继续变碎；四处消费方均无宽度硬约束，+1px 不影响布局。**这是一次有意的小幅视觉变更** |
 | 字重 `650` ×1 | `ConnectorsSection` 的连接器标题 | 归一为 `600` | 与其余标题取同一档，原值属笔误（系统里不存在 650 这一档） |
-| 工作区分组标题字重 | `600` | 归一为 `400` | 与侧栏"标题/标签保持 400"的既有约定（已有断言守护）冲突，造成"分组标题比分区标签更重"的层级倒挂。分组层级改由披露箭头、缩进与明度表达（ZCODE-DESIGN §3.3） |
+| 工作区分组标题字重 | `600` | 归一为 `400` | 与侧栏"标题/标签保持 400"的既有约定（已有断言守护）冲突，造成"分组标题比分区标签更重"的层级倒挂。分组层级改由披露箭头、缩进与明度表达（docs/history/ZCODE-DESIGN-legacy.md §3.3） |
 | 页面级标题字重 `600` | 设置页 `h1`、设置分组 `h2`、关于页依赖名 | **保留 600**（登记为有意偏离） | ZCode 规定「标签与标题 font-medium」= 500，但 500 与正文 400 在页面级标题上区分度不足。**此偏离只适用于页面级标题**，侧栏内仍严格 400 |
-| 动效 | 全站统一 `180ms ease-out` 一条曲线 | 五档**意图令牌**：反馈 120 / 移动 180 / 进入 160 / 退出 120 / 按压 90 | 一条曲线是"一致"但不是"设计过"——出现、移动、消失同速读起来是"没做动效"。新曲线均无过冲，不违反 ZCode「避免弹簧感」；令牌化同时让 reduced-motion 变成一处归零（ZCODE-DESIGN §7.1） |
-| 外来内容覆盖 | 样式直接写 `.cm-*` 类名，对方改名即**静默失效** | 收敛为**契约锚点清单** + 运行时哨兵（`foreign-content-contract.ts`）；覆盖未登记锚点会让门禁变红 | 覆盖范围必须可审查；属性通配会让范围随对方改版漂移。哨兵把"静默失效"变成"响亮失效"（ZCODE-DESIGN §10） |
-| 签名细节 | 无——视觉语言全部来自 ZCode | 两处登记：发送键的悬停/按压回应、空状态的口气 | 本插件此前没有"属于自己的表达"。签名只用位移与明度，不引入颜色（ZCODE-DESIGN §11） |
+| 动效 | 全站统一 `180ms ease-out` 一条曲线 | 五档**意图令牌**：反馈 120 / 移动 180 / 进入 160 / 退出 120 / 按压 90 | 一条曲线是"一致"但不是"设计过"——出现、移动、消失同速读起来是"没做动效"。新曲线均无过冲，不违反 ZCode「避免弹簧感」；令牌化同时让 reduced-motion 变成一处归零（docs/history/ZCODE-DESIGN-legacy.md §7.1） |
+| 外来内容覆盖 | 样式直接写 `.cm-*` 类名，对方改名即**静默失效** | 收敛为**契约锚点清单** + 运行时哨兵（`foreign-content-contract.ts`）；覆盖未登记锚点会让门禁变红 | 覆盖范围必须可审查；属性通配会让范围随对方改版漂移。哨兵把"静默失效"变成"响亮失效"（docs/history/ZCODE-DESIGN-legacy.md §10） |
+| 签名细节 | 无——视觉语言全部来自 ZCode | 两处登记：发送键的悬停/按压回应、空状态的口气 | 本插件此前没有"属于自己的表达"。签名只用位移与明度，不引入颜色（docs/history/ZCODE-DESIGN-legacy.md §11） |
 
 #### 2026-10-13 第二批：外部评审意见的采纳与拒绝
 
@@ -134,7 +143,7 @@
 | --- | --- | --- | --- |
 | 主题层归属 | `ZCODE_THEME_STYLE` 的注入与 `syncZCodeTheme()` 都挂在 `CodexSidebar.tsx` 上 | 两者都移到 `index.ts` 的 `ctx.effect`（新增 `installThemeStyle()`） | 主题是**应用级**的：消费 `:root` 动效令牌的不只有侧栏，还有会话区的轮次导航与页签滑块、portal 到 body 的设置页。挂在侧栏上时，侧栏一不挂载，那几处会静默失去过渡且不报错 |
 | 门禁汇总 | 断言套件/vitest 只要「解析不到失败清单」就打印通过 | 新增「**无法判定**」分支并纳入阻断条件 | 进程非零退出但输出不含已识别的失败行时（崩溃、EPERM、OOM、汇总格式变更），原先会落到「全部通过」分支。实测过：沙箱禁止写 `node_modules` 触发 EPERM 时，汇总行照打「vitest：全部通过」 |
-| 上游哈希类名锚点 | 18 处散落在 6 个文件，上游改名后静默失效 | 全部登记进 `host-anchor-contract.ts`；其中 6 处（前置条件可确定）运行时自检，缺失即 `console.warn` | 与 §10 外来内容契约同一原则：**把静默失效变成响亮失效**。误报比不报更糟，所以只自检前置条件确定的那部分（见 ZCODE-DESIGN §12） |
+| 上游哈希类名锚点 | 18 处散落在 6 个文件，上游改名后静默失效 | 全部登记进 `host-anchor-contract.ts`；其中 6 处（前置条件可确定）运行时自检，缺失即 `console.warn` | 与 §10 外来内容契约同一原则：**把静默失效变成响亮失效**。误报比不报更糟，所以只自检前置条件确定的那部分（见 docs/history/ZCODE-DESIGN-legacy.md §12） |
 | README 定位 | 「**除了外观，什么都不动。** 这是一个纯粹的展示层插件」 | 改为「皮肤本身不改动别的东西」，并新增「**能力范围与权限**」章节（6 行能力表） | 本包继承上游的**依赖安装（跑 pnpm、可重写 `node_modules`）/ 会话移动 / 打开文件管理器 / 5 个 REST 端点**，自称纯展示层是过宽。仓库已公开，信任面必须如实披露——让读者自己从「皮肤」二字推断是不对的 |
 | README 令牌统计 | 18 结构性 / 192 唯一 | 21 / 195 | 本轮新增三档展示档令牌，文档未同步 |
 
@@ -142,7 +151,7 @@
 
 | 评审意见 | 判断 | 理由 |
 | --- | --- | --- |
-| 「`zcode-skin.ts` 拒绝哈希类名，但其他文件仍在用 → 自相矛盾」 | **降级为措辞问题** | 原话的作用域是「本皮肤层」（该文件的上下文），而皮肤层确实一处都没用。集成层无法回避哈希类名。已在 `zcode-skin.ts` 补边界说明、并在 ZCODE-DESIGN §12 写清两层分工。**但其建议本身（装报警器）完全成立，已采纳** |
+| 「`zcode-skin.ts` 拒绝哈希类名，但其他文件仍在用 → 自相矛盾」 | **降级为措辞问题** | 原话的作用域是「本皮肤层」（该文件的上下文），而皮肤层确实一处都没用。集成层无法回避哈希类名。已在 `zcode-skin.ts` 补边界说明、并在 docs/history/ZCODE-DESIGN-legacy.md §12 写清两层分工。**但其建议本身（装报警器）完全成立，已采纳** |
 | 「亮色下『拖动项目到此处置顶』的灰比 tertiary 更浅」 | **不成立** | 实机测得 `.dcu-wb-empty` 为 `rgb(104,104,104)` = `#686868`，正是 tertiary 本身，无额外 opacity。它比 secondary 浅是**设计分层**，不是缺陷。13px 抗锯齿在小字号下容易被看成更浅 |
 | 「`CodexWorkspaceBrowser.tsx` 有一个约 690 行的函数；`!important` 40 处」 | **承认，本轮不动** | 这两个数在登记时就已过期：2026-10-26 实测为 1141 行文件里的 741 行函数、`!important` 62 处（较 48 增加 14：侧栏开合动画期间的壁纸穿透兜底 1 处、轮次导航刻度定位覆盖 1 处、悬停浮层改 ZCode 口径后的 top/left/right 各 1 处、G11 自绘接管态压过隐藏态的 display 1 处、P2「优化」按钮内联圆角覆盖 1 处、历史未同步 3 处、2026-10-29 操作行图标色统一 1 处、2026-11-07 cost-meter 页脚横向滚动条覆盖 1 处、2026-11-11 轮次索引栏高度上界 1 处（max-height 要压过宿主 .JXrxFq_frame 的 min(…, 420px) 硬上限，普通声明压不住，CDP 实证）——该插件样式表注入顺序在皮肤之后，普通声明被压回 auto，CDP 实证；均见 CodexSidebar.tsx 行内注释与 tests/structure-budget.assert.mjs 的预算登记理由）。现在数字由 `scripts/baseline.mjs` 生成、`tests/structure-budget.assert.mjs` 做双向棘轮（涨了报红，降了也要求下调预算），不再依赖人工回头。741 行函数的重构风险远高于收益，`!important` 是皮肤层覆盖宿主所必需。登记为已知技术债，不做无谓改动 |
 
@@ -277,9 +286,9 @@ DSH 侧截图显示顶栏右侧有一个彩色方块按钮，原判断「像是�
 - **`packageManager` 与实际环境不一致**：`package.json` 声明 `pnpm@11.28.5`，
   该版本要求 Node >= 22.13；而 ZCode 内置 Node 为 22.12，无法直接运行它。
   本机可改用任意 Node 22.22.x（如 22.22.2-6，已验证可用），具体路径随各人环境而定。
-- **CI 配置在仓库里，但还没启用**：workflow 正文在 [`docs/ci/workflow-ci.yml`](ci/workflow-ci.yml)，内容就是 `node scripts/gate.mjs`，与 `pre-push` 钩子同源。没有放进 `.github/workflows/` 的唯一原因是推送凭据只有 `repo` scope，GitHub 拒绝创建 workflow 文件；复制过去并 push 即可启用。在那之前门禁只在本机 `pre-push` 上跑。
-  `npm test` 包含 `pnpm run typecheck && vitest run && tsdown && node tests/run-assertions.mjs`，
-  其中 `pnpm` 在当前环境不可直接调用，需改用 `npm run` 对应脚本。
+- **CI 配置在仓库里，但远端仍 BLOCKED**：[`.github/workflows/ci.yml`](../.github/workflows/ci.yml) 已创建，push/PR 会执行安装、`node scripts/gate.mjs`、`npm run test:tools` 与干净构建校验。当前分支未推送，且推送凭据只有 `repo` scope、缺 `workflow` scope，GitHub 拒绝创建/更新 workflow 文件；在带 `workflow` scope 的推送成功前，不得写成“CI 已通过”。
+   `npm test` 包含 `npm run typecheck && vitest run && tsdown && node tests/run-assertions.mjs`，
+   其中脚本统一用 `npm run` / `node`；`pnpm` 仅用于安装依赖。
 - **构建与测试必须用正确的 Node（2026-10-12 更正：此前"缺原生绑定"是误判）**：
   原生绑定 `@rolldown/binding-darwin-arm64@1.2.4` 一直躺在 `.pnpm` 里、链接也正确；
   真正原因是 **DSH 自带的 Node 24**（`~/.dsh/dsh-runtimes/.../node/bin/node`）在 macOS 上被代码签名拦住：
@@ -548,7 +557,7 @@ tokens: --dsh-chat-content-width:640px   --dsh-composer-card-max-width:calc(640p
 
 ### 10.3 compat harness 已端到端跑通（2026-10-12）
 
-三个活宿主脚本全部通过、`pageErrors` 为空：
+四个活宿主脚本全部通过、`pageErrors` 为空：
 
 - `verify-compat-host`：输入历史调回、空草稿建议、兼容面板与选中反馈、**返回会话且草稿保留**、紧凑轨导航与动态注销/重注册，以及建议菜单几何（三视口 × 两种触发符 × 明暗）。
 - `verify-settings-exit`：返回、Escape、进入中退出、减少动态效果四条交互。
@@ -610,7 +619,7 @@ node scripts/run-compat-host.mjs
 | 699px | `cm-simple-summary` | 计费插件（卡片边框） | 不动 |
 | 762px | `cm-peak-track` | 计费插件（进度条本体） | 不动 |
 
-处置依据：`docs/ZCODE-DESIGN.md` 的「侧栏几何」只规定 `px-2/py-3/gap-1` **间距**，没有内部分隔线；
+处置依据：`docs/history/ZCODE-DESIGN-legacy.md` 的「侧栏几何」只规定 `px-2/py-3/gap-1` **间距**，没有内部分隔线；
 分区靠间距区分。同时删掉的还有 `.dcu-footer-actions>*+*` 那条"底栏逐项画线"（它会在底栏有多个真实盒子时
 堆出一排线；实测在当前宿主下这些槽锚点是 `display:contents`，所以它没画出来，但属于同类过度装饰）。
 
@@ -633,7 +642,7 @@ node scripts/run-compat-host.mjs
 | --- | --- | --- |
 | 离标度圆角收归 | `18px / 10px / 9px / 7px / 3px / 1px / 99px` 全部改为 `var(--dsw-radius-*)`；新增 `--dsw-radius-2xl:16px`（白名单大圆角）与 `--dsw-radius-full:999px`（胶囊），并让 2xl 真正有消费方（搜索弹窗 / 主输入壳 / 轮次摘要浮层 3 处） | `npm run gate` 13/13；`grep -rn radius-2xl src/` 有 3 处消费 |
 | 死兜底清理 | 清掉 `var(--token,#fallback)` 中令牌已定义、兜底永不生效的 4 处（`--dcu-tip-bg` / `--dsw-alias-state-warn-*` / `--dsw-alias-scrollbar-hover-l1`） | 同上 |
-| 菜单暗色底纠正 | 主区工具菜单暗色底 `#292929`（离板灰）→ ZCode 菜单色 `#2b2b2b` | `ZCODE-DESIGN.md` §2 |
+| 菜单暗色底纠正 | 主区工具菜单暗色底 `#292929`（离板灰）→ ZCode 菜单色 `#2b2b2b` | `docs/history/ZCODE-DESIGN-legacy.md` §2 |
 | reduced-motion 停静止帧 | 时长归零管不到 `infinite` 动画；现把进度波浪停在 28%（保留「进行中」可读性）。旋转指示的归零留在组件层（同一份样式内同时定义 keyframes 与归零，更内聚） | 实机 `emulateMedia(reduced-motion:reduce)` 下 `animation-name:none`，元素仍在渲染（16×20） |
 | 主区嵌入面容器边界 | **试过并撤回**：写过 `:root:root [data-slot="main"] iframe{border-radius:…}`，实机像素比对证明它**没有任何可见效果**（见 §12.3 #8），属空操作，已删除 | `git diff` 中不再有该规则；否定结论记在 §12.3 #8 |
 | 圆角断言由「值白名单」改「棘轮」 | 原断言锁「值 ∈ 允许集」，把令牌改回 `999px` 仍绿（假断言）。现按 `文件:值 → 次数` 登记存量，未登记的字面量一律红 | 反向测试：把 `var(--dsw-radius-full)` 改回 `999px` → 立刻报「未登记的字面量」 |
@@ -663,7 +672,7 @@ node scripts/run-compat-host.mjs
 
 | # | 项 | 证据 | 结论 |
 | --- | --- | --- | --- |
-| 8 | **跨文档第三方面板：皮肤层面不存在有效的容器手段** | ① 面板在 `<iframe src="{origin}/mcp-connector/ui/">` 独立文档内，CSS 对宿主令牌引用 **0 处**（`--dsw-*`/`--dcu-*` 均为 0），主色 indigo `#4f46e5`；② 面板只跟随**操作系统** `prefers-color-scheme`，不跟随宿主 `body[data-ds-dark-theme]`；③ 宿主在 iframe 上写**行内样式** `border-style:none; border-color:currentcolor; background:transparent`，行内优先级高于任何样式表规则（含 `@layer`），故 `border`/`background` 必为死声明；④ 唯一能生效的 `border-radius` 也**不可见**——像素比对（DSF=4，两种主题各一次）：有/无圆角的 44×44 角部裁图仅 **50 个像素** 不同，且差值是 `(254,254,254)` vs `(255,255,255)` 的一级抗锯齿，因为裁角后露出的父层底色与面板同为近白 | 皮肤**不应**再去声明嵌入面的边框/底/圆角——那是空操作。真正的修复必须来自宿主（把主题与表面令牌下发给 iframe，或为它包一层容器）或来自该插件自身（消费宿主令牌、跟随宿主明暗）。**已证伪的杠杆见 `ZCODE-DESIGN.md` §13.3** |
+| 8 | **跨文档第三方面板：皮肤层面不存在有效的容器手段** | ① 面板在 `<iframe src="{origin}/mcp-connector/ui/">` 独立文档内，CSS 对宿主令牌引用 **0 处**（`--dsw-*`/`--dcu-*` 均为 0），主色 indigo `#4f46e5`；② 面板只跟随**操作系统** `prefers-color-scheme`，不跟随宿主 `body[data-ds-dark-theme]`；③ 宿主在 iframe 上写**行内样式** `border-style:none; border-color:currentcolor; background:transparent`，行内优先级高于任何样式表规则（含 `@layer`），故 `border`/`background` 必为死声明；④ 唯一能生效的 `border-radius` 也**不可见**——像素比对（DSF=4，两种主题各一次）：有/无圆角的 44×44 角部裁图仅 **50 个像素** 不同，且差值是 `(254,254,254)` vs `(255,255,255)` 的一级抗锯齿，因为裁角后露出的父层底色与面板同为近白 | 皮肤**不应**再去声明嵌入面的边框/底/圆角——那是空操作。真正的修复必须来自宿主（把主题与表面令牌下发给 iframe，或为它包一层容器）或来自该插件自身（消费宿主令牌、跟随宿主明暗）。**已证伪的杠杆见 `docs/history/ZCODE-DESIGN-legacy.md` §13.3** |
 
 ### 12.4 本轮未触碰（核过）
 
@@ -1026,7 +1035,7 @@ Safari 组合窗口）/ Escape 分层与停止快捷键。`ctx.shortcuts.registe
 ## 21. 2026-10-14 外部 UI 审查后的补强（1.10.0）
 
 审查评级 **B**，问题集中在三处：亮色主题状态色不达 WCAG AA、可访问性可验证范围远小于设计范围、
-交付文档与实现不一致。逐条处置见 `docs/ZCODE-DESIGN.md` §14，本节只登记**代价与未决项**。
+交付文档与实现不一致。逐条处置见 `docs/history/ZCODE-DESIGN-legacy.md` §14，本节只登记**代价与未决项**。
 
 ### 21.1 已修复且有断言守护
 
@@ -1245,7 +1254,7 @@ Safari 组合窗口）/ Escape 分层与停止快捷键。`ctx.shortcuts.registe
 
 以 ZCode `DESIGN.md` + `packages/ui/src` 为唯一真源的一轮对齐。与以往不同的两点方法论：
 **每条改动都做反向测试**（改回坏值必须让断言变红），以及**用隔离活宿主实机复核**
-（不只在合成夹具里量）。逐项见 `CHANGELOG.zh-CN.md` 的 1.13.0 段；设计依据见 `ZCODE-DESIGN.md`。
+（不只在合成夹具里量）。逐项见 `CHANGELOG.zh-CN.md` 的 1.13.0 段；设计依据见 `docs/history/ZCODE-DESIGN-legacy.md`。
 
 ### 25.1 §22.3 未决项销账
 
@@ -4285,7 +4294,7 @@ doc 写「总条数上限」，实现却「每组先无条件取 floor 条」，
 
 | # | 问题 | 处理 |
 |---|---|---|
-| 6 | `docs/ZCODE-DESIGN.md` 的设计真值表未随 P1-1 同步（该表自己写着「同一份数值不应有两处来源」） | 已同步新值 + 说明 icon 身份 |
+| 6 | `docs/history/ZCODE-DESIGN-legacy.md` 的设计真值表未随 P1-1 同步（该表自己写着「同一份数值不应有两处来源」） | 已同步新值 + 说明 icon 身份 |
 | 7 | `--dcu-selected-tertiary` 零消费，与「零消费档位要删」的纪律冲突 | 删除，断言改为只校验有消费点的 secondary |
 | 10 | `--dcu-tip-hover` 被消费但从未定义（靠 fallback） | 亮暗两档补定义 |
 | 11 | 注释「暗色 primary↔secondary 仍差 22.1」，实测 22.83 | 改为 22.8（亮色 22.66 → 22.7） |

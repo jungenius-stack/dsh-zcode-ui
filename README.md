@@ -47,7 +47,7 @@ this skin feels less like a theme and more like the interface DeepSeek Harness w
 ---
 
 > [!NOTE]
-> **Stable since 2.0.0 — current source version 2.3.11.** Every visual value in this skin is traceable to a live measurement of ZCode (CDP computed styles or extracted source), guarded by 69 contract assertions, 58 unit/integration test files and 23 real-browser layout checks — `npm run gate` runs them all, and the `pre-push` hook runs the same gate before anything lands on GitHub. Known limitations are still listed openly in [`docs/KNOWN-ISSUES.md`](docs/KNOWN-ISSUES.md).
+> **Stable since 2.0.0 — current source version 2.3.11.** ZCode-derived values are backed by versioned evidence; plugin-owned values are registered as deviations. The repository is guarded by 69 contract assertions, 58 unit/integration test files and 23 real-browser layout checks — `npm run gate` runs them all, and the `pre-push` hook runs the same gate before anything lands on GitHub. Known limitations are still listed openly in [`docs/KNOWN-ISSUES.md`](docs/KNOWN-ISSUES.md).
 > Corrections and improvement suggestions are genuinely welcome — please open an [issue](https://github.com/jungenius-stack/dsh-zcode-ui/issues). The most useful report is short: what you expected, what happened, and a screenshot if the problem is visual.
 
 DSH ZCode UI repaints the DSH Web interface in ZCode's (Zhipu / Zai) visual language: the sidebar, the workspace session tree, the header search, and the composer all adopt ZCode geometry, palette, and iconography — in both light and dark themes.
@@ -58,12 +58,7 @@ One thing worth stating plainly, because the paragraph above used to overstate i
 
 ## Maturity
 
-Version 2.0.0 is the culmination of a six-week design-inheritance effort. Every visual decision —
-848 / 1104px text columns, 32px rows, the two-tier dialog grammar, motion tokens, the startup splash —
-is backed by a recorded measurement of ZCode itself, not by eye. The full ledger lives in
-[`docs/ZCODE-DESIGN.md`](docs/ZCODE-DESIGN.md); the gaps that were found and closed read like a
-changelog of 30+ audit rounds (conversation typography, dialog families, turn-rail motion,
-startup splash, title-bar dedup) — each closed with a before/after measurement.
+Version 2.0.0 is the culmination of a six-week design-inheritance effort. ZCode-derived values — including the 848 / 1104px text columns, 32px rows, dialog grammar, motion tokens and startup splash — are tied to the approved 4.1.2 baseline and its versioned evidence. Plugin-owned values are explicitly registered in [`docs/DEVIATIONS.md`](docs/DEVIATIONS.md). The current generated specification lives in [`docs/ZCODE-DESIGN.md`](docs/ZCODE-DESIGN.md); the historical audit trail remains in [`docs/history/`](docs/history/).
 
 ## What you get
 
@@ -263,7 +258,7 @@ Recorded honestly in [`docs/KNOWN-ISSUES.md`](docs/KNOWN-ISSUES.md) — the file
 - **Compatibility boundary: built on 0.2.0-rc.2, run daily on 0.2.1-rc.2.** `engines.dsh` and the 11 peers all start at `>=0.2.0-rc.2`, because `devDependencies` are pinned there and this repo has never compiled against an earlier host. The upper bound stays `<0.3.0-0` on purpose: the author uses the plugin on 0.2.1-rc.2 every day, and narrowing it would lock real users out through the DSH version gate — but 0.2.1 has not entered the build or the gate. That difference is stated here rather than hidden inside a range that looks generous.
 - **Four of the seven interface issues reported from real use are not this plugin's.** They were traced to the cost-meter and context-pilot plugins (duplicate cost display, cramped status bar) and to a host-built-in control; they are documented, not silently ignored.
 - **Two upstream issues ([#40](https://github.com/MichengAI/dsh-codex-ui/issues/40), [#41](https://github.com/MichengAI/dsh-codex-ui/issues/41)) were probed and did not reproduce** at four window sizes on macOS. Neither is still open: upstream closed both as `completed` on 2026-10-13 (re-checked 2026-10-18). Non-macOS platforms, real display scaling, and full-screen/split-screen remain untested.
-- **The CI workflow is committed; remote activation is BLOCKED.** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) is now in the repository and runs on push/PR: `pnpm install --frozen-lockfile`, `node scripts/gate.mjs` (including the clean-build lane), `pnpm run test:tools`, and `node scripts/verify-clean-build.mjs --dist dist`. It has **not** run on GitHub yet: this branch has not been pushed, and the push credential historically carries only the `repo` scope (GitHub refuses workflow updates without `workflow` scope). Treat CI status as **BLOCKED**, not green, until a push with the `workflow` scope succeeds. Until then the gate runs only in the local `pre-push` hook. The local `node_modules` is hand-patched to work around a `tsdown` dependency gap; a clean `npm install` may need that reapplied.
+- **The CI workflow is committed; remote activation is BLOCKED.** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) is now in the repository and runs on push/PR: `pnpm install --frozen-lockfile`, `node scripts/gate.mjs` (including the clean-build lane), `pnpm run test:tools`, and `node scripts/verify-clean-build.mjs --dist dist`. It has **not** run on GitHub yet: this branch has not been pushed, and the push credential currently carries only the `repo` scope (GitHub refuses workflow updates without `workflow` scope). Treat CI status as **BLOCKED**, not green, until a push with the `workflow` scope succeeds. Until then the gate runs only in the local `pre-push` hook. The local `node_modules` is hand-patched to work around a `tsdown` dependency gap; a clean `npm install` may need that reapplied.
 
 ## References and acknowledgements
 
@@ -280,7 +275,10 @@ In-repo archives worth reading:
 
 - [`AGENTS.md`](AGENTS.md) — mandatory entry instructions for every agent session.
 - [`docs/CHARTER.md`](docs/CHARTER.md) — the highest project charter for all future optimization, testing, release, and deployment work.
-- [`docs/ZCODE-DESIGN.md`](docs/ZCODE-DESIGN.md) — the design specification extracted from ZCode.
+- [`docs/ZCODE-DESIGN.md`](docs/ZCODE-DESIGN.md) — the current generated design specification.
+- [`docs/design-language/generated/coverage.md`](docs/design-language/generated/coverage.md) — role and component coverage.
+- [`docs/design-language/generated/gaps.md`](docs/design-language/generated/gaps.md) — evidence, test and coverage gaps.
+- [`docs/DEVIATIONS.md`](docs/DEVIATIONS.md) — deviations, scope exclusions, verification gaps and aligned references.
 - [`docs/KNOWN-ISSUES.md`](docs/KNOWN-ISSUES.md) — known issues, skipped assertions, environment leftovers, release checklist.
 - [`docs/UPSTREAM-CHANGELOG.md`](docs/UPSTREAM-CHANGELOG.md) — the upstream changelog up to the fork point.
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — how to build, verify, and submit changes.
@@ -313,7 +311,7 @@ This repository is a plugin, not a standalone app: it has no `dev`/`start` scrip
 
 After changing `src`, rebuild and sync before installing or committing. New features should reuse existing DSH slots and public services; do not depend on private host DOM or write conversation records.
 
-Every script is a plain `package.json` entry; the documented form is `npm run <script>` (for example `npm run build`, `npm run gate`). `pnpm run <script>` is equivalent once dependencies were installed with pnpm.
+Every script is a plain `package.json` entry. Use `npm run <script>` or `node <script>` for development and verification; `pnpm` is only for installing dependencies.
 
 ## License
 

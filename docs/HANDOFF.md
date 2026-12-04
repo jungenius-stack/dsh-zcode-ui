@@ -1,7 +1,7 @@
 # 交接文档：dsh-zcode-ui 的 ZCode 继承工程
 
 > 面向：下一个对话里的自己（或接手的人）。
-> 初写于 2026-11-03；2026-12-02 更新。分支 `align/zcode-4.1.2`，版本 **2.3.11**（阶段 0–6 已执行，等待发布审批）。
+> 初写于 2026-11-03；2026-12-04 更新。分支 `align/zcode-4.1.2`，版本 **2.3.11**；阶段 1 完成，阶段 2 完成，当前进入 **2.6b-2a**。CI 远端 **BLOCKED**（未推送 / 缺 `workflow` scope）。
 > 本文是**状态与交接入口**：目标、现状、废弃路线、下一步、硬规则都在这里。
 > **最高执行规则是 [`CHARTER.md`](CHARTER.md)**；以后所有优化、测试、发布与部署都必须先读并遵守总纲。冲突时以总纲为准。
 > **真实架构、命令与禁止事项见根目录 [`AGENTS.md`](../AGENTS.md)**：本仓库是注入 DSH 宿主的换皮插件，不是独立 App，也没有 Tauri/`src-tauri`/`ChatView`。
@@ -34,13 +34,14 @@
 | 项 | 当前值 |
 |---|---|
 | 版本 | **2.3.11**（`package.json`；`align/zcode-4.1.2`） |
-| Git | 阶段 1 提交在 `align/zcode-4.1.2`；最新提交见 `git log` |
+| 阶段 | **阶段 1 完成；阶段 2 完成；当前 2.6b-2a** |
+| Git | 阶段 1/2 提交均在 `align/zcode-4.1.2`；最新提交见 `git log` |
 | 断言 | **69 个脚本 / 66 通过 / 3 不适用 / 0 失败**（42 TS + 27 MJS） |
 | 单元 / 集成 | **58 个 spec 文件 / 426 通过 / 1 跳过** |
 | 布局检查 | **23 项非部署检查全过**；`gate:host` 在 DSH 0.2.1-rc.2 隔离宿主通过 |
 | CI | `.github/workflows/ci.yml` 已入库；远端实际运行 **BLOCKED**（未推送 / push 凭据缺 `workflow` scope） |
-| 门禁 | 2026-12-02 最终复验：类型、断言、单测、非部署布局、隔离宿主均通过；未同步活动部署目录 |
-| 设计语言文档 | 旧记录 63 份；`design-language/` 另有 harvest 全量采集与 analysis 报告，不并入该旧计数 |
+| 门禁 | 2026-12-04 最终复验：`npm run gate` **523/523 PASS**；CI 远端仍 BLOCKED |
+| 设计语言文档 | `docs/design-language/` 下 model / components / deviations / generated；旧文档归档在 `docs/history/` |
 | 4.1.2 全量采集 | **31,903 文件 / 379,469,029 字节**（`harvest/4.1.2-272b576b-full/manifest.json`，不是早期 dry-run 的 5,417 文件） |
 
 ### 2.2 已完成的扫描规模
@@ -101,22 +102,14 @@
 
 ---
 
-## 四、接下来要干什么（按优先级）
+## 四、下一步：阶段 3 — 令牌、组件与生命周期 correctness
 
-### P0：把 7 条目检做掉（只有人能做的部分）
-
-打开 DSH 逐项看，觉得不对就报编号：⌘K 内容贴边（12px→2px 最明显的变化）、工具菜单滚动条隐藏后的滚动感、深色浮层透不透、浅色报错框淡不淡、设置页分组标题轻重、浅色主题整体、未读点/药丸在侧栏底的对比度。
-
-### P1：把"可采集但还没采"的补齐
-
-1. **DSH 设置页下拉的聚焦态**：ZCode 是"边框加深 + 无外环"，DSH 是 3px 黑外环。改需先确认宿主是否已用 `outline-color:transparent`，并做无障碍复核。
-2. **码块 `pre` 内边距**：ZCode 实测是"码块体包 `0/8/12/8` + 壳 margin 上下 16px"（旧批次记的 `8/8/0/12` 和文档的 `6px 8px 12px` **都错**），需在插件侧对齐。
-3. **浅色主题逐项目检**：令牌真值已建档（`live-findings.md` 第二节），但没逐项看过。
-
-### P2：继续扩面
-
-4. **扩到还没扫过的面**：输入区细节状态机、会话区富文本边界情况、设置页每个分区的数据态（空/加载/错误/超长）。
-5. **把 `design-language` 纳入版本控制**（当前不在 git 里，是最大的资产却最脆弱）。两个选项：独立仓库 / 移进 `uiplug/docs/`。
+1. **3.1 令牌三层重构**：以 model 的 primitive / semantic / component 为骨架，清理消费边界。
+2. **3.2 死令牌与字面量清理**：只删经证明无消费的角色，不改批准基线值。
+3. **3.3 主题信号归一**：统一亮暗主题与宿主信号，避免多套判定并存。
+4. **3.4 生命周期层**：把安装、卸载、热更新与宿主重建纳入显式状态。
+5. **3.5 焦点与状态修复**：消费 components.json 中的 gap，优先处理 user-bubble focus 等可访问性缺口。
+6. **3.6 行为测试**：把状态矩阵转成可执行回归，继续不让 N/A 冒充“没测试”。
 
 ### 固定流程（每轮都这么做）
 
@@ -186,10 +179,16 @@ dsh-zcode-ui/                              插件仓库（公开：jungenius-sta
 │   ├── settings-page-styles.ts            设置页样式
 │   └── archive-confirm.ts / locales.ts    归档确认 / 文案表
 ├── cordis.patch.yml                        注入清单（只允许 insert，不得 disabled）
-├── tests/                                  135 项：58 spec + 42 assert.ts + 27 assert.mjs + 工具测试
-├── scripts/                                73 个 .mjs；gate 的 LAYOUT 23 项
+├── tests/                                  spec / assert / 工具测试（数以 docs/baseline.json 为准）
+├── scripts/                                生成器、校验器与 gate（LAYOUT 23 项）
 ├── lib/                                    构建产物（宿主实际加载这里）
-└── docs/BASELINE.md                        基线数字
+├── docs/BASELINE.md                        基线数字
+├── docs/design-language/
+│   ├── model.json                         90 角色类型化视图
+│   ├── components.json                    六 P0 组件状态矩阵
+│   ├── deviations.json                    偏离登记真源
+│   └── generated/                         coverage / gaps / tokens / metrics 生成物
+└── docs/history/                           旧 COVERAGE-MATRIX 与 ZCODE-DESIGN 归档
 
 design-language/                           设计语言知识库（**不在 git 里**，最脆弱）
 ├── 01…08*.md                              63 份实测文档
