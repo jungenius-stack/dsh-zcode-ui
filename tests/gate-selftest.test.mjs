@@ -147,3 +147,39 @@ test('断言分类：PASS、关键 SKIP 拦截、三个 fork 脚本 NOT_APPLICAB
   assert.equal(suite.failed.length, 1)
   assert.equal(suite.blocked.length, 2)
 })
+
+test('布局脚本非零退出且 stdout/stderr 都为空时，gate 正常汇总 FAIL', (t) => {
+  const root = fixture(t)
+  copyFileSync(join(REPO, 'scripts/gate.mjs'), join(root, 'scripts/gate.mjs'))
+  copyFileSync(join(REPO, 'scripts/lane-allowlist.json'), join(root, 'scripts/lane-allowlist.json'))
+  mkdirSync(join(root, 'scripts/lib'), { recursive: true })
+  copyFileSync(join(REPO, 'scripts/lib/lane-result.mjs'), join(root, 'scripts/lib/lane-result.mjs'))
+
+  const gate = readFileSync(join(root, 'scripts/gate.mjs'), 'utf8')
+  for (const match of gate.matchAll(/\['(scripts\/verify-[^']+\.mjs)'/g)) {
+    write(join(root, match[1]), "console.log('PASS')\n")
+  }
+  write(join(root, 'scripts/verify-workspace-drop-layout.mjs'), 'process.exit(1)\n')
+  write(join(root, 'scripts/generate-deviations.mjs'), "console.log('PASS')\n")
+  write(join(root, 'scripts/verify-asar-freshness.mjs'), "console.log('NOT_APPLICABLE verify-asar-freshness：本机未装 ZCode')\n")
+  write(join(root, 'dist/client.js'), '// fixture\n')
+  write(join(root, 'tests/run-assertions.mjs'), `console.log(${JSON.stringify(JSON.stringify({
+    lane: 'assertions',
+    results: [{ check: 'stub', status: 'PASS', reason: 'ok' }],
+    summary: { total: 1, pass: 1, skip: 0, notApplicable: 0, fail: 0 },
+  }))})\n`)
+  write(join(root, 'node_modules/typescript/bin/tsc'), 'process.exit(0)\n')
+  write(join(root, 'node_modules/vitest/vitest.mjs'), `
+const fs = require('node:fs')
+const arg = process.argv.find(value => value.startsWith('--outputFile='))
+fs.writeFileSync(arg.slice('--outputFile='.length), JSON.stringify({
+  testResults: [{ name: 'fixture.spec.ts', status: 'passed', assertionResults: [{ title: 'ok', status: 'passed' }] }],
+}))
+`)
+
+  const result = run(join(root, 'scripts/gate.mjs'), root)
+  assert.equal(result.status, 1, result.stdout + result.stderr)
+  assert.match(result.stdout, /FAIL\s+\[layout\] scripts\/verify-workspace-drop-layout\.mjs/)
+  assert.match(result.stdout, /进程非零退出且无输出/)
+  assert.doesNotMatch(result.stdout + result.stderr, /缺少原因|lane-result.*异常/)
+})
