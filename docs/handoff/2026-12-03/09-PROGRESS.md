@@ -2,7 +2,7 @@
 
 > 执行者：WorkBuddy AI（小克）  
 > 开始日期：2026-12-03  
-> 当前阶段：阶段 1、2 完成；阶段 3 进行中（3.3 完成，3.4-0 / 3.4-1 / 3.4-2 / 3.4-3 / 3.4-4a-1 / 3.4-4a-2a 完成，下一步 3.4-4a-2b）
+> 当前阶段：阶段 1、2 完成；阶段 3 进行中（3.3 完成，3.4-0 / 3.4-1 / 3.4-2 / 3.4-3 / 3.4-4a-1 / 3.4-4a-2a / 3.4-4a-2b 完成，下一步 3.4-4b）
 > 当前分支：`align/zcode-4.1.2`
 
 ## 状态口径
@@ -482,7 +482,7 @@ references 空 80：无明确父角色（含 colors primitive 色板不在 90 �
 - [x] 3.1 令牌三层重构 — 第一步 DONE（未切换运行时）
 - [x] 3.2 死令牌与字面量清理 — 生成源切换 DONE（未删令牌/字面量）
 - [x] 3.3 主题信号归一化 — 3.3a / 3.3b-1 / 3.3b-2a / 3.3b-2b-1 / 3.3b-2b-2 / 3.3b-2b-3 DONE
-- [ ] 3.4 生命周期层 — 3.4-0 / 3.4-1 / 3.4-2 / 3.4-3 / 3.4-4a-1 / 3.4-4a-2a DONE
+- [ ] 3.4 生命周期层 — 3.4-0 / 3.4-1 / 3.4-2 / 3.4-3 / 3.4-4a-1 / 3.4-4a-2a / 3.4-4a-2b DONE
 - [ ] 3.5 焦点与状态修复
 - [ ] 3.6 行为测试
 
@@ -927,6 +927,37 @@ pending 语义：关于页先发起的共享请求不因安装取消而 abort，
 未执行：GC 专项（2a 无 detached rail/message 跟踪；2b 的 GC 为必交）；
       部署、发布、推送、打 tag；远端 CI、Windows/Linux 真机；活动 DSH 保持旧版。
 回滚点：本提交（3.4-4a-2a）。
+```
+
+**3.4-4a-2b 验收证据（2026-12-05）**：
+
+```text
+命令：node --import tsx --test tests/turn-rail-virtual-skip-owners.test.mjs；
+      node --expose-gc --import tsx scripts/verify-turn-rail-virtual-skip-gc.mjs（手动，不接入 test:tools）；
+      npm run test:tools；npm run typecheck；npm run test:unit；node tests/run-assertions.mjs；
+      npm run build；npm run sync:repo；npm run gate；npm run gate:host
+输出：turn-rail/virtual-skip 行为测试 16/16；GC 专项 turn-rail PASS、virtual-skip PASS；
+      test:tools 305 项 # fail 0；typecheck 通过；test:unit 438 通过/1 跳过；
+      assertions 66 PASS/3 N/A/0 FAIL；build/sync:repo 通过；
+      gate 536/536、0 FAIL、0 SKIP、4 N/A、关键跳过 0；gate:host 14 PASS/0 N/A、关键跳过 0。
+实现：turn-rail-dedupe 使用独立 resourceKey，多 owner 共享 body observer/rAF；
+      Map 跟踪每条 rail 的 KEEP/STALE 动态属性 handle，prune 只处理 !isConnected；
+      teardown 在 finally 中 markers.clear()/frame=undefined，单 handle 异常不跳过其他节点。
+      virtual-skip 保持 opt-in 与探测逻辑，多 owner 共享 observer；style 复用 installOwnedStyle；
+      UNIT_ATTR 使用动态属性 handle Map，detached prune/deactivate 均释放跟踪；
+      styleOwner=undefined 与 messages.clear() 在 finally 执行，异常统一聚合。
+回归：同 documentElement 双 resourceKey、10 owner 中间态、连接中 rail 无关 mutation、
+      detached rail/message 恢复与重新插入、rail 替换、deactivate→重新激活、
+      最后 owner 恢复 style 原 CSS/标记原值、迟到 observer/rAF、create 失败重装、
+      teardown 异常、10 次循环；virtual-skip 静态断言更新为 owned-style/动态 owner 形式。
+GC：JSDOM 选择器缓存会强引用 detached 节点，故 GC 专项使用最小 DOM 双对象；
+      行为测试仍由 JSDOM 覆盖；WeakRef 多轮 global.gc 后统一 deref，避免判据自身保留目标。
+边界：仅实施 3.4-4a-2b；未改 scrollbar-autohide、classic-scrollbar、document-hidden-motion-pause、
+      tree-keyboard、sidebar-width、composer-tool-menus、conversation-header；未进入 4b。
+      未改视觉值、布局参数、宿主锚点、令牌、模型、基线或 deviations；specFiles 仍为 59；
+      lib/ 仅通过 build + sync:repo 生成，未手改。
+未执行：部署、发布、推送、打 tag；远端 CI、Windows/Linux 真机；活动 DSH 保持旧版。
+回滚点：本提交（3.4-4a-2b）。
 ```
 
 **验收证据**：
