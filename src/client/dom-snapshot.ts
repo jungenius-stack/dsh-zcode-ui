@@ -14,14 +14,24 @@ export interface AttributeSnapshot {
 export interface InlineStyleSnapshot {
   readonly element: HTMLElement
   readonly property: string
+  readonly present: boolean
+  readonly value: string
+  readonly priority: string
   restore(): void
+  restoreTo(element: HTMLElement): void
 }
 
 export interface DomNodeSnapshot {
   readonly node: Node
   readonly parent: ParentNode
   readonly nextSibling: Node | null
+  readonly siblingSensitive: boolean
   removeIfOwned(): boolean
+}
+
+export interface OwnNodeOptions {
+  /** 默认 true：宿主改变 nextSibling 即放弃所有权；false 时只校验 parent。 */
+  readonly siblingSensitive?: boolean
 }
 
 function hasInlineProperty(style: CSSStyleDeclaration, property: string): boolean {
@@ -77,24 +87,30 @@ export class DomSnapshotBook {
     const snapshot: InlineStyleSnapshot = {
       element,
       property,
-      restore() {
-        if (!present) element.style.removeProperty(property)
-        else element.style.setProperty(property, value, priority)
+      present,
+      value,
+      priority,
+      restore() { snapshot.restoreTo(element) },
+      restoreTo(target: HTMLElement) {
+        if (!present) target.style.removeProperty(property)
+        else target.style.setProperty(property, value, priority)
       },
     }
     entries.set(property, snapshot)
     return snapshot
   }
 
-  ownNode(node: Node, parent: ParentNode, nextSibling: Node | null): DomNodeSnapshot {
+  ownNode(node: Node, parent: ParentNode, nextSibling: Node | null, options: OwnNodeOptions = {}): DomNodeSnapshot {
+    const siblingSensitive = options.siblingSensitive !== false
     const snapshot: DomNodeSnapshot = {
       node,
       parent,
       nextSibling,
+      siblingSensitive,
       removeIfOwned: () => {
         if (!this.ownedNodes.has(snapshot)) return false
         if (node.parentNode !== parent) return false
-        if (node.nextSibling !== nextSibling) return false
+        if (siblingSensitive && node.nextSibling !== nextSibling) return false
         parent.removeChild(node)
         return true
       },

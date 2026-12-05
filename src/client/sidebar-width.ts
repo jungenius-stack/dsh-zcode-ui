@@ -1,5 +1,5 @@
 /** OpenAI Codex desktop sidebar geometry, measured from the installed client bundle. */
-import { DomSnapshotBook } from './dom-snapshot.ts'
+import { DomSnapshotBook, type InlineStyleSnapshot } from './dom-snapshot.ts'
 /**
  * 最小可拖拽宽度。
  *
@@ -32,6 +32,7 @@ const visibleSidebarWidths = new WeakMap<HTMLElement, number>()
 type HostSidebarSnapshot = {
   book: DomSnapshotBook
   handle?: HTMLElement
+  handleLeft?: InlineStyleSnapshot
 }
 
 const hostSidebarSnapshots = new WeakMap<HTMLElement, HostSidebarSnapshot>()
@@ -311,8 +312,8 @@ export function rememberHostSidebar(frame: HTMLElement): void {
   try {
     book.captureInlineStyle(frame, 'grid-template-columns')
     book.captureInlineStyle(frame, '--dsh-windows-sidebar-width')
-    if (handle !== null) book.captureInlineStyle(handle, 'left')
-    hostSidebarSnapshots.set(frame, handle === null ? { book } : { book, handle })
+    const handleLeft = handle === null ? undefined : book.captureInlineStyle(handle, 'left')
+    hostSidebarSnapshots.set(frame, handle === null ? { book } : { book, handle, handleLeft })
   } catch (error) {
     book.clear()
     throw error
@@ -338,6 +339,12 @@ export function restoreHostSidebar(frame: HTMLElement): void {
     if (snapshot !== undefined) {
       // 有快照时 collapsed 与 expanded 都必须完整恢复宿主原值。
       attempt(() => snapshot.book.restoreAll())
+      const currentHandle = frame.querySelector<HTMLElement>('[data-side="sidebar"]')
+      const handleLeft = snapshot.handleLeft
+      if (currentHandle !== null && currentHandle !== snapshot.handle && handleLeft !== undefined) {
+        // 手柄被宿主重建后，把原始 left 快照应用到当前实例，避免与恢复后的 grid 错位。
+        attempt(() => handleLeft.restoreTo(currentHandle))
+      }
     } else {
       // 无快照时保留既有 legacy fallback。
       const html = frame.ownerDocument.documentElement

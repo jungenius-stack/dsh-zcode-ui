@@ -141,11 +141,11 @@ test('composer ResizeObserver dispose 后迟到 callback 不写样式', t => {
   h.assertNoLeaks()
 })
 
-test('composer created node 同 parent 移动后 dispose 不误删', t => {
+test('composer created node 同 parent 移动后 dispose 均移除，重新挂载搜索正常', t => {
   const h = harness(t)
   const trigger = addTrigger(h, true)
   const dispose = observeComposerToolMenus({ search: '搜索', empty: '无结果' })
-  const { menu } = mountMenu(h, trigger, { project: true })
+  const { menu, rows } = mountMenu(h, trigger, { project: true })
   const input = menu.querySelector('input')
   const empty = menu.querySelector('[data-dcu-tool-empty]')
   assert.ok(input)
@@ -155,9 +155,21 @@ test('composer created node 同 parent 移动后 dispose 不误删', t => {
   assert.equal(input.nextSibling, null)
 
   dispose()
-  assert.equal(input.parentNode, menu)
-  // input 移动到末尾同时改变了 empty 的 nextSibling，两个 owned node 都放弃所有权。
-  assert.equal(empty.parentNode, menu)
+  assert.equal(input.parentNode, null)
+  assert.equal(empty.parentNode, null)
+
+  const remount = observeComposerToolMenus({ search: '搜索', empty: '无结果' })
+  menu.remove()
+  capture(h, trigger)
+  h.document.body.append(menu)
+  mutate(h, [menu], [])
+  const nextInput = menu.querySelector('input')
+  assert.ok(nextInput)
+  nextInput.value = 'Beta'
+  nextInput.dispatchEvent(new h.window.Event('input', { bubbles: true }))
+  assert.equal(rows[0].hasAttribute(FILTERED_ATTR), true)
+  assert.equal(rows[1].hasAttribute(FILTERED_ATTR), false)
+  remount()
   h.assertNoLeaks()
 })
 

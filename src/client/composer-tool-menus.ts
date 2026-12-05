@@ -133,8 +133,8 @@ export function observeComposerToolMenus(copy: { search: string; empty: string }
         empty.setAttribute('role', 'status')
         empty.textContent = copy.empty
         empty.hidden = true
-        book.ownNode(input, menu, menu.firstChild)
-        book.ownNode(empty, menu, viewport.nextSibling)
+        book.ownNode(input, menu, menu.firstChild, { siblingSensitive: false })
+        book.ownNode(empty, menu, viewport.nextSibling, { siblingSensitive: false })
         menu.prepend(input)
         viewport.after(empty)
         input.addEventListener('input', () => {

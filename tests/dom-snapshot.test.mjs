@@ -100,6 +100,21 @@ test('宿主在同一 parent 内移动 owned node 后不误删', () => {
   assert.equal(node.parentNode, parent)
 })
 
+test('siblingSensitive:false 的 owned node 同 parent 移动后仍移除', () => {
+  const dom = new JSDOM('<!doctype html><html><body><main><i></i><section id="owned"></section><b></b></main></body></html>')
+  const parent = dom.window.document.querySelector('main')
+  const node = dom.window.document.getElementById('owned')
+  const nextSibling = node.nextSibling
+  const book = new DomSnapshotBook()
+  book.ownNode(node, parent, nextSibling, { siblingSensitive: false })
+
+  parent.append(node)
+  assert.equal(node.parentNode, parent)
+  assert.notEqual(node.nextSibling, nextSibling)
+  book.restoreAll()
+  assert.equal(node.parentNode, null)
+})
+
 test('owned node 父节点被替换后不误删', () => {
   const dom = new JSDOM('<!doctype html><html><body><main id="first"><section id="owned"></section></main><main id="second"></main></body></html>')
   const first = dom.window.document.getElementById('first')
