@@ -2,7 +2,7 @@
 
 > 执行者：WorkBuddy AI（小克）  
 > 开始日期：2026-12-03  
-> 当前阶段：阶段 1、2 完成；阶段 3 进行中（3.3 完成，3.4-0 / 3.4-1 / 3.4-2 / 3.4-3 完成，下一步 3.4-4）
+> 当前阶段：阶段 1、2 完成；阶段 3 进行中（3.3 完成，3.4-0 / 3.4-1 / 3.4-2 / 3.4-3 / 3.4-4a-1 完成，下一步 3.4-4a-2）
 > 当前分支：`align/zcode-4.1.2`
 
 ## 状态口径
@@ -482,7 +482,7 @@ references 空 80：无明确父角色（含 colors primitive 色板不在 90 �
 - [x] 3.1 令牌三层重构 — 第一步 DONE（未切换运行时）
 - [x] 3.2 死令牌与字面量清理 — 生成源切换 DONE（未删令牌/字面量）
 - [x] 3.3 主题信号归一化 — 3.3a / 3.3b-1 / 3.3b-2a / 3.3b-2b-1 / 3.3b-2b-2 / 3.3b-2b-3 DONE
-- [ ] 3.4 生命周期层 — 3.4-0 / 3.4-1 / 3.4-2 / 3.4-3 DONE
+- [ ] 3.4 生命周期层 — 3.4-0 / 3.4-1 / 3.4-2 / 3.4-3 / 3.4-4a-1 DONE
 - [ ] 3.5 焦点与状态修复
 - [ ] 3.6 行为测试
 
@@ -830,6 +830,35 @@ pending 语义：关于页先发起的共享请求不因安装取消而 abort，
       未重跑 build/sync:repo（无生产源码或 lib 变更），gate 的 clean-build 仍通过。
 未执行：部署、发布、推送、打 tag；远端 CI、Windows/Linux 真机；活动 DSH 保持旧版。
 回滚点：本提交（3.4-3 测试假绿修复）。
+```
+
+**3.4-4a-1 验收证据（2026-12-05）**：
+
+```text
+命令：node --import tsx --test tests/scrollbar-autohide-owner.test.mjs；
+      node --expose-gc --import tsx scripts/verify-scrollbar-autohide-gc.mjs（手动，不接入 test:tools）；
+      npm run test:tools；npm run typecheck；npm run test:unit；node tests/run-assertions.mjs；
+      npm run build；npm run sync:repo；npm run gate；npm run gate:host
+输出：scrollbar owner 行为测试 10/10；GC 专项 PASS；test:tools 267 项 # fail 0；
+      typecheck 通过；test:unit 438 通过/1 跳过；assertions 66 PASS/3 N/A/0 FAIL；
+      build/sync:repo 通过；gate 536/536、0 FAIL、0 SKIP、4 N/A、关键跳过 0；
+      gate:host 13 PASS/1 N/A、关键跳过 0。
+      gate:host N/A 原因：隔离夹具会话无轮次节点，官方轮次导航预览无法渲染。
+实现：新增 WeakMap<object, Map<ResourceKey, ControllerEntry>> owned-controller；
+      create 失败不注册半初始化 entry，最后 owner 先摘 registry 再 teardown。
+      scrollbar-autohide 移除根属性 noop 守卫，10 owner 共享一套 listener/observer/state；
+      静态根属性由 installOwnedAttribute 恢复；detached 容器清 timer/animation/属性/Map；
+      create 中途失败回滚 listener/observer/根属性；teardown 异常聚合后仍执行根属性恢复。
+回归：ResourceKey 隔离、同 key 多 owner、create 失败重装、10 owner 中间态、
+      静态根属性原值恢复、active 时新增 owner、detached 回收、teardown 异常注入、10 次循环；
+      GC 专项使用 WeakRef + 多次 global.gc 验证 detached 容器无强引用。
+边界：仅实施 3.4-4a-1；未新增动态属性 helper，未改 classic-scrollbar、
+      document-hidden-motion-pause、turn-rail-dedupe、virtual-skip、tree-keyboard、
+      sidebar-width、composer-tool-menus、conversation-header；未进入 4a-2。
+      未改视觉值、布局参数、宿主锚点、令牌、模型、基线或 deviations；specFiles 仍为 59；
+      lib/ 仅通过 build + sync:repo 生成，未手改。
+未执行：部署、发布、推送、打 tag；远端 CI、Windows/Linux 真机；活动 DSH 保持旧版。
+回滚点：本提交（3.4-4a-1）。
 ```
 
 **验收证据**：
