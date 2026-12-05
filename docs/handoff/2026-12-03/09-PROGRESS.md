@@ -2,7 +2,7 @@
 
 > 执行者：WorkBuddy AI（小克）  
 > 开始日期：2026-12-03  
-> 当前阶段：阶段 1、2 完成；阶段 3 进行中（3.3 完成，3.4-0 / 3.4-1 / 3.4-2 / 3.4-3 / 3.4-4a-1 / 3.4-4a-2a / 3.4-4a-2b 完成，下一步 3.4-4b）
+> 当前阶段：阶段 1、2 完成；阶段 3 进行中（3.3 完成，3.4-0 / 3.4-1 / 3.4-2 / 3.4-3 / 3.4-4a-1 / 3.4-4a-2a / 3.4-4a-2b / 3.4-4b-1 完成，下一步 3.4-4b-2）
 > 当前分支：`align/zcode-4.1.2`
 
 ## 状态口径
@@ -482,7 +482,7 @@ references 空 80：无明确父角色（含 colors primitive 色板不在 90 �
 - [x] 3.1 令牌三层重构 — 第一步 DONE（未切换运行时）
 - [x] 3.2 死令牌与字面量清理 — 生成源切换 DONE（未删令牌/字面量）
 - [x] 3.3 主题信号归一化 — 3.3a / 3.3b-1 / 3.3b-2a / 3.3b-2b-1 / 3.3b-2b-2 / 3.3b-2b-3 DONE
-- [ ] 3.4 生命周期层 — 3.4-0 / 3.4-1 / 3.4-2 / 3.4-3 / 3.4-4a-1 / 3.4-4a-2a / 3.4-4a-2b DONE
+- [ ] 3.4 生命周期层 — 3.4-0 / 3.4-1 / 3.4-2 / 3.4-3 / 3.4-4a-1 / 3.4-4a-2a / 3.4-4a-2b / 3.4-4b-1 DONE
 - [ ] 3.5 焦点与状态修复
 - [ ] 3.6 行为测试
 
@@ -981,6 +981,34 @@ GC：JSDOM 选择器缓存会强引用 detached 节点，故 GC 专项使用最�
       未重跑 build/sync:repo（无源码/产物变更），gate 的 clean-build 通过；未进入 4b。
 未执行：部署、发布、推送、打 tag；远端 CI、Windows/Linux 真机；活动 DSH 保持旧版。
 回滚点：本提交（3.4-4a-2b 验收修复）。
+```
+
+**3.4-4b-1 验收证据（2026-12-05）**：
+
+```text
+命令：node --import tsx --test tests/dom-snapshot.test.mjs tests/tree-keyboard-snapshot.test.mjs；
+      npm run test:tools；npm run typecheck；npm run test:unit；node tests/run-assertions.mjs；
+      npm run build；npm run sync:repo；npm run gate；npm run gate:host
+输出：DOM 快照 + tree-keyboard 行为测试 16/16；现有 tree-keyboard spec 13/13；
+      test:tools 321 项 # fail 0；typecheck 通过；test:unit 438 通过/1 跳过；
+      assertions 66 PASS/3 N/A/0 FAIL；build/sync:repo 通过；
+      gate 536/536、0 FAIL、0 SKIP、4 N/A、关键跳过 0；gate:host 13 PASS/1 N/A、关键跳过 0。
+      gate:host N/A 原因：隔离夹具会话无轮次节点，官方轮次导航预览无法渲染。
+实现：新增 DomSnapshotBook，属性区分 null/空串/普通值，inline style 记录存在性/value/priority；
+      owned node 使用 Set<DomNodeSnapshot>，removeIfOwned 同时校验 parentNode 与 nextSibling；
+      restoreAll 单项异常不跳过其他项，finally 清空全部 Map/Set；restoreDetached 只处理
+      属性/inline style，owned node 仅由 removeIfOwned/restoreAll 管理。
+      tree-keyboard 使用独立 resourceKey 多 owner 共享 observer/listener；refresh 首行检查
+      disposed，observer callback 调用前检查 disposed；role/aria-level/tabindex 首次写入前捕获，
+      detached 节点恢复并释放，最后 owner restoreAll。
+回归：属性/priority、restoreAll 异常清空、owned node 同 parent 移动不误删、
+      restoreDetached 不处理 owned node、tree 原值恢复、多 owner、detached、节点替换、
+      迟到 observer、create 失败重装、10 次循环。
+边界：仅实施 3.4-4b-1；未改 sidebar-width、composer-tool-menus、conversation-header，
+      未进入 4b-2；未改视觉值、布局参数、宿主锚点、令牌、模型、基线或 deviations；
+      specFiles 仍为 59；lib/ 仅通过 build + sync:repo 生成，未手改。
+未执行：部署、发布、推送、打 tag；远端 CI、Windows/Linux 真机；活动 DSH 保持旧版。
+回滚点：本提交（3.4-4b-1）。
 ```
 
 **验收证据**：
