@@ -14,7 +14,7 @@
  * 后果是连锁的：
  *   · 848px 主列 + 864px 输入卡（C1）在 1280 断点上够不着；
  *   · `@container (min-width:1280px)` 的宽档可能永不触发；
- *   · 内容整体收窄，而侧栏宽度、刻度条位置按「完整视口」算——相对关系错位。
+ *   · 内容整体收窄，侧栏宽度、刻度条位置按「完整视口」算——相对关系错位。
  * Windows 的滚动条更宽（100% 缩放 15–17px，125% 约 20px），把这条一直存在的
  * 宽度损失推到了肉眼可见的程度，用户因此报「刻度漂浮」与「整片发虚」。
  *
@@ -22,18 +22,23 @@
  *   · Electron 可以强制 overlay；
  *   · Win11 的 overlay 开关由系统设置决定，同一台机器能变；
  *   · Linux 各桌面环境行为不一；
- *   · 未来 Chrome 把 overlay 推回 Windows，猜平台的代码会立刻过期。
+ *   · 将来 Chrome 把 overlay 推回 Windows，猜平台的代码立刻过期。
  * 实测法对以上全部自动正确，也对「宿主某天把 --dsh-scrollbar-width 改成 0」
  * 这种上游变化自动正确。
  *
  * 降级后仍保留单边 `stable`：滚动条出现/消失时右侧不跳——这是 both-edges 原本
  * 要解决的次要问题，白留着。只把左边那一半还回内容宽度。
  *
- * 幂等安装，卸载时摘属性。窗口跨屏拖动（overlay ↔ 经典）由 resize 重测覆盖。
+ * 多 owner 共享 resize listener/rAF；动态根属性由 owned-dynamic-attribute 管理，
+ * 最后一个 owner dispose 时恢复宿主原值。
  */
+
+import { acquireOwnedController } from './owned-controller.ts'
+import { installOwnedDynamicAttribute, type OwnedDynamicAttribute } from './owned-dynamic-attribute.ts'
 
 /** 承载降级开关的属性；CSS 侧挂在 `html[...]` 上。 */
 export const CLASSIC_SCROLLBAR_ATTR = 'data-dcu-classic-scrollbar'
+const RESOURCE_KEY = 'dsh-zcode-ui/classic-scrollbar'
 
 /** 判定阈值：覆盖式滚动条宽度为 0，经典式至少 10px；>2px 即认为「真的占位」。 */
 const CLASSIC_THRESHOLD_PX = 2
@@ -45,8 +50,8 @@ const CLASSIC_THRESHOLD_PX = 2
  * 覆盖式滚动条不占布局宽度，差值为 0；经典式差值就是滚动条宽度。
  * 盒子挂在 body 上（而不是 detached），否则部分引擎不给它算布局。
  */
-function measureScrollbarWidth(): number {
-  const probe = document.createElement('div')
+function measureScrollbarWidth(doc: Document): number {
+  const probe = doc.createElement('div')
   probe.setAttribute('aria-hidden', 'true')
   probe.style.cssText = [
     'position:absolute',
@@ -58,49 +63,94 @@ function measureScrollbarWidth(): number {
     'visibility:hidden',
     'pointer-events:none',
   ].join(';')
-  document.body.appendChild(probe)
+  doc.body.appendChild(probe)
   const width = probe.offsetWidth - probe.clientWidth
   probe.remove()
   return width
 }
 
-function sync(): void {
-  const root = document.documentElement
-  const width = measureScrollbarWidth()
-  if (width > CLASSIC_THRESHOLD_PX) root.setAttribute(CLASSIC_SCROLLBAR_ATTR, '')
-  else root.removeAttribute(CLASSIC_SCROLLBAR_ATTR)
+interface ClassicScrollbarController {
+  dispose: () => void
 }
 
-/** 已安装的卸载函数。重复安装只返回同一个，避免 resize 监听叠成多层。 */
-let activeTeardown: (() => void) | undefined
+function createClassicScrollbarController(doc: Document): ClassicScrollbarController {
+  const root = doc.documentElement
+  const win = doc.defaultView
+  if (win === null) throw new Error('classic-scrollbar: 文档没有 defaultView')
+
+  const cleanups: Array<() => void> = []
+  let attribute: OwnedDynamicAttribute | undefined
+  let frame = 0
+  let disposed = false
+
+  const sync = (): void => {
+    if (disposed || attribute === undefined) return
+    if (measureScrollbarWidth(doc) > CLASSIC_THRESHOLD_PX) attribute.set('')
+    else attribute.remove()
+  }
+
+  const onResize = (): void => {
+    if (disposed || frame !== 0) return
+    frame = win.requestAnimationFrame(() => {
+      frame = 0
+      if (!disposed) sync()
+    })
+  }
+
+  const dispose = (): void => {
+    if (disposed) return
+    disposed = true
+    const errors: unknown[] = []
+    const attempt = (cleanup: () => void): void => {
+      try { cleanup() } catch (error) { errors.push(error) }
+    }
+
+    for (const cleanup of cleanups.reverse()) attempt(cleanup)
+    if (frame !== 0) attempt(() => win.cancelAnimationFrame(frame))
+    frame = 0
+    // 属性恢复必须最后执行，不能被前序清理异常跳过。
+    if (attribute !== undefined) attempt(() => attribute!.dispose())
+    attribute = undefined
+    if (errors.length > 0) throw new AggregateError(errors, 'classic-scrollbar: teardown 清理失败')
+  }
+
+  try {
+    attribute = installOwnedDynamicAttribute(root, CLASSIC_SCROLLBAR_ATTR, RESOURCE_KEY)
+    win.addEventListener('resize', onResize)
+    cleanups.push(() => win.removeEventListener('resize', onResize))
+    sync()
+    return { dispose }
+  } catch (error) {
+    const cleanupErrors: unknown[] = []
+    for (const cleanup of cleanups.reverse()) {
+      try { cleanup() } catch (cleanupError) { cleanupErrors.push(cleanupError) }
+    }
+    if (frame !== 0) {
+      try { win.cancelAnimationFrame(frame) } catch (cleanupError) { cleanupErrors.push(cleanupError) }
+      frame = 0
+    }
+    if (attribute !== undefined) {
+      try { attribute.dispose() } catch (cleanupError) { cleanupErrors.push(cleanupError) }
+      attribute = undefined
+    }
+    if (cleanupErrors.length > 0) {
+      throw new AggregateError([error, ...cleanupErrors], 'classic-scrollbar: 安装失败且清理异常')
+    }
+    throw error
+  }
+}
 
 /**
  * 安装：立即测一次，之后窗口尺寸变化重测（跨屏拖动 / 系统缩放 / overlay 开关）。
- * 返回卸载函数；幂等（重复调用不会叠监听）。
- *
- * 幂等靠模块级 activeTeardown 而非「装过就跳过」：宿主可能先给一个临时
- * document（首帧前 body 还没挂），那种情况必须先装后卸、再装到真 body 上。
+ * 多 owner 共享 controller；最后一个 owner dispose 时恢复宿主原属性。
  */
 export function observeClassicScrollbar(): () => void {
   if (typeof document === 'undefined' || !document.body) return () => {}
-  if (activeTeardown) return activeTeardown
-  sync()
-  let frame = 0
-  const onResize = (): void => {
-    // 拖动窗口会连发 resize；合并到下一帧，避免每像素一次离屏探针。
-    if (frame) return
-    frame = requestAnimationFrame(() => {
-      frame = 0
-      sync()
-    })
-  }
-  window.addEventListener('resize', onResize)
-  const teardown = (): void => {
-    window.removeEventListener('resize', onResize)
-    if (frame) cancelAnimationFrame(frame)
-    document.documentElement.removeAttribute(CLASSIC_SCROLLBAR_ATTR)
-    if (activeTeardown === teardown) activeTeardown = undefined
-  }
-  activeTeardown = teardown
-  return teardown
+  const doc = document
+  return acquireOwnedController(
+    doc.documentElement,
+    RESOURCE_KEY,
+    () => createClassicScrollbarController(doc),
+    controller => controller.dispose(),
+  )
 }

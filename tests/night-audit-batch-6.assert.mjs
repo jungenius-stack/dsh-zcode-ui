@@ -77,12 +77,17 @@ assert.match(
 )
 assert.match(
   pauseSource,
-  /doc\.documentElement\.toggleAttribute\(DOCUMENT_HIDDEN_ATTRIBUTE, doc\.visibilityState === 'hidden'\)/,
-  '必须按 visibilityState===hidden 挂在 documentElement 上（html 级覆盖全部动画对象）',
+  /if \(doc\.visibilityState === 'hidden'\) attribute\.set\(''\)\s*else attribute\.remove\(\)/,
+  '必须按 visibilityState===hidden 动态同步 documentElement 属性（html 级覆盖全部动画对象）',
 )
 assert.match(
   pauseSource,
-  /sync\(\)\n  doc\.addEventListener\('visibilitychange', sync\)/,
+  /installOwnedDynamicAttribute\(doc\.documentElement, DOCUMENT_HIDDEN_ATTRIBUTE, RESOURCE_KEY\)/,
+  '必须由动态属性 owner 首次记录原值并在最后 owner 恢复',
+)
+assert.match(
+  pauseSource,
+  /sync\(\)\s*doc\.addEventListener\('visibilitychange', sync\)/,
   '安装时必须立即同步一次再监听 visibilitychange：插件可能在页面已隐藏时才被加载',
 )
 assert.match(
@@ -92,8 +97,8 @@ assert.match(
 )
 assert.match(
   pauseSource,
-  /doc\.documentElement\.removeAttribute\(DOCUMENT_HIDDEN_ATTRIBUTE\)/,
-  '卸载必须撤掉标记属性：否则页面永久停在「动画被禁用」状态而无人清理',
+  /attribute!\.dispose\(\)/,
+  '卸载必须 dispose 动态属性 owner，避免页面永久停在「动画被禁用」状态',
 )
 assert.match(
   indexSource,

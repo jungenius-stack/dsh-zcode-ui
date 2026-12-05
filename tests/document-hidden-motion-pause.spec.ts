@@ -21,18 +21,20 @@ import { installDocumentHiddenMotionPause, DOCUMENT_HIDDEN_ATTRIBUTE } from '../
 function fakeDoc(initial: 'visible' | 'hidden') {
   const listeners = new Set<() => void>()
   let state = initial
-  const root = { attrs: new Set<string>() }
+  const root = { attrs: new Map<string, string>() }
   const doc = {
     get visibilityState() { return state },
     documentElement: {
+      getAttribute: (name: string) => root.attrs.get(name) ?? null,
+      setAttribute: (name: string, value: string) => { root.attrs.set(name, value) },
+      removeAttribute: (name: string) => { root.attrs.delete(name) },
+      hasAttribute: (name: string) => root.attrs.has(name),
       toggleAttribute: (name: string, force?: boolean) => {
         const on = force === undefined ? !root.attrs.has(name) : force
-        if (on) root.attrs.add(name)
+        if (on) root.attrs.set(name, '')
         else root.attrs.delete(name)
         return on
       },
-      removeAttribute: (name: string) => { root.attrs.delete(name) },
-      hasAttribute: (name: string) => root.attrs.has(name),
     },
     addEventListener: (type: string, fn: () => void) => { if (type === 'visibilitychange') listeners.add(fn) },
     removeEventListener: (type: string, fn: () => void) => { if (type === 'visibilitychange') listeners.delete(fn) },

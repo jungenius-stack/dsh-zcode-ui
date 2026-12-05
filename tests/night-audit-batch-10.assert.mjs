@@ -53,12 +53,17 @@ assert.match(
 )
 assert.match(
   hiddenSource,
-  /toggleAttribute\(DOCUMENT_HIDDEN_ATTRIBUTE,\s*doc\.visibilityState\s*===\s*'hidden'\)/,
-  '必须是 toggleAttribute(名, visibilityState===hidden) 的双态同步，与 ZCode 逐字同构',
+  /if \(doc\.visibilityState === 'hidden'\) attribute\.set\(''\)\s*else attribute\.remove\(\)/,
+  '必须按 visibilityState===hidden 动态 set/remove，保持 ZCode 双态同步语义',
 )
 assert.match(
   hiddenSource,
-  /sync\(\)\n\s*doc\.addEventListener\('visibilitychange', sync\)/,
+  /installOwnedDynamicAttribute\(doc\.documentElement, DOCUMENT_HIDDEN_ATTRIBUTE, RESOURCE_KEY\)/,
+  'document-hidden 必须由动态属性 owner 管理，最后 owner 恢复宿主原值',
+)
+assert.match(
+  hiddenSource,
+  /sync\(\)\s*doc\.addEventListener\('visibilitychange', sync\)/,
   '装载必须立即同步一次（插件可能在页面已隐藏时才加载），随后监听 visibilitychange',
 )
 assert.match(
@@ -68,8 +73,8 @@ assert.match(
 )
 assert.match(
   hiddenSource,
-  /removeAttribute\(DOCUMENT_HIDDEN_ATTRIBUTE\)/,
-  '卸载必须撤掉标记属性：否则页面永久停在「动画被禁用」状态而无人清理',
+  /attribute!\.dispose\(\)/,
+  '卸载必须 dispose 动态属性 owner，避免页面永久停在「动画被禁用」状态',
 )
 
 // ── 2. foreign-surface-discovery.ts：SKIN_RADII 九档圆角刻度 ─────────────────

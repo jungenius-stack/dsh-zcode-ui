@@ -8,7 +8,7 @@
  *
  * 对本插件的具体意义：DSH 的会话区在后台仍会流式追加内容，被替换掉的旧节点本应立即回收，
  * 但只要页面上还有未结算的动画，Chromium 的 DocumentTimeline 就会继续持有它们。
- * 长对话 + 后台流式输出正是这个泄漏最容易放大的场景（本仓库 §27 已记录过长对话下的
+ * 长对话 + 后台流式输出正是这种泄漏最容易放大的场景（本仓库 §27 已记录过长对话下的
  * 样式重算规模，动画对象累积是同一现场的另一面）。
  *
  * ## 与 reduced-motion 的分工（两者都不能省）
@@ -26,10 +26,69 @@
  * 属性让「隐藏暂停」成为一个**可观测状态**：DevTools 里能直接看到
  * `html[data-document-hidden]`，排查「后台是否真的停了」不需要读 JS 状态。
  * 上游同款（`installDocumentHiddenMotionPause`）。
+ *
+ * 多 owner 共享 visibilitychange listener；动态属性由 owned-dynamic-attribute 管理，
+ * 最后一个 owner dispose 时恢复宿主原值。
  */
+
+import { acquireOwnedController } from './owned-controller.ts'
+import { installOwnedDynamicAttribute, type OwnedDynamicAttribute } from './owned-dynamic-attribute.ts'
 
 /** 挂在 `html` 上的标记属性；CSS 侧用它停掉 transition / animation。 */
 export const DOCUMENT_HIDDEN_ATTRIBUTE = 'data-document-hidden'
+const RESOURCE_KEY = 'dsh-zcode-ui/document-hidden-motion-pause'
+
+interface DocumentHiddenController {
+  dispose: () => void
+}
+
+function createDocumentHiddenController(doc: Document): DocumentHiddenController {
+  const cleanups: Array<() => void> = []
+  let attribute: OwnedDynamicAttribute | undefined
+  let disposed = false
+
+  const sync = (): void => {
+    if (disposed || attribute === undefined) return
+    if (doc.visibilityState === 'hidden') attribute.set('')
+    else attribute.remove()
+  }
+
+  const dispose = (): void => {
+    if (disposed) return
+    disposed = true
+    const errors: unknown[] = []
+    const attempt = (cleanup: () => void): void => {
+      try { cleanup() } catch (error) { errors.push(error) }
+    }
+
+    for (const cleanup of cleanups.reverse()) attempt(cleanup)
+    // 属性恢复必须最后执行，不能被前序清理异常跳过。
+    if (attribute !== undefined) attempt(() => attribute!.dispose())
+    attribute = undefined
+    if (errors.length > 0) throw new AggregateError(errors, '[document-hidden-motion-pause] teardown 清理失败')
+  }
+
+  try {
+    attribute = installOwnedDynamicAttribute(doc.documentElement, DOCUMENT_HIDDEN_ATTRIBUTE, RESOURCE_KEY)
+    sync()
+    doc.addEventListener('visibilitychange', sync)
+    cleanups.push(() => doc.removeEventListener('visibilitychange', sync))
+    return { dispose }
+  } catch (error) {
+    const cleanupErrors: unknown[] = []
+    for (const cleanup of cleanups.reverse()) {
+      try { cleanup() } catch (cleanupError) { cleanupErrors.push(cleanupError) }
+    }
+    if (attribute !== undefined) {
+      try { attribute.dispose() } catch (cleanupError) { cleanupErrors.push(cleanupError) }
+      attribute = undefined
+    }
+    if (cleanupErrors.length > 0) {
+      throw new AggregateError([error, ...cleanupErrors], '[document-hidden-motion-pause] 安装失败且清理异常')
+    }
+    throw error
+  }
+}
 
 /**
  * 安装「文档隐藏时暂停动效」。
@@ -42,17 +101,10 @@ export const DOCUMENT_HIDDEN_ATTRIBUTE = 'data-document-hidden'
  */
 export function installDocumentHiddenMotionPause(doc: Document | undefined = globalThis.document): () => void {
   if (doc === undefined) return () => {}
-
-  const sync = (): void => {
-    doc.documentElement.toggleAttribute(DOCUMENT_HIDDEN_ATTRIBUTE, doc.visibilityState === 'hidden')
-  }
-  sync()
-  doc.addEventListener('visibilitychange', sync)
-
-  return () => {
-    doc.removeEventListener('visibilitychange', sync)
-    // 卸载时必须撤掉标记：否则页面会永久停在「动画被禁用」的状态，
-    // 而插件已不在场，没有任何消费者会再把它清掉。
-    doc.documentElement.removeAttribute(DOCUMENT_HIDDEN_ATTRIBUTE)
-  }
+  return acquireOwnedController(
+    doc.documentElement,
+    RESOURCE_KEY,
+    () => createDocumentHiddenController(doc),
+    controller => controller.dispose(),
+  )
 }
