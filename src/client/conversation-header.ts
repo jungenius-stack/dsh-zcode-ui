@@ -181,19 +181,50 @@ export interface ConversationHeaderOwnership {
   slider?: DomNodeSnapshot
 }
 
+const staleHeaderOwnership = new WeakMap<Document, ConversationHeaderOwnership>()
+
+function clearHeaderOwnership(ownership: ConversationHeaderOwnership): void {
+  ownership.title = undefined
+  ownership.tabs = undefined
+  ownership.slider = undefined
+  delete ownership.titleNodes.folder
+  delete ownership.titleNodes.more
+  delete ownership.titleAborts.folder
+  delete ownership.titleAborts.more
+  ownership.book.clear()
+}
+
+function retryStaleHeaderOwnership(doc: Document): void {
+  const stale = staleHeaderOwnership.get(doc)
+  if (stale === undefined) return
+  staleHeaderOwnership.delete(doc)
+  const errors: unknown[] = []
+  try { releaseTitleNodes(stale) } catch (error) { errors.push(error) }
+  try { releaseSlider(stale) } catch (error) { errors.push(error) }
+  if (errors.length === 0) {
+    try { stale.book.restoreAll() } catch (error) { errors.push(error) }
+  }
+  if (errors.length > 0) {
+    staleHeaderOwnership.set(doc, stale)
+    throw new AggregateError(errors, 'conversation-header: 残留插件节点重试失败')
+  }
+  clearHeaderOwnership(stale)
+}
+
 function releaseTitleNode(ownership: ConversationHeaderOwnership, key: 'folder' | 'more'): void {
   const snapshot = ownership.titleNodes[key]
   if (snapshot === undefined) return
   const abort = ownership.titleAborts[key]
-  try {
-    abort?.abort()
-  } finally {
-    try { snapshot.removeIfOwned() } finally {
-      ownership.book.releaseNode(snapshot)
-      delete ownership.titleNodes[key]
-      delete ownership.titleAborts[key]
-    }
+  const errors: unknown[] = []
+  try { abort?.abort() } catch (error) { errors.push(error) }
+  try { snapshot.removeIfOwned() } catch (error) { errors.push(error) }
+  if (errors.length > 0) {
+    // 删除失败时保留 snapshot/abort，供下次安装重试；不能把 dead marker 当宿主节点。
+    throw new AggregateError(errors, 'conversation-header: 标题按钮回收失败')
   }
+  ownership.book.releaseNode(snapshot)
+  delete ownership.titleNodes[key]
+  delete ownership.titleAborts[key]
 }
 
 function releaseTitleNodes(ownership: ConversationHeaderOwnership): void {
@@ -201,17 +232,16 @@ function releaseTitleNodes(ownership: ConversationHeaderOwnership): void {
   for (const key of ['folder', 'more'] as const) {
     try { releaseTitleNode(ownership, key) } catch (error) { errors.push(error) }
   }
-  ownership.title = undefined
   if (errors.length > 0) throw new AggregateError(errors, 'conversation-header: 旧标题按钮回收失败')
+  ownership.title = undefined
 }
 
 function releaseSlider(ownership: ConversationHeaderOwnership): void {
   const snapshot = ownership.slider
   if (snapshot === undefined) return
-  try { snapshot.removeIfOwned() } finally {
-    ownership.book.releaseNode(snapshot)
-    ownership.slider = undefined
-  }
+  snapshot.removeIfOwned()
+  ownership.book.releaseNode(snapshot)
+  ownership.slider = undefined
 }
 
 /** 在标题前后插入文件夹/三点按钮：只插入插件自己的节点，不搬移宿主标题。 */
@@ -448,6 +478,7 @@ function createConversationHeaderController(doc: Document): ConversationHeaderCo
     if (!active) return
     active = false
     const errors: unknown[] = []
+    let ownershipDirty = false
     const attempt = (cleanup: () => void): void => {
       try { cleanup() } catch (error) { errors.push(error) }
     }
@@ -457,8 +488,10 @@ function createConversationHeaderController(doc: Document): ConversationHeaderCo
       const pendingFrame = frame
       if (pendingFrame !== undefined) attempt(() => window.cancelAnimationFrame(pendingFrame))
       attempt(() => styleOwner?.())
-      attempt(() => releaseTitleNodes(ownership))
-      attempt(() => ownership.book.restoreAll())
+      try { releaseTitleNodes(ownership) } catch (error) { errors.push(error); ownershipDirty = true }
+      try { releaseSlider(ownership) } catch (error) { errors.push(error); ownershipDirty = true }
+      if (!ownershipDirty) attempt(() => ownership.book.restoreAll())
+      if (ownershipDirty) staleHeaderOwnership.set(doc, ownership)
     } finally {
       observer = undefined
       stopWatchingTabs = undefined
@@ -467,19 +500,13 @@ function createConversationHeaderController(doc: Document): ConversationHeaderCo
       styleOwner = undefined
       headerPending = false
       bubbleRoots.clear()
-      ownership.title = undefined
-      ownership.tabs = undefined
-      ownership.slider = undefined
-      delete ownership.titleNodes.folder
-      delete ownership.titleNodes.more
-      delete ownership.titleAborts.folder
-      delete ownership.titleAborts.more
-      ownership.book.clear()
+      if (!ownershipDirty) clearHeaderOwnership(ownership)
     }
     if (errors.length > 0) throw new AggregateError(errors, 'conversation-header: teardown 清理失败')
   }
 
   try {
+    retryStaleHeaderOwnership(doc)
     styleOwner = installOwnedStyle(doc, { id: CONVERSATION_HEADER_STYLE_ID }, CONVERSATION_HEADER_STYLE)
     restoreOfficialUserBubbles(doc)
     sync()
