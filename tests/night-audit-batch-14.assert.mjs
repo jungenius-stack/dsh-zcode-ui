@@ -323,7 +323,7 @@ assert.match(
 )
 assert.match(
   header,
-  /ensureStyle\(doc\)\n\s*restoreOfficialUserBubbles\(doc\)/,
+  /styleOwner = installOwnedStyle\(doc, \{ id: CONVERSATION_HEADER_STYLE_ID \}, CONVERSATION_HEADER_STYLE\)\n\s*restoreOfficialUserBubbles\(doc\)/,
   '装载时必须立刻在文档级撤一次旧覆盖：即使宿主本轮不再重渲染，旧样式也得马上摘掉',
 )
 assert.match(

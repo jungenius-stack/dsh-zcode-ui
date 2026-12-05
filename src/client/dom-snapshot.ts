@@ -119,6 +119,11 @@ export class DomSnapshotBook {
     return snapshot
   }
 
+  /** 释放 owned node snapshot 引用，不写 DOM；用于节点替换/标题或 tabs 变化时主动回收。 */
+  releaseNode(snapshot: DomNodeSnapshot): void {
+    this.ownedNodes.delete(snapshot)
+  }
+
   /**
    * 恢复并释放不再满足 keep(element) 的属性/inline style 快照。
    * owned node 不在此处理；它们只由 removeIfOwned/restoreAll 管理。

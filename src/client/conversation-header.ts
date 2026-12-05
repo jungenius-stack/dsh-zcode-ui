@@ -1,6 +1,10 @@
 import { restoreOfficialUserBubbles } from './conversation-bubbles.ts'
+import { acquireOwnedController } from './owned-controller.ts'
+import { installOwnedStyle } from './owned-style.ts'
+import { DomSnapshotBook, type DomNodeSnapshot } from './dom-snapshot.ts'
 
 export const CONVERSATION_HEADER_STYLE_ID = 'dcu-conversation-header-style'
+const RESOURCE_KEY = 'dsh-zcode-ui/conversation-header'
 export const HEADER_PROJECT_TIP_EVENT = 'dcu-header-project-tip'
 export const HEADER_SESSION_MENU_EVENT = 'dcu-header-session-menu'
 
@@ -148,7 +152,7 @@ function emit(name: string, target: HTMLElement, extra: Partial<HeaderAnchorDeta
   }))
 }
 
-function buildTitleButton(doc: Document, marker: 'folder' | 'more', svg: string, event: string, extra?: Partial<HeaderAnchorDetail>): HTMLButtonElement {
+function buildTitleButton(doc: Document, marker: 'folder' | 'more', svg: string, event: string, extra?: Partial<HeaderAnchorDetail>, signal?: AbortSignal): HTMLButtonElement {
   const button = doc.createElement('button')
   button.type = 'button'
   /* DS4（03h 细节清扫）：这两个按钮是**插件自己渲染**的纯图标按钮，
@@ -158,29 +162,122 @@ function buildTitleButton(doc: Document, marker: 'folder' | 'more', svg: string,
   if (marker === 'folder') button.dataset.dcuTitleFolder = ''
   else button.dataset.dcuTitleMore = ''
   button.innerHTML = svg
-  button.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); emit(event, button, extra) })
+  button.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); emit(event, button, extra) }, signal === undefined ? undefined : { signal })
   return button
 }
 
-/** 在标题前后插入文件夹/三点按钮：只插入插件自己的节点，不搬移宿主标题。 */
-export function decorateConversationTitle(root: ParentNode): boolean {
-  const title = root.querySelector<HTMLElement>('header [class*="crumbCurrent"]')
-  if (title === null) return false
-  const scope = title.closest('header') ?? title.ownerDocument
-  // 宿主可能整体重建标题节点：清掉不再紧邻当前标题的旧按钮，避免残留出重复图标
-  for (const stale of scope.querySelectorAll('[data-dcu-title-folder], [data-dcu-title-more]')) {
-    if (stale.previousElementSibling !== title && stale.nextElementSibling !== title) stale.remove()
+export interface ConversationHeaderOwnership {
+  readonly book: DomSnapshotBook
+  title?: HTMLElement
+  readonly titleNodes: {
+    folder?: DomNodeSnapshot
+    more?: DomNodeSnapshot
   }
+  readonly titleAborts: {
+    folder?: AbortController
+    more?: AbortController
+  }
+  tabs?: HTMLElement
+  slider?: DomNodeSnapshot
+}
+
+function releaseTitleNode(ownership: ConversationHeaderOwnership, key: 'folder' | 'more'): void {
+  const snapshot = ownership.titleNodes[key]
+  if (snapshot === undefined) return
+  const abort = ownership.titleAborts[key]
+  try {
+    abort?.abort()
+  } finally {
+    try { snapshot.removeIfOwned() } finally {
+      ownership.book.releaseNode(snapshot)
+      delete ownership.titleNodes[key]
+      delete ownership.titleAborts[key]
+    }
+  }
+}
+
+function releaseTitleNodes(ownership: ConversationHeaderOwnership): void {
+  const errors: unknown[] = []
+  for (const key of ['folder', 'more'] as const) {
+    try { releaseTitleNode(ownership, key) } catch (error) { errors.push(error) }
+  }
+  ownership.title = undefined
+  if (errors.length > 0) throw new AggregateError(errors, 'conversation-header: 旧标题按钮回收失败')
+}
+
+function releaseSlider(ownership: ConversationHeaderOwnership): void {
+  const snapshot = ownership.slider
+  if (snapshot === undefined) return
+  try { snapshot.removeIfOwned() } finally {
+    ownership.book.releaseNode(snapshot)
+    ownership.slider = undefined
+  }
+}
+
+/** 在标题前后插入文件夹/三点按钮：只插入插件自己的节点，不搬移宿主标题。 */
+export function decorateConversationTitle(root: ParentNode, ownership?: ConversationHeaderOwnership): boolean {
+  const title = root.querySelector<HTMLElement>('header [class*="crumbCurrent"]')
+  if (ownership === undefined) {
+    // 兼容独立调用：保持历史清理/装饰行为；controller 路径始终使用所有权快照。
+    if (title === null) return false
+    const scope = title.closest('header') ?? title.ownerDocument
+    for (const stale of scope.querySelectorAll('[data-dcu-title-folder], [data-dcu-title-more]')) {
+      if (stale.previousElementSibling !== title && stale.nextElementSibling !== title) stale.remove()
+    }
+    const folder = title.previousElementSibling
+    const more = title.nextElementSibling
+    if (folder?.matches('[data-dcu-title-folder]') === true && more?.matches('[data-dcu-title-more]') === true) return false
+    folder?.matches('[data-dcu-title-folder]') === true && folder.remove()
+    more?.matches('[data-dcu-title-more]') === true && more.remove()
+    const doc = title.ownerDocument
+    title.before(buildTitleButton(doc, 'folder', FOLDER_SVG, HEADER_PROJECT_TIP_EVENT, { toggle: true }))
+    title.after(buildTitleButton(doc, 'more', MORE_SVG, HEADER_SESSION_MENU_EVENT))
+    return true
+  }
+
+  if (title === null) {
+    releaseTitleNodes(ownership)
+    return false
+  }
+  if (ownership.title !== title) {
+    releaseTitleNodes(ownership)
+    ownership.title = title
+  }
+
   const folder = title.previousElementSibling
   const more = title.nextElementSibling
-  if (folder?.matches('[data-dcu-title-folder]') === true && more?.matches('[data-dcu-title-more]') === true) return false
-  // 装饰不完整（只剩一侧按钮）时先撤掉旧按钮，保证成对插入
-  folder?.matches('[data-dcu-title-folder]') === true && folder.remove()
-  more?.matches('[data-dcu-title-more]') === true && more.remove()
+  if (ownership.titleNodes.folder?.node !== folder) releaseTitleNode(ownership, 'folder')
+  if (ownership.titleNodes.more?.node !== more) releaseTitleNode(ownership, 'more')
+
+  const folderOwned = ownership.titleNodes.folder?.node === folder
+  const moreOwned = ownership.titleNodes.more?.node === more
+  const folderMarker = folder?.matches('[data-dcu-title-folder]') === true
+  const moreMarker = more?.matches('[data-dcu-title-more]') === true
+  // 宿主替换占据了 marker 位置：不删除、不 adopt，也不生成重复 marker。
+  if ((folderMarker && !folderOwned) || (moreMarker && !moreOwned)) return false
+  if (folderOwned && moreOwned) return false
+
+  const parent = title.parentElement
+  if (parent === null) return false
   const doc = title.ownerDocument
-  title.before(buildTitleButton(doc, 'folder', FOLDER_SVG, HEADER_PROJECT_TIP_EVENT, { toggle: true }))
-  title.after(buildTitleButton(doc, 'more', MORE_SVG, HEADER_SESSION_MENU_EVENT))
-  return true
+  let changed = false
+  if (!folderMarker) {
+    const abort = new AbortController()
+    const button = buildTitleButton(doc, 'folder', FOLDER_SVG, HEADER_PROJECT_TIP_EVENT, { toggle: true }, abort.signal)
+    ownership.titleAborts.folder = abort
+    ownership.titleNodes.folder = ownership.book.ownNode(button, parent, title, { siblingSensitive: false })
+    title.before(button)
+    changed = true
+  }
+  if (!moreMarker) {
+    const abort = new AbortController()
+    const button = buildTitleButton(doc, 'more', MORE_SVG, HEADER_SESSION_MENU_EVENT, undefined, abort.signal)
+    ownership.titleAborts.more = abort
+    ownership.titleNodes.more = ownership.book.ownNode(button, parent, title.nextSibling, { siblingSensitive: false })
+    title.after(button)
+    changed = true
+  }
+  return changed
 }
 
 
@@ -188,16 +285,49 @@ export function selectedConversationTab(tabs: HTMLElement): HTMLElement | undefi
   return tabs.querySelector<HTMLElement>('[role=tab][aria-selected=true], [role=tab][data-state=active]') ?? undefined
 }
 
-export function syncTabSlider(root: ParentNode): void {
+export function syncTabSlider(root: ParentNode, ownership?: ConversationHeaderOwnership): void {
   const tabs = findConversationTablist(root)
-  if (tabs === undefined) return
-  const doc = tabs.ownerDocument
-  let slider = tabs.querySelector<HTMLElement>('[data-dcu-tab-slider]')
-  if (slider === null) {
-    slider = doc.createElement('span')
-    slider.dataset.dcuTabSlider = ''
-    tabs.prepend(slider)
+  if (tabs === undefined) {
+    if (ownership !== undefined) releaseSlider(ownership)
+    return
   }
+  const doc = tabs.ownerDocument
+  if (ownership === undefined) {
+    let slider = tabs.querySelector<HTMLElement>('[data-dcu-tab-slider]')
+    if (slider === null) {
+      slider = doc.createElement('span')
+      slider.dataset.dcuTabSlider = ''
+      tabs.prepend(slider)
+    }
+    const selected = selectedConversationTab(tabs)
+    if (selected === undefined) {
+      slider.style.opacity = '0'
+      return
+    }
+    const listBox = tabs.getBoundingClientRect()
+    const tabBox = selected.getBoundingClientRect()
+    slider.style.opacity = '1'
+    slider.style.width = `${Math.max(0, tabBox.width)}px`
+    slider.style.transform = `translateX(${Math.max(0, tabBox.left - listBox.left)}px)`
+    return
+  }
+
+  if (ownership.tabs !== tabs) {
+    releaseSlider(ownership)
+    ownership.tabs = tabs
+  }
+  let slider = ownership.slider?.node as HTMLElement | undefined
+  if (slider === undefined || slider.parentNode !== tabs) {
+    releaseSlider(ownership)
+    // 宿主替换占了 marker 位置：不删除、不 adopt，也不生成重复 slider。
+    if (tabs.querySelector('[data-dcu-tab-slider]') !== null) return
+    const created = doc.createElement('span')
+    created.dataset.dcuTabSlider = ''
+    ownership.slider = ownership.book.ownNode(created, tabs, tabs.firstChild, { siblingSensitive: false })
+    tabs.prepend(created)
+    slider = created
+  }
+
   const selected = selectedConversationTab(tabs)
   if (selected === undefined) {
     slider.style.opacity = '0'
@@ -210,11 +340,11 @@ export function syncTabSlider(root: ParentNode): void {
   slider.style.transform = `translateX(${Math.max(0, tabBox.left - listBox.left)}px)`
 }
 
-function watchTabSelection(tabs: HTMLElement): () => void {
+function watchTabSelection(tabs: HTMLElement, ownership?: ConversationHeaderOwnership): () => void {
   tabs.dataset.dcuTabWatch = ''
   let active = true
   let frame: number | undefined
-  const sync = (): void => { if (active) syncTabSlider(tabs) }
+  const sync = (): void => { if (active) syncTabSlider(tabs, ownership) }
   const onClick = (): void => {
     if (!active || frame !== undefined) return
     frame = window.requestAnimationFrame(() => {
@@ -235,14 +365,6 @@ function watchTabSelection(tabs: HTMLElement): () => void {
     delete tabs.dataset.dcuTabWatch
   }
 }
-function ensureStyle(doc: Document): void {
-  if (doc.getElementById(CONVERSATION_HEADER_STYLE_ID) !== null) return
-  const style = doc.createElement('style')
-  style.id = CONVERSATION_HEADER_STYLE_ID
-  style.textContent = CONVERSATION_HEADER_STYLE
-  doc.head.append(style)
-}
-
 const CONVERSATION_BUBBLE_SELECTOR = '[data-time-hover-root],[data-dcu-user-card],[data-dcu-user-source]'
 
 type ConversationMutationImpact = {
@@ -277,11 +399,14 @@ function conversationMutationImpact(records: readonly MutationRecord[]): Convers
   return impact
 }
 
-/** 观察会话顶栏与用户气泡；只对相关子树变更按帧合并，流式回答不会触发全文档扫描。 */
-export function observeConversationHeader(doc: Document = document): () => void {
-  if (doc.head === null || doc.body === null) return () => {}
-  ensureStyle(doc)
-  restoreOfficialUserBubbles(doc)
+interface ConversationHeaderController {
+  dispose: () => void
+}
+
+function createConversationHeaderController(doc: Document): ConversationHeaderController {
+  const ownership: ConversationHeaderOwnership = { book: new DomSnapshotBook(), titleNodes: {}, titleAborts: {} }
+  let styleOwner: (() => void) | undefined
+  let observer: MutationObserver | undefined
   let applying = false
   let active = true
   let frame: number | undefined
@@ -289,6 +414,7 @@ export function observeConversationHeader(doc: Document = document): () => void 
   const bubbleRoots = new Set<Element>()
   let watchedTabs: HTMLElement | undefined
   let stopWatchingTabs: (() => void) | undefined
+
   const run = (): void => {
     frame = undefined
     if (!active || applying) return
@@ -304,10 +430,10 @@ export function observeConversationHeader(doc: Document = document): () => void 
         if (tabs !== watchedTabs) {
           stopWatchingTabs?.()
           watchedTabs = tabs
-          stopWatchingTabs = tabs === undefined ? undefined : watchTabSelection(tabs)
+          stopWatchingTabs = tabs === undefined ? undefined : watchTabSelection(tabs, ownership)
         }
-        syncTabSlider(doc)
-        decorateConversationTitle(doc)
+        syncTabSlider(doc, ownership)
+        decorateConversationTitle(doc, ownership)
       }
     } finally {
       applying = false
@@ -317,23 +443,74 @@ export function observeConversationHeader(doc: Document = document): () => void 
     if (!active || frame !== undefined) return
     frame = window.requestAnimationFrame(run)
   }
-  sync()
-  const observer = new MutationObserver(records => {
-    const impact = conversationMutationImpact(records)
-    if (!impact.headerChanged && impact.bubbleRoots.size === 0) return
-    headerPending ||= impact.headerChanged
-    for (const root of impact.bubbleRoots) bubbleRoots.add(root)
-    sync()
-  })
-  observer.observe(doc.body, { childList: true, subtree: true })
-  return () => {
+
+  const dispose = (): void => {
     if (!active) return
     active = false
-    observer.disconnect()
-    stopWatchingTabs?.()
-    if (frame !== undefined) window.cancelAnimationFrame(frame)
-    frame = undefined
-    doc.getElementById(CONVERSATION_HEADER_STYLE_ID)?.remove()
-    doc.querySelectorAll('[data-dcu-title-folder], [data-dcu-title-more], [data-dcu-tab-slider]').forEach(node => node.remove())
+    const errors: unknown[] = []
+    const attempt = (cleanup: () => void): void => {
+      try { cleanup() } catch (error) { errors.push(error) }
+    }
+    try {
+      attempt(() => observer?.disconnect())
+      attempt(() => stopWatchingTabs?.())
+      const pendingFrame = frame
+      if (pendingFrame !== undefined) attempt(() => window.cancelAnimationFrame(pendingFrame))
+      attempt(() => styleOwner?.())
+      attempt(() => releaseTitleNodes(ownership))
+      attempt(() => ownership.book.restoreAll())
+    } finally {
+      observer = undefined
+      stopWatchingTabs = undefined
+      watchedTabs = undefined
+      frame = undefined
+      styleOwner = undefined
+      headerPending = false
+      bubbleRoots.clear()
+      ownership.title = undefined
+      ownership.tabs = undefined
+      ownership.slider = undefined
+      delete ownership.titleNodes.folder
+      delete ownership.titleNodes.more
+      delete ownership.titleAborts.folder
+      delete ownership.titleAborts.more
+      ownership.book.clear()
+    }
+    if (errors.length > 0) throw new AggregateError(errors, 'conversation-header: teardown 清理失败')
   }
+
+  try {
+    styleOwner = installOwnedStyle(doc, { id: CONVERSATION_HEADER_STYLE_ID }, CONVERSATION_HEADER_STYLE)
+    restoreOfficialUserBubbles(doc)
+    sync()
+    observer = new MutationObserver(records => {
+      if (!active) return
+      const impact = conversationMutationImpact(records)
+      if (!impact.headerChanged && impact.bubbleRoots.size === 0) return
+      headerPending ||= impact.headerChanged
+      for (const root of impact.bubbleRoots) bubbleRoots.add(root)
+      sync()
+    })
+    observer.observe(doc.body, { childList: true, subtree: true })
+    return { dispose }
+  } catch (error) {
+    try {
+      dispose()
+    } catch (cleanupError) {
+      const details = cleanupError instanceof AggregateError ? cleanupError.errors : [cleanupError]
+      throw new AggregateError([error, ...details], 'conversation-header: 安装失败且清理异常')
+    }
+    throw error
+  }
+}
+
+/** 观察会话顶栏与用户气泡；多 owner 共享 observer/tab watcher/rAF/style/插件节点。 */
+export function observeConversationHeader(doc: Document = document): () => void {
+  if (doc.head === null || doc.body === null) return () => {}
+  return acquireOwnedController(
+    doc.documentElement,
+    RESOURCE_KEY,
+    () => createConversationHeaderController(doc),
+    controller => controller.dispose(),
+  )
 }

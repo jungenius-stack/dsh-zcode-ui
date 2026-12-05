@@ -2,7 +2,7 @@
 
 > 执行者：WorkBuddy AI（小克）  
 > 开始日期：2026-12-03  
-> 当前阶段：阶段 1、2 完成；阶段 3 进行中（3.3 完成，3.4-0 / 3.4-1 / 3.4-2 / 3.4-3 / 3.4-4a-1 / 3.4-4a-2a / 3.4-4a-2b / 3.4-4b-1 / 3.4-4b-2 完成，下一步 3.4-4c）
+> 当前阶段：阶段 1、2 完成；阶段 3 进行中（3.3 完成，3.4-0 / 3.4-1 / 3.4-2 / 3.4-3 / 3.4-4a-1 / 3.4-4a-2a / 3.4-4a-2b / 3.4-4b-1 / 3.4-4b-2 / 3.4-4c 完成，下一步 3.4-5）
 > 当前分支：`align/zcode-4.1.2`
 
 ## 状态口径
@@ -482,7 +482,7 @@ references 空 80：无明确父角色（含 colors primitive 色板不在 90 �
 - [x] 3.1 令牌三层重构 — 第一步 DONE（未切换运行时）
 - [x] 3.2 死令牌与字面量清理 — 生成源切换 DONE（未删令牌/字面量）
 - [x] 3.3 主题信号归一化 — 3.3a / 3.3b-1 / 3.3b-2a / 3.3b-2b-1 / 3.3b-2b-2 / 3.3b-2b-3 DONE
-- [ ] 3.4 生命周期层 — 3.4-0 / 3.4-1 / 3.4-2 / 3.4-3 / 3.4-4a-1 / 3.4-4a-2a / 3.4-4a-2b / 3.4-4b-1 / 3.4-4b-2 DONE
+- [ ] 3.4 生命周期层 — 3.4-0 / 3.4-1 / 3.4-2 / 3.4-3 / 3.4-4a-1 / 3.4-4a-2a / 3.4-4a-2b / 3.4-4b-1 / 3.4-4b-2 / 3.4-4c DONE
 - [ ] 3.5 焦点与状态修复
 - [ ] 3.6 行为测试
 
@@ -1061,6 +1061,34 @@ GC：JSDOM 选择器缓存会强引用 detached 节点，故 GC 专项使用最�
       基线或 deviations；lib/ 仅通过 build + sync:repo 生成，未手改。
 未执行：部署、发布、推送、打 tag；远端 CI、Windows/Linux 真机；活动 DSH 保持旧版。
 回滚点：本提交（3.4-4b-2 验收修复）。
+```
+
+**3.4-4c 验收证据（2026-12-05）**：
+
+```text
+命令：node --import tsx --test tests/dom-snapshot.test.mjs tests/conversation-header-owners.test.mjs；
+      npm run test:tools；npm run typecheck；npm run test:unit；node tests/run-assertions.mjs；
+      npm run build；npm run sync:repo；npm run gate；npm run gate:host
+输出：DOM 快照 + conversation-header owner 专项 21/21；现有 header observer spec 1/1；
+      3.4-3 header 迟到回调 2/2；test:tools 348 项 # fail 0；typecheck 通过；
+      test:unit 438 通过/1 跳过；assertions 66 PASS/3 N/A/0 FAIL；build/sync:repo 通过；
+      gate 536/536、0 FAIL、0 SKIP、4 N/A、关键跳过 0；gate:host 13 PASS/1 N/A、关键跳过 0。
+      gate:host N/A 原因：隔离夹具会话无轮次节点，官方轮次导航预览无法渲染。
+实现：observeConversationHeader 使用 acquireOwnedController，resourceKey 为
+      dsh-zcode-ui/conversation-header；多 owner 共享 body observer/tab watcher/rAF/style/节点。
+      style 改用 installOwnedStyle；标题按钮/slider 使用 DomSnapshotBook.ownNode。
+      标题 A→B 时移除并 release 旧 folder/more snapshot；tabs 重建时移除并 release 旧 slider；
+      标题按钮 listener 使用 AbortController，随标题变化/teardown 精确摘除。
+      plugin 自建节点 siblingSensitive:false：同 parent 移动可删，移出 parent 放弃删除；
+      宿主替换 marker 节点不删除、不 adopt、不生成重复节点。
+回归：两个 owner 共享与中间态、标题 A→B、tabs 多次重建无重复绑定、宿主替换/移动、
+      同 parent 移动、宿主原 CSS 恢复、迟到 body observer/rAF、create 失败重装、
+      teardown 异常后重装、10 次循环。
+边界：仅实施 3.4-4c；未进入 3.4-5，未改用户气泡恢复逻辑、sidebar-width、composer-tool-menus、
+      tree-keyboard、scrollbar、turn-rail、virtual-skip；未改视觉值、布局参数、宿主锚点、
+      令牌、模型、基线或 deviations；specFiles 仍为 59；lib/ 仅通过 build + sync:repo 生成。
+未执行：部署、发布、推送、打 tag；远端 CI、Windows/Linux 真机；活动 DSH 保持旧版。
+回滚点：本提交（3.4-4c）。
 ```
 
 **验收证据**：
