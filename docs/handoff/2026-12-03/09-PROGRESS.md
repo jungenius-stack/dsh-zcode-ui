@@ -939,7 +939,8 @@ pending 语义：关于页先发起的共享请求不因安装取消而 abort，
 输出：turn-rail/virtual-skip 行为测试 16/16；GC 专项 turn-rail PASS、virtual-skip PASS；
       test:tools 305 项 # fail 0；typecheck 通过；test:unit 438 通过/1 跳过；
       assertions 66 PASS/3 N/A/0 FAIL；build/sync:repo 通过；
-      gate 536/536、0 FAIL、0 SKIP、4 N/A、关键跳过 0；gate:host 14 PASS/0 N/A、关键跳过 0。
+      gate 536/536、0 FAIL、0 SKIP、4 N/A、关键跳过 0；gate:host 13 PASS/1 N/A、关键跳过 0。
+      gate:host N/A 原因：隔离夹具会话无轮次节点，官方轮次导航预览无法渲染。
 实现：turn-rail-dedupe 使用独立 resourceKey，多 owner 共享 body observer/rAF；
       Map 跟踪每条 rail 的 KEEP/STALE 动态属性 handle，prune 只处理 !isConnected；
       teardown 在 finally 中 markers.clear()/frame=undefined，单 handle 异常不跳过其他节点。
@@ -958,6 +959,28 @@ GC：JSDOM 选择器缓存会强引用 detached 节点，故 GC 专项使用最�
       lib/ 仅通过 build + sync:repo 生成，未手改。
 未执行：部署、发布、推送、打 tag；远端 CI、Windows/Linux 真机；活动 DSH 保持旧版。
 回滚点：本提交（3.4-4a-2b）。
+```
+
+**3.4-4a-2b 验收修复证据（2026-12-05）**：
+
+```text
+修复：GC 专项改为 detached prune 后保持 controller 存活，先多轮 global.gc + WeakRef
+      断言目标回收，再 dispose；避免最终 teardown 清空 Map 造成假绿。
+      virtual-skip.assert.ts 删除任意位置 handle.dispose() 的空转正则，
+      UNIT_ATTR 的 deactivate/teardown 连接中节点清理由行为测试承担。
+      修正 gate:host 口径为 13 PASS/1 N/A，并登记隔离夹具无轮次节点导致预览 N/A。
+变异验证：临时注释 markers.delete(rail) 后 GC 专项在 detached turn rail 处失败；
+      临时注释 messages.delete(node) 后 GC 专项在 detached virtual-skip message 处失败；
+      两处生产改动均已恢复，生产源码无 diff。
+复跑：行为测试 16/16；GC 专项 turn-rail PASS、virtual-skip PASS；
+      test:tools 305 项 # fail 0；typecheck 通过；test:unit 438 通过/1 跳过；
+      assertions 66 PASS/3 N/A/0 FAIL；gate 536/536、0 FAIL、0 SKIP、4 N/A、关键跳过 0；
+      gate:host 13 PASS/1 N/A、关键跳过 0。
+      gate:host N/A 原因：隔离夹具会话无轮次节点，官方轮次导航预览无法渲染。
+边界：仅改 GC 脚本、virtual-skip 静态断言与本进度文档；未改生产实现或 lib/，
+      未重跑 build/sync:repo（无源码/产物变更），gate 的 clean-build 通过；未进入 4b。
+未执行：部署、发布、推送、打 tag；远端 CI、Windows/Linux 真机；活动 DSH 保持旧版。
+回滚点：本提交（3.4-4a-2b 验收修复）。
 ```
 
 **验收证据**：

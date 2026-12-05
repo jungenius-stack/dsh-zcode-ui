@@ -76,11 +76,8 @@ assert.match(
   /if \(layer === null\) \{/,
   '探测不到消息层时必须什么都不做（宁可不动，也不能乱动）',
 )
-assert.match(
-  source,
-  /handle\.dispose\(\)/,
-  '卸载必须 dispose 动态属性 owner，保证回滚不留痕',
-)
+// UNIT_ATTR 的 deactivate/teardown 清理由 turn-rail-virtual-skip-owners 行为测试验证；
+// 此处不再用任意位置的 handle.dispose() 伪装清理契约。
 
 // ── 2. 必须只改 CSS，绝不插 DOM 节点（这是失败方案的分界线）────────────────
 assert.ok(
@@ -138,12 +135,7 @@ assert.ok(
   !/\.removeAttribute\('style'\)|setAttribute\('style'|\.style\.cssText\s*=/.test(source),
   '不得改动宿主的 style 属性',
 )
-// 我们自己的标记属性必须通过动态 owner 清理干净。
-assert.match(
-  source,
-  /handle\.dispose\(\)/,
-  '卸载必须 dispose UNIT_ATTR 动态 owner，保证标记原值恢复',
-)
+// UNIT_ATTR 原值恢复与 deactivate/teardown 路径由行为测试承担，静态层不保留空转正则。
 
 // ── 6. 必须持续重试（初始化时会话容器通常为空）───────────────────────────
 assert.match(
