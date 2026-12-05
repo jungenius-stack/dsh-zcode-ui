@@ -5,8 +5,8 @@
 
 ## 汇总
 
-- 类别：deviation 13 / scope-exclusion 7 / verification-gap 8 / aligned-reference 11
-- 状态：active 21 / monitoring 7 / resolved 11
+- 类别：deviation 13 / scope-exclusion 7 / verification-gap 9 / aligned-reference 11
+- 状态：active 22 / monitoring 7 / resolved 11
 
 ## 有意偏离（deviation）
 
@@ -452,6 +452,21 @@
 - owner：`repo`
 - 复核日期：2026-12-31
 - 解决条件：确认 700 是否为当前组件必需；补消费/证据或正式排除。
+- 状态：`active`
+
+### D-040 根节点/body/head 替换未在当前宿主观测到，3.4-5 根重绑暂缓
+
+- 类别：`verification-gap`
+- 角色：—
+- 组件：—
+- ZCode 期望：—（非 ZCode 设计角色）
+- 插件实际：当前 DSH 0.2.1-rc.2 未观察到 documentElement/body/head 替换；不做 12 文件根重绑
+- 理由：隔离宿主启动、设置页、会话切换、侧栏开合、窗口缩放五类场景 0 次替换；插件 style 无移除/替换；tree/footer identity 稳定；hero 根替换由现有 body observer 覆盖
+- 影响：根替换场景仍未验证；当前不增加重绑复杂度
+- 证据：`docs/handoff/2026-12-03/09-PROGRESS.md::3.4-5 证据`、`src/client/index.ts::apply 中 ctx.effect 安装点`、`src/client/CodexWorkspaceBrowser.tsx::CodexWorkspaceTree treeRef useEffect`、`src/client/CodexSidebar.tsx::footRef auditForeignFooterContent useEffect`、`src/client/composer-width.ts::observeHeroWidthHandles`、`src/client/owned-style.ts::installOwnedStyle`
+- owner：`repo`
+- 复核日期：2026-12-31
+- 解决条件：宿主版本变化，或任何场景观测到 documentElement/body/head 替换时重测；若真实发生，只对实际受影响模块补最小重绑。
 - 状态：`active`
 
 ## 已对齐参考（aligned-reference）
