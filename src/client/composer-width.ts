@@ -38,7 +38,10 @@ export function observeHeroWidthHandles(label: string): () => void {
           catch (error) { console.warn('[dsh-zcode-ui] 无法保存输入区宽度。', error) }
         }
       }
+      const handleAborts: AbortController[] = []
       const handles = ['left', 'right'].map(side => {
+        const abort = new AbortController()
+        handleAborts.push(abort)
         const handle = document.createElement('button')
         handle.type = 'button'
         handle.dataset.dcuWidthHandle = side
@@ -54,32 +57,35 @@ export function observeHeroWidthHandles(label: string): () => void {
           dragging = true
           handle.dataset.dragging = ''
           handle.setPointerCapture(event.pointerId)
-        })
+        }, { signal: abort.signal })
         handle.addEventListener('pointermove', event => {
           if (dragging) publish(initial + (event.clientX - origin) * (side === 'right' ? 2 : -2), false)
-        })
+        }, { signal: abort.signal })
         handle.addEventListener('pointerup', event => {
           if (!dragging) return
           publish(initial + (event.clientX - origin) * (side === 'right' ? 2 : -2), true)
           dragging = false
           delete handle.dataset.dragging
           handle.releasePointerCapture(event.pointerId)
-        })
+        }, { signal: abort.signal })
         handle.addEventListener('lostpointercapture', () => {
           if (dragging) publish(initial, false)
           dragging = false
           delete handle.dataset.dragging
-        })
+        }, { signal: abort.signal })
         handle.addEventListener('keydown', event => {
           if (!['ArrowLeft', 'ArrowRight', 'Home'].includes(event.key)) return
           event.preventDefault()
           const delta = (event.key === 'ArrowRight' ? 1 : -1) * (side === 'right' ? 1 : -1) * 20
           publish(event.key === 'Home' ? COMPOSER_MIN_WIDTH : current() + delta, true)
-        })
+        }, { signal: abort.signal })
         root.append(handle)
         return handle
       })
-      mounted.set(root, () => { handles.forEach(handle => handle.remove()) })
+      mounted.set(root, () => {
+        for (const abort of handleAborts) abort.abort()
+        handles.forEach(handle => handle.remove())
+      })
     }
   }
   const observer = new MutationObserver(sync)

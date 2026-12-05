@@ -246,8 +246,11 @@ export function observeForeignSurfaces(root: HTMLElement | null = typeof documen
   const seen = new WeakSet<Element>()
   const stack: WalkItem[] = []
   let scheduled = false
+  let frame: number | undefined
+  let timeout: ReturnType<typeof setTimeout> | undefined
   let reportTimer: ReturnType<typeof setTimeout> | null = null
   let baseline: SkinBaseline | null | undefined
+  let disposed = false
 
   const baselineOf = (): SkinBaseline | null => {
     // 只缓存"读到了"的基线。首帧插件可能先于侧栏挂载，此时读到 null；
@@ -258,6 +261,7 @@ export function observeForeignSurfaces(root: HTMLElement | null = typeof documen
 
   const report = (): void => {
     reportTimer = null
+    if (disposed) return
     for (const item of stats.values()) {
       if (reported.has(item.prefix)) continue
       reported.add(item.prefix)
@@ -270,7 +274,10 @@ export function observeForeignSurfaces(root: HTMLElement | null = typeof documen
   }
 
   const flush = (): void => {
+    frame = undefined
+    timeout = undefined
     scheduled = false
+    if (disposed) return
     const base = baselineOf()
     // 皮肤正文还没挂载：清空队列，等新增节点再来（不要拿着 null 基线扫）。
     if (base === null) {
@@ -315,16 +322,16 @@ export function observeForeignSurfaces(root: HTMLElement | null = typeof documen
   }
 
   const schedule = (): void => {
-    if (scheduled) return
+    if (disposed || scheduled) return
     scheduled = true
     // 合并同一帧内的多次 mutation；宿主一次状态切换会连打多个变更。
-    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(flush)
-    else setTimeout(flush, 16)
+    if (typeof requestAnimationFrame === 'function') frame = requestAnimationFrame(flush)
+    else timeout = setTimeout(flush, 16)
   }
 
   /** 只把"在 surface 内"或"包含 surface"的新增子树排进队列；其余与哨兵无关。 */
   const enqueue = (node: Node): void => {
-    if (!(node instanceof Element)) return
+    if (disposed || !(node instanceof Element)) return
     const insideSurface = node.closest(SKIN_SURFACE_SELECTOR) !== null
     if (!insideSurface && node.querySelector(SKIN_SURFACE_SELECTOR) === null) return
     stack.push({ element: node, insideSurface })
@@ -332,6 +339,7 @@ export function observeForeignSurfaces(root: HTMLElement | null = typeof documen
   }
 
   const observer = new MutationObserver((records) => {
+    if (disposed) return
     for (const record of records) {
       for (const node of record.addedNodes) enqueue(node)
     }
@@ -345,8 +353,15 @@ export function observeForeignSurfaces(root: HTMLElement | null = typeof documen
   schedule()
 
   return () => {
+    if (disposed) return
+    disposed = true
     observer.disconnect()
+    if (frame !== undefined && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(frame)
+    if (timeout !== undefined) clearTimeout(timeout)
     if (reportTimer !== null) clearTimeout(reportTimer)
+    frame = undefined
+    timeout = undefined
+    reportTimer = null
     stack.length = 0
   }
 }
