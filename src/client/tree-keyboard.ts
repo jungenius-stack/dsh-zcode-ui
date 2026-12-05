@@ -32,7 +32,11 @@
  * `setAttribute` 同样会触发属性观察器，曾导致渲染进程被拖死（见 KNOWN-ISSUES §14.4）。
  */
 
+import { acquireOwnedController } from './owned-controller.ts'
+import { DomSnapshotBook } from './dom-snapshot.ts'
+
 const TREEITEM = '[role="treeitem"]'
+const RESOURCE_KEY = 'dsh-zcode-ui/tree-keyboard'
 
 /** 折叠容器的显式标记：本插件的 `DisclosureBody` 在收起时写 `data-open="false"`。 */
 function isCollapsedIn(item: HTMLElement, root: HTMLElement): boolean {
@@ -55,14 +59,15 @@ export function visibleTreeItems(root: HTMLElement): HTMLElement[] {
  * 只处理**没有 role 的 div**：任何已经有 role 的元素（`tree` / `group` / `treeitem`）
  * 都不动，所以「显式声明过的语义」永远优先于本归一化。
  */
-function normalizeWrappers(root: HTMLElement): void {
+function normalizeWrappers(root: HTMLElement, book: DomSnapshotBook): void {
   for (const el of root.querySelectorAll<HTMLElement>('div:not([role])')) {
+    book.captureAttribute(el, 'role')
     el.setAttribute('role', 'presentation')
   }
 }
 
 /** `aria-level` = 该 treeitem 到树根之间隔了几层 `role="group"`，再加 1。 */
-function assignLevels(root: HTMLElement): void {
+function assignLevels(root: HTMLElement, book: DomSnapshotBook): void {
   for (const item of root.querySelectorAll<HTMLElement>(TREEITEM)) {
     let level = 1
     let parent = item.parentElement
@@ -70,6 +75,7 @@ function assignLevels(root: HTMLElement): void {
       if (parent.getAttribute('role') === 'group') level += 1
       parent = parent.parentElement
     }
+    book.captureAttribute(item, 'aria-level')
     item.setAttribute('aria-level', String(level))
   }
 }
@@ -84,14 +90,18 @@ function levelOf(item: HTMLElement): number {
  * roving tabindex：全树只留一个 `tabIndex=0`。
  * 优先用调用方指定的项（正在聚焦的那个），否则用选中项，否则第一个可见项。
  */
-function applyRoving(root: HTMLElement, preferred?: HTMLElement | null): void {
-  for (const item of root.querySelectorAll<HTMLElement>(TREEITEM)) item.tabIndex = -1
+function applyRoving(root: HTMLElement, book: DomSnapshotBook, preferred?: HTMLElement | null): void {
+  for (const item of root.querySelectorAll<HTMLElement>(TREEITEM)) {
+    book.captureAttribute(item, 'tabindex')
+    item.tabIndex = -1
+  }
   const items = visibleTreeItems(root)
   if (items.length === 0) return
   const target = preferred != null && items.includes(preferred)
     ? preferred
     : items.find(item => item.getAttribute('aria-selected') === 'true') ?? items[0]
   if (target === undefined) return
+  book.captureAttribute(target, 'tabindex')
   target.tabIndex = 0
 }
 
@@ -123,32 +133,37 @@ export type TreeKeyboardOptions = {
   readonly revision?: unknown
 }
 
-/**
- * 在树容器上安装键盘模型，返回卸载函数。
- *
- * 幂等：重复安装同一容器时，旧的一份会先被卸载（容器上挂 `Symbol` 标记）。
- */
-export function installTreeKeyboard(root: HTMLElement): () => void {
+interface TreeKeyboardController {
+  dispose: () => void
+}
+
+function createTreeKeyboardController(root: HTMLElement): TreeKeyboardController {
+  const book = new DomSnapshotBook()
+  let observer: MutationObserver | undefined
+  let disposed = false
+
   const refresh = (preferred?: HTMLElement | null): void => {
-    normalizeWrappers(root)
-    assignLevels(root)
-    applyRoving(root, preferred)
+    if (disposed) return
+    book.restoreDetached(element => root.contains(element))
+    normalizeWrappers(root, book)
+    assignLevels(root, book)
+    applyRoving(root, book, preferred)
   }
-  refresh()
 
   const focusAt = (index: number): void => {
+    if (disposed) return
     const items = visibleTreeItems(root)
     if (items.length === 0) return
     const clamped = Math.max(0, Math.min(index, items.length - 1))
     const next = items[clamped]
     if (next === undefined) return
-    applyRoving(root, next)
+    applyRoving(root, book, next)
     next.focus()
   }
 
   // 捕获阶段：行内元素不消费方向键，这里先行处理不会与它们冲突。
   const onKeyDown = (event: KeyboardEvent): void => {
-    if (event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return
+    if (disposed || event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return
     const origin = event.target
     const current = origin instanceof HTMLElement ? origin.closest<HTMLElement>(TREEITEM) : null
     if (current === null || !root.contains(current)) return
@@ -191,7 +206,7 @@ export function installTreeKeyboard(root: HTMLElement): () => void {
         }
         const parent = parentItem(current, root)
         if (parent !== null) {
-          applyRoving(root, parent)
+          applyRoving(root, book, parent)
           parent.focus()
         }
         return
@@ -203,22 +218,66 @@ export function installTreeKeyboard(root: HTMLElement): () => void {
 
   // 鼠标聚焦也要同步 roving，否则「点一行 → 按方向键」会从旧位置继续。
   const onFocusIn = (event: FocusEvent): void => {
+    if (disposed) return
     const target = event.target
     if (!(target instanceof HTMLElement)) return
     const item = target.closest<HTMLElement>(TREEITEM)
     if (item === null || !root.contains(item)) return
-    applyRoving(root, item)
+    applyRoving(root, book, item)
   }
 
-  root.addEventListener('keydown', onKeyDown, true)
-  root.addEventListener('focusin', onFocusIn)
+  const dispose = (): void => {
+    if (disposed) return
+    disposed = true
+    const errors: unknown[] = []
+    const attempt = (cleanup: () => void): void => {
+      try { cleanup() } catch (error) { errors.push(error) }
+    }
 
-  const observer = new MutationObserver(() => { refresh() })
-  observer.observe(root, { childList: true, subtree: true })
-
-  return () => {
-    observer.disconnect()
-    root.removeEventListener('keydown', onKeyDown, true)
-    root.removeEventListener('focusin', onFocusIn)
+    try {
+      attempt(() => observer?.disconnect())
+      attempt(() => root.removeEventListener('keydown', onKeyDown, true))
+      attempt(() => root.removeEventListener('focusin', onFocusIn))
+    } finally {
+      attempt(() => book.restoreAll())
+      book.clear()
+    }
+    if (errors.length > 0) throw new AggregateError(errors, 'tree-keyboard: teardown 清理失败')
   }
+
+  try {
+    refresh()
+    root.addEventListener('keydown', onKeyDown, true)
+    root.addEventListener('focusin', onFocusIn)
+    observer = new MutationObserver(() => {
+      if (!disposed) refresh()
+    })
+    observer.observe(root, { childList: true, subtree: true })
+    return { dispose }
+  } catch (error) {
+    const cleanupErrors: unknown[] = []
+    try { root.removeEventListener('keydown', onKeyDown, true) } catch (cleanupError) { cleanupErrors.push(cleanupError) }
+    try { root.removeEventListener('focusin', onFocusIn) } catch (cleanupError) { cleanupErrors.push(cleanupError) }
+    try { observer?.disconnect() } catch (cleanupError) { cleanupErrors.push(cleanupError) }
+    try { book.restoreAll() } catch (cleanupError) { cleanupErrors.push(cleanupError) }
+    book.clear()
+    if (cleanupErrors.length > 0) {
+      throw new AggregateError([error, ...cleanupErrors], 'tree-keyboard: 安装失败且清理异常')
+    }
+    throw error
+  }
+}
+
+/**
+ * 在树容器上安装键盘模型，返回卸载函数。
+ *
+ * 多 owner 共享 controller；最后一个 owner dispose 时恢复全部属性快照。
+ */
+export function installTreeKeyboard(root: HTMLElement): () => void {
+  return acquireOwnedController(
+    root,
+    RESOURCE_KEY,
+    () => createTreeKeyboardController(root),
+    controller => controller.dispose(),
+  )
 }
