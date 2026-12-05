@@ -13,9 +13,11 @@ assert.ok(captionStyle)
 assert.ok(hostStyle)
 const css = JSON.parse(hostStyle[1])
 const classOf = suffix => css.match(new RegExp('\\.([A-Za-z0-9_]+_' + suffix + ')\\{'))?.[1]
-const implementation = ts.transpileModule(readFileSync('src/client/sidebar-width.ts', 'utf8'), {
-  compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 },
-}).outputText.replace(/^export /gm, '')
+const implementation = ts.transpileModule(
+  readFileSync('src/client/dom-snapshot.ts', 'utf8')
+    + '\n' + readFileSync('src/client/sidebar-width.ts', 'utf8').replace(/^import .*$/gm, ''),
+  { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 } },
+).outputText.replace(/^export /gm, '')
 const browser = await chromium.launch({ headless: true })
 try {
   const page = await browser.newPage()
@@ -81,7 +83,7 @@ try {
     await page.evaluate(async () => { for(let i=0;i<4;i++) await new Promise(requestAnimationFrame) })
     assert.equal(await page.evaluate(() => parseFloat(document.getElementById('frame').style.gridTemplateColumns)),56,platform + ': host re-render must retain rail')
     await page.evaluate(() => window.disposeRail())
-    assert.equal(await page.evaluate(() => parseFloat(document.getElementById('frame').style.gridTemplateColumns)),platform === 'web' ? 56 : 0,platform + ': unload restores host track')
+    assert.equal(await page.evaluate(() => parseFloat(document.getElementById('frame').style.gridTemplateColumns)),320,platform + ': unload restores captured host track')
   }
   console.log('✓ Desktop/Web 56px rail: real host CSS, actions, fullscreen, resized width and rightbar tracks')
 } finally { await browser.close() }

@@ -2,7 +2,7 @@
 
 > 执行者：WorkBuddy AI（小克）  
 > 开始日期：2026-12-03  
-> 当前阶段：阶段 1、2 完成；阶段 3 进行中（3.3 完成，3.4-0 / 3.4-1 / 3.4-2 / 3.4-3 / 3.4-4a-1 / 3.4-4a-2a / 3.4-4a-2b / 3.4-4b-1 完成，下一步 3.4-4b-2）
+> 当前阶段：阶段 1、2 完成；阶段 3 进行中（3.3 完成，3.4-0 / 3.4-1 / 3.4-2 / 3.4-3 / 3.4-4a-1 / 3.4-4a-2a / 3.4-4a-2b / 3.4-4b-1 / 3.4-4b-2 完成，下一步 3.4-4c）
 > 当前分支：`align/zcode-4.1.2`
 
 ## 状态口径
@@ -482,7 +482,7 @@ references 空 80：无明确父角色（含 colors primitive 色板不在 90 �
 - [x] 3.1 令牌三层重构 — 第一步 DONE（未切换运行时）
 - [x] 3.2 死令牌与字面量清理 — 生成源切换 DONE（未删令牌/字面量）
 - [x] 3.3 主题信号归一化 — 3.3a / 3.3b-1 / 3.3b-2a / 3.3b-2b-1 / 3.3b-2b-2 / 3.3b-2b-3 DONE
-- [ ] 3.4 生命周期层 — 3.4-0 / 3.4-1 / 3.4-2 / 3.4-3 / 3.4-4a-1 / 3.4-4a-2a / 3.4-4a-2b / 3.4-4b-1 DONE
+- [ ] 3.4 生命周期层 — 3.4-0 / 3.4-1 / 3.4-2 / 3.4-3 / 3.4-4a-1 / 3.4-4a-2a / 3.4-4a-2b / 3.4-4b-1 / 3.4-4b-2 DONE
 - [ ] 3.5 焦点与状态修复
 - [ ] 3.6 行为测试
 
@@ -1009,6 +1009,36 @@ GC：JSDOM 选择器缓存会强引用 detached 节点，故 GC 专项使用最�
       specFiles 仍为 59；lib/ 仅通过 build + sync:repo 生成，未手改。
 未执行：部署、发布、推送、打 tag；远端 CI、Windows/Linux 真机；活动 DSH 保持旧版。
 回滚点：本提交（3.4-4b-1）。
+```
+
+**3.4-4b-2 验收证据（2026-12-05）**：
+
+```text
+命令：node --import tsx --test tests/sidebar-snapshot.test.mjs tests/composer-menu-snapshot.test.mjs；
+      npm run test:tools；npm run typecheck；npm run test:unit；node tests/run-assertions.mjs；
+      npm run build；npm run sync:repo；npm run gate；npm run gate:host
+输出：sidebar/composer 行为测试 13/13；现有 sidebar-drag/composer-trigger spec 10/10；
+      test:tools 334 项 # fail 0；typecheck 通过；test:unit 438 通过/1 跳过；
+      assertions 66 PASS/3 N/A/0 FAIL；build/sync:repo 通过；
+      gate 536/536、0 FAIL、0 SKIP、4 N/A、关键跳过 0；gate:host 13 PASS/1 N/A、关键跳过 0。
+      gate:host N/A 原因：隔离夹具会话无轮次节点，官方轮次导航预览无法渲染。
+实现：sidebar-width 使用 DomSnapshotBook 捕获 grid/handle left/Windows width 的
+      存在性/value/priority；collapsed dispose 完整恢复；watchFrame 切换恢复旧 frame；
+      snapshot/restState/visibleWidth 在 finally 删除；create/teardown 异常聚合且不跳过清理。
+      composer 每个 menu 使用 DomSnapshotBook 恢复属性/CSS 变量/max-width/filtered 行；
+      ResizeObserver place 增加 disposed guard；input/empty 使用 ownNode；
+      mount 失败回滚 observer/listener/属性/style/created nodes；teardown 异常仍删除 mounted entry。
+回归：collapsed 全快照、priority、frame 切换、create 失败重装、teardown 异常注入；
+      menu 属性/style/filtered 恢复、迟到 ResizeObserver、created node 同 parent 移动不误删、
+      disconnected menu、mount 失败重挂、teardown 异常后重挂、10 次循环。
+夹具：真实浏览器 layout 脚本改为合并转译 dom-snapshot + 被测模块；
+      sidebar-expand-control 的 unload 断言更新为恢复捕获到的宿主 320px 轨道。
+边界：仅实施 3.4-4b-2；未改 conversation-header、tree-keyboard、scrollbar-autohide、
+      classic-scrollbar、document-hidden、turn-rail、virtual-skip；未进入 4c。
+      未改视觉值、布局参数、宿主锚点、令牌、模型、基线或 deviations；specFiles 仍为 59；
+      lib/ 仅通过 build + sync:repo 生成，未手改。
+未执行：部署、发布、推送、打 tag；远端 CI、Windows/Linux 真机；活动 DSH 保持旧版。
+回滚点：本提交（3.4-4b-2）。
 ```
 
 **验收证据**：

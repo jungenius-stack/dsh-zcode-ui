@@ -5,7 +5,8 @@ import ts from 'typescript'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fixtureThemeStyle, fixtureTokenStyle } from './fixture-tokens.mjs'
-const source = readFileSync('src/client/composer-tool-menus.ts', 'utf8').replaceAll('export ', '')
+const source = (readFileSync('src/client/dom-snapshot.ts', 'utf8')
+  + '\n' + readFileSync('src/client/composer-tool-menus.ts', 'utf8').replace(/^import .*$/gm, '')).replaceAll('export ', '')
 const script = ts.transpileModule(source + '\nwindow.menuStyle = COMPOSER_TOOL_MENU_STYLE; window.observeMenus = observeComposerToolMenus;', { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None } }).outputText
 // 令牌改由共享模块提供：菜单字号走 var(--dsw-font-size-caption)/圆角走 var(--dsw-radius-*)，
 // 合成页面缺令牌会静默回退（曾据此误报「建议菜单未恢复外观」）。
