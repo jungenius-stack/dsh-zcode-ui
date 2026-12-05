@@ -861,6 +861,25 @@ pending 语义：关于页先发起的共享请求不因安装取消而 abort，
 回滚点：本提交（3.4-4a-1）。
 ```
 
+**3.4-4a-1 验收修复证据（2026-12-05）**：
+
+```text
+修复：pruneDetached 清空 hovered/dragging 引用前，显式移除对应容器的
+      active/hover/dragging 属性；最终 dispose 也单独清理不在 states 中的
+      hovered/dragging 元素，避免未 scroll 路径残留属性。
+回归：新增未 scroll 仅 hover + mousedown 后 detach、直接 dispose、
+      重新挂载不继承旧 hover/dragging 三组场景；行为测试 12/12。
+复跑：手动 GC 专项 PASS；test:tools 269 项 # fail 0；typecheck 通过；
+      test:unit 438 通过/1 跳过；assertions 66 PASS/3 N/A/0 FAIL；
+      build/sync:repo 通过；gate 536/536、0 FAIL、0 SKIP、4 N/A、关键跳过 0；
+      gate:host 13 PASS/1 N/A、关键跳过 0。
+      gate:host N/A 原因：隔离夹具会话无轮次节点，官方轮次导航预览无法渲染。
+边界：仅修 scrollbar-autohide 与对应测试/进度/生成产物；未进入 4a-2，
+      未改视觉值、布局参数、宿主锚点、令牌、模型、基线或 deviations。
+未执行：部署、发布、推送、打 tag；远端 CI、Windows/Linux 真机；活动 DSH 保持旧版。
+回滚点：本提交（3.4-4a-1 验收修复）。
+```
+
 **验收证据**：
 
 ```text

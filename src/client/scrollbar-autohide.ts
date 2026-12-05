@@ -152,8 +152,23 @@ function createAutohideController(doc: Document): AutohideController {
       el.removeAttribute(ATTR_DRAGGING)
       states.delete(el)
     }
-    if (hovered !== null && !hovered.isConnected) hovered = null
-    if (dragging !== null && !dragging.isConnected) dragging = null
+    const detachedHover = hovered
+    const detachedDrag = dragging
+    hovered = null
+    dragging = null
+    try {
+      if (detachedHover !== null && !detachedHover.isConnected) {
+        detachedHover.removeAttribute(ATTR_ACTIVE)
+        detachedHover.removeAttribute(ATTR_HOVER)
+        detachedHover.removeAttribute(ATTR_DRAGGING)
+      }
+    } finally {
+      if (detachedDrag !== null && !detachedDrag.isConnected) {
+        detachedDrag.removeAttribute(ATTR_ACTIVE)
+        detachedDrag.removeAttribute(ATTR_HOVER)
+        detachedDrag.removeAttribute(ATTR_DRAGGING)
+      }
+    }
     if (pendingMove !== null && pendingMove.target instanceof Node && !pendingMove.target.isConnected) {
       pendingMove = null
       if (moveFrame !== 0) {
@@ -263,6 +278,16 @@ function createAutohideController(doc: Document): AutohideController {
     for (const [el, state] of states) {
       if (state.timer !== undefined) attempt(() => win.clearTimeout(state.timer))
       if (state.animation !== undefined) attempt(() => state.animation?.cancel())
+      attempt(() => el.removeAttribute(ATTR_ACTIVE))
+      attempt(() => el.removeAttribute(ATTR_HOVER))
+      attempt(() => el.removeAttribute(ATTR_DRAGGING))
+    }
+    // hover/dragging 可以在未 scroll、未创建 states entry 时存在，必须单独清理。
+    const extraElements = new Set<HTMLElement>()
+    if (hovered !== null) extraElements.add(hovered)
+    if (dragging !== null) extraElements.add(dragging)
+    for (const el of extraElements) {
+      if (states.has(el)) continue
       attempt(() => el.removeAttribute(ATTR_ACTIVE))
       attempt(() => el.removeAttribute(ATTR_HOVER))
       attempt(() => el.removeAttribute(ATTR_DRAGGING))
