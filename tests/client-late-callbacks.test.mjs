@@ -44,8 +44,19 @@ function harness(t, html) {
 
 function deferred() {
   let resolve
-  const promise = new Promise(res => { resolve = res })
-  return { promise, resolve }
+  let reject
+  const promise = new Promise((res, rej) => { resolve = res; reject = rej })
+  return { promise, resolve, reject }
+}
+
+function channelResponse(groups = []) {
+  return { ok: true, json: async () => ({ groups }) }
+}
+
+async function settlePromiseChain() {
+  for (let index = 0; index < 16; index += 1) await Promise.resolve()
+  await new Promise(resolve => setImmediate(resolve))
+  for (let index = 0; index < 4; index += 1) await Promise.resolve()
 }
 
 function stubMatchMedia(window, matches = false) {
@@ -250,7 +261,7 @@ test('archive-confirm：unmount 清除 100ms timer，迟到 finish 不恢复焦�
   }
 })
 
-test('ChannelBrowser：unmount 清除在途请求的 8s timeout，迟到回调不改 DOM', async t => {
+test('ChannelBrowser：unmount 后迟到 resolve 收尾不改 DOM', async t => {
   const h = harness(t)
   Object.defineProperty(h.document, 'visibilityState', { configurable: true, value: 'visible' })
   const request = deferred()
@@ -274,18 +285,48 @@ test('ChannelBrowser：unmount 清除在途请求的 8s timeout，迟到回调�
     assertRecordInactive(h, 'timeouts', timeout, 'ChannelBrowser')
     assertRecordInactive(h, 'intervals', interval, 'ChannelBrowser')
     assertRecordInactive(h, 'listeners', listener, 'ChannelBrowser')
-    const html = container.innerHTML
     h.injectLateCallbacks()
-    assert.equal(container.innerHTML, html)
-    assertNoNewActive(h, baseline, 'ChannelBrowser')
+    request.resolve(channelResponse([{ id: 'late', label: '迟到分组', sessions: [] }]))
+    await settlePromiseChain()
+    assert.equal(container.innerHTML, '')
+    assertNoNewActive(h, baseline, 'ChannelBrowser late resolve')
   } finally {
-    request.resolve(new Response(JSON.stringify({ groups: [] }), { status: 200 }))
+    request.resolve(channelResponse())
+    await settlePromiseChain()
     flushSync(() => { root.unmount() })
     container.remove()
   }
 })
 
-test('ChannelBrowser：旧 effect finally 迟到时不清除新 effect timeout', async t => {
+test('ChannelBrowser：unmount 后迟到 reject 收尾不改 DOM', async t => {
+  const h = harness(t)
+  Object.defineProperty(h.document, 'visibilityState', { configurable: true, value: 'visible' })
+  const request = deferred()
+  t.mock.method(globalThis, 'fetch', async () => request.promise)
+  const container = h.document.createElement('div')
+  h.document.body.append(container)
+  const sessions = { byId: {} }
+  const root = await renderRoot(container, createElement(ChannelBrowser, {
+    openSession() {}, archiveSession: async () => {}, deleteSession: async () => {}, forkSession: async () => {}, renameSession: async () => {},
+    useSessions: selector => selector(sessions), t: translate,
+  }))
+  const baseline = activeSnapshot(h)
+  try {
+    flushSync(() => { root.unmount() })
+    h.injectLateCallbacks()
+    request.reject(new Error('late channel failure'))
+    await settlePromiseChain()
+    assert.equal(container.innerHTML, '')
+    assertNoNewActive(h, baseline, 'ChannelBrowser late reject')
+  } finally {
+    request.reject(new Error('cleanup'))
+    await settlePromiseChain()
+    flushSync(() => { root.unmount() })
+    container.remove()
+  }
+})
+
+test('ChannelBrowser：旧 effect finally 迟到时不清除新 effect timeout 或改写 DOM', async t => {
   const h = harness(t)
   Object.defineProperty(h.document, 'visibilityState', { configurable: true, value: 'visible' })
   const requests = [deferred(), deferred()]
@@ -298,25 +339,39 @@ test('ChannelBrowser：旧 effect finally 迟到时不清除新 effect timeout',
     openSession() {}, archiveSession: async () => {}, deleteSession: async () => {}, forkSession: async () => {}, renameSession: async () => {},
     useSessions: selector => selector(sessions),
   }
+  const originalClearTimeout = h.window.clearTimeout
+  const clearTimeoutCalls = []
+  h.window.clearTimeout = id => {
+    clearTimeoutCalls.push(id)
+    return originalClearTimeout(id)
+  }
   const root = await renderRoot(container, createElement(ChannelBrowser, { ...props, t: translate }))
   const oldTimeout = h.active.timeouts.find(record => record.delay === 8_000)
   assert.ok(oldTimeout)
   try {
     flushSync(() => { root.render(createElement(ChannelBrowser, { ...props, t: key => `en:${key}` })) })
+    clearTimeoutCalls.length = 0
     const baseline = activeSnapshot(h)
     const newTimeout = h.active.timeouts.find(record => record.delay === 8_000)
     assert.ok(newTimeout)
     assert.notEqual(newTimeout, oldTimeout)
     assertRecordInactive(h, 'timeouts', oldTimeout, 'ChannelBrowser old effect')
-    const response = { ok: true, json: async () => ({ groups: [] }) }
-    requests[0].resolve(response)
-    for (let index = 0; index < 8; index += 1) await Promise.resolve()
+    const htmlBeforeOldResponse = container.innerHTML
+    requests[0].resolve(channelResponse([{ id: 'old', label: '旧分组', sessions: [{ sessionId: 'im:old', title: '旧会话', running: false }] }]))
+    await settlePromiseChain()
+    assert.equal(clearTimeoutCalls.includes(oldTimeout.id), false, '旧请求 finally 不得调用 clearTimeout(旧 timeout ID)')
     assert.equal(h.active.timeouts.includes(newTimeout), true, '旧请求 finally 不得清除新 effect timeout')
+    assert.equal(container.innerHTML, htmlBeforeOldResponse, '旧 effect 迟到响应不得改写 DOM')
     assertNoNewActive(h, baseline, 'ChannelBrowser old finally')
+    requests[1].resolve(channelResponse([{ id: 'new', label: '新分组', sessions: [{ sessionId: 'im:new', title: '新会话', running: false }] }]))
+    await settlePromiseChain()
+    assert.match(container.textContent, /新会话/)
     flushSync(() => { root.unmount() })
     assertRecordInactive(h, 'timeouts', newTimeout, 'ChannelBrowser new effect')
   } finally {
-    for (const request of requests) request.resolve({ ok: true, json: async () => ({ groups: [] }) })
+    h.window.clearTimeout = originalClearTimeout
+    for (const request of requests) request.resolve(channelResponse())
+    await settlePromiseChain()
     flushSync(() => { root.unmount() })
     container.remove()
   }
@@ -350,7 +405,7 @@ test('archive-confirm：10 次 mount/unmount 清除退场 timer', async t => {
   }
 })
 
-test('ChannelBrowser：两个实例 cleanup 互不取消', async t => {
+test('ChannelBrowser：两个实例 cleanup 互不取消且请求收尾后再断言', async t => {
   const h = harness(t)
   Object.defineProperty(h.document, 'visibilityState', { configurable: true, value: 'visible' })
   const requests = [deferred(), deferred()]
@@ -378,6 +433,9 @@ test('ChannelBrowser：两个实例 cleanup 互不取消', async t => {
     assertRecordInactive(h, 'timeouts', timeouts[0], 'ChannelBrowser first')
     assertRecordInactive(h, 'intervals', intervals[0], 'ChannelBrowser first')
     assertRecordInactive(h, 'listeners', listeners[0], 'ChannelBrowser first')
+    requests[0].resolve(channelResponse([{ id: 'first', label: '第一组', sessions: [{ sessionId: 'im:first', title: '第一会话', running: false }] }]))
+    await settlePromiseChain()
+    assert.equal(containers[0].innerHTML, '')
     assert.equal(h.active.timeouts.includes(timeouts[1]), true)
     assert.equal(h.active.intervals.includes(intervals[1]), true)
     assert.equal(h.active.listeners.includes(listeners[1]), true)
@@ -385,11 +443,15 @@ test('ChannelBrowser：两个实例 cleanup 互不取消', async t => {
     assertRecordInactive(h, 'timeouts', timeouts[1], 'ChannelBrowser second')
     assertRecordInactive(h, 'intervals', intervals[1], 'ChannelBrowser second')
     assertRecordInactive(h, 'listeners', listeners[1], 'ChannelBrowser second')
+    requests[1].reject(new Error('late second channel failure'))
+    await settlePromiseChain()
     h.injectLateCallbacks()
+    assert.equal(containers[1].innerHTML, '')
     assertNoNewActive(h, baseline, 'ChannelBrowser multi-owner')
   } finally {
+    for (const request of requests) request.resolve(channelResponse())
+    await settlePromiseChain()
     for (const root of roots) flushSync(() => { root.unmount() })
-    for (const request of requests) request.resolve(new Response(JSON.stringify({ groups: [] }), { status: 200 }))
     for (const container of containers) container.remove()
   }
 })
