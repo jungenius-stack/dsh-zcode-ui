@@ -49,17 +49,17 @@ assert.match(
 )
 assert.match(
   scrollbar,
-  /root\.setAttribute\(CLASSIC_SCROLLBAR_ATTR, ''\)/,
-  '实测 >0 时必须写 html 属性，CSS 侧才有开关可挂',
+  /installOwnedDynamicAttribute\(root, CLASSIC_SCROLLBAR_ATTR, RESOURCE_KEY\)/,
+  '经典滚动条开关必须由动态属性 owner 管理，最后 owner 才能恢复宿主原值',
 )
 assert.match(
   scrollbar,
-  /root\.removeAttribute\(CLASSIC_SCROLLBAR_ATTR\)/,
-  'overlay 环境（宽度 0）必须主动摘属性——否则从经典平台切回 overlay 时会留下错误的单边 gutter',
+  /if \(measureScrollbarWidth\(doc\) > CLASSIC_THRESHOLD_PX\) attribute\.set\(''\)\s*else attribute\.remove\(\)/,
+  '实测 >0 时必须写 html 属性，overlay 时必须主动摘属性，CSS 侧才有正确开关',
 )
 assert.match(
   scrollbar,
-  /window\.addEventListener\('resize', onResize\)/,
+  /win\.addEventListener\('resize', onResize\)/,
   '必须监听 resize：跨屏拖动与系统缩放会在 overlay/经典之间切换，只测一次会锁在启动时的结论上',
 )
 assert.match(
@@ -119,16 +119,16 @@ assert.match(
   'hero 态必须同样挂降级规则——首版漏过这一处，用户停在新建页时仍白吃双边 28px',
 )
 
-// ── 6. 幂等安装（2026-11-10 自查发现：首版无守卫，ctx.effect 重跑会叠监听）──
+// ── 6. 多 owner 共享 controller（2026-12-05 生命周期层）────────────────────
 assert.match(
   scrollbar,
-  /if \(activeTeardown\) return activeTeardown/,
-  '重复安装必须返回同一个卸载函数——没有守卫时 ctx.effect 重跑会把 resize 监听叠成多层',
+  /const RESOURCE_KEY = 'dsh-zcode-ui\/classic-scrollbar'/,
+  'classic-scrollbar 必须使用稳定 resourceKey，避免与其他 documentElement 资源串扰',
 )
 assert.match(
   scrollbar,
-  /if \(activeTeardown === teardown\) activeTeardown = undefined/,
-  '卸载必须清掉模块级登记，否则重装时守卫会拦下真正需要的新安装',
+  /acquireOwnedController\(\s*doc\.documentElement,\s*RESOURCE_KEY/,
+  '重复安装必须通过 owned-controller 共享 listener/rAF，最后一个 owner 才清理',
 )
 
 console.log('windows-classic-scrollbar: 15 条断言通过')
