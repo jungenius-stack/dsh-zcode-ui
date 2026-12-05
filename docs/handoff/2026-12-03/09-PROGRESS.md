@@ -1041,6 +1041,28 @@ GC：JSDOM 选择器缓存会强引用 detached 节点，故 GC 专项使用最�
 回滚点：本提交（3.4-4b-2）。
 ```
 
+**3.4-4b-2 验收修复证据（2026-12-05）**：
+
+```text
+命令：node --import tsx --test tests/dom-snapshot.test.mjs tests/sidebar-snapshot.test.mjs
+      tests/composer-menu-snapshot.test.mjs；
+      npm run test:tools；npm run typecheck；npm run test:unit；node tests/run-assertions.mjs；
+      npm run build；npm run sync:repo；npm run gate；npm run gate:host
+输出：DOM 快照/sidebar/composer 专项 23/23；test:tools 336 项 # fail 0；typecheck 通过；
+      test:unit 438 通过/1 跳过；assertions 66 PASS/3 N/A/0 FAIL；build/sync:repo 通过；
+      gate 536/536、0 FAIL、0 SKIP、4 N/A、关键跳过 0；gate:host 14 PASS/0 N/A、关键跳过 0。
+修复：InlineStyleSnapshot 暴露 present/value/priority 与 restoreTo(target)；
+      sidebar 额外保存 handleLeft 快照，当前 handle 与旧 handle 不同时将原始 left
+      应用到当前实例，expanded 启动→手柄重建→dispose 回归通过。
+      ownNode 增加 siblingSensitive 选项，默认 true 保持严格身份校验；
+      composer input/empty 使用 siblingSensitive:false，同 parent 移动后 dispose 均移除，
+      重新挂载搜索回归通过。
+边界：仅修复 4b-2 验收问题；未进入 4c，未改视觉值、布局参数、宿主锚点、令牌、模型、
+      基线或 deviations；lib/ 仅通过 build + sync:repo 生成，未手改。
+未执行：部署、发布、推送、打 tag；远端 CI、Windows/Linux 真机；活动 DSH 保持旧版。
+回滚点：本提交（3.4-4b-2 验收修复）。
+```
+
 **验收证据**：
 
 ```text

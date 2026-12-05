@@ -51,6 +51,27 @@ test('sidebar collapsed dispose 恢复 grid/handle/Windows width 原值与 prior
   h.assertNoLeaks()
 })
 
+test('sidebar expanded 启动后手柄重建，dispose 恢复当前 handle left 与 grid', t => {
+  const h = harness(t)
+  const { frame, handle: oldHandle } = addFrame(h, 'frame', { collapsed: false })
+  const dispose = observeSlimSidebar()
+  assert.equal(frame.style.getPropertyValue('grid-template-columns'), '264px minmax(0px, 1fr) 0px')
+  assert.equal(oldHandle.style.getPropertyValue('left'), '264px')
+
+  oldHandle.remove()
+  const currentHandle = h.document.createElement('div')
+  currentHandle.setAttribute('data-side', 'sidebar')
+  currentHandle.style.setProperty('left', '999px', 'important')
+  frame.append(currentHandle)
+  dispose()
+
+  assert.equal(frame.style.getPropertyValue('grid-template-columns'), '320px minmax(0px, 1fr) 0px')
+  assert.equal(currentHandle.style.getPropertyValue('left'), '320px')
+  assert.equal(currentHandle.style.getPropertyPriority('left'), 'important')
+  assert.equal(oldHandle.style.getPropertyValue('left'), '320px')
+  h.assertNoLeaks()
+})
+
 test('sidebar frame 切换恢复旧 frame、清理旧状态，新 frame 重新捕获', t => {
   const h = harness(t)
   h.document.documentElement.setAttribute('data-windows-titlebar', '')
