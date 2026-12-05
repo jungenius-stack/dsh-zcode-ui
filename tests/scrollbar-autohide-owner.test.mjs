@@ -27,6 +27,23 @@ function scrollContainer(h) {
   return container
 }
 
+function hoverDragContainer(h) {
+  const container = h.document.createElement('div')
+  container.setAttribute('data-conversation-scroll', '')
+  Object.defineProperties(container, {
+    scrollHeight: { value: 200, configurable: true },
+    clientHeight: { value: 100, configurable: true },
+    scrollWidth: { value: 100, configurable: true },
+    clientWidth: { value: 100, configurable: true },
+  })
+  container.getBoundingClientRect = () => ({ top: 0, left: 0, right: 100, bottom: 100, width: 100, height: 100 })
+  h.document.body.append(container)
+  container.dispatchEvent(new h.window.MouseEvent('mousemove', { bubbles: true, clientX: 95, clientY: 50 }))
+  h.flushAnimationFrames()
+  container.dispatchEvent(new h.window.MouseEvent('mousedown', { bubbles: true, clientX: 95, clientY: 50 }))
+  return container
+}
+
 function listenerCount(h) {
   return h.active.listeners.length
 }
@@ -158,6 +175,45 @@ test('scrollbar-autohide：detached 容器清除 timer/属性/状态', t => {
   assert.equal(container.hasAttribute('data-dcu-scrollbar-active'), true)
   assert.equal(h.active.timeouts.filter(record => record.delay === 1000).length, 1)
   dispose()
+  h.assertNoLeaks()
+})
+
+test('scrollbar-autohide：未 scroll 的 hover/dragging detach 后清属性，重新挂载不继承', t => {
+  const h = harness(t)
+  const dispose = installScrollbarAutohide()
+  const container = hoverDragContainer(h)
+  assert.equal(container.hasAttribute('data-dcu-scrollbar-hover'), true)
+  assert.equal(container.hasAttribute('data-dcu-scrollbar-dragging'), true)
+  assert.equal(h.active.timeouts.filter(record => record.delay === 1000).length, 0)
+
+  container.remove()
+  h.triggerMutation([{ type: 'childList', target: h.document.body, addedNodes: [], removedNodes: [container] }])
+  assert.equal(container.hasAttribute('data-dcu-scrollbar-hover'), false)
+  assert.equal(container.hasAttribute('data-dcu-scrollbar-dragging'), false)
+  assert.equal(h.active.timeouts.filter(record => record.delay === 1000).length, 0)
+
+  h.document.body.append(container)
+  assert.equal(container.hasAttribute('data-dcu-scrollbar-hover'), false)
+  assert.equal(container.hasAttribute('data-dcu-scrollbar-dragging'), false)
+  container.dispatchEvent(new h.window.MouseEvent('mousemove', { bubbles: true, clientX: 0, clientY: 0 }))
+  h.flushAnimationFrames()
+  assert.equal(container.hasAttribute('data-dcu-scrollbar-hover'), false)
+  assert.equal(container.hasAttribute('data-dcu-scrollbar-dragging'), false)
+  dispose()
+  h.assertNoLeaks()
+})
+
+test('scrollbar-autohide：未 scroll 的 hover/dragging 直接 dispose 也清属性', t => {
+  const h = harness(t)
+  const dispose = installScrollbarAutohide()
+  const container = hoverDragContainer(h)
+  assert.equal(container.hasAttribute('data-dcu-scrollbar-hover'), true)
+  assert.equal(container.hasAttribute('data-dcu-scrollbar-dragging'), true)
+  assert.equal(h.active.timeouts.filter(record => record.delay === 1000).length, 0)
+
+  dispose()
+  assert.equal(container.hasAttribute('data-dcu-scrollbar-hover'), false)
+  assert.equal(container.hasAttribute('data-dcu-scrollbar-dragging'), false)
   h.assertNoLeaks()
 })
 
