@@ -127,6 +127,20 @@ test('owned node 父节点被替换后不误删', () => {
   assert.equal(node.parentNode, second)
 })
 
+test('releaseNode 后 restoreAll 不再处理该节点', () => {
+  const dom = new JSDOM('<!doctype html><html><body><main><section id="released"></section><section id="owned"></section></main></body></html>')
+  const parent = dom.window.document.querySelector('main')
+  const released = dom.window.document.getElementById('released')
+  const owned = dom.window.document.getElementById('owned')
+  const book = new DomSnapshotBook()
+  const releasedSnapshot = book.ownNode(released, parent, null, { siblingSensitive: false })
+  book.ownNode(owned, parent, null, { siblingSensitive: false })
+  book.releaseNode(releasedSnapshot)
+  book.restoreAll()
+  assert.equal(released.parentNode, parent)
+  assert.equal(owned.parentNode, null)
+})
+
 test('restoreDetached 只处理属性/inline style，不处理 owned node', () => {
   const dom = new JSDOM('<!doctype html><html><body><main><section id="owned"></section></main></body></html>')
   const parent = dom.window.document.querySelector('main')

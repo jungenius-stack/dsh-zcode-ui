@@ -12,6 +12,14 @@ import {
 const header = readFileSync(new URL('../src/client/conversation-header.ts', import.meta.url), 'utf8')
 const client = readFileSync(new URL('../src/client/index.ts', import.meta.url), 'utf8')
 
+assert.match(header, /acquireOwnedController\(/, '会话顶栏必须纳入共享 controller 生命周期')
+assert.match(header, /installOwnedStyle\(/, '会话顶栏样式必须使用 owned-style')
+assert.match(header, /book\.ownNode\(/, '标题按钮/slider 必须登记 DOM 所有权')
+assert.match(header, /book\.releaseNode\(/, '标题/tabs 变化时必须主动释放旧节点快照')
+assert.match(header, /book\.restoreAll\(/, '最后 owner 必须通过快照簿清理插件节点')
+assert.doesNotMatch(header, /ensureStyle\(/, '不得保留手工 style 创建/删除路径')
+assert.equal(header.includes("doc.querySelectorAll('[data-dcu-title-folder], [data-dcu-title-more], [data-dcu-tab-slider]')"), false, '不得按 marker 全局删除标题按钮/slider')
+
 // 宿主 React 会记录每个节点的父级；跨父级搬移节点会让宿主 removeChild 抛 NotFoundError 导致白屏。
 assert.doesNotMatch(header, /actions\.after\(tabs\)/, '不得物理搬移宿主页签节点')
 assert.doesNotMatch(header, /\.append\(title\)/, '不得把宿主标题节点搬进插件容器')
