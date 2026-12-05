@@ -5,6 +5,8 @@ import { JSDOM } from 'jsdom'
 import { createLifecycleHarness } from './helpers/lifecycle-harness.mjs'
 import {
   CONVERSATION_HEADER_STYLE_ID,
+  HEADER_PROJECT_TIP_EVENT,
+  HEADER_SESSION_MENU_EVENT,
   observeConversationHeader,
 } from '../src/client/conversation-header.ts'
 
@@ -259,6 +261,7 @@ test('conversation-header teardown 单个节点异常仍清理其他资源并重
   }
   assert.throws(() => dispose(), error => aggregateContains(error, 'folder remove failed'))
   crumbSeg.removeChild = nativeRemoveChild
+  assert.equal(folder.parentNode, crumbSeg)
   assert.equal(more.parentNode, null)
   assert.equal(slider.parentNode, null)
   assert.equal(style(h.document), null)
@@ -266,6 +269,16 @@ test('conversation-header teardown 单个节点异常仍清理其他资源并重
 
   const reinstall = observeConversationHeader(h.document)
   settle(h)
+  const nextFolder = h.document.querySelector('[data-dcu-title-folder]')
+  const nextMore = h.document.querySelector('[data-dcu-title-more]')
+  assert.ok(nextFolder && nextMore)
+  assert.notEqual(nextFolder, folder)
+  const events = []
+  h.window.addEventListener(HEADER_PROJECT_TIP_EVENT, () => events.push('project'), { once: true })
+  h.window.addEventListener(HEADER_SESSION_MENU_EVENT, () => events.push('menu'), { once: true })
+  nextFolder.click()
+  nextMore.click()
+  assert.deepEqual(events, ['project', 'menu'])
   reinstall()
   assertClean(h)
 })
