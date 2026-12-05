@@ -122,9 +122,8 @@ async function detachedRailWeakRef() {
     win.flush()
     assert.equal(rail.hasAttribute(KEEP), false)
     assert.equal(rail.hasAttribute(STALE), false)
-    dispose()
-    observers.length = 0
-    return weak
+    // 保持 controller 存活，先验证 detached prune 已释放目标，再由调用方 dispose。
+    return { weak, dispose }
   } finally {
     restoreGlobals()
   }
@@ -156,21 +155,32 @@ async function detachedMessageWeakRef() {
     const weak = new WeakRef(target)
     target.isConnected = false
     messages.shift()
+    // 保持有效结构，避免 deactivate 替 prune 清理 Map，确保 GC 只验证 detached prune。
+    messages.push(new FakeElement())
     const observer = observers.at(-1)
     observer.callback([], observer)
     assert.equal(target.hasAttribute(UNIT_ATTR), false)
-    dispose()
-    observers.length = 0
-    return weak
+    // 保持 controller 存活，先验证 detached prune 已释放目标，再由调用方 dispose。
+    return { weak, dispose }
   } finally {
     restoreGlobals()
   }
 }
 
-const weakRail = await detachedRailWeakRef()
-await assertCollected(weakRail, 'detached turn rail')
+const railCase = await detachedRailWeakRef()
+try {
+  await assertCollected(railCase.weak, 'detached turn rail')
+} finally {
+  railCase.dispose()
+  observers.length = 0
+}
 console.log('turn-rail GC: PASS')
 
-const weakMessage = await detachedMessageWeakRef()
-await assertCollected(weakMessage, 'detached virtual-skip message')
+const messageCase = await detachedMessageWeakRef()
+try {
+  await assertCollected(messageCase.weak, 'detached virtual-skip message')
+} finally {
+  messageCase.dispose()
+  observers.length = 0
+}
 console.log('virtual-skip GC: PASS')
