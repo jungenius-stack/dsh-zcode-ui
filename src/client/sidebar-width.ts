@@ -1,4 +1,5 @@
 /** OpenAI Codex desktop sidebar geometry, measured from the installed client bundle. */
+import { DomSnapshotBook } from './dom-snapshot.ts'
 /**
  * 最小可拖拽宽度。
  *
@@ -29,9 +30,8 @@ export type SidebarGridTracks = {
 const visibleSidebarWidths = new WeakMap<HTMLElement, number>()
 
 type HostSidebarSnapshot = {
-  grid: string
-  handleLeft: string
-  windowsWidth: string
+  book: DomSnapshotBook
+  handle?: HTMLElement
 }
 
 const hostSidebarSnapshots = new WeakMap<HTMLElement, HostSidebarSnapshot>()
@@ -307,48 +307,65 @@ export const TURN_RAIL_SYNC_ATTRIBUTE = RAIL_ATTRIBUTE
 export function rememberHostSidebar(frame: HTMLElement): void {
   if (hostSidebarSnapshots.has(frame) || frame.hasAttribute('data-dcu-codex-sidebar-initialized')) return
   const handle = frame.querySelector<HTMLElement>('[data-side="sidebar"]')
-  hostSidebarSnapshots.set(frame, {
-    grid: frame.style.gridTemplateColumns,
-    handleLeft: handle?.style.left ?? '',
-    windowsWidth: frame.style.getPropertyValue('--dsh-windows-sidebar-width'),
-  })
+  const book = new DomSnapshotBook()
+  try {
+    book.captureInlineStyle(frame, 'grid-template-columns')
+    book.captureInlineStyle(frame, '--dsh-windows-sidebar-width')
+    if (handle !== null) book.captureInlineStyle(handle, 'left')
+    hostSidebarSnapshots.set(frame, handle === null ? { book } : { book, handle })
+  } catch (error) {
+    book.clear()
+    throw error
+  }
 }
 
 /** 停用或卸载时撤回列宽、拖拽柄、动画标记和初始化标记，让官方侧栏按宿主宽度重排。 */
 export function restoreHostSidebar(frame: HTMLElement): void {
-  cancelSidebarMotion(frame)
-  frame.removeAttribute(SIDEBAR_MOTION_ATTRIBUTE)
-  clearCenterShift(frame)
-  clearColumnMarkers(frame)
-  frame.removeAttribute('data-dcu-codex-sidebar-initialized')
-  frame.style.removeProperty('--dcu-sidebar-expanded-width')
-  const html = frame.ownerDocument.documentElement
-  const tracks = parseSidebarGrid(frame.style.gridTemplateColumns)
-  if (frame.hasAttribute('data-sidebar-collapsed')) {
-    const collapsedDesktop = html.hasAttribute('data-windows-titlebar') || html.dataset.platform === 'darwin'
-    if (collapsedDesktop && tracks?.sidebar === CODEX_SIDEBAR_RAIL_PX) {
-      frame.style.gridTemplateColumns = `0px ${tracks.middle} ${tracks.details}`
-      if (html.hasAttribute('data-windows-titlebar')) frame.style.setProperty('--dsh-windows-sidebar-width', '0px')
-    }
-    return
-  }
   const snapshot = hostSidebarSnapshots.get(frame)
-  const handle = frame.querySelector<HTMLElement>('[data-side="sidebar"]')
-  if (snapshot !== undefined) {
-    frame.style.gridTemplateColumns = snapshot.grid
-    if (handle !== null) {
-      if (snapshot.handleLeft === '') handle.style.removeProperty('left')
-      else handle.style.left = snapshot.handleLeft
+  const errors: unknown[] = []
+  const attempt = (cleanup: () => void): void => {
+    try { cleanup() } catch (error) { errors.push(error) }
+  }
+
+  try {
+    attempt(() => cancelSidebarMotion(frame))
+    attempt(() => frame.removeAttribute(SIDEBAR_MOTION_ATTRIBUTE))
+    attempt(() => clearCenterShift(frame))
+    attempt(() => clearColumnMarkers(frame))
+    attempt(() => frame.removeAttribute('data-dcu-codex-sidebar-initialized'))
+    attempt(() => frame.style.removeProperty('--dcu-sidebar-expanded-width'))
+
+    if (snapshot !== undefined) {
+      // 有快照时 collapsed 与 expanded 都必须完整恢复宿主原值。
+      attempt(() => snapshot.book.restoreAll())
+    } else {
+      // 无快照时保留既有 legacy fallback。
+      const html = frame.ownerDocument.documentElement
+      const tracks = parseSidebarGrid(frame.style.gridTemplateColumns)
+      if (frame.hasAttribute('data-sidebar-collapsed')) {
+        const collapsedDesktop = html.hasAttribute('data-windows-titlebar') || html.dataset.platform === 'darwin'
+        if (collapsedDesktop && tracks?.sidebar === CODEX_SIDEBAR_RAIL_PX) {
+          attempt(() => { frame.style.gridTemplateColumns = `0px ${tracks.middle} ${tracks.details}` })
+          if (html.hasAttribute('data-windows-titlebar')) {
+            attempt(() => frame.style.setProperty('--dsh-windows-sidebar-width', '0px'))
+          }
+        }
+      } else {
+        const handle = frame.querySelector<HTMLElement>('[data-side="sidebar"]')
+        // 本会话已经把宿主列宽覆盖成 264，且没有快照时退回官方默认 280。
+        if (tracks?.sidebar === CODEX_SIDEBAR_DEFAULT_PX) {
+          attempt(() => { frame.style.gridTemplateColumns = `280px ${tracks.middle} ${tracks.details}` })
+          if (handle !== null) attempt(() => { handle.style.left = '280px' })
+        }
+      }
     }
-    if (snapshot.windowsWidth === '') frame.style.removeProperty('--dsh-windows-sidebar-width')
-    else frame.style.setProperty('--dsh-windows-sidebar-width', snapshot.windowsWidth)
-    return
+  } finally {
+    hostSidebarSnapshots.delete(frame)
+    restStates.delete(frame)
+    visibleSidebarWidths.delete(frame)
   }
-  // 本会话已经把宿主列宽覆盖成 264，且没有快照时退回官方默认 280。
-  if (tracks?.sidebar === CODEX_SIDEBAR_DEFAULT_PX) {
-    frame.style.gridTemplateColumns = `280px ${tracks.middle} ${tracks.details}`
-    if (handle !== null) handle.style.left = '280px'
-  }
+
+  if (errors.length > 0) throw new AggregateError(errors, 'sidebar-width: restoreHostSidebar 清理失败')
 }
 
 /** 解析宿主 AppFrame 的 grid-template-columns。 */
@@ -815,25 +832,36 @@ export function observeSlimSidebar(): () => void {
   let frame: HTMLElement | undefined
   let pending: number | undefined
   let frameObserver: MutationObserver | undefined
+  let observer: MutationObserver | undefined
   let initialRestoreFrame: number | undefined
   let initialRestoreSecondFrame: number | undefined
   let restoreInitialTransition: (() => void) | undefined
   const cancelInitialRestoreFrames = (): void => {
-    if (initialRestoreFrame !== undefined) window.cancelAnimationFrame(initialRestoreFrame)
-    if (initialRestoreSecondFrame !== undefined) window.cancelAnimationFrame(initialRestoreSecondFrame)
+    const errors: unknown[] = []
+    if (initialRestoreFrame !== undefined) {
+      try { window.cancelAnimationFrame(initialRestoreFrame) } catch (error) { errors.push(error) }
+    }
+    if (initialRestoreSecondFrame !== undefined) {
+      try { window.cancelAnimationFrame(initialRestoreSecondFrame) } catch (error) { errors.push(error) }
+    }
     initialRestoreFrame = undefined
     initialRestoreSecondFrame = undefined
+    if (errors.length > 0) throw new AggregateError(errors, 'sidebar-width: 取消初始 rAF 失败')
   }
   const restorePendingInitialTransition = (): void => {
-    cancelInitialRestoreFrames()
+    const errors: unknown[] = []
+    try { cancelInitialRestoreFrames() } catch (error) { errors.push(error) }
     const restore = restoreInitialTransition
     restoreInitialTransition = undefined
-    restore?.()
+    try { restore?.() } catch (error) { errors.push(error) }
+    if (errors.length > 0) throw new AggregateError(errors, 'sidebar-width: 恢复初始 transition 失败')
   }
   const watchFrame = (next: HTMLElement | undefined): void => {
     if (frame === next) return
     frameObserver?.disconnect()
+    const previous = frame
     frame = next
+    if (previous !== undefined) restoreHostSidebar(previous)
     if (frame === undefined) return
     // 在下一次绘制前修正宿主宽度，避免先向宿主默认值展开一帧再重启动画。
     frameObserver = new MutationObserver(apply)
@@ -907,19 +935,49 @@ export function observeSlimSidebar(): () => void {
     if (!active || pending !== undefined) return
     pending = window.requestAnimationFrame(() => { pending = undefined; apply() })
   }
-  apply()
-  const observer = new MutationObserver(() => {
-    if (frame === undefined || !frame.isConnected) schedule()
-  })
-  observer.observe(document.body, { childList: true, subtree: true })
-  return () => {
+  const dispose = (): void => {
     if (!active) return
     active = false
-    observer.disconnect()
-    frameObserver?.disconnect()
-    if (pending !== undefined) window.cancelAnimationFrame(pending)
-    pending = undefined
-    restorePendingInitialTransition()
-    if (frame !== undefined) restoreHostSidebar(frame)
+    const errors: unknown[] = []
+    const attempt = (cleanup: () => void): void => {
+      try { cleanup() } catch (error) { errors.push(error) }
+    }
+
+    try {
+      attempt(() => observer?.disconnect())
+      attempt(() => frameObserver?.disconnect())
+      const pendingFrame = pending
+      if (pendingFrame !== undefined) attempt(() => window.cancelAnimationFrame(pendingFrame))
+      attempt(() => restorePendingInitialTransition())
+      const currentFrame = frame
+      if (currentFrame !== undefined) attempt(() => restoreHostSidebar(currentFrame))
+    } finally {
+      observer = undefined
+      frameObserver = undefined
+      pending = undefined
+      frame = undefined
+      initialRestoreFrame = undefined
+      initialRestoreSecondFrame = undefined
+      restoreInitialTransition = undefined
+    }
+
+    if (errors.length > 0) throw new AggregateError(errors, 'sidebar-width: teardown 清理失败')
+  }
+
+  try {
+    apply()
+    observer = new MutationObserver(() => {
+      if (frame === undefined || !frame.isConnected) schedule()
+    })
+    observer.observe(document.body, { childList: true, subtree: true })
+    return dispose
+  } catch (error) {
+    try {
+      dispose()
+    } catch (cleanupError) {
+      const details = cleanupError instanceof AggregateError ? cleanupError.errors : [cleanupError]
+      throw new AggregateError([error, ...details], 'sidebar-width: 安装失败且清理异常')
+    }
+    throw error
   }
 }

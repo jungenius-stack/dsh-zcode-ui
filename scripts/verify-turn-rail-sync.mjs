@@ -37,9 +37,11 @@ assert.ok(stylesheet, '取不到 CodexSidebar 的样式串')
 const railStylesheet = readFileSync('src/client/TurnNavigator.tsx', 'utf8').match(/const stylesheet = `([\s\S]*?)`/)?.[1]
 assert.ok(railStylesheet, '取不到 TurnNavigator 的样式串')
 
-const implementation = ts.transpileModule(readFileSync('src/client/sidebar-width.ts', 'utf8'), {
-  compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 },
-}).outputText.replace(/^export /gm, '')
+const implementation = ts.transpileModule(
+  readFileSync('src/client/dom-snapshot.ts', 'utf8')
+    + '\n' + readFileSync('src/client/sidebar-width.ts', 'utf8').replace(/^import .*$/gm, ''),
+  { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 } },
+).outputText.replace(/^export /gm, '')
 
 const host = readFileSync('node_modules/@deepseek-ai/dsh-client-ui-layout/lib/client.js', 'utf8')
 const hostCss = JSON.parse(host.match(/const css = ("(?:[^"\\]|\\.)*");/)[1])
