@@ -482,7 +482,7 @@ references 空 80：无明确父角色（含 colors primitive 色板不在 90 �
 - [x] 3.1 令牌三层重构 — 第一步 DONE（未切换运行时）
 - [x] 3.2 死令牌与字面量清理 — 生成源切换 DONE（未删令牌/字面量）
 - [x] 3.3 主题信号归一化 — 3.3a / 3.3b-1 / 3.3b-2a / 3.3b-2b-1 / 3.3b-2b-2 / 3.3b-2b-3 DONE
-- [ ] 3.4 生命周期层 — 3.4-0 / 3.4-1 / 3.4-2 / 3.4-3 / 3.4-4a-1 / 3.4-4a-2a / 3.4-4a-2b / 3.4-4b-1 / 3.4-4b-2 / 3.4-4c / 3.4-5 / 3.4-6 DONE
+- [x] 3.4 生命周期层 — 3.4-0 / 3.4-1 / 3.4-2 / 3.4-3 / 3.4-4a-1 / 3.4-4a-2a / 3.4-4a-2b / 3.4-4b-1 / 3.4-4b-2 / 3.4-4c / 3.4-5 / 3.4-6 DONE
 - [ ] 3.5 焦点与状态修复
 - [x] 3.6 行为测试 — 由 3.4-6 覆盖完成。
   - 说明：install/dispose 10 次无残留 → conversation-header、tree-keyboard、virtual-skip、document-hidden、scrollbar-autohide、turn-rail-dedupe、classic-scrollbar、sidebar-width、composer-tool-menus、user-bubble、cost-meter、settings-nav、turn-rail-zcode、official-turn、host-anchor、foreign-surface、composer-width（对应 conversation-header-owners、tree-keyboard-snapshot、turn-rail-virtual-skip-owners、dynamic-resource-owners、scrollbar-autohide-owner、sidebar-snapshot、composer-menu-snapshot、user-bubble-cleanup、cost-meter-cleanup、settings-nav-icons-cleanup、turn-rail-cleanup、official-turn-navigator.spec、client-late-callbacks、foreign-surface-observer.spec、composer-width-cleanup）；多 owner 共享 style 按引用计数卸载 → tests/owned-resources.test.mjs；根节点替换后 observer 重绑定 → 按 D-040 登记为验证缺口，非 PASS；侧栏拖拽改变气泡宽度后重算 overflow → 容器 RO + window resize + motion 兜底三条路径（tests/user-bubble-cleanup.test.mjs）；卸载后无迟到回调 → tests/client-late-callbacks.test.mjs 七条路径。
