@@ -152,22 +152,19 @@ function createAutohideController(doc: Document): AutohideController {
       el.removeAttribute(ATTR_DRAGGING)
       states.delete(el)
     }
-    const detachedHover = hovered
-    const detachedDrag = dragging
-    hovered = null
-    dragging = null
-    try {
-      if (detachedHover !== null && !detachedHover.isConnected) {
-        detachedHover.removeAttribute(ATTR_ACTIVE)
-        detachedHover.removeAttribute(ATTR_HOVER)
-        detachedHover.removeAttribute(ATTR_DRAGGING)
-      }
-    } finally {
-      if (detachedDrag !== null && !detachedDrag.isConnected) {
-        detachedDrag.removeAttribute(ATTR_ACTIVE)
-        detachedDrag.removeAttribute(ATTR_HOVER)
-        detachedDrag.removeAttribute(ATTR_DRAGGING)
-      }
+    if (hovered !== null && !hovered.isConnected) {
+      const detachedHover = hovered
+      hovered = null
+      detachedHover.removeAttribute(ATTR_ACTIVE)
+      detachedHover.removeAttribute(ATTR_HOVER)
+      detachedHover.removeAttribute(ATTR_DRAGGING)
+    }
+    if (dragging !== null && !dragging.isConnected) {
+      const detachedDrag = dragging
+      dragging = null
+      detachedDrag.removeAttribute(ATTR_ACTIVE)
+      detachedDrag.removeAttribute(ATTR_HOVER)
+      detachedDrag.removeAttribute(ATTR_DRAGGING)
     }
     if (pendingMove !== null && pendingMove.target instanceof Node && !pendingMove.target.isConnected) {
       pendingMove = null

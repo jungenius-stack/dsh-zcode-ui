@@ -203,6 +203,27 @@ test('scrollbar-autohide：未 scroll 的 hover/dragging detach 后清属性，�
   h.assertNoLeaks()
 })
 
+test('scrollbar-autohide：无关 mutation 保留连接中 hover/dragging，mouseup/pointerleave 正常收尾', t => {
+  const h = harness(t)
+  const dispose = installScrollbarAutohide()
+  const container = hoverDragContainer(h)
+  assert.equal(container.hasAttribute('data-dcu-scrollbar-hover'), true)
+  assert.equal(container.hasAttribute('data-dcu-scrollbar-dragging'), true)
+
+  h.triggerMutation([{ type: 'childList', target: h.document.body, addedNodes: [], removedNodes: [] }])
+  assert.equal(container.hasAttribute('data-dcu-scrollbar-hover'), true)
+  assert.equal(container.hasAttribute('data-dcu-scrollbar-dragging'), true)
+
+  h.window.dispatchEvent(new h.window.MouseEvent('mouseup'))
+  assert.equal(container.hasAttribute('data-dcu-scrollbar-dragging'), false)
+  assert.equal(container.hasAttribute('data-dcu-scrollbar-hover'), true)
+
+  container.dispatchEvent(new h.window.Event('pointerleave'))
+  assert.equal(container.hasAttribute('data-dcu-scrollbar-hover'), false)
+  dispose()
+  h.assertNoLeaks()
+})
+
 test('scrollbar-autohide：未 scroll 的 hover/dragging 直接 dispose 也清属性', t => {
   const h = harness(t)
   const dispose = installScrollbarAutohide()
