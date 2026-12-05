@@ -169,7 +169,9 @@ test('10 次 install/dispose 断开 observer', () => {
   const disconnect = vi.spyOn(MutationObserver.prototype, 'disconnect')
   for (let index = 0; index < 10; index += 1) {
     const stop = observeForeignSurfaces(document.body)
+    expect(frames.size).toBe(1)
     stop()
+    expect(frames.size).toBe(0)
     expect(disconnect).toHaveBeenCalledTimes(index + 1)
   }
 })

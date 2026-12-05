@@ -1173,12 +1173,11 @@ B. 新增/补充测试：
   - foreign-surface-observer.spec.ts：10 次循环断开 observer；迟到 report timer 不告警。
   - composer-width-cleanup.test.mjs：10 次循环，observer/style/handles 清理。
 
-C. 发现的生产缺口（本批只记录，不修复）：
-  - observeHeroWidthHandles：每个 handle 注册 5 个匿名 listener，dispose 只 remove 节点，
-    未 removeEventListener。失败用例：dispose 后 observer=0、handles=0、style=0，
-    但 active listener=10。已用 skip 用例留证。
-  - observeForeignSurfaces：requestAnimationFrame 未保存 id，dispose 不 cancel。
-    失败用例：stop 后 frames.size 仍为 1。已用 skip 用例留证。
+C. 修复的生产缺口：
+  - observeHeroWidthHandles：每个 handle 的 5 个 listener 改由 AbortController 管理；
+    root dispose / 最终 dispose 时 abort。测试断言 dispose 后 active listeners=0。
+  - observeForeignSurfaces：保存 rAF/timeout id，dispose 时 cancel；增加 disposed guard。
+    测试断言 stop 后 pending frames=0，迟到 report timer 不告警。
 
 命令：node --import tsx --test tests/user-bubble-cleanup.test.mjs
       tests/cost-meter-cleanup.test.mjs tests/settings-nav-icons-cleanup.test.mjs
@@ -1187,14 +1186,16 @@ C. 发现的生产缺口（本批只记录，不修复）：
       node --import tsx --test --test-name-pattern="host-anchor-contract"
       tests/client-late-callbacks.test.mjs；
       npm run test:tools；npm run typecheck；npm run test:unit；
-      node tests/run-assertions.mjs；npm run gate；npm run gate:host
-输出：P0 47 项（46 pass / 1 skip）；P1 vitest 16 pass / 0 skip；
-      host-anchor 3/3；test:tools 212 项（211 pass / 1 skip / 0 fail）；
+      node tests/run-assertions.mjs；npm run build；npm run sync:repo；
+      npm run gate；npm run gate:host
+输出：P0 47 项（47 pass / 0 skip）；P1 vitest 16 pass / 0 skip；
+      host-anchor 3/3；test:tools 212 项（212 pass / 0 skip / 0 fail）；
       typecheck 通过；test:unit 441 通过/1 跳过；assertions 66 PASS/3 N/A/0 FAIL；
-      gate 539/539、0 FAIL、0 SKIP、4 N/A、关键跳过 0；
-      gate:host 14 PASS/0 N/A、关键跳过 0。
-边界：只补测试，未改生产代码、视觉值、布局参数、宿主锚点、令牌、模型、基线或 deviations。
-      两个生产缺口已记录，留待单独修复；未把缺口写成 PASS。
+      build/sync:repo 通过；gate 539/539、0 FAIL、0 SKIP、4 N/A、关键跳过 0；
+      gate:host 13 PASS/1 N/A、关键跳过 0。
+      gate:host N/A 原因：隔离夹具会话无轮次节点，官方轮次导航预览无法渲染。
+边界：修复两处生产缺口；未改视觉值、布局参数、宿主锚点、令牌、模型、基线或 deviations。
+      未进入阶段 4。
 未执行：部署、发布、推送、打 tag；远端 CI、Windows/Linux 真机；活动 DSH 保持旧版。
 回滚点：本提交（3.4-6）。
 ```
