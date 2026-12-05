@@ -1113,6 +1113,43 @@ GC：JSDOM 选择器缓存会强引用 detached 节点，故 GC 专项使用最�
 回滚点：本提交（3.4-4c 验收修复）。
 ```
 
+**3.4-5 A/B 证据（2026-12-05）**：
+
+```text
+A. 登记 N/A：
+  docs/design-language/deviations.json 新增 D-040（verification-gap / active）：
+  当前 DSH 0.2.1-rc.2 未观察到 documentElement/body/head 替换；不做 12 文件根重绑。
+  evidence 使用文件路径 + 符号名，不依赖行号；reviewBy 2026-12-31；
+  复核条件：宿主版本变化或任何场景观测到根替换时重测。
+  生成物 docs/DEVIATIONS.md 与 docs/ZCODE-DESIGN.md 已重生成。
+  汇总：40 条 / deviation 13 / scope-exclusion 7 / verification-gap 9 /
+        aligned-reference 11 / active 22 / monitoring 7 / resolved 11。
+
+B. 热更新/重复安装复核：
+  新增 tests/root-stable-reapply.test.mjs，覆盖 7 个 acquireOwnedController 模块：
+  conversation-header、tree-keyboard、virtual-skip、document-hidden-motion-pause、
+  scrollbar-autohide、turn-rail-dedupe、classic-scrollbar。
+  每个模块断言：两 owner 共享同一 observer/listener/style 身份；第一个 owner dispose
+  后资源数不降；最后 owner dispose 后资源归零、宿主原值恢复；再次 install 创建新身份。
+  具体计数：header 2 observer/3 listener/1 style；tree 1/2/0；virtual 1/0/1；
+  hidden 0/1/0；scrollbar 1/7/0；turn-rail 1/0/0；classic 0/1/0。
+  未发现生产缺口，未修改 src/client。
+
+命令：node --import tsx --test tests/root-stable-reapply.test.mjs；
+      node scripts/verify-deviations.mjs；node scripts/generate-deviations.mjs --check；
+      npm run test:tools；npm run typecheck；npm run test:unit；node tests/run-assertions.mjs；
+      npm run gate；npm run gate:host
+输出：reapply 专项 7/7；test:tools 355 项 # fail 0；typecheck 通过；
+      test:unit 438 通过/1 跳过；assertions 66 PASS/3 N/A/0 FAIL；
+      gate 536/536、0 FAIL、0 SKIP、4 N/A、关键跳过 0；
+      gate:host 13 PASS/1 N/A、关键跳过 0。
+      gate:host N/A 原因：隔离夹具会话无轮次节点，官方轮次导航预览无法渲染。
+边界：A 只改文档与 deviations；B 只新增测试；未改生产代码、视觉值、布局参数、
+      宿主锚点、令牌、模型、基线或 deviations 语义；lib/ 未变。
+未执行：部署、发布、推送、打 tag；远端 CI、Windows/Linux 真机；活动 DSH 保持旧版。
+回滚点：本提交（3.4-5 A/B）。
+```
+
 **验收证据**：
 
 ```text

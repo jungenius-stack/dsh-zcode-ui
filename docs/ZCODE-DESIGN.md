@@ -18,7 +18,7 @@
 | --- | --- |
 | docs/design-language/model.json | b9ab77e924d455db715ff5a72fe82bb9bd16587e5c06fc08508449fae5db1b69 |
 | docs/design-language/components.json | 6d76e14e1626debe22fd5ed39020458488f7521da9b3057b0fa7c32a1b362919 |
-| docs/design-language/deviations.json | 4db129c06c550b333dfd93e7e6aab652b513f5985039e3a56f959a87f1707a8a |
+| docs/design-language/deviations.json | 547b432177524a8703b42af6b0d9b58de9aa345850d7f07f2bf5eadeab17def6 |
 | docs/baselines/zcode-4.1.2.json | 90d9bc003795b8abb7cb4c097d87765d22fd17838da666b05a0e35c184e2c0fe |
 
 ## 3. 三层模型
@@ -267,6 +267,7 @@
 | D-026 | 链接 hover 态未活体采样 | verification-gap | colors.iconBlue | — | 2026-12-31 | 补采 ZCode 与 DSH 链接 hover 态并记录。 |
 | D-027 | 官方导航互斥边界会出现“两条都没有” | verification-gap | components.turnNavigatorItem | turn-navigator | 2026-12-31 | 修复互斥条件并补边界回归测试。 |
 | D-028 | fontWeightBold 无 700 消费证据 | verification-gap | typography.fontWeightBold | — | 2026-12-31 | 确认 700 是否为当前组件必需；补消费/证据或正式排除。 |
+| D-040 | 根节点/body/head 替换未在当前宿主观测到，3.4-5 根重绑暂缓 | verification-gap | — | — | 2026-12-31 | 宿主版本变化，或任何场景观测到 documentElement/body/head 替换时重测；若真实发生，只对实际受影响模块补最小重绑。 |
 
 ## 12. 宿主锚点清单（兼容入口）
 
