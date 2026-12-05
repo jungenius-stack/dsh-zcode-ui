@@ -265,3 +265,19 @@ test('未识别按钮保持不变，重复安装不产生额外修改', (t) => {
   assert.equal(h.observers.length, 1)
   dispose()
 })
+
+test('10 次 install/dispose 无 observer/rAF/SVG 残留', (t) => {
+  const h = harness(t)
+  for (let index = 0; index < 10; index += 1) {
+    const before = h.observers.length
+    const dispose = h.install()
+    assert.equal(h.observers.length, before + 1)
+    assert.equal(h.pluginSvg.getAttribute('data-dcu-nav-icon'), 'plugins')
+    dispose()
+    assert.equal(h.observers[before].disconnectCount, 1)
+    assert.equal(h.frames.size, 0)
+    assert.equal(h.pluginSvg.innerHTML, h.originalPluginHTML)
+    assert.deepEqual([...h.pluginSvg.attributes].map(attribute => [attribute.name, attribute.value]), h.originalPluginAttrs)
+    assert.equal(h.about.style.getPropertyValue('order'), '')
+  }
+})

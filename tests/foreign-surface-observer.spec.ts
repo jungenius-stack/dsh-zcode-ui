@@ -164,3 +164,31 @@ test('未登记的外来根仍会被发现并告警（功能未被性能修复�
   expect(warn).toHaveBeenCalledWith(expect.stringContaining('zzalien'))
   stop()
 })
+
+test('10 次 install/dispose 断开 observer', () => {
+  const disconnect = vi.spyOn(MutationObserver.prototype, 'disconnect')
+  for (let index = 0; index < 10; index += 1) {
+    const stop = observeForeignSurfaces(document.body)
+    stop()
+    expect(disconnect).toHaveBeenCalledTimes(index + 1)
+  }
+})
+
+test('dispose 后迟到 report timer 不告警', async () => {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const stop = observeForeignSurfaces(document.body)
+  await settleFrames()
+
+  const column = document.querySelector('.icaHSq_column') as HTMLElement
+  const alien = document.createElement('div')
+  alien.className = 'zzalien_root'
+  alien.style.fontFamily = 'Comic Sans MS'
+  alien.style.fontSize = '11.37px'
+  column.append(alien)
+  await settleFrames()
+
+  stop()
+  await new Promise(resolve => window.setTimeout(resolve, 500))
+  expect(warn).not.toHaveBeenCalled()
+  expect(frames.size).toBe(0)
+})

@@ -122,3 +122,55 @@ test('全局观察：任何 childList 变更都按帧调度（官方导航是懒
   expect(requestFrame).toHaveBeenCalledTimes(3)
   stop()
 })
+
+test('10 次 install/dispose 无 observer/rAF 残留，迟到 promise/rAF 不改标记', async () => {
+  const observers: Array<{ disconnected: boolean }> = []
+  class TrackedObserver {
+    disconnected = false
+    constructor(_callback: MutationCallback) { observers.push(this) }
+    observe() {}
+    disconnect() { this.disconnected = true }
+  }
+  const previousObserver = globalThis.MutationObserver
+  vi.stubGlobal('MutationObserver', TrackedObserver)
+  const frameCallbacks: FrameRequestCallback[] = []
+  vi.spyOn(window, 'requestAnimationFrame').mockImplementation(callback => {
+    frameCallbacks.push(callback)
+    return frameCallbacks.length
+  })
+  vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {})
+  const nav = officialNavigator()
+  document.body.append(nav)
+  try {
+    for (let index = 0; index < 10; index += 1) {
+      const before = observers.length
+      const stop = observeOfficialTurnNavigators(document, async () => new Response(JSON.stringify({
+        capabilities: { officialTurnNavigator: false },
+      })))
+      expect(observers.length).toBe(before + 1)
+      const pending = frameCallbacks.splice(0)
+      for (const callback of pending) callback(0)
+      await Promise.resolve()
+      await Promise.resolve()
+      expect(nav.dataset.dcuOfficialTurnNavigator).toBe('true')
+      stop()
+      expect(observers[before]!.disconnected).toBe(true)
+      expect(nav.hasAttribute('data-dcu-official-turn-navigator')).toBe(false)
+      expect(document.documentElement.hasAttribute('data-dcu-official-turn-navigator-supported')).toBe(false)
+      expect(frameCallbacks.length).toBe(0)
+    }
+
+    let release!: (value: Response) => void
+    const stop = observeOfficialTurnNavigators(document, () => new Promise<Response>(resolve => { release = resolve }))
+    const lateFrame = frameCallbacks.splice(0)[0]
+    stop()
+    lateFrame?.(0)
+    release(new Response(JSON.stringify({ capabilities: { officialTurnNavigator: true } })))
+    await Promise.resolve()
+    await Promise.resolve()
+    expect(nav.hasAttribute('data-dcu-official-turn-navigator')).toBe(false)
+    expect(document.documentElement.hasAttribute('data-dcu-official-turn-navigator-supported')).toBe(false)
+  } finally {
+    vi.stubGlobal('MutationObserver', previousObserver)
+  }
+})
