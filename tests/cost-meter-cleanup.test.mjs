@@ -134,3 +134,16 @@ test('正常溢出补偿行为不变', (t) => {
   h.chipObserver().callback([])
   assert.equal(h.chip.hasAttribute('data-dcu-cm-compact'), false)
 })
+
+test('10 次 install/dispose 无 observer/属性残留', (t) => {
+  const h = harness(t, { originalCompact: 'host-compact' })
+  for (let index = 0; index < 10; index += 1) {
+    const before = h.observers.length
+    const dispose = h.install()
+    assert.equal(h.observers.length, before + 2)
+    dispose()
+    assert.equal(h.observers[before].disconnectCount, 1)
+    assert.equal(h.observers[before + 1].disconnectCount, 1)
+    assert.equal(h.chip.getAttribute('data-dcu-cm-compact'), 'host-compact')
+  }
+})

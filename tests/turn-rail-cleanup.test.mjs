@@ -219,3 +219,23 @@ test('正常 bind 状态下重新启用前后视觉输出一致', (t) => {
   assert.deepEqual(h.buttons.map(styleSnapshot), first)
   assert.deepEqual(h.buttons.map(button => [button.getAttribute('aria-posinset'), button.getAttribute('aria-setsize')]), firstAria)
 })
+
+test('10 次 observe/stop 无绑定/样式/scrollAnims 残留', async (t) => {
+  const h = harness(t)
+  for (let index = 0; index < 10; index += 1) {
+    observeZcodeTurnRail()
+    await Promise.resolve()
+    assert.equal(h.rail.__dcuZcodeBound, true)
+    h.hover()
+    h.click()
+    h.scroller.scrollTop = 500 + index
+    h.scroller.dispatchEvent(new h.dom.window.Event('scroll'))
+    assert.equal(scrollAnims.has(h.scroller), true)
+    stopZcodeTurnRail()
+    assert.equal('__dcuZcodeBound' in h.rail, false)
+    assert.equal('__dcuSmoothBound' in h.rail, false)
+    assert.equal(scrollAnims.has(h.scroller), false)
+    assert.deepEqual(styleSnapshot(h.buttons[0]), ['1.1', '0.7', 'red'])
+    assert.equal(h.frames.size, 0)
+  }
+})

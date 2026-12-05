@@ -131,6 +131,19 @@ test('容器宽度变化触发重新计算', (t) => {
   dispose()
 })
 
+test('window resize 触发重新计算', (t) => {
+  const h = harness(t)
+  const dispose = installUserBubbleCollapse()
+  assert.equal(h.bubble.getAttribute('data-dcu-bubble-state'), 'collapsed')
+  h.setScrollHeight(100)
+  h.dom.window.dispatchEvent(new h.dom.window.Event('resize'))
+  assert.equal(h.frames.size, 1)
+  h.flushFrames()
+  assert.equal(h.bubble.hasAttribute('data-dcu-bubble-overflow'), false)
+  assert.equal(h.content.style.maxHeight, '')
+  dispose()
+})
+
 test('重新安装不重复 observer', (t) => {
   const h = harness(t)
   const first = installUserBubbleCollapse()
@@ -173,4 +186,38 @@ test('原有 plugin toggle 在 cleanup 后保留', (t) => {
   const dispose = installUserBubbleCollapse()
   dispose()
   assert.equal(toggle.isConnected, true)
+})
+
+test('10 次 install/dispose 无 RO/rAF/属性残留', (t) => {
+  const h = harness(t)
+  for (let index = 0; index < 10; index += 1) {
+    const before = h.resizeObservers.length
+    const dispose = installUserBubbleCollapse()
+    assert.equal(h.resizeObservers.length, before + 1)
+    assert.equal(h.bubble.getAttribute('data-dcu-bubble-state'), 'collapsed')
+    dispose()
+    assert.equal(h.resizeObservers[before].disconnectCount, 1)
+    assert.equal(h.bubble.hasAttribute('data-dcu-bubble-overflow'), false)
+    assert.equal(h.content.style.maxHeight, '')
+    assert.equal(h.frames.size, 0)
+  }
+})
+
+test('侧栏 motion 属性移除后补跑重算', async (t) => {
+  const h = harness(t)
+  const motion = h.dom.window.document.createElement('div')
+  motion.setAttribute('data-dcu-sidebar-motion', '')
+  h.dom.window.document.body.append(motion)
+  h.setScrollHeight(200)
+  const dispose = installUserBubbleCollapse()
+  assert.equal(h.bubble.hasAttribute('data-dcu-bubble-state'), false)
+  assert.equal(h.frames.size, 0)
+
+  motion.removeAttribute('data-dcu-sidebar-motion')
+  await new Promise(resolve => setTimeout(resolve, 0))
+  assert.equal(h.frames.size, 1)
+  h.flushFrames()
+  assert.equal(h.bubble.getAttribute('data-dcu-bubble-state'), 'collapsed')
+  assert.equal(h.content.style.maxHeight, '120px')
+  dispose()
 })

@@ -2,7 +2,7 @@
 
 > 执行者：WorkBuddy AI（小克）  
 > 开始日期：2026-12-03  
-> 当前阶段：阶段 1、2 完成；阶段 3 进行中（3.3 完成，3.4-0 / 3.4-1 / 3.4-2 / 3.4-3 / 3.4-4a-1 / 3.4-4a-2a / 3.4-4a-2b / 3.4-4b-1 / 3.4-4b-2 / 3.4-4c 完成，下一步 3.4-5）
+> 当前阶段：阶段 1、2 完成；阶段 3 进行中（3.3 完成，3.4-0 / 3.4-1 / 3.4-2 / 3.4-3 / 3.4-4a-1 / 3.4-4a-2a / 3.4-4a-2b / 3.4-4b-1 / 3.4-4b-2 / 3.4-4c / 3.4-5 / 3.4-6 完成，下一步 3.5）
 > 当前分支：`align/zcode-4.1.2`
 
 ## 状态口径
@@ -482,7 +482,7 @@ references 空 80：无明确父角色（含 colors primitive 色板不在 90 �
 - [x] 3.1 令牌三层重构 — 第一步 DONE（未切换运行时）
 - [x] 3.2 死令牌与字面量清理 — 生成源切换 DONE（未删令牌/字面量）
 - [x] 3.3 主题信号归一化 — 3.3a / 3.3b-1 / 3.3b-2a / 3.3b-2b-1 / 3.3b-2b-2 / 3.3b-2b-3 DONE
-- [ ] 3.4 生命周期层 — 3.4-0 / 3.4-1 / 3.4-2 / 3.4-3 / 3.4-4a-1 / 3.4-4a-2a / 3.4-4a-2b / 3.4-4b-1 / 3.4-4b-2 / 3.4-4c DONE
+- [ ] 3.4 生命周期层 — 3.4-0 / 3.4-1 / 3.4-2 / 3.4-3 / 3.4-4a-1 / 3.4-4a-2a / 3.4-4a-2b / 3.4-4b-1 / 3.4-4b-2 / 3.4-4c / 3.4-5 / 3.4-6 DONE
 - [ ] 3.5 焦点与状态修复
 - [ ] 3.6 行为测试
 
@@ -1148,6 +1148,55 @@ B. 热更新/重复安装复核：
       宿主锚点、令牌、模型、基线或 deviations 语义；lib/ 未变。
 未执行：部署、发布、推送、打 tag；远端 CI、Windows/Linux 真机；活动 DSH 保持旧版。
 回滚点：本提交（3.4-5 A/B）。
+```
+
+**3.4-6 行为测试收口证据（2026-12-05）**：
+
+```text
+A. 五条标准盘点：
+  1) install/dispose 10 次：9 个核心模块已覆盖；补齐 user-bubble、cost-meter、
+     settings-nav-icons、turn-rail-zcode、official-turn-navigator、host-anchor-contract、
+     foreign-surface-discovery、composer-width 的 10 次循环。
+  2) 多 owner style：owned-resources + header/virtual 已覆盖，不重复。
+  3) 根节点替换：D-040 active；当前宿主未观察到替换，登记 N/A，不伪造 PASS。
+  4) 气泡宽度重算：补齐三条路径——容器 ResizeObserver、window resize、
+     sidebar motion 属性移除后 400ms 兜底补跑；侧栏拖拽无独立代码路径。
+  5) 卸载后迟到回调：client-late-callbacks 七条路径已覆盖，不重复。
+
+B. 新增/补充测试：
+  - user-bubble-cleanup：10 次循环；window resize；motion 属性移除后补跑重算。
+  - cost-meter-cleanup：10 次循环，root/chip observer 逐轮 disconnect、属性恢复。
+  - settings-nav-icons-cleanup：10 次循环，observer/rAF/SVG/order 恢复。
+  - turn-rail-cleanup：10 次 observe/stop，绑定/样式/scrollAnims 清理。
+  - official-turn-navigator.spec.ts：10 次循环 + 迟到 promise/rAF，不重打标。
+  - client-late-callbacks.test.mjs：host-anchor-contract 10 次循环，observer 身份不复用。
+  - foreign-surface-observer.spec.ts：10 次循环断开 observer；迟到 report timer 不告警。
+  - composer-width-cleanup.test.mjs：10 次循环，observer/style/handles 清理。
+
+C. 发现的生产缺口（本批只记录，不修复）：
+  - observeHeroWidthHandles：每个 handle 注册 5 个匿名 listener，dispose 只 remove 节点，
+    未 removeEventListener。失败用例：dispose 后 observer=0、handles=0、style=0，
+    但 active listener=10。已用 skip 用例留证。
+  - observeForeignSurfaces：requestAnimationFrame 未保存 id，dispose 不 cancel。
+    失败用例：stop 后 frames.size 仍为 1。已用 skip 用例留证。
+
+命令：node --import tsx --test tests/user-bubble-cleanup.test.mjs
+      tests/cost-meter-cleanup.test.mjs tests/settings-nav-icons-cleanup.test.mjs
+      tests/turn-rail-cleanup.test.mjs tests/composer-width-cleanup.test.mjs；
+      npx vitest run tests/official-turn-navigator.spec.ts tests/foreign-surface-observer.spec.ts；
+      node --import tsx --test --test-name-pattern="host-anchor-contract"
+      tests/client-late-callbacks.test.mjs；
+      npm run test:tools；npm run typecheck；npm run test:unit；
+      node tests/run-assertions.mjs；npm run gate；npm run gate:host
+输出：P0 47 项（46 pass / 1 skip）；P1 vitest 16 pass / 0 skip；
+      host-anchor 3/3；test:tools 212 项（211 pass / 1 skip / 0 fail）；
+      typecheck 通过；test:unit 441 通过/1 跳过；assertions 66 PASS/3 N/A/0 FAIL；
+      gate 539/539、0 FAIL、0 SKIP、4 N/A、关键跳过 0；
+      gate:host 14 PASS/0 N/A、关键跳过 0。
+边界：只补测试，未改生产代码、视觉值、布局参数、宿主锚点、令牌、模型、基线或 deviations。
+      两个生产缺口已记录，留待单独修复；未把缺口写成 PASS。
+未执行：部署、发布、推送、打 tag；远端 CI、Windows/Linux 真机；活动 DSH 保持旧版。
+回滚点：本提交（3.4-6）。
 ```
 
 **验收证据**：

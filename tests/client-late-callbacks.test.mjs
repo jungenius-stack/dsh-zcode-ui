@@ -173,6 +173,28 @@ test('host-anchor-contract：dispose 后注入 16ms fallback timeout，不执行
   }
 })
 
+test('host-anchor-contract：10 次 install/dispose 无 observer/rAF/timeout 残留', t => {
+  const h = harness(t, '<body></body>')
+  const warnings = []
+  t.mock.method(console, 'warn', (...args) => { warnings.push(args) })
+  const identities = []
+  for (let index = 0; index < 10; index += 1) {
+    const before = h.active.mutationObservers.length
+    const stop = observeHostAnchors(h.document.body)
+    assert.equal(h.active.mutationObservers.length, before + 1)
+    const observer = h.active.mutationObservers[before]
+    assert.ok(observer)
+    assert.equal(identities.includes(observer), false)
+    identities.push(observer)
+    stop()
+    assert.equal(h.active.mutationObservers.length, before)
+    assert.equal(h.active.animationFrames.length, 0)
+    assert.equal(h.active.timeouts.length, 0)
+  }
+  assert.equal(warnings.length, 0)
+  h.assertNoLeaks()
+})
+
 test('sidebar-width：dispose 恢复原始 transition，迟到第二帧不写回', t => {
   const h = harness(t, '<body><div id="frame" style="grid-template-columns:280px minmax(0px, 1fr) 0px;transition:width 200ms"><div data-side="sidebar" class="handle" style="left:280px;transition:left 200ms"></div></div></body>')
   const frame = h.document.getElementById('frame')
