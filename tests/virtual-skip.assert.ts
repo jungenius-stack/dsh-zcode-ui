@@ -78,8 +78,8 @@ assert.match(
 )
 assert.match(
   source,
-  /removeAttribute\(UNIT_ATTR\)/,
-  '卸载必须清掉自己加的标记属性，保证回滚不留痕',
+  /handle\.dispose\(\)/,
+  '卸载必须 dispose 动态属性 owner，保证回滚不留痕',
 )
 
 // ── 2. 必须只改 CSS，绝不插 DOM 节点（这是失败方案的分界线）────────────────
@@ -91,11 +91,11 @@ assert.ok(
   !/\.appendChild\((wrapper|moved)\)/.test(source),
   '不得把宿主的消息节点搬进自建容器——那是导致布局破坏的直接原因',
 )
-// 允许创建一个 style 元素（这是改 CSS 的唯一手段）
+// 允许通过 owned-style 注入规则（这是改 CSS 的唯一手段）
 assert.match(
   source,
-  /document\.createElement\('style'\)/,
-  '应当通过 <style> 注入规则（只改 CSS，不动结构）',
+  /installOwnedStyle\(doc, \{ id: STYLE_ID \}, buildStyle\(\)\)/,
+  '应当通过 owned-style 注入规则（只改 CSS，不动结构）',
 )
 
 // ── 3. 必须覆盖 display:contents，否则 content-visibility 无效 ──────────────
@@ -126,8 +126,8 @@ assert.match(
 // ── 5. 卸载必须只移除自己的样式，不能碰内联样式 ────────────────────────────
 assert.match(
   source,
-  /getElementById\(STYLE_ID\)\?\.remove\(\)/,
-  '卸载必须移除样式标签',
+  /if \(styleOwner !== undefined\) styleOwner\(\)/,
+  '卸载必须 dispose owned-style，移除插件样式或恢复宿主原 CSS',
 )
 assert.ok(
   !/\.style\.display\s*=/.test(source),
@@ -138,29 +138,29 @@ assert.ok(
   !/\.removeAttribute\('style'\)|setAttribute\('style'|\.style\.cssText\s*=/.test(source),
   '不得改动宿主的 style 属性',
 )
-// 我们自己的标记属性必须清理干净。
+// 我们自己的标记属性必须通过动态 owner 清理干净。
 assert.match(
   source,
-  /removeAttribute\(UNIT_ATTR\)/,
-  '卸载必须清掉自己加的标记属性',
+  /handle\.dispose\(\)/,
+  '卸载必须 dispose UNIT_ATTR 动态 owner，保证标记原值恢复',
 )
 
 // ── 6. 必须持续重试（初始化时会话容器通常为空）───────────────────────────
 assert.match(
   source,
-  /new MutationObserver\(\(\) => \{ installIfNeeded\(\) \}\)/,
+  /new MutationObserver\(onMutation\)/,
   '必须用 MutationObserver 反复重试：初始化时 conversation.session 常为空，只跑一次等于没开',
 )
 assert.match(
   source,
-  /observer\.disconnect\(\)/,
+  /observer\??\.disconnect\(\)/,
   '卸载必须断开观察者',
 )
 
 // ── 7. 幂等：重复调用不得叠加样式标签 ─────────────────────────────────────
 assert.match(
   source,
-  /if \(document\.getElementById\(STYLE_ID\) !== null\) return/,
+  /if \(styleOwner === undefined\)/,
   '缺少幂等守卫：重复注入会叠加多个 style 标签',
 )
 

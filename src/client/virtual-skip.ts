@@ -98,6 +98,10 @@
  *   所有数据来自同规模注入测量。
  */
 
+import { acquireOwnedController } from './owned-controller.ts'
+import { installOwnedDynamicAttribute, type OwnedDynamicAttribute } from './owned-dynamic-attribute.ts'
+import { installOwnedStyle } from './owned-style.ts'
+
 /** 开关的 localStorage 键。**默认关闭**；设为 '1' 才启用。 */
 export const VIRTUAL_SKIP_FLAG = 'dcu-virtual-skip'
 
@@ -129,6 +133,7 @@ export const ACTIVATE_ABOVE_UNITS = 300
 
 /** 样式标签 id（幂等与卸载靠它）。 */
 const STYLE_ID = 'dsh-zcode-ui/virtual-skip.css'
+const RESOURCE_KEY = 'dsh-zcode-ui/virtual-skip'
 
 /** 会话容器的选择器。 */
 const SESSION_SELECTOR = '[data-conversation-scroll] [data-slot="conversation.session"]'
@@ -210,58 +215,122 @@ function buildStyle(): string {
   ].join('\n')
 }
 
-/** 给消息层的子元素打标记；返回打了几条。 */
-function markMessages(layer: HTMLElement): number {
-  let n = 0
-  for (const child of Array.from(layer.children)) {
-    if (!(child instanceof HTMLElement)) continue
-    if (child.getAttribute(UNIT_ATTR) === null) child.setAttribute(UNIT_ATTR, '')
-    n++
-  }
-  return n
+interface VirtualSkipController {
+  dispose: () => void
 }
 
-/** 卸载：只移除我们自己的样式，不动任何内联样式。 */
-function uninstall(): void {
-  document.getElementById(STYLE_ID)?.remove()
-  // 清掉自己加的标记，保证回滚不留痕（这些属性是我们加的，必须自己收走）。
-  for (const el of document.querySelectorAll(`[${UNIT_ATTR}]`)) el.removeAttribute(UNIT_ATTR)
-}
+function createVirtualSkipController(doc: Document): VirtualSkipController {
+  const messages = new Map<HTMLElement, OwnedDynamicAttribute>()
+  let styleOwner: (() => void) | undefined
+  let observer: MutationObserver | undefined
+  let disposed = false
 
-/** 安装：满足条件才注入；幂等。 */
-function installIfNeeded(): void {
-  const session = document.querySelector<HTMLElement>(SESSION_SELECTOR)
-  // 结构不符 → 确保没有残留样式，然后什么都不做。
-  if (session === null) {
-    uninstall()
-    return
-  }
-  // ⚠️ 关键修正（2026-10-17 用户实测"没有变化"后定位）：
-  // 原实现用 `session.children.length`（**直接子元素**）判断消息量。
-  // 但真实宿主的会话是「1 个 turn 包着 490 步」，`children.length` 可能只有 1–3，
-  // 条件永不成立 ⇒ 样式从未注入 ⇒ 用户看不到任何变化。
-  // 改为：先按总元素数快速排除，再**自动探测消息层**。
-  if (session.getElementsByTagName('*').length < ACTIVATE_ABOVE_UNITS) {
-    uninstall()
-    return
+  const pruneDetachedMessages = (): void => {
+    if (disposed) return
+    const errors: unknown[] = []
+    for (const [node, handle] of messages) {
+      // 只处理 detached；连接中的消息节点保留 handle 与当前标记。
+      if (node.isConnected) continue
+      try { handle.dispose() } catch (error) { errors.push(error) }
+      messages.delete(node)
+    }
+    if (errors.length > 0) throw new AggregateError(errors, 'virtual-skip: detached message 清理失败')
   }
 
-  const layer = findMessageLayer(session)
-  // 探不到消息层 → 什么都不做（宁可不动，也不能乱动）。
-  if (layer === null) {
-    uninstall()
-    return
+  const deactivate = (): void => {
+    const errors: unknown[] = []
+    try {
+      if (styleOwner !== undefined) styleOwner()
+    } catch (error) {
+      errors.push(error)
+    } finally {
+      styleOwner = undefined
+      try {
+        for (const handle of messages.values()) {
+          try { handle.dispose() } catch (error) { errors.push(error) }
+        }
+      } finally {
+        messages.clear()
+      }
+    }
+    if (errors.length > 0) throw new AggregateError(errors, 'virtual-skip: deactivate 清理失败')
   }
 
-  // 每次都补标记（React 重建子元素后旧标记会丢，这里幂等补齐）。
-  markMessages(layer)
+  const installIfNeeded = (): void => {
+    if (disposed) return
+    pruneDetachedMessages()
+    const session = doc.querySelector<HTMLElement>(SESSION_SELECTOR)
+    // 结构不符 → 确保没有残留样式和标记，然后什么都不做。
+    if (session === null) {
+      deactivate()
+      return
+    }
+    // 先按总元素数快速排除，再自动探测消息层。
+    if (session.getElementsByTagName('*').length < ACTIVATE_ABOVE_UNITS) {
+      deactivate()
+      return
+    }
 
-  if (document.getElementById(STYLE_ID) !== null) return
+    const layer = findMessageLayer(session)
+    // 探不到消息层 → 什么都不做（宁可不动，也不能乱动）。
+    if (layer === null) {
+      deactivate()
+      return
+    }
 
-  const style = document.createElement('style')
-  style.id = STYLE_ID
-  style.textContent = buildStyle()
-  document.head.appendChild(style)
+    // 每次都补标记（React 重建子元素后旧标记会丢，这里幂等补齐）。
+    for (const child of Array.from(layer.children)) {
+      if (!(child instanceof HTMLElement)) continue
+      let handle = messages.get(child)
+      if (handle === undefined) {
+        handle = installOwnedDynamicAttribute(child, UNIT_ATTR, RESOURCE_KEY)
+        messages.set(child, handle)
+      }
+      handle.set('')
+    }
+
+    if (styleOwner === undefined) {
+      styleOwner = installOwnedStyle(doc, { id: STYLE_ID }, buildStyle())
+    }
+  }
+
+  const onMutation = (): void => {
+    if (!disposed) installIfNeeded()
+  }
+
+  const dispose = (): void => {
+    if (disposed) return
+    disposed = true
+    const errors: unknown[] = []
+    try {
+      observer?.disconnect()
+    } catch (error) {
+      errors.push(error)
+    } finally {
+      try { deactivate() } catch (error) { errors.push(error) }
+    }
+    if (errors.length > 0) throw new AggregateError(errors, 'virtual-skip: teardown 清理失败')
+  }
+
+  try {
+    observer = new MutationObserver(onMutation)
+    observer.observe(doc.body, { childList: true, subtree: true })
+    installIfNeeded()
+    return { dispose }
+  } catch (error) {
+    const cleanupErrors: unknown[] = []
+    try {
+      try { observer?.disconnect() } catch (cleanupError) { cleanupErrors.push(cleanupError) }
+      try { deactivate() } catch (cleanupError) { cleanupErrors.push(cleanupError) }
+    } finally {
+      messages.clear()
+      styleOwner = undefined
+    }
+    if (cleanupErrors.length > 0) {
+      throw new AggregateError([error, ...cleanupErrors], 'virtual-skip: 安装失败且清理异常')
+    }
+    throw error
+  }
 }
 
 /**
@@ -269,19 +338,15 @@ function installIfNeeded(): void {
  *
  * 用 MutationObserver 持续重试：插件初始化时 `conversation.session` 往往为空
  * （首屏在首页，或会话未加载），只跑一次会让功能完全失效。
+ * 多 owner 共享 observer/style/标记；最后一个 owner dispose 时恢复宿主原状态。
  */
 export function installVirtualSkip(): () => void {
   if (!enabled()) return () => { /* 未启用：不做事 */ }
-
-  installIfNeeded()
-
-  // 观察 body 子树：会话容器的出现、切换、消息增长都会触发。
-  // installIfNeeded 自身幂等，重复调用无副作用。
-  const observer = new MutationObserver(() => { installIfNeeded() })
-  observer.observe(document.body, { childList: true, subtree: true })
-
-  return () => {
-    observer.disconnect()
-    uninstall()
-  }
+  const doc = document
+  return acquireOwnedController(
+    doc.documentElement,
+    RESOURCE_KEY,
+    () => createVirtualSkipController(doc),
+    controller => controller.dispose(),
+  )
 }
