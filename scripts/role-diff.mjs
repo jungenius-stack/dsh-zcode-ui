@@ -28,7 +28,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { buildRoleResolution, effectiveVariables, extractThemedCssVariables, normalizeColor, resolveVariable } from './lib/role-resolution.mjs'
+import { buildRoleResolution, diffJsSignals, effectiveVariables, extractJsSignals, extractThemedCssVariables, normalizeColor, resolveVariable } from './lib/role-resolution.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 export const DEFAULT_ASAR = '/Applications/ZCode.app/Contents/Resources/app.asar'
@@ -56,6 +56,7 @@ export function readAsarCss(asarPath) {
   const dataBase = 8 + headerSize
   const files = []
   const styles = []
+  const scripts = []
   const walk = (node, prefix) => {
     if (node.files) {
       for (const [name, child] of Object.entries(node.files)) walk(child, `${prefix}/${name}`)
@@ -66,9 +67,15 @@ export function readAsarCss(asarPath) {
       const off = dataBase + Number(node.offset)
       styles.push({ path: prefix, size: node.size, css: buf.slice(off, off + node.size).toString('utf8') })
     }
+    // JS 驱动角色（如 uiFontSizeBase 的 clamp）在主 bundle 里，文件名同为 styles-*.js。
+    // 只取这一个文件：实测 7.1MB，是 ZCode 自己的渲染逻辑；不扫 node_modules 那 2777 个。
+    if (prefix.includes(`${STYLES_DIR}/styles-`) && prefix.endsWith('.js')) {
+      const off = dataBase + Number(node.offset)
+      scripts.push({ path: prefix, size: node.size, js: buf.slice(off, off + node.size).toString('utf8') })
+    }
   }
   walk(header, '')
-  return { files, styles }
+  return { files, styles, scripts }
 }
 
 /** 从 Info.plist 读 CFBundleShortVersionString（可选，找不到返回 null）。 */
@@ -104,7 +111,7 @@ export function extractAlpha(expression) {
  *
  * @returns {{ added, changed, deprecated, unresolved, stats, ok }}
  */
-export function buildRoleDiff({ baseline, cssVariables }) {
+export function buildRoleDiff({ baseline, cssVariables, jsSignals = null }) {
   const resolution = buildRoleResolution({ baseline, cssVariables })
   const changed = []
   const deprecated = []
@@ -198,6 +205,12 @@ export function buildRoleDiff({ baseline, cssVariables }) {
     .map(entry => ({ signal: entry.signal, actual: entry.actual }))
   const scaleOnlyCount = resolution.unresolved.length - added.length
 
+  // JS 驱动的角色变化（阶段 5.1 要求"JS-only 升级也要发现"）。与 CSS 变化合并进 changed，
+  // 但信号名以 js: 开头，读报告时能区分来源。
+  if (jsSignals !== null) {
+    for (const entry of diffJsSignals({ baseline, jsSignals })) changed.push(entry)
+  }
+
   const rawVariablesChanged = changed.length + added.length
   const rolesChanged = changed.length
   return {
@@ -268,7 +281,13 @@ async function main() {
       }
     }
     const vars = effectiveVariables(buckets, 'light')
-    const diff = buildRoleDiff({ baseline, cssVariables: vars, themeBuckets: buckets })
+    // JS 信号：合并所有 styles-*.js 的提取结果（实测只有一个文件命中）。
+    let jsSignals = null
+    for (const script of asar.scripts ?? []) {
+      const one = extractJsSignals(script.js)
+      if (Object.keys(one).length > 0) jsSignals = { ...(jsSignals ?? {}), ...one }
+    }
+    const diff = buildRoleDiff({ baseline, cssVariables: vars, jsSignals })
     const version = plistPath === undefined ? null : readPlistVersion(plistPath)
     const report = {
       comparedAt: new Date().toISOString(),
