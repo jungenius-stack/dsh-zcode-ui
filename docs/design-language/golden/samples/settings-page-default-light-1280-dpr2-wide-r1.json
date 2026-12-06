@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "sampleId": "settings-page-default-light-1280-dpr2-wide-r1",
+  "status": "candidate",
+  "component": "settings-page",
+  "state": "default",
+  "variant": {
+    "theme": "light",
+    "layout": "wide"
+  },
+  "environment": {
+    "theme": "light",
+    "viewport": [1280, 800],
+    "dpr": 2,
+    "rootFontSize": "16px",
+    "page": {
+      "id": "zcode-settings",
+      "urlPattern": "^file://.*/out/renderer/index\\.html(\\?.*)?$",
+      "titlePattern": "^ZCode$"
+    }
+  },
+  "source": {
+    "kind": "live-capture",
+    "zcodeVersion": "4.1.2",
+    "asarSha256": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+    "capturedAt": "2026-12-06T11:08:35.373Z",
+    "capturePath": "docs/design-language/golden/captures/4.1.2/settings-title-light-1280.json",
+    "captureSha256": "12abe204dabee2234582db02b15c64a6c01438557c709e2640ed4fe1c946c8c8",
+    "itemName": "settings-title"
+  },
+  "roles": [
+    {
+      "roleId": "components.settingsTitle",
+      "target": {
+        "zcode": "h2.text-ui-settings-title",
+        "dsh": ".dcu-settings-heading h1"
+      },
+      "props": {
+        "fontSize": "30px",
+        "lineHeight": "36px",
+        "fontWeight": "600",
+        "letterSpacing": "-0.75px",
+        "color": "#171717"
+      },
+      "geometry": {
+        "h": 36
+      },
+      "tolerance": {},
+      "itemSha256": "feba93f796fbd93d24e9683f00b9ca7220df8116fbf2f3eeac771c00eb9bda7b"
+    }
+  ],
+  "screenshot": {
+    "policy": "none"
+  },
+  "supersedes": null,
+  "notes": "4.4 第一个真实样本（设置页标题，ZCode 4.1.2 活体），candidate 状态，等待人工批准。采集时 ZCode 停在设置页「外观」，1280x800 / dpr2 / 浅色。颜色格式差异：基线 components.settingsTitle.computed.color 记为 oklch(0.205 0 0)，采集器经 canvas 归一化为 #171717，两者是同一颜色的不同表示；本样本 props 按 4.1 的 E 检查要求照抄采集器的归一化值，不改写为 oklch。本步未截图（--no-shot），故 screenshot.policy=none。"
+}

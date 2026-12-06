@@ -1259,7 +1259,7 @@ C. D-042 登记（不写代码）：
 - [x] 4.1 黄金样本 schema — schema + candidate/approved 状态机 + 校验器/索引生成器 DONE（0 样本）
 - [x] 4.2 确定性轮次会话与轮次导航验收 — 隔离宿主播种四轮、hover/click/reduced-motion 真跑，gate:host N/A 1→0
 - [x] 4.3 采集与对比 schema — 双 schema 归一化 + 环境一致性闸门（exit 3）+ 能力边界三态；4.3-fix 修 schema 适用性判定并建可提交采集目录
-- [ ] 4.4 接入 gate:host
+- [x] 4.4 首个真实 P0 黄金样本（设置页标题）— 活体采集 → candidate 样本 → 索引 → 校验器 exit 0（1 样本，角色覆盖 1/84）
 - [ ] 4.5 扩展活体规则
 
 **验收证据**：
@@ -1646,6 +1646,70 @@ C) 带 viewport 豁免 → exit 1
 未执行项：未跑 gate:host——本步只改对比器与测试、新建空目录占位，不碰宿主。
           部署、发布、推送、打 tag 未做。
 回滚点：本提交（4.3-fix）。
+```
+
+**4.4 验收证据（2026-12-06，单页面版）**：
+
+```text
+范围：只采 1 个页面（components.settingsTitle），走通 采集→写样本→索引→校验 全链路；
+      样本停在 candidate，未批准；未采第 2/3 个页面。
+
+采集前状态：ZCode 停在会话视图（h2.text-ui-settings-title 命中 0），宽度 1202x800。
+  用户授权后手动切到设置页「外观」；宽度由本步用 CDP Runtime.evaluate 调
+  window.resizeTo(1280,800) 调整（只改窗口几何，未 reload、未改页面状态、未重启 ZCode）。
+  过程记录：System Events / 应用级 AppleScript 均返回 权限违例 -10004；
+  Browser.setWindowBounds 返回 'Browser.getWindowForTarget' wasn't found（该构建裁掉 Browser 域）。
+
+采集命令：node scripts/zcode-live-capture.mjs --port 9224 --preset zcode \
+  --out docs/design-language/golden/captures/4.1.2 --label settings-title-light-1280 --no-shot
+输出：✓ .../captures/4.1.2/settings-title-light-1280.json ｜ 17 项 ｜ 采到 12 项
+采集环境：viewport [1280,800] / dpr 2 / htmlClass theme-zai-light … / bodyDark false
+settings-title：found=1，geom {x:350.5,y:53,w:59.2,h:36}，cls
+  "text-ui-settings-title font-semibold tracking-tight text-foreground lg:text-ui-settings-title-lg"，
+  text "外观"；styles 22 项中 fontSize 30px / lineHeight 36px / fontWeight 600 /
+  letterSpacing -0.75px / color #171717。
+哈希：fileSha256 12abe204dabee2234582db02b15c64a6c01438557c709e2640ed4fe1c946c8c8；
+      itemSha256 feba93f796fbd93d24e9683f00b9ca7220df8116fbf2f3eeac771c00eb9bda7b。
+
+样本：docs/design-language/golden/samples/settings-page-default-light-1280-dpr2-wide-r1.json
+sampleId 由 goldenIdPrefix 实算：component=settings-page / state=default / theme=light /
+  viewport[0]=1280 / dpr2 / variant 非 theme 值 ['wide'] → 
+  settings-page-default-light-1280-dpr2-wide-r1
+  （需求里写的 ...-dpr2-r1 少了 -wide；layout=wide 是 variant 值，必须进前缀。
+   文件名与 sampleId 保持一致，便于对照。）
+component=settings-page，state=default，variant {theme:light, layout:wide}（wide 取自
+  components.json settings-page variants 的允许值）。
+
+基线对照（docs/baselines/zcode-4.1.2.json components.settingsTitle.computed）：
+  fontSize 30px = 30 ✔ ｜ lineHeight 36px = 36 ✔ ｜ fontWeight 600 = 600 ✔
+  letterSpacing -0.75px = -0.75 ✔ ｜ geom h 36 = 36 ✔
+  基线 liveViewport 是 [1728,1084]；本步在 1280 宽采集仍得 30px，因为
+  lg 档断点是 ≥1024px（consumedBy 写明 @media ≥1024px 消费 lg 令牌），
+  1280 ≥ 1024 命中 lg 档，不是 base14Px 的 24px 档。
+颜色格式：基线记 oklch(0.205 0 0)，采集器经 canvas 归一化为 #171717，同一颜色的不同表示；
+  样本 props 按 4.1 的 E 检查照抄归一化值，未写 oklch、未改采集结果。
+
+命令：node scripts/generate-golden-index.mjs        输出：✓ 已写入 1 样本
+命令：node scripts/generate-golden-index.mjs --check 输出：✓ 1 样本与 index.json 逐字节一致
+命令：node scripts/verify-golden-samples.mjs
+输出：✓ golden：1 样本（approved 0 / candidate 1 / rejected 0 / superseded 0 / revoked 0），
+      角色覆盖 1/84，截图 committed 0 / local-only 0 / none 1 / unverified 0；exit 0
+      —— 4.1 的 A–E 检查首次在真实数据上跑通，未报错，未改校验器。
+命令：node --test tests/golden-samples.test.mjs  输出：# tests 28 / # pass 28 / # fail 0
+命令：npm run test:tools  输出：第一段 199/199、第二段 212/212，# fail 0、# skipped 0
+命令：npm run typecheck   输出：通过
+命令：npm run gate        输出：TOTAL 540 / 540 PASS / 0 FAIL / 0 SKIP / 4 N/A
+命令：node scripts/verify-doc-governance.mjs  输出：✓ 8 文件 / 85 本地链接 / exit 0
+
+采集文件合规：无 /Users/ 绝对路径（grep 计数 0），16 KB < 512 KB，无 PNG。
+附带观察：items 里 table/td/th 的 text 字段含 60 字截断的会话片段（本仓库自己的验收表），
+  不含用户名/密钥/绝对路径；按 README 红线属合规，但如果后续希望采集只含目标角色，
+  可在 4.5 用更窄的 --selectors 采集。
+
+未执行项：未批准样本（status=candidate，approve 是人工动作）；未采第 2/3 个页面；
+  未跑 gate:host（本步只读采集 + 写样本，未改宿主链路、未改隔离夹具）；
+  部署、发布、推送、打 tag 未做。
+回滚点：本提交（4.4 单页面版）。
 ```
 
 ## 阶段 5：消费角色级升级 diff
