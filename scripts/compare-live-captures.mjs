@@ -1,42 +1,411 @@
 #!/usr/bin/env node
 /**
- * 比较两份 zcode-live-capture.mjs 的 JSON，按语义角色输出差异。
+ * 比较两份活体采集 JSON，按语义角色输出差异（阶段 4.3）。
  *
  * 用法：
- *   node scripts/compare-live-captures.mjs --zcode zcode-lab/.../zcode-plugins-live.json --dsh zcode-lab/.../dsh-settings.json
+ *   node scripts/compare-live-captures.mjs --zcode <json> --dsh <json> [--out <json>]
+ *     [--allow-viewport-diff --waiver-reason "..."]
+
+ * 支持两类采集 schema：
+ *   items 型    { items:[{ name, found, geom, styles, text, cls }] }
+ *   headings 型 { headings:[{ tag, text, fontSize, lineHeight, fontWeight, letterSpacing,
+ *                            color, geom }], switches?:[], buttons?:[] }
  *
  * 只比较有意义的语义属性；不比较窗口坐标、文本宽度或页面私有结构。
- * exit 0=全部达标，1=存在差异，2=输入/证据无效。
+ *
+ * exit 0=全部 PASS，1=存在差异，2=输入/证据无效，3=环境不一致（INVALID_ENVIRONMENT）。
+ * 环境不一致时不产出任何 PASS/DIFF —— 不同环境的样式对比没有意义。
  */
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
+/** headings 型里可以组装成 styles 的扁平字段（顺序即报告顺序）。 */
+const HEADING_STYLE_FIELDS = ['fontSize', 'lineHeight', 'fontWeight', 'letterSpacing', 'color']
+/** switches 比 headings 多一个背景色。 */
+const SWITCH_STYLE_FIELDS = [...HEADING_STYLE_FIELDS, 'backgroundColor']
+
+/**
+ * 角色规则。`requires` 显式声明这条规则需要条目具备什么能力：
+ *   styles   条目必须有 styles 对象（buttons 没有）
+ *   geometry 条目必须有 geom 对象（buttons 没有）
+ *   count    比较数组长度（buttons 只能这样比）
+ *
+ * `aliases` 让同一角色在两类 schema 下都能命中：
+ *   items 型用采集时的 item 名，headings 型用归一化后的标题名。
+ */
 export const RULES = {
   'settings-title': {
+    appliesTo: ['items', 'headings'],
+    requires: ['styles', 'geometry'],
     styles: ['fontSize', 'lineHeight', 'fontWeight', 'letterSpacing', 'color'],
     geometry: ['h'],
+    aliases: { zcode: ['settings-title'], dsh: ['settings-heading', 'settings-title'] },
   },
-  'foreground': { styles: ['color'] },
+  'foreground': {
+    appliesTo: ['items', 'headings'],
+    requires: ['styles'],
+    styles: ['color'],
+    aliases: { zcode: ['foreground'], dsh: ['foreground'] },
+  },
+  'settings-heading': {
+    // 只对 headings 型有意义：items 型采集里没有"按标题文本命名"的条目。
+    appliesTo: ['headings'],
+    requires: ['styles'],
+    styles: ['fontSize', 'lineHeight', 'fontWeight', 'letterSpacing', 'color'],
+    aliases: { zcode: ['settings-heading'], dsh: ['settings-heading'] },
+  },
+  'switch-default': {
+    appliesTo: ['items', 'headings'],
+    requires: ['styles', 'geometry'],
+    styles: ['fontSize', 'lineHeight', 'color', 'backgroundColor'],
+    geometry: ['w', 'h'],
+    // headings 型的开关按 `switch:<index>` 命名，第一个开关即 switch:0。
+    aliases: { zcode: ['switch', 'switch:0'], dsh: ['switch', 'switch:0'] },
+  },
+  'button-existence': {
+    // 只对 headings 型有意义：items 型根本没有 buttons 数组。
+    appliesTo: ['headings'],
+    requires: ['count'],
+    count: 'buttons',
+    aliases: {},
+  },
 }
 
-const findItem = (capture, names) => {
-  for (const name of names) {
-    const item = capture.items.find(i => i.name === name)
-    if (item?.found > 0) return { ...item, matchedName: name }
+/**
+ * 4.3 之前的两个角色。保留它只为向后兼容 `compare(zcode, dsh)` 的既有调用方与
+ * 既有测试（它们断言"只有这两个角色"的语义）；CLI 与新测试一律走 RULES。
+ */
+export const LEGACY_RULES = {
+  'settings-title': RULES['settings-title'],
+  'foreground': RULES['foreground'],
+}
+
+/** 把标题文本归一化成条目名：小写、空白折叠成连字符、截断 40、只留 [a-z0-9-]。 */
+export function normalizeHeadingName(text) {
+  const raw = String(text ?? '')
+    .toLowerCase()
+    .replace(/\s+/g, '-')
+    .replace(/[^a-z0-9-]/g, '')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '')
+  const truncated = raw.slice(0, 40)
+  return truncated === '' ? 'heading' : truncated
+}
+
+/** 从 htmlClass / bodyDark 推导主题；推不出就是 unknown，不猜。 */
+export function deriveTheme(data) {
+  const htmlClass = String(data?.htmlClass ?? '')
+  if (htmlClass.includes('theme-zai-dark') || data?.bodyDark === true) return 'dark'
+  if (htmlClass.includes('theme-zai-light') || data?.bodyDark === false) return 'light'
+  return 'unknown'
+}
+
+/** 页面身份：主机 + 路径前缀；title 单独记，但同属 page 字段。 */
+export function derivePage(data) {
+  const url = String(data?.url ?? '')
+  let host = ''
+  let path = url
+  try {
+    const parsed = new URL(url)
+    host = `${parsed.protocol}//${parsed.host}`
+    path = parsed.pathname
+  } catch {
+    // 非标准 URL：整串当路径，主机留空。
+  }
+  return { url, host, path, title: String(data?.title ?? '') }
+}
+
+const samePage = (a, b) => {
+  if (a.host !== b.host) return false
+  // 路径按前缀比较：同一 index.html 带不同 query 视为同一页。
+  const [short, long] = a.path.length <= b.path.length ? [a.path, b.path] : [b.path, a.path]
+  // 只判主机与路径前缀。title 保留在 env 里供人读，不作 diff 触发条件——
+  // headings 型采集本来就没有 title 字段，拿它当判据会把"没采集"误判成"页面不同"。
+  return long.startsWith(short)
+}
+
+/**
+ * 把一份采集归一化成内部统一形态。
+ *
+ * @returns {{ schema:'items'|'headings', env:object, entries:Map<string,object>, counts:object, raw:object }}
+ */
+export function normalizeCapture(data, label = 'capture') {
+  if (data === null || typeof data !== 'object' || Array.isArray(data)) {
+    throw new Error(`${label} 不是 JSON 对象`)
+  }
+  const hasItems = Array.isArray(data.items)
+  const hasHeadings = Array.isArray(data.headings)
+  if (!hasItems && !hasHeadings) {
+    throw new Error(`${label} 既没有 items 也没有 headings 数组，无法识别采集 schema`)
+  }
+
+  const entries = new Map()
+  const counts = { buttons: null, switches: null }
+  const env = {
+    viewport: Array.isArray(data.viewport) ? data.viewport : null,
+    dpr: typeof data.dpr === 'number' ? data.dpr : null,
+    theme: deriveTheme(data),
+    rootFontSize: 'unknown',
+    page: derivePage(data),
+    htmlClass: data.htmlClass ?? null,
+  }
+
+  if (hasItems) {
+    for (const item of data.items) {
+      if (item === null || typeof item !== 'object') continue
+      const name = String(item.name ?? '')
+      if (name === '') continue
+      entries.set(name, {
+        name,
+        kind: 'item',
+        found: item.found ?? 0,
+        geom: item.geom ?? null,
+        styles: item.styles ?? null,
+        text: item.text ?? '',
+        cls: item.cls ?? '',
+        rawText: item.text ?? '',
+      })
+      // root 条目的 fontSize 即根字号。
+      if (name === 'root' && typeof item.styles?.fontSize === 'string') {
+        env.rootFontSize = item.styles.fontSize
+      }
+    }
+  } else {
+    data.headings.forEach((heading, index) => {
+      if (heading === null || typeof heading !== 'object') return
+      const base = normalizeHeadingName(heading.text)
+      // 重名追加 #index，保证不互相覆盖；原始 text 留在 rawText 供报告显示。
+      const name = entries.has(base) ? `${base}#${index}` : base
+      const styles = {}
+      for (const field of HEADING_STYLE_FIELDS) {
+        if (heading[field] !== undefined) styles[field] = heading[field]
+      }
+      entries.set(name, {
+        name,
+        kind: 'heading',
+        found: 1,
+        geom: heading.geom ?? null,
+        styles,
+        text: heading.text ?? '',
+        cls: heading.cls ?? '',
+        rawText: heading.text ?? '',
+        tag: heading.tag ?? null,
+      })
+    })
+
+    if (Array.isArray(data.switches)) {
+      counts.switches = data.switches.length
+      data.switches.forEach((node, index) => {
+        if (node === null || typeof node !== 'object') return
+        const styles = {}
+        for (const field of SWITCH_STYLE_FIELDS) {
+          if (node[field] !== undefined) styles[field] = node[field]
+        }
+        entries.set(`switch:${index}`, {
+          name: `switch:${index}`,
+          kind: 'switch',
+          found: 1,
+          geom: node.geom ?? null,
+          styles,
+          text: node.text ?? '',
+          cls: node.cls ?? '',
+          rawText: node.text ?? '',
+        })
+      })
+    }
+
+    if (Array.isArray(data.buttons)) {
+      counts.buttons = data.buttons.length
+      data.buttons.forEach((node, index) => {
+        // buttons 只有 { text, aria, title }：没有 styles、没有 geom，只能比数量。
+        entries.set(`button:${index}`, {
+          name: `button:${index}`,
+          kind: 'button',
+          found: 1,
+          geom: null,
+          styles: null,
+          text: node?.text ?? '',
+          aria: node?.aria ?? null,
+          title: node?.title ?? null,
+          cls: '',
+          rawText: node?.text ?? '',
+        })
+      })
+    }
+  }
+
+  return { schema: hasItems ? 'items' : 'headings', env, entries, counts, raw: data }
+}
+
+/** 按别名找条目；`found === 0` 视为没找到（采集到了但选择器没选中）。 */
+function findEntry(capture, aliases) {
+  for (const alias of aliases ?? []) {
+    const entry = capture.entries.get(alias)
+    if (entry !== undefined && entry.found > 0) return entry
   }
   return null
 }
 
-export const compare = (zcode, dsh) => {
+/**
+ * 环境一致性闸门。
+ *
+ * 任何一项不一致 → INVALID_ENVIRONMENT，调用方不得继续做角色比较。
+ * 豁免必须显式开启且带非空 reason；dpr 不允许豁免。
+ *
+ * @param {object} zcodeEnv normalizeCapture(...).env
+ * @param {object} dshEnv   normalizeCapture(...).env
+ * @param {object} expectations { allowViewportDiff, allowThemeDiff, allowPageDiff,
+ *                                allowRootFontSizeDiff, allowDprDiff, reason }
+ */
+export function checkEnvironment(zcodeEnv, dshEnv, expectations = {}) {
+  const allow = {
+    dpr: false,
+    viewport: false,
+    theme: false,
+    rootFontSize: false,
+    page: false,
+    ...expectations,
+  }
+  if (allow.allowDprDiff === true) {
+    throw new Error('dpr 不允许豁免：DPR 不同意味着渲染密度不同，任何样式对比都无意义')
+  }
+
+  const waivable = [
+    ['viewport', allow.allowViewportDiff === true],
+    ['theme', allow.allowThemeDiff === true],
+    ['rootFontSize', allow.allowRootFontSizeDiff === true],
+    ['page', allow.allowPageDiff === true],
+  ]
+  const reason = allow.reason
+  for (const [field, enabled] of waivable) {
+    if (enabled && (typeof reason !== 'string' || reason.trim() === '')) {
+      throw new Error(`豁免 ${field} 必须提供非空 waiver reason`)
+    }
+  }
+
+  const diffs = []
+  const waivers = []
+
+  if (zcodeEnv.dpr !== dshEnv.dpr) {
+    diffs.push({ field: 'dpr', zcode: zcodeEnv.dpr, dsh: dshEnv.dpr })
+  }
+
+  const viewportDiffers = JSON.stringify(zcodeEnv.viewport) !== JSON.stringify(dshEnv.viewport)
+  if (viewportDiffers) {
+    if (allow.allowViewportDiff === true) {
+      waivers.push({ field: 'viewport', reason })
+    } else {
+      diffs.push({ field: 'viewport', zcode: zcodeEnv.viewport, dsh: dshEnv.viewport })
+    }
+  }
+
+  if (zcodeEnv.theme !== dshEnv.theme) {
+    if (allow.allowThemeDiff === true) {
+      waivers.push({ field: 'theme', reason })
+    } else {
+      diffs.push({ field: 'theme', zcode: zcodeEnv.theme, dsh: dshEnv.theme })
+    }
+  }
+
+  // rootFontSize 只有 items 型才采得到（root 条目的 fontSize）。unknown 表示
+  // "这份 schema 表达不了"，属于能力缺口而非不一致：不判 diff，也不静默当成相同。
+  const rootKnown = zcodeEnv.rootFontSize !== 'unknown' && dshEnv.rootFontSize !== 'unknown'
+  if (rootKnown && zcodeEnv.rootFontSize !== dshEnv.rootFontSize) {
+    if (allow.allowRootFontSizeDiff === true) {
+      waivers.push({ field: 'rootFontSize', reason })
+    } else {
+      diffs.push({ field: 'rootFontSize', zcode: zcodeEnv.rootFontSize, dsh: dshEnv.rootFontSize })
+    }
+  }
+
+  if (!samePage(zcodeEnv.page, dshEnv.page)) {
+    if (allow.allowPageDiff === true) {
+      waivers.push({ field: 'page', reason })
+    } else {
+      diffs.push({
+        field: 'page',
+        zcode: `${zcodeEnv.page.host}${zcodeEnv.page.path}`,
+        dsh: `${dshEnv.page.host}${dshEnv.page.path}`,
+      })
+    }
+  }
+
+  return {
+    ok: diffs.length === 0,
+    code: diffs.length === 0 ? null : 'INVALID_ENVIRONMENT',
+    diffs,
+    waivers,
+  }
+}
+
+/**
+ * 按规则比较两份**已归一化**的采集。
+ *
+ * 能力不足不算 PASS、也不算 DIFF：
+ *   规则要 styles/geometry 但条目没有 → UNSUPPORTED
+ *   规则要 count 但某一边没有该数组 → MISSING
+ */
+export function compareNormalized(zcode, dsh, rules = RULES) {
   const results = []
-  for (const [role, rule] of Object.entries(RULES)) {
-    const z = findItem(zcode, role === 'settings-title' ? ['settings-title'] : [role])
-    const d = findItem(dsh, role === 'settings-title' ? ['settings-heading', 'settings-title'] : [role])
-    if (!z || !d) {
-      results.push({ role, status: 'MISSING', zcode: !!z, dsh: !!d })
+  for (const [role, rule] of Object.entries(rules)) {
+    // 规则只在它能表达的 schema 上运行：items 型没有 buttons/标题名概念，
+    // 强行比较只会产出无意义的 MISSING。
+    if (Array.isArray(rule.appliesTo)) {
+      const schemas = [zcode.schema, dsh.schema]
+      if (!rule.appliesTo.some(schema => schemas.includes(schema))) continue
+    }
+    const zAliases = rule.aliases?.zcode ?? []
+    const dAliases = rule.aliases?.dsh ?? []
+
+    if (rule.requires?.includes('count')) {
+      const key = rule.count ?? 'buttons'
+      const zc = zcode.counts?.[key]
+      const dc = dsh.counts?.[key]
+      if (zc === null || zc === undefined || dc === null || dc === undefined) {
+        results.push({ role, status: 'MISSING', zcode: zc ?? false, dsh: dc ?? false, requires: rule.requires })
+        continue
+      }
+      results.push({
+        role,
+        status: zc === dc ? 'PASS' : 'DIFF',
+        zcode: `${key}:${zc}`,
+        dsh: `${key}:${dc}`,
+        diffs: zc === dc ? [] : [{ kind: 'count', prop: key, zcode: zc, dsh: dc }],
+        requires: rule.requires,
+      })
       continue
     }
+
+    const z = findEntry(zcode, zAliases)
+    const d = findEntry(dsh, dAliases)
+    if (z === null || d === null) {
+      results.push({ role, status: 'MISSING', zcode: z !== null, dsh: d !== null, requires: rule.requires })
+      continue
+    }
+
+    const needsStyles = rule.requires?.includes('styles') === true
+    const needsGeometry = rule.requires?.includes('geometry') === true
+    const unsupported = []
+    if (needsStyles && (z.styles === null || d.styles === null)) {
+      unsupported.push(z.styles === null ? `${z.name}.styles` : `${d.name}.styles`)
+    }
+    if (needsGeometry && (z.geom === null || d.geom === null)) {
+      unsupported.push(z.geom === null ? `${z.name}.geom` : `${d.name}.geom`)
+    }
+    if (unsupported.length > 0) {
+      results.push({
+        role,
+        status: 'UNSUPPORTED',
+        zcode: z.name,
+        dsh: d.name,
+        diffs: [],
+        requires: rule.requires,
+        unsupported,
+      })
+      continue
+    }
+
     const diffs = []
     for (const prop of rule.styles ?? []) {
       const zv = z.styles?.[prop]
@@ -48,15 +417,51 @@ export const compare = (zcode, dsh) => {
       const dv = d.geom?.[prop]
       if (zv !== dv) diffs.push({ kind: 'geometry', prop, zcode: zv, dsh: dv, tolerance: 0 })
     }
-    results.push({ role, status: diffs.length ? 'DIFF' : 'PASS', zcode: z.matchedName, dsh: d.matchedName, diffs })
+    results.push({
+      role,
+      status: diffs.length > 0 ? 'DIFF' : 'PASS',
+      zcode: z.name,
+      dsh: d.name,
+      diffs,
+      requires: rule.requires,
+    })
   }
   return results
 }
 
-const readCapture = path => {
-  const data = JSON.parse(readFileSync(path, 'utf8'))
-  if (!Array.isArray(data.items)) throw new Error(`${path} 缺少 items 数组`)
-  return data
+/**
+ * 向后兼容入口：接受原始采集对象（或已归一化对象），只跑 LEGACY_RULES。
+ * 4.3 之前的所有调用方（含既有测试）都走这里，行为不变。
+ */
+export const compare = (zcode, dsh, rules = LEGACY_RULES) => {
+  const z = zcode.entries instanceof Map ? zcode : normalizeCapture(zcode, 'zcode')
+  const d = dsh.entries instanceof Map ? dsh : normalizeCapture(dsh, 'dsh')
+  return compareNormalized(z, d, rules)
+}
+
+/** 完整比较：环境闸 → 角色比较。环境不一致时 results 必须为空。 */
+export function compareCaptures({ zcode, dsh, expectations = {} }) {
+  const environment = checkEnvironment(zcode.env, dsh.env, expectations)
+  if (!environment.ok) {
+    return { environment, schema: { zcode: zcode.schema, dsh: dsh.schema }, results: [], ok: false }
+  }
+  const results = compareNormalized(zcode, dsh, RULES)
+  return {
+    environment,
+    schema: { zcode: zcode.schema, dsh: dsh.schema },
+    results,
+    ok: results.every(result => result.status === 'PASS'),
+  }
+}
+
+export const readCapture = path => {
+  let data
+  try {
+    data = JSON.parse(readFileSync(path, 'utf8'))
+  } catch (error) {
+    throw new Error(`${path} 读取或解析失败：${error.message}`)
+  }
+  return normalizeCapture(data, path)
 }
 
 const main = () => {
@@ -65,32 +470,66 @@ const main = () => {
     const i = argv.indexOf(name)
     return i >= 0 ? argv[i + 1] ?? fallback : fallback
   }
+  const has = name => argv.includes(name)
   const zcodePath = resolve(arg('--zcode', ''))
   const dshPath = resolve(arg('--dsh', ''))
   const outPath = arg('--out', '')
   if (!zcodePath || !dshPath) {
-    console.error('usage: compare-live-captures.mjs --zcode <json> --dsh <json> [--out <json>]')
+    console.error('usage: compare-live-captures.mjs --zcode <json> --dsh <json> [--out <json>] [--allow-viewport-diff --waiver-reason <text>]')
     process.exit(2)
   }
 
   try {
     const zcode = readCapture(zcodePath)
     const dsh = readCapture(dshPath)
-    if (zcode.dpr !== dsh.dpr) throw new Error(`DPR 不一致：ZCode ${zcode.dpr} / DSH ${dsh.dpr}`)
-    const results = compare(zcode, dsh)
+    const comparison = compareCaptures({
+      zcode,
+      dsh,
+      expectations: {
+        allowViewportDiff: has('--allow-viewport-diff'),
+        allowThemeDiff: has('--allow-theme-diff'),
+        allowPageDiff: has('--allow-page-diff'),
+        allowRootFontSizeDiff: has('--allow-root-font-size-diff'),
+        reason: arg('--waiver-reason', ''),
+      },
+    })
+
+    if (comparison.environment.code === 'INVALID_ENVIRONMENT') {
+      // 每行一条，便于 grep；不输出任何 PASS/DIFF。
+      for (const diff of comparison.environment.diffs) {
+        console.error(`[INVALID_ENVIRONMENT] ${diff.field}: zcode=${JSON.stringify(diff.zcode)} dsh=${JSON.stringify(diff.dsh)}`)
+      }
+      if (outPath) {
+        const payload = {
+          comparedAt: new Date().toISOString(),
+          inputs: { zcode: zcodePath, dsh: dshPath },
+          schema: comparison.schema,
+          environment: { zcode: zcode.env, dsh: dsh.env, waivers: comparison.environment.waivers },
+          results: [],
+          ok: false,
+        }
+        mkdirSync(dirname(resolve(outPath)), { recursive: true })
+        writeFileSync(resolve(outPath), `${JSON.stringify(payload, null, 2)}\n`)
+      }
+      process.exitCode = 3
+      return
+    }
+
     const report = {
       comparedAt: new Date().toISOString(),
       inputs: { zcode: zcodePath, dsh: dshPath },
+      schema: comparison.schema,
       environment: {
-        zcode: { viewport: zcode.viewport, dpr: zcode.dpr, htmlClass: zcode.htmlClass },
-        dsh: { viewport: dsh.viewport, dpr: dsh.dpr, htmlClass: dsh.htmlClass },
+        zcode: zcode.env,
+        dsh: dsh.env,
+        waivers: comparison.environment.waivers,
       },
-      results,
-      ok: results.every(r => r.status === 'PASS'),
+      results: comparison.results,
+      ok: comparison.ok,
     }
     if (outPath) {
       mkdirSync(dirname(resolve(outPath)), { recursive: true })
-      writeFileSync(resolve(outPath), JSON.stringify(report, null, 2) + '\n')
+      writeFileSync(resolve(outPath), `${JSON.stringify(report, null, 2)}\n`)
     }
     console.log(JSON.stringify(report, null, 2))
     process.exitCode = report.ok ? 0 : 1
@@ -100,4 +539,14 @@ const main = () => {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) main()
+// 用 realpath 比较：macOS 的 /tmp 是 /private/tmp 的符号链接，直接比 resolve 会让
+// 脚本经符号链接路径调用时**静默什么都不做并 exit 0**（假绿）。
+const invokedDirectly = (() => {
+  if (!process.argv[1]) return false
+  try {
+    return import.meta.url === pathToFileURL(realpathSync(resolve(process.argv[1]))).href
+  } catch {
+    return false
+  }
+})()
+if (invokedDirectly) main()
