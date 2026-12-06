@@ -5798,3 +5798,87 @@ GLM 报的 12 条里，第 11 条只有一半属实：L242 与 L323 确为同一
 - toast 只核对了结构；层级与几何没在活体核对。
 - `npm run gate:host` 本批未跑。本批两处源码改动，一处只影响没有账号入口的宿主，
   另一处删掉的分支在活体宿主上本来就命中不了。
+
+## 74. 2026-12-07 测试可信度审计第 6 批：轮次导航的锚点被认错成 ZCode，预览框只认一次构建的哈希
+
+来源：GLM 5.4 只读审计 `tests/official-turn-navigator.spec.ts`、`tests/turn-navigator.spec.ts`、
+`tests/turn-rail-cleanup.test.mjs`，报 8 条（高 0 / 中 4 / 低 4），另列 4 条「需活体核对」。
+逐条核实：8 条全部属实（其中 1 条 GLM 标「无法确定」、核实后反过来是**能确定**的）；
+它列的 4 条待核对里 2 条结案为成立、1 条结案为误报、1 条转为产品缺陷。核对中还挖出 1 条 GLM 没报的
+真实泄漏。本批改了两处源码。
+
+### 74.1 四条待核对的结论
+
+| 待核对项 | 结论 | 证据 |
+|---|---|---|
+| `nav[data-testid="v4-turn-navigator"]` / `.relative.w-9` 是不是 DSH 的锚点 | **不是。是 ZCode 的** | 活体 DSH 0.2.1-rc.2 的 `app.asar` 里两者 0 命中；真正命中 17 次的是 `JXrxFq_` 一族（`"frame": "JXrxFq_frame"`、`"marks": "JXrxFq_marks"`、`"preview": "JXrxFq_preview"`、`"slot": "JXrxFq_slot"`）。宿主包 `dsh-client-ui-chat@0.2.0-rc.2` 同一模块用的是 `eGxaPq_` 前缀、同一个块名 → **块名稳定、哈希前缀随构建变**。`v4-turn-navigator` 出自 `docs/baselines/evidence/2026-12-03/analysis/components-r2.md`（ZCode 4.1.2 asar），`w-9` 是 ZCode 索引栏实测宽度 |
+| `.JXrxFq_preview` 与 `--turn-preview-center` 是否还在 | **在** | 与上一条同源：前者是活体 DSH 当前构建的哈希类，后者在 asar 里 2 处命中，是宿主写进 `role=tooltip` 的内联变量 |
+| 刻度 `aria-current`、类名片段 `Unloaded`、nav 内是否有别的 button | 成立（`Unloaded` 见 74.3 的处置） | 宿主源码：刻度是 `button[type=button][data-index][aria-label][aria-current?][aria-busy?]`，未加载档的类名是 `<hash>_markUnloaded`，块名 `markUnloaded` 两个版本一致 |
+| `[data-chat-anchor-key]`（自绘轨点击与当前轮命脉） | **成立，插件可用** | 活体直接读到：用户轮那一行 `data-chat-anchor-key === data-chat-node-key === "13:input-message<uuid>"`，正是 `turn.key`（`ChatNode.key = context.key`，flow item 的锚点键取 `routedNode.key`）。asar 里 8 处产出点，分 `flowKey` / `group:<key>` / `call:<id>` 三类；用户轮不是分组，直接是节点键 |
+
+### 74.2 两处源码改动
+
+**预览框的定位锚点只认一次构建的哈希。** `turn-rail-zcode.ts` 的 `PREVIEW_SELECTOR` 写死
+`.JXrxFq_preview`。宿主换构建就是 `eGxaPq_preview`（0.2.0-rc.2 的包源码即如此），此时
+`fixPreviewOffset` 找不到框、直接返回——顶对齐静默失效，悬停提示框落回宿主自己的居中定位。
+改为 `[role="tooltip"], .JXrxFq_preview`：宿主两个版本的预览框都带 `role="tooltip"`，哈希类名留作回退。
+
+**轨道被宿主卸载后状态永不释放。** 宿主切会话、或轮次退到 2 以下时会整个卸掉 nav，不会通知本插件。
+`rails` 里那条状态于是带着监听、flash 定时器、滚动动画和 ResizeObserver 订阅一直留着，
+每切一次会话积一份，直到整个插件停用才清。现在每轮 `scan()` 先回收 `!rail.isConnected` 的条目，
+释放逻辑与 `stopZcodeTurnRail` 共用同一个 `disposeRail`。
+
+### 74.3 处置
+
+| 文件 | 改动 |
+|---|---|
+| `src/client/turn-rail-zcode.ts` | 预览框先按 `[role=tooltip]` 找；抽出 `disposeRail`，`scan()` 回收已脱离文档的轨道（并 `unobserve`） |
+| `src/client/official-turn-navigator.ts` | 只改注释：把 `v4-turn-navigator` / `.relative.w-9` 标注为 ZCode 来源，免得后来人再当成 DSH 主锚（行为未变） |
+| `tests/official-turn-navigator.spec.ts` | 夹具按活体真实结构重搭（`slot > nav > scroller > marks > button[data-index]`、`role=tooltip` 预览框、未加载档类名）；主用例改为「不依赖外层层级」而不是 0.1.5 的自然高度变量；新增：两种构建哈希、自绘轨不被误认、压缩后零刻度的空轨标记与交还、宿主退化后撤标记、动画期零布局读取、400ms 兜底补跑、style 变更重扫。8 → 18 例 |
+| `tests/turn-navigator.spec.ts` | 新增 `useChat` 入口用例（活体走这条）：只收用户节点、摘要截断到 72 字、首轮为当前、`nodes.get` 缺键不抛、非用户节点不计入。2 → 5 例 |
+| `tests/turn-rail-cleanup.test.mjs` | 夹具改成真实层级（`scroller` 可滚 + `role=tooltip` 预览框）；加监听台账（在册 vs 挂了几次）、260ms 定时器清理、ResizeObserver 退订、轨道脱离文档回收、按 `role=tooltip` 找预览框跨哈希、未加载刻度计数（两种哈希）、重复扫描不叠监听。11 → 16 例 |
+
+GLM 报的第 3 条（「capability=false 时 SUPPORTED 是什么值，注释说始终不设」）核实为**注释与实现一致**：
+`run()` 每帧按标记数重算，capability 为 false 时只额外清一次属性，之后仍由 `run()` 决定——
+注释里「始终不设」指的是这一支不主动置位。该条不作为缺陷。
+GLM 报的第 8 条（`Unloaded` 零用例）属实，已由清理测试覆盖。
+
+### 74.4 核对中多挖出的一条
+
+`turn-rail-cleanup.test.mjs` 旧版的 `harness` 把 `ResizeObserver` 设成 `undefined`，
+于是「10 次 observe/stop 无残留」根本没把 ResizeObserver 算进去；实现里 `sizeObserver`
+确实会订阅每条轨道，而旧 `stopZcodeTurnRail` 只 `disconnect()` 不 `unobserve()` 单条——
+整插件停用时没问题，单条轨道被宿主卸载时就是泄漏。这是 GLM 没报的一条，见 74.2 第二段。
+
+### 74.5 变异验证
+
+21 个变异，20 个由断言判红；剩 1 个（把自绘轨误认成官方轨）第一版打在走不到的别支上（自绘轨按钮
+本身就带 `aria-label`），改打到真正的判定行后两项用例同时红。第一轮另有 3 个变异仍然通过，都补了测试：
+
+| 变异 | 第一轮 | 处置 |
+|---|---|---|
+| 动画结束时不再补跑（属性变更不调度） | 仍绿 | 补「导航自身的 style 变更也要重扫」用例 |
+| 已有绑定时不再早退（重复叠加监听） | 仍绿 | 旧用例先 stop 再 observe，走的是全新绑定，永远碰不到守卫；补「文档反复变更时监听不增加」 |
+| 把非用户节点也算轮次 | 只靠 `TypeError` 判红 | 助手节点的 `data` 原来没有 `content`，实现多收一条就崩在 `textSummary` 上。补「各类非用户节点都带 content 形状」用例，改由断言判红 |
+
+| 变异 | 结果 |
+|---|---|
+| 不再要求刻度带 `data-index` / 认不出 `marks` 容器 / 任何带标签按钮的 nav 都算官方轨 | 各红 |
+| 空轨标记只加不撤 / 不再标记空轨 / 空轨判据去掉「有高度」 | 各红 |
+| 动画期间不再跳过（每帧读布局）/ 动画结束不补跑 | 各红 |
+| `SUPPORTED` 不随标记清零 | 红 |
+| 忽略 `useChat` 退回旧版 / 摘要不截断 / 把非用户节点也算轮次 | 各红 |
+| 预览框只认哈希类名 | 红（新用例跨两个哈希，旧夹具只造 `JXrxFq_` 一直绿） |
+| 轨道脱离文档不回收 / stop 不退订 ResizeObserver / stop 不清 flash 定时器 / stop 不摘 pointer 监听 | 各红 |
+| 未加载判据拼错大小写 / 已有绑定时不早退 / 停用不恢复样式 | 各红 |
+
+另：第一轮跑完发现 `vi.stubGlobal('MutationObserver', …)` 装的假观察器没被 `vi.restoreAllMocks()` 摘掉，
+会被后续用例继承（观察器永远收不到回调）。已在 `afterEach` 补 `vi.unstubAllGlobals()`。
+
+### 74.6 未验证
+
+- 活体当前会话只有 1 轮，宿主 `items.length < 2` 时不渲染官方轨（源码明写），所以**没能活体看到**
+  官方轨的真实 DOM——结构结论来自 app.asar 与宿主包源码，而非实时 DOM。
+- 压缩后零刻度的形态（G11）只在 jsdom 里模拟，活体未复现（需要深度压缩的长会话）。
+- `npm run gate:host` 本批未跑；它有 `DCU_SEED_ROUNDS=1` 覆盖「刻度数 = 夹具轮数」，
+  可作部署后的活体复核手段。
