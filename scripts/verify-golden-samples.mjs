@@ -31,6 +31,7 @@ export const GOLDEN_INDEX_PATH = `${GOLDEN_DIR}/index.json`
 export const MODEL_PATH = 'docs/design-language/model.json'
 export const COMPONENTS_PATH = 'docs/design-language/components.json'
 export const BASELINE_PATH = 'docs/baseline.json'
+export const DEVIATIONS_PATH = 'docs/design-language/deviations.json'
 
 export const P0_COMPONENT_IDS = ['settings-page', 'sidebar', 'composer', 'user-bubble', 'tool-menu', 'turn-navigator']
 export const STATE_IDS = ['default', 'hover', 'focus', 'disabled', 'loading', 'empty', 'error', 'selected', 'expanded', 'collapsed']
@@ -101,6 +102,7 @@ export function verifyGoldenData({
   model,
   components,
   baselineFacts,
+  deviations,
   repo = ROOT,
   linkExists,
   readText,
@@ -116,6 +118,7 @@ export function verifyGoldenData({
   if (model === undefined || model === null) fail('输入缺失：model.json 不可读')
   if (components === undefined || components === null) fail('输入缺失：components.json 不可读')
   if (baselineFacts === undefined || baselineFacts === null) fail('输入缺失：批准基线事实不可读')
+  if (deviations === undefined || deviations === null) fail(`输入缺失：${DEVIATIONS_PATH} 不可读`)
   if (errors.length > 0) {
     return { ok: false, errors, stats: emptyStats() }
   }
@@ -251,7 +254,7 @@ export function verifyGoldenData({
     }
 
     // ── A-E：证据闭环。对每个样本都执行，不论 status ─────────────────────
-    const captureEvidence = verifyCaptureEvidence({ sample, where, exists, readEvidence, fail, repo })
+    const captureEvidence = verifyCaptureEvidence({ sample, where, exists, readEvidence, fail, repo, deviations })
 
     if (Array.isArray(sample.roles)) {
       for (const [index, role] of sample.roles.entries()) {
@@ -437,6 +440,50 @@ export function verifyGoldenData({
 /** geometry 只允许采集器的四个键；width/height 之类的别名一律视为错。 */
 const GEOMETRY_KEYS = ['x', 'y', 'w', 'h']
 
+/** 可用于"证据缺失豁免"的偏离类别：证据缺口与否决范围，不是视觉偏离。 */
+const EXEMPTION_CATEGORIES = ['verification-gap', 'scope-exclusion']
+
+/**
+ * 判断 evidenceUnavailableReason 能否豁免 A（证据文件缺失）。
+ *
+ * 三条必须同时成立，缺一不可：
+ *   1. reason 非空且含至少一个 D-ID；
+ *   2. 每个 D-ID 都在 deviations.records 里真实存在；
+ *   3. 每个 D-ID 的 category 是 verification-gap / scope-exclusion，且 status 不是 resolved。
+ *
+ * 这条判定只豁免 A；B/C/D/E 在文件存在时照旧全查。
+ *
+ * @returns {{ok: boolean, code: string|null, detail: string}}
+ */
+export function isEvidenceExemptionAllowed({ reason, deviations }) {
+  if (typeof reason !== 'string' || reason.trim() === '') {
+    return { ok: false, code: 'missing-reason', detail: '未提供 evidenceUnavailableReason' }
+  }
+  const ids = [...new Set([...reason.matchAll(/D-\d{3}/g)].map(match => match[0]))]
+  if (ids.length === 0) {
+    return { ok: false, code: 'missing-id', detail: '未引用任何 D-xxx' }
+  }
+  const records = Array.isArray(deviations?.records) ? deviations.records : []
+  const byId = new Map(records.map(record => [record.id, record]))
+  for (const id of ids) {
+    const record = byId.get(id)
+    if (record === undefined) {
+      return { ok: false, code: 'missing-id', detail: `引用了未登记的 ${id}` }
+    }
+    if (!EXEMPTION_CATEGORIES.includes(record.category)) {
+      return {
+        ok: false,
+        code: 'wrong-category',
+        detail: `引用的 ${id} 类别是 ${String(record.category)}，只有 verification-gap / scope-exclusion 可用于证据缺失豁免`,
+      }
+    }
+    if (record.status === 'resolved') {
+      return { ok: false, code: 'resolved', detail: `引用的 ${id} 已是 resolved，不得再用于豁免` }
+    }
+  }
+  return { ok: true, code: null, detail: ids.join('、') }
+}
+
 /**
  * A-E：证据闭环。
  *
@@ -446,12 +493,20 @@ const GEOMETRY_KEYS = ['x', 'y', 'w', 'h']
  *
  * 返回采集条目（供 E 的值比对使用）；任一环节失败返回 null，并已写入 errors。
  */
-function verifyCaptureEvidence({ sample, where, exists, readEvidence, fail, repo }) {
+function verifyCaptureEvidence({ sample, where, exists, readEvidence, fail, repo, deviations }) {
   const source = sample.source ?? {}
   const reason = source.evidenceUnavailableReason
-  const excused = typeof reason === 'string' && /D-\d{3}/.test(reason)
+  const exemption = reason === undefined
+    ? { ok: false, code: null, detail: '' }
+    : isEvidenceExemptionAllowed({ reason, deviations })
+  const excused = exemption.ok === true
+
   if (typeof reason === 'string' && reason.trim() !== '' && !excused) {
-    fail(`${where}：source.evidenceUnavailableReason 必须引用 deviations.json 中已登记的 D-xxx，实测 ${JSON.stringify(reason)}`)
+    if (exemption.code === 'missing-id' && exemption.detail === '未引用任何 D-xxx') {
+      fail(`${where}：source.evidenceUnavailableReason 必须引用 deviations.json 中已登记的 D-xxx，实测 ${JSON.stringify(reason)}`)
+    } else {
+      fail(`${where}：source.evidenceUnavailableReason ${exemption.detail}`)
+    }
   }
 
   const capturePath = source.capturePath
@@ -572,6 +627,7 @@ export function loadGoldenInputs(repo = ROOT) {
     model: readJson(repo, MODEL_PATH),
     components: readJson(repo, COMPONENTS_PATH),
     baselineFacts: { version: baseline.approved.version, asarSha: baseline.approved.asarSha },
+    deviations: readJson(repo, DEVIATIONS_PATH),
     repo,
   }
 }

@@ -36,11 +36,17 @@ const COMPONENTS = JSON.parse(readFileSync(join(REPO, 'docs/design-language/comp
 const MODEL = JSON.parse(readFileSync(join(REPO, 'docs/design-language/model.json'), 'utf8'))
 const BASELINE = JSON.parse(readFileSync(join(REPO, 'docs/baseline.json'), 'utf8'))
 const BASELINE_FACTS = { version: BASELINE.approved.version, asarSha: BASELINE.approved.asarSha }
+const DEVIATIONS = JSON.parse(readFileSync(join(REPO, 'docs/design-language/deviations.json'), 'utf8'))
 
 const BASE_SAMPLES = {
   'candidate.json': read('candidate.json'),
   'approved.json': read('approved.json'),
   'rejected.json': read('rejected.json'),
+}
+
+/** 构造与真实文件同形的 deviations，供需要注入构造记录（如 resolved）的用例使用。 */
+function deviationsFor(records) {
+  return { ...structuredClone(DEVIATIONS), records }
 }
 
 /**
@@ -51,7 +57,7 @@ const BASE_SAMPLES = {
  * linkExists 默认交给真实文件系统：采集证据（captures/*.json）必须真存在，
  * 否则 A 检查会先把所有用例判红。截图仍走 local-only（文件不存在→unverified）。
  */
-function inputs({ samples = BASE_SAMPLES, approvals = [readApproval('approvals/2026-12-06.json')].filter(text => text !== null), linkExists = existsSync } = {}) {
+function inputs({ samples = BASE_SAMPLES, approvals = [readApproval('approvals/2026-12-06.json')].filter(text => text !== null), linkExists = existsSync, deviations = DEVIATIONS } = {}) {
   const sampleFiles = Object.entries(samples).map(([name, text]) => ({ path: join(FIXTURES, name), text }))
   const built = buildGoldenIndex(sampleFiles)
   assert.deepEqual(built.errors, [], '夹具本身必须可索引')
@@ -71,6 +77,7 @@ function inputs({ samples = BASE_SAMPLES, approvals = [readApproval('approvals/2
     model: MODEL,
     components: COMPONENTS,
     baselineFacts: BASELINE_FACTS,
+    deviations,
     repo: REPO,
     linkExists,
   }
@@ -333,4 +340,43 @@ test('23. props 值与采集证据不一致（itemSha256 仍自洽）→ 红', (
   })
   const result = verifyGoldenData(inputs({ samples }))
   expectFail(result, /与采集证据不一致/)
+})
+
+// ── 24-27：evidenceUnavailableReason 必须真查 deviations.json ──────────────
+// 只豁免 A（文件缺失）；B/C/D/E 在文件存在时照旧全查。
+
+/** 造一个"证据文件不存在 + 带豁免理由"的样本，用于只测豁免判定本身。 */
+function exemptedSample(reason) {
+  return mutateSample('candidate.json', sample => {
+    sample.source.capturePath = 'tests/fixtures/golden/captures/DOES-NOT-EXIST.json'
+    sample.source.evidenceUnavailableReason = reason
+  })
+}
+
+test('24. evidenceUnavailableReason 引用未登记的 D-999 → 红', () => {
+  const result = verifyGoldenData(inputs({ samples: exemptedSample('D-999 随便写的，根本没登记') }))
+  expectFail(result, /未登记的 D-999/)
+})
+
+test('25. 引用 D-001（category=deviation）→ 红', () => {
+  const result = verifyGoldenData(inputs({ samples: exemptedSample('D-001 焦点环偏离') }))
+  expectFail(result, /类别是 deviation/)
+})
+
+test('26. 引用构造的 resolved 记录 D-900 → 红', () => {
+  const deviations = deviationsFor([
+    ...structuredClone(DEVIATIONS).records,
+    { id: 'D-900', category: 'verification-gap', status: 'resolved' },
+  ])
+  const result = verifyGoldenData(inputs({ samples: exemptedSample('D-900 已关闭的证据缺口'), deviations }))
+  expectFail(result, /已是 resolved/)
+})
+
+test('27. 引用 D-021（verification-gap / active）→ 豁免 A 生效', () => {
+  const result = verifyGoldenData(inputs({ samples: exemptedSample('D-021 宿主无轮次时不渲染空提示的证据缺口') }))
+  // 只断言"没有证据文件不存在这条错"——不伪造假证据去喂 B/C/D/E。
+  assert.ok(
+    !result.errors.some(error => /证据文件不存在/.test(error)),
+    `登记的 verification-gap 应豁免 A：${result.errors.join('\n')}`,
+  )
 })
