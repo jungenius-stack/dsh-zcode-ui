@@ -1258,7 +1258,7 @@ C. D-042 登记（不写代码）：
 
 - [x] 4.1 黄金样本 schema — schema + candidate/approved 状态机 + 校验器/索引生成器 DONE（0 样本）
 - [x] 4.2 确定性轮次会话与轮次导航验收 — 隔离宿主播种四轮、hover/click/reduced-motion 真跑，gate:host N/A 1→0
-- [ ] 4.3 采集与对比 schema
+- [x] 4.3 采集与对比 schema — 双 schema 归一化 + 环境一致性闸门（exit 3）+ 能力边界三态
 - [ ] 4.4 接入 gate:host
 - [ ] 4.5 扩展活体规则
 
@@ -1523,6 +1523,71 @@ allowlist：保留一条但改写语义——由"隔离夹具会话无轮次"改
       host-anchor-contract.ts、AGENTS.md。
 未执行项：部署、发布、推送、打 tag。
 回滚点：本提交（4.2-fix）。
+```
+
+**4.3 验收证据（2026-12-06）**：
+
+```text
+交付：scripts/compare-live-captures.mjs 重写读取层与规则层（单文件，未新增 lib）；
+      tests/compare-live-captures.test.mjs 3 → 15 条。
+
+归一化：
+  items 型    item → { name, found, geom, styles, text, cls }
+  headings 型 heading 名 = 小写 → 空白折叠为 - → 截断 40 → 去掉非 [a-z0-9-]；
+              归一化后为空（例如全中文标题）时回退为 `heading`；
+              重名追加 `#<index>`，原始 text 保留在 rawText 供报告显示；
+              styles 由扁平字段组装（fontSize/lineHeight/fontWeight/letterSpacing/color）；
+              switches → `switch:<index>`（含 backgroundColor，可行走 styles/geom）；
+              buttons  → `button:<index>`，只保留 { text, aria, title }，styles=null、geom=null。
+  两类都不满足 → 抛错「既没有 items 也没有 headings 数组」，不静默当空。
+
+环境闸门：
+  比较 dpr / viewport / theme / rootFontSize / page；任一不一致 → INVALID_ENVIRONMENT，
+  results 必须为空，exit 3，stderr 每行 `[INVALID_ENVIRONMENT] <field>: zcode=<x> dsh=<y>`。
+  dpr 硬拒绝豁免（allowDprDiff 直接抛错）；其余豁免必须带非空 reason，并记入
+  report.environment.waivers。
+  两处按规范原文收紧（避免把"没采到"误判成"不一致"）：
+    - page 只比主机 + 路径前缀，title 不作触发条件（headings 型本就没有 title）；
+    - rootFontSize 仅在两边都已知时比较，unknown 视为该 schema 表达不了。
+
+能力边界：requires=['styles'|'geometry'|'count']；缺 styles/geom → UNSUPPORTED，
+  缺 count 数组 → MISSING。二者都不算 PASS、也不算 DIFF。
+  规则用 appliesTo 声明适用 schema：settings-heading 与 button-existence 只对 headings 型
+  生效，避免 items 型产出无意义 MISSING。
+
+命令：node --test tests/compare-live-captures.test.mjs
+输出：# tests 15 / # pass 15 / # fail 0（原 3 条未改动，仍通过）
+命令：npm run test:tools
+输出：第一段 # tests 196 / # pass 196 / # fail 0（原 184 + 新增 12）；
+      第二段 # tests 212 / # pass 212 / # fail 0
+命令：npm run typecheck  输出：通过
+命令：npm run gate       输出：TOTAL 540 / 540 PASS / 0 FAIL / 0 SKIP / 4 N/A
+
+A) 同文件自比（zcode-settings.json）→ exit 1（**不是 0**）：
+   env 闸通过、0 条 DIFF；唯一非 PASS 是 settings-title MISSING。
+   该文件的 items 只有 root/body/foreground/switch/... 共 18 项，**没有 settings-title**，
+   plugin-panel 与 plugin-panel-header 的 found 均为 0。MISSING 按设计不是 PASS。
+   用 4.3 之前的脚本跑同一条命令，同样 ok:false（settings-title MISSING），故非本步引入。
+
+B) 跨 schema + 跨 viewport（zcode-settings vs zcode-settings-常规-live）→ exit 3：
+   stdout 0 字节（无任何 PASS/DIFF）；
+   stderr：[INVALID_ENVIRONMENT] viewport: zcode=[1202,800] dsh=[1728,1084]
+
+C) 带 viewport 豁免重跑 B → exit 1（角色全 MISSING，因 headings 型标题名与角色名不对应），
+   waivers 记录：[{"field":"viewport","reason":"不同批次采集，viewport 不可比"}]
+
+变异验证（四次，全部还原）：
+  1) 删 dpr 比较 → not ok 7 - 4.3-4. dpr 不同 → INVALID_ENVIRONMENT…
+  2) UNSUPPORTED 改 PASS → not ok 11 - 4.3-8. 规则要 styles 但条目是 buttons…
+  3) INVALID 的 exit 3 改 1 → B 命令 exit 由 3 变 1
+  4) 删 waiver reason 校验 → not ok 15 - 4.3-12. 豁免缺 reason…（Missing expected exception）
+
+附带修正（本步发现）：isMain 守卫原用 resolve() 比较，脚本经符号链接路径（如 /tmp →
+/private/tmp）调用时会**静默不执行并 exit 0**。已改用 realpathSync 比较。
+
+未执行项：未跑 gate:host——本步只改对比器与测试，不碰宿主、不改隔离夹具、不新增 lane，
+          也未把对比器接进 gate（留待 4.4/4.5）。部署、发布、推送、打 tag 未做。
+回滚点：本提交（4.3）。
 ```
 
 ## 阶段 5：消费角色级升级 diff
