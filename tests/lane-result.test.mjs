@@ -132,7 +132,9 @@ test('允许清单缺 dueDate 直接报错', () => {
 
 test('仓库允许清单条目合法且未过期', () => {
   const entries = loadAllowlist(REPO)
-  assert.ok(entries.length >= 7)
+  // 下限是"不许被误删到几乎清空"的守卫，不是精确计数。
+  // 2026-12-06（4.2）：官方轮次导航预览改为默认执行后，那条 N/A 被删除，7 → 6。
+  assert.ok(entries.length >= 6)
   for (const entry of entries) {
     assert.ok(entry.dueDate >= todayISO(), `${entry.lane}/${entry.check} 已过期（${entry.dueDate}）`)
   }

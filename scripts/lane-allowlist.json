@@ -47,7 +47,7 @@
     {
       "lane": "gate-host",
       "check": "⚠ 跳过「官方轮次导航预览」",
-      "reason": "隔离夹具会话无轮次，轮次导航预览无法渲染；样式契约由其他检查覆盖",
+      "reason": "仅在显式关闭确定性轮次（DCU_SEED_ROUNDS=0）时出现；默认 gate:host 会播种四轮并真跑 hover/click/reduced-motion",
       "dueDate": "2027-03-31",
       "owner": "repo"
     }
