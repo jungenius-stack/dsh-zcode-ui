@@ -209,3 +209,54 @@ test('JS-only 变化会并入 buildRoleDiff 的 changed（信号名以 js: 前�
   const diff = buildRoleDiff({ baseline: BASELINE, cssVariables: new Map(), jsSignals: signals })
   assert.ok(diff.changed.some(c => c.signal === 'js:maxPx'), 'JS 变化必须出现在 changed 里')
 })
+
+// ── 阶段 5.5 批准门禁：三条约束必须被可执行断言锁住 ─────────────────────────
+// phase-5.md 5.5 要求：
+//   1) 观测变化不自动更新 approved 基线；
+//   2) 更新必须附角色 diff 与人工批准记录；
+//   3) 生成器不得直接洗绿哨兵。
+// 现状已满足（role-diff 零写入、无 approve 路径、哨兵与 diff 解耦），
+// 这里把它们变成断言，防止将来有人加 `--update` 之类把门禁破掉。
+
+const ROLE_DIFF_SOURCE = readFileSync(join(REPO, 'scripts/role-diff.mjs'), 'utf8')
+const RESOLUTION_SOURCE = readFileSync(join(REPO, 'scripts/lib/role-resolution.mjs'), 'utf8')
+
+test('5.5-1 role-diff 不得写任何文件（观测不落地）', () => {
+  for (const source of [ROLE_DIFF_SOURCE, RESOLUTION_SOURCE]) {
+    assert.equal(/writeFileSync|appendFileSync|mkdirSync|rmSync|unlinkSync/.test(source), false,
+      'role-diff 与其 lib 必须是纯只读：写入会让"观测"变成"改基线"')
+  }
+})
+
+test('5.5-2 role-diff 不得提供自动批准或更新基线的开关', () => {
+  // 允许出现的参数只有诊断用的 --asar / --plist / --json。
+  assert.equal(/--apply|--update|--write|--approve|--force/.test(ROLE_DIFF_SOURCE), false,
+    'role-diff 不得有写入/批准类开关；批准只能由人工写 approvals/<date>.json')
+})
+
+test('5.5-3 role-diff 不得写 approvals 或调用批准写入路径', () => {
+  assert.equal(/approvals\//.test(ROLE_DIFF_SOURCE.replace(/readFileSync|loadApprovedFacts/g, '')), false,
+    'role-diff 只读批准记录，不得构造或写入它')
+  assert.equal(/grantApproval|writeApproval|commitApproval/.test(ROLE_DIFF_SOURCE), false)
+})
+
+test('5.5-4 哨兵与角色 diff 解耦：哨兵不读角色 diff 结果', () => {
+  const sentinel = readFileSync(join(REPO, 'scripts/verify-asar-freshness.mjs'), 'utf8')
+  assert.equal(/role-diff|buildRoleDiff|role-resolution/.test(sentinel), false,
+    '上游哨兵不得依赖角色 diff：否则 diff 一旦"看起来没问题"就会掩盖真实上游变化')
+})
+
+test('5.5-5 role-diff 只借用哨兵的 asar 快照，不依据其 FAIL 结论短路比对', () => {
+  // 允许：import { readAsarSnapshot } 取 SHA（那是纯观测）。
+  // 禁止：读 compareApprovedSnapshot / loadApprovedFacts 的成败来决定自己要不要比。
+  assert.equal(/compareApprovedSnapshot\(/.test(ROLE_DIFF_SOURCE), false,
+    'role-diff 不得调用哨兵的比较函数——它必须自己完成角色级比对')
+  assert.equal(/\.changes\b/.test(ROLE_DIFF_SOURCE), false,
+    'role-diff 不得读取哨兵的 changes 列表')
+})
+test('5.5-6 noiseRatio 语义：角色 0 变化时必须是 null 而非 0', () => {
+  const diff = buildRoleDiff({ baseline: BASELINE, cssVariables: new Map([['--color-red-500', '#f00']]) })
+  assert.equal(diff.stats.rolesChanged, 0)
+  assert.equal(diff.stats.noiseRatio, null,
+    '0 会被误读成"噪声比完美"，null 才表示"没有角色变化可比"')
+})

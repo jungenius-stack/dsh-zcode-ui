@@ -295,7 +295,29 @@ if (liveRules.ok && /^· live-rules：.*不适用/m.test(liveRules.output)) {
   )
 }
 
-console.log('\n== 12/12 文档治理 ==')
+console.log('\n== 12/13 角色级升级 diff ==')
+// 2026-12-07（5.5）：把 role-diff 接进快速门禁，作为**诊断**而非判罚。
+//
+// 判定口径（与 sentinel lane 同模式）：
+//   - asar 缺失（CI / 其他机器）→ NOT_APPLICABLE，走允许清单；
+//   - exit 2（asar 损坏 / 基线不可读）→ BLOCKED，这是真的坏输入；
+//   - exit 1（有角色变化）→ **PASS + 报告**：上游升级是待人工裁决的输入，
+//     不是本仓库的回归。真正的"上游变了没处理"由 sentinel lane 硬失败。
+//
+// 为什么 exit 1 不 FAIL：role-diff 的价值是"把变化归到角色级供人看"。把它变成
+// 硬失败会让升级期间日常门禁长期红，逼人加豁免——那正是 5.5 要防的"洗绿"。
+const roleDiff = run(['scripts/role-diff.mjs'], 'role-diff')
+if (/NOT_APPLICABLE/.test(roleDiff.output)) {
+  add('role-diff', 'no-zcode', STATUS.NOT_APPLICABLE, firstLine(roleDiff.output))
+} else if (/FAIL role-diff/.test(roleDiff.output)) {
+  add('role-diff', 'role-diff', STATUS.BLOCKED, lastLines(roleDiff.output))
+} else if (/asar 与批准基线一致/.test(roleDiff.output)) {
+  add('role-diff', 'same-as-approved', STATUS.PASS, 'asar 与批准基线同源，角色变化 0')
+} else {
+  add('role-diff', 'upstream-drift', STATUS.PASS, `${firstLine(roleDiff.output)}（仅报告，判定由 sentinel 与人）`)
+}
+
+console.log('\n== 13/13 文档治理 ==')
 const docGovernance = run(['scripts/verify-doc-governance.mjs'], 'verify-doc-governance')
 add(
   'doc-governance',

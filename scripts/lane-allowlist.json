@@ -50,6 +50,13 @@
       "reason": "仅在显式关闭确定性轮次（DCU_SEED_ROUNDS=0）时出现；默认 gate:host 会播种四轮并真跑 hover/click/reduced-motion",
       "dueDate": "2027-03-31",
       "owner": "repo"
+    },
+    {
+      "lane": "role-diff",
+      "check": "no-zcode",
+      "reason": "本机未安装 ZCode（CI / 其他机器）时角色级 diff 不适用；与 sentinel lane 同口径",
+      "dueDate": "2027-03-31",
+      "owner": "repo"
     }
   ]
 }
