@@ -132,16 +132,19 @@ assert.match(
   '正文变化后必须回到折叠态（asar useEffect(()=>{d(!1)},[t,n])）；否则流式追加会让气泡停在展开高度',
 )
 
-// ── 5. 只认 [data-v4-user-input-bubble] 气泡（4.1.2 选择器迁移）────────────
+// ── 5. 气泡定位（2026-12-07 更正：真实宿主无 data-v4 属性）────────────
+// 原守卫锁 `BUBBLE_SELECTOR = '... [data-v4-user-input-bubble]'`。该属性在 DSH
+// 0.2.1-rc.2 的真实会话里**不存在**（气泡只有哈希类名），只认它会让样式与折叠
+// 整体静默失效。现守卫改为：必须以 flow-kind=user 作语义锚点限定扫描面。
 assert.match(
   bubble,
-  /const BUBBLE_SELECTOR = '\[data-conversation-scroll\] \[data-v4-user-input-bubble\]'/,
-  '气泡定位必须使用 v4 数据属性并限定在会话滚动容器内，收敛扫描面',
+  /const BUBBLE_BASE_SELECTOR = '\[data-conversation-scroll\] \[data-chat-flow-kind="user"\]'/,
+  '气泡定位必须以 flow-kind=user 作语义锚点并限定在会话滚动容器内，收敛扫描面',
 )
 assert.match(
   bubble,
-  /if \(!bubble\.matches\('\[data-v4-user-input-bubble\]'\)\) return/,
-  '必须用 v4 数据属性做前置守卫：它不会误把应答尾部标成用户气泡',
+  /if \(bubbleOf\(bubble\) !== bubble\) return/,
+  '必须做气泡归属守卫：防止把 flow-kind 其他取值下的 bubble 类节点误当用户气泡',
 )
 assert.doesNotMatch(bubble, /IzP3Va_(?:bubble|userStack)/, '不得再依赖 4.1.2 已移除的旧气泡类名')
 

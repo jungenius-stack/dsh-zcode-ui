@@ -1,0 +1,127 @@
+{
+  "capturedAt": "2026-12-06T16:24:15.323Z",
+  "url": "file:///Applications/ZCode.app/Contents/Resources/app.asar/out/renderer/index.html?restoreSession=true&supportsSettings=true&zcodeLaunchMarks=%7B%22createdAt%22%3A1796541690634.043%2C%22mainStart%22%3A1796541691105%2C%22appReady%22%3A1796541691225%2C%22loadUrl%22%3A1796541691860%7D",
+  "title": "<redacted:len=5> — ZCode",
+  "viewport": [
+    1280,
+    800
+  ],
+  "dpr": 2,
+  "htmlClass": "theme-zai-light platform-mac-desktop font-smoothing-enabled",
+  "bodyDark": false,
+  "items": [
+    {
+      "name": "root",
+      "sel": ":root",
+      "found": 1,
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 800
+      },
+      "cls": "theme-zai-light platform-mac-desktop font-smoothing-enabled",
+      "text": "<redacted:len=4809>",
+      "styles": {
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "lineHeight": "24px",
+        "letterSpacing": "normal",
+        "color": "#000000",
+        "backgroundColor": "rgba(0,0,0,0.000)",
+        "borderTopWidth": "0px",
+        "borderTopColor": "#000000",
+        "borderTopLeftRadius": "0px",
+        "borderTopRightRadius": "0px",
+        "borderBottomLeftRadius": "0px",
+        "borderBottomRightRadius": "0px",
+        "paddingTop": "0px",
+        "paddingRight": "0px",
+        "paddingBottom": "0px",
+        "paddingLeft": "0px",
+        "marginTop": "0px",
+        "marginBottom": "0px",
+        "gap": "normal",
+        "opacity": "1",
+        "boxShadow": "none",
+        "outlineWidth": "3px"
+      }
+    },
+    {
+      "name": "body",
+      "sel": "body",
+      "found": 1,
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 800
+      },
+      "cls": "zcode-startup-ready",
+      "text": "<redacted:len=4809>",
+      "styles": {
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "lineHeight": "24px",
+        "letterSpacing": "normal",
+        "color": "#000000",
+        "backgroundColor": "rgba(0,0,0,0.000)",
+        "borderTopWidth": "0px",
+        "borderTopColor": "#000000",
+        "borderTopLeftRadius": "0px",
+        "borderTopRightRadius": "0px",
+        "borderBottomLeftRadius": "0px",
+        "borderBottomRightRadius": "0px",
+        "paddingTop": "0px",
+        "paddingRight": "0px",
+        "paddingBottom": "0px",
+        "paddingLeft": "0px",
+        "marginTop": "0px",
+        "marginBottom": "0px",
+        "gap": "normal",
+        "opacity": "1",
+        "boxShadow": "none",
+        "outlineWidth": "3px"
+      }
+    },
+    {
+      "name": "user-bubble",
+      "sel": "[data-v4-user-input-bubble]",
+      "found": 4,
+      "geom": {
+        "x": 1166.9,
+        "y": -4319.5,
+        "w": 60.6,
+        "h": 45
+      },
+      "cls": "flex max-w-full flex-col gap-2 rounded-xl rounded-tr-xs border border-border bg-surface px-4 py-3 te",
+      "text": "<redacted:len=2>",
+      "styles": {
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "21px",
+        "letterSpacing": "normal",
+        "color": "#171717",
+        "backgroundColor": "rgba(20,20,20,0.051)",
+        "borderTopWidth": "0px",
+        "borderTopColor": "rgba(10,10,10,0.102)",
+        "borderTopLeftRadius": "24px",
+        "borderTopRightRadius": "24px",
+        "borderBottomLeftRadius": "24px",
+        "borderBottomRightRadius": "24px",
+        "paddingTop": "12px",
+        "paddingRight": "16px",
+        "paddingBottom": "12px",
+        "paddingLeft": "16px",
+        "marginTop": "0px",
+        "marginBottom": "0px",
+        "gap": "8px",
+        "opacity": "1",
+        "boxShadow": "none",
+        "outlineWidth": "3px"
+      }
+    }
+  ],
+  "discovery": "http",
+  "port": 9224
+}

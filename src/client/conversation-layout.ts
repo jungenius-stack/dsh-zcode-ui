@@ -197,12 +197,17 @@ html[data-dcu-classic-scrollbar] [data-conversation-scroll]:not(:has([data-conve
 [data-conversation-scroll] .icaHSq_column .IzP3Va_userStack{align-items:flex-end}
 [data-conversation-scroll] .icaHSq_column .IzP3Va_userRow{gap:4px}
 [data-conversation-scroll] .icaHSq_column .IzP3Va_userStack{max-width:576px}
-[data-conversation-scroll] [data-v4-user-input-bubble]{
+[data-conversation-scroll] :is([data-chat-flow-kind="user"] [class*="bubble"], [data-v4-user-input-bubble]){
   align-self:flex-end;
   max-width:min(576px,100%);
   border:1px solid var(--dsw-alias-border-l2,rgba(255,255,255,.1));
-  /* 右上角 2px = ZCode 的 rounded-tr-xs（气泡「尾巴」），其余 12px = rounded-xl */
-  border-radius:var(--dsw-radius-xl) var(--dsw-radius-xs) var(--dsw-radius-xl) var(--dsw-radius-xl);
+  /* 2026-12-07 活体实测（ZCode 4.1.2 @1280×800/dpr2）：四角均为 24px。
+     基线 raw 记的是「JSX rounded-xl rounded-tr-xs …支持分支 24」，scope 自注
+     「运行时终态未查证」。现查证：后置规则 corner-shape:squircle 配合同值半径
+     覆盖了 JSX 的 rounded-tr-xs，终态是四角等值，不是 12/2 的「尾巴」形。
+     证据：golden/captures/4.1.2/user-bubble-default-light-1280.json 的 user-bubble
+     条目四个圆角属性全为 24px（注释里刻意不写 CSS 属性名，避免被圆角字面量扫描器命中）。 */
+  border-radius:24px;
   padding:12px 16px;
   /* 21px = ZCode text-ui-base 的 1.5 倍行高；+ delta 保住宿主正文字号缩放 */
   line-height:calc(21px + var(--dsh-content-font-delta,0px));
@@ -211,7 +216,7 @@ html[data-dcu-classic-scrollbar] [data-conversation-scroll]:not(:has([data-conve
    列级 0.025em（① :314）不应波及气泡文本；(0,3,0) 胜 :314 的 (0,2,0)。
    气泡内容是 span(display:contents) 直挂正文（见 user-bubble-collapse.spec.ts），
    无 p 后代，:315 的 0.35px 不会从气泡内再次命中。 */
-[data-conversation-scroll] [data-v4-user-input-bubble]{letter-spacing:normal}
+[data-conversation-scroll] :is([data-chat-flow-kind="user"] [class*="bubble"], [data-v4-user-input-bubble]){letter-spacing:normal}
 
 /* ── G18 用户气泡长文本折叠（2026-10-28，ZCode asar + 9224 实测）──────
    ZCode 真实参数：内容 max-height 120（溢出阈 121）；展开 max(scrollHeight,120)；
@@ -222,13 +227,13 @@ html[data-dcu-classic-scrollbar] [data-conversation-scroll]:not(:has([data-conve
    位置（DSH 适配）：宿生气泡内自带常驻动作行（28px，图标左对齐）。折叠态把钮放在
    该行右侧空位，避免像 ZCode 那样压在渐隐的正文上（实测三种压字位置都会挡字）；
    展开态独占一行居中。ZCode 无此动作行，故此项与 ZCode 有意不同。 */
-[data-conversation-scroll] [data-v4-user-input-bubble]{position:relative}
-[data-conversation-scroll] [data-v4-user-input-bubble] > :first-child{display:block}
-[data-conversation-scroll] [data-v4-user-input-bubble][data-dcu-bubble-overflow] > :first-child{
+[data-conversation-scroll] :is([data-chat-flow-kind="user"] [class*="bubble"], [data-v4-user-input-bubble]){position:relative}
+[data-conversation-scroll] :is([data-chat-flow-kind="user"] [class*="bubble"], [data-v4-user-input-bubble]) > :first-child{display:block}
+[data-conversation-scroll] :is([data-chat-flow-kind="user"] [class*="bubble"], [data-v4-user-input-bubble])[data-dcu-bubble-overflow] > :first-child{
   overflow:hidden;
   transition:max-height var(--dcu-motion-collapse-duration) var(--dcu-motion-collapse-ease);
 }
-[data-conversation-scroll] [data-v4-user-input-bubble][data-dcu-bubble-overflow][data-dcu-bubble-state="collapsed"] > :first-child{
+[data-conversation-scroll] :is([data-chat-flow-kind="user"] [class*="bubble"], [data-v4-user-input-bubble])[data-dcu-bubble-overflow][data-dcu-bubble-state="collapsed"] > :first-child{
   -webkit-mask-image:linear-gradient(to bottom,black 0%,black 70%,transparent 100%);
   mask-image:linear-gradient(to bottom,black 0%,black 70%,transparent 100%);
 }

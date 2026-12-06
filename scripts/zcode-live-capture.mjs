@@ -35,6 +35,11 @@ const preset = arg('--preset', 'zcode')
 const selectorsFile = arg('--selectors', undefined)
 const noShot = flag('--no-shot')
 const forceActivePort = flag('--force-active-port')
+// 2026-12-07：脱敏开关。采到用户气泡、会话列表这类**含真实对话内容**的元素时，
+// `text` 字段会把用户原文写进 JSON，一旦提交就永久留在 git 历史里。
+// 加 --redact-text 后只保留长度（形如 <redacted:len=42>），去掉内容；
+// 长度信息保留是为了仍能区分"空/短/长文本"，不至于把这类差异一起抹掉。
+const redactText = flag('--redact-text')
 
 const PRESETS = {
   zcode: {
@@ -126,7 +131,9 @@ const EXPR = `(() => {
       items.push({ name, sel, found: els.length,
         geom: { x: +r.x.toFixed(1), y: +r.y.toFixed(1), w: +r.width.toFixed(1), h: +r.height.toFixed(1) },
         cls: (el.className || '').toString().slice(0, 100),
-        text: (el.innerText || '').trim().slice(0, 60),
+        text: ${JSON.stringify(redactText)} === true
+          ? (() => { const t = (el.innerText || '').trim(); return t === '' ? '' : '<redacted:len=' + t.length + '>' })()
+          : (el.innerText || '').trim().slice(0, 60),
         styles })
     } catch (e) {
       items.push({ name, sel, error: String(e.message) })
@@ -135,7 +142,16 @@ const EXPR = `(() => {
   return {
     capturedAt: new Date().toISOString(),
     url: location.href,
-    title: document.title,
+    // 2026-12-07：--redact-text 同时脱敏 title。DSH 的 document.title 是**会话标题**
+    // （形如「✨ 功能｜<用户输入的主题> — DeepSeek Harness」），属于用户内容；
+    // 只脱敏 text 而留下 title 等于没脱敏。只保留应用名部分与长度。
+    title: ${JSON.stringify(redactText)} === true
+      ? (() => {
+          const t = document.title || ''
+          const app = (t.split(' — ').pop() || '').trim()
+          return app === '' ? '<redacted:len=' + t.length + '>' : '<redacted:len=' + t.length + '> — ' + app
+        })()
+      : document.title,
     viewport: [innerWidth, innerHeight],
     dpr: devicePixelRatio,
     htmlClass: document.documentElement.className,

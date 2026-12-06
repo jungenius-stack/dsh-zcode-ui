@@ -267,6 +267,12 @@ const RADIUS_LITERAL_BASELINE: Record<string, number> = {
   // var(--dsw-radius-xl) 不再占额度；bannerWrap 同底拼接仍为 0（保留 1 处字面量额度）。
   // （G17 用户气泡已按 ZCode 实测改回 var(--dsw-radius-*) 标度，不再占字面量额度。）
   'conversation-layout.ts:0': 1,
+  // 2026-12-07 G17 更正：用户气泡四角是 ZCode 的 squircle 24px，不是 rounded-xl(12)+tr-xs(2)。
+  // 基线 raw 写「JSX rounded-xl rounded-tr-xs …支持分支 24px」，scope 自注「运行时终态未查证」；
+  // 现活体实测（captures/4.1.2/user-bubble-default-light-1280.json）四角均为 24px —— 后置
+  // corner-shape:squircle;border-radius:24px 覆盖了 JSX 的 rounded-tr-xs。
+  // 24px 是 squircle 形状语义，不在 --dsw-radius-* 标度上（同 startup-splash 24px 先例）。
+  'conversation-layout.ts:24px': 1,
   // 2026-10-28 启动徽标：96×96 / 圆角 24 —— ZCode 启动页原文值（startup-logo-shell），
   // 是启动层的独立标度，不属于应用内圆角标度管辖（该层在应用就绪前播放）。
   // 2026-11-07（2.3.5）：徽标内嵌图换成合体图标（DSH 鲸 × ZCode 黑白）并撑满壳——
