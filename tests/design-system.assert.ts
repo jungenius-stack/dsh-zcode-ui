@@ -384,8 +384,25 @@ assert.match(localesSource, /'sessions\.running': 'Running'/, '运行中必须�
 assert.doesNotMatch(aboutSection + sessionTree + read('ConnectorsSection.tsx') + read('ScheduleBrowser.tsx'), /OutlineMedium|host-icons/, '设置区不得再引用宿主图标（图标唯一来源 = zcode-icons）')
 
 // 清单里登记了但源码已不再使用的锚点（改名或删除后的残留），提示清理。
-const staleInventory = [...checkedAnchors, ...uncheckedAnchors].filter(anchor => !anchorsInSource.has(anchor)).sort()
-assert.deepEqual(staleInventory, [], `锚点清单里有源码已不再使用的条目：${staleInventory.join(', ')}`)
+//
+// 2026-12-07（6.1 重写选择器解析后修正判据）：一个锚点"仍在使用"有**两种**合法形态：
+//   1. 源码里按它匹配（旧判据，anchorsInSource）；
+//   2. 被 `docs/design-language/components.json` 的 hostAnchors 引用——
+//      这是「该组件对应宿主哪个模块」的治理映射，本身就是使用价值。
+// 旧判据只认第 1 种，导致 _8HJdBW_group / icaHSq_toBottomSlot / yhfFVG_add
+// 被判成"残留"：它们确实只剩注释里的完整哈希名（代码改用片段匹配），
+// 但 components.json 仍靠它们做组件-锚点映射。删掉会破坏那条映射。
+const componentsJson = JSON.parse(read('../../docs/design-language/components.json'))
+const anchorsInComponents = new Set<string>()
+for (const component of componentsJson.components ?? []) {
+  for (const state of component.states ?? []) {
+    for (const anchor of state.hostAnchors ?? []) anchorsInComponents.add(normalizeHostSelectorAnchor(anchor))
+  }
+}
+const staleInventory = [...checkedAnchors, ...uncheckedAnchors]
+  .filter(anchor => !anchorsInSource.has(anchor) && !anchorsInComponents.has(anchor))
+  .sort()
+assert.deepEqual(staleInventory, [], `锚点清单里有源码与组件矩阵都不再使用的条目：${staleInventory.join(', ')}`)
 
 // 哨兵必须真的接在应用层（挂在组件上会随组件卸载而失效）。
 const clientIndex = read('index.ts')

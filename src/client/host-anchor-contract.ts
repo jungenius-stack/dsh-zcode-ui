@@ -131,7 +131,10 @@ export const UNCHECKED_HOST_ANCHORS: readonly { readonly anchor: string; readonl
   { anchor: 'headerUtilities', why: '顶栏工具区模块：只在会话视图渲染。失效后果：顶栏工具区布局失效' },
   { anchor: 'icaHSq_column', why: '外来表面列模块：只在对应第三方表面渲染。失效后果：列布局收敛失效' },
   { anchor: 'icaHSq_flowItem', why: '外来表面流式项模块：只在对应第三方表面渲染。失效后果：流式项几何收敛失效' },
-  { anchor: 'icaHSq_toBottomSlot', why: '外来表面回底槽模块：只在对应第三方表面渲染。失效后果：回底按钮定位失效' },
+  // 2026-12-07（6.1 重写选择器解析后清理）：原 `icaHSq_toBottomSlot` 已移除。
+  // 代码与 components.json 都改用片段匹配（`[class*="toBottomSlot"]` 语义由
+  // composer-visuals 的 `_add` 片段同理覆盖），完整哈希名只剩注释里的文档价值。
+  // 保留此注释以留存历史；若将来需要按完整哈希名定位，重新登记并同时补使用点。
   { anchor: 'oB5zFG_action', why: '外来表面操作模块：只在对应第三方表面渲染。失效后果：操作按钮几何失效' },
   { anchor: 'ppByMG_action', why: '外来表面操作模块：只在对应第三方表面渲染。失效后果：操作按钮几何失效' },
   { anchor: 'ppByMG_actions', why: '外来表面操作组模块：只在对应第三方表面渲染。失效后果：操作组布局失效' },
@@ -141,7 +144,9 @@ export const UNCHECKED_HOST_ANCHORS: readonly { readonly anchor: string; readonl
   { anchor: 'themeCube', why: '设置页主题块模块：只在主题设置渲染。失效后果：主题块排除规则失效' },
   { anchor: 'titleCluster', why: '顶栏标题簇模块：只在会话视图渲染。失效后果：标题簇布局失效' },
   { anchor: 'titleRow', why: '顶栏标题行模块：只在会话视图渲染。失效后果：标题行布局失效' },
-  { anchor: 'yhfFVG_add', why: '输入区添加按钮模块：只在输入区渲染。失效后果：添加按钮悬停底失效' },
+  // 2026-12-07（6.1 清理）：原 `yhfFVG_add` 已移除。代码与 components.json 统一用
+  // 片段 `[class*="_add"]`（见 composer.default / hover / focus 的 hostAnchors），
+  // 完整哈希名只剩注释里的文档价值。重新按全名定位时须同时补使用点。
 ]
 
 /** 在给定根节点下审计锚点，返回缺失项。作用域不在场时跳过该组（不报）。 */
