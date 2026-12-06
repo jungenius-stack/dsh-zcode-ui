@@ -48,6 +48,15 @@ export const LIVE_RULES = [
     // styleValuesEquivalent 按"半径 >= 高度一半"判等；不接受其它数值容差。
     note: '设置页开关；尺寸 32×18 / padding 1px / 背景一致，圆角按全圆语义等价',
   },
+  {
+    role: 'composer-input',
+    zcode: 'docs/design-language/golden/captures/4.1.2/composer-default-light-1280.json',
+    dsh: 'docs/design-language/golden/captures/dsh-0.2.1-rc.2/composer-default-light-1280.json',
+    // 两侧都在主界面（有输入框），页面身份用 body 锚点即可——两边都有 body。
+    // 不用 composer-input 本身当锚点：那等于用待比对象证明自己在比对象，循环论证。
+    pageAnchor: 'body',
+    note: '输入框版式；fontSize/lineHeight/color/backgroundColor/padding/radius/高度 七项全等（不比宽度：容器布局不同）',
+  },
 ]
 
 /**

@@ -50,7 +50,7 @@ import {
 
 const ENV = { viewport: [1440, 900], dpr: 2, htmlClass: 'theme-zai-light', bodyDark: false, url: 'file:///app/index.html', title: 'ZCode' }
 
-/** items 型夹具：带 root（供根字号）、settings-title、foreground、switch。 */
+/** items 型夹具：带 root（供根字号）、settings-title、foreground、switch、composer-input。 */
 const itemsCapture = (overrides = {}) => ({
   ...ENV,
   ...overrides,
@@ -58,7 +58,9 @@ const itemsCapture = (overrides = {}) => ({
     { name: 'root', found: 1, styles: { fontSize: '16px' }, geom: { x: 0, y: 0, w: 1440, h: 900 } },
     { name: 'settings-title', found: 1, styles: { fontSize: '30px', lineHeight: '36px', fontWeight: '600', letterSpacing: '-0.75px', color: '#171717' }, geom: { h: 36 } },
     { name: 'foreground', found: 1, styles: { color: '#171717' }, geom: { h: 20 } },
-    { name: 'switch', found: 1, styles: { fontSize: '14px', lineHeight: '21px', color: '#171717', backgroundColor: '#000000' }, geom: { w: 32, h: 18 } },
+    // 2026-12-07：switch 规则已停比 fontSize/lineHeight/color（开关无文字，那三项是继承值）。
+    { name: 'switch', found: 1, styles: { backgroundColor: '#000000', borderTopLeftRadius: '1.67772e+07px', paddingTop: '1px' }, geom: { w: 32, h: 18 } },
+    { name: 'composer-input', found: 1, styles: { fontSize: '14px', lineHeight: '20px', color: '#171717', backgroundColor: 'rgba(0,0,0,0.000)', paddingTop: '0px', borderTopLeftRadius: '0px' }, geom: { w: 886, h: 40 } },
   ],
 })
 
@@ -194,7 +196,10 @@ test('4.3-13. items vs headings：headings-only 规则被跳过，不出现在 r
   assert.ok(skippedRoles.includes('button-existence'), 'button-existence 应因 items 侧表达不了而跳过')
   assert.equal(results.some(r => r.role === 'settings-heading'), false, '跳过的规则不得进 results（尤其不能是 MISSING）')
   assert.equal(results.some(r => r.role === 'button-existence'), false)
-  assert.equal(skippedBySchema.length, 2)
+  // 2026-12-07：composer-input 的 appliesTo 是 ['items']，headings 侧表达不了，
+  // 因此也进 skippedBySchema。跳过的语义是"该 schema 表达不了此角色"，不是错误。
+  assert.ok(skippedRoles.includes('composer-input'), 'composer-input 应因 headings 侧表达不了而跳过')
+  assert.equal(skippedBySchema.length, 3)
   assert.deepEqual(skippedBySchema.find(i => i.role === 'settings-heading').schemas.sort(), ['headings', 'items'])
 })
 
@@ -202,7 +207,10 @@ test('4.3-14. headings vs headings：headings-only 规则正常执行，skippedB
   const z = normalizeCapture(headingsCapture(), 'z')
   const d = normalizeCapture(headingsCapture(), 'd')
   const { results, skippedBySchema } = compareNormalized(z, d, RULES)
-  assert.deepEqual(skippedBySchema, [])
+  // headings vs headings：settings-heading 与 button-existence 正常执行；
+  // composer-input 只适用 items，两侧都是 headings，故被跳过（跳过的语义是
+  // "该 schema 表达不了此角色"，不是失败）。
+  assert.deepEqual(skippedBySchema.map(item => item.role), ['composer-input'])
   assert.ok(results.some(r => r.role === 'settings-heading'))
   assert.ok(results.some(r => r.role === 'button-existence'))
 })

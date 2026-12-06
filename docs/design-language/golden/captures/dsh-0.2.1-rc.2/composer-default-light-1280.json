@@ -1,0 +1,127 @@
+{
+  "capturedAt": "2026-12-06T16:02:10.723Z",
+  "url": "dsh-app://app/",
+  "title": "🎨 设计｜AI视频短剧五人分工选题方案 — DeepSeek Harness",
+  "viewport": [
+    1280,
+    800
+  ],
+  "dpr": 2,
+  "htmlClass": "theme-zai-light",
+  "bodyDark": false,
+  "items": [
+    {
+      "name": "root",
+      "sel": ":root",
+      "found": 1,
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 800
+      },
+      "cls": "theme-zai-light",
+      "text": "返回应用\n个人\n账号与余额\n常规\n集成\n模型\n内置插件\n插件配置\n连接器\nAgent 预设\n费用\n插件市场\n通知提醒\ns",
+      "styles": {
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "lineHeight": "normal",
+        "letterSpacing": "normal",
+        "color": "#000000",
+        "backgroundColor": "rgba(0,0,0,0.000)",
+        "borderTopWidth": "0px",
+        "borderTopColor": "#000000",
+        "borderTopLeftRadius": "0px",
+        "borderTopRightRadius": "0px",
+        "borderBottomLeftRadius": "0px",
+        "borderBottomRightRadius": "0px",
+        "paddingTop": "0px",
+        "paddingRight": "0px",
+        "paddingBottom": "0px",
+        "paddingLeft": "0px",
+        "marginTop": "0px",
+        "marginBottom": "0px",
+        "gap": "normal",
+        "opacity": "1",
+        "boxShadow": "none",
+        "outlineWidth": "3px"
+      }
+    },
+    {
+      "name": "body",
+      "sel": "body",
+      "found": 1,
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 800
+      },
+      "cls": "",
+      "text": "返回应用\n个人\n账号与余额\n常规\n集成\n模型\n内置插件\n插件配置\n连接器\nAgent 预设\n费用\n插件市场\n通知提醒\ns",
+      "styles": {
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "normal",
+        "letterSpacing": "normal",
+        "color": "#171717",
+        "backgroundColor": "rgba(0,0,0,0.000)",
+        "borderTopWidth": "0px",
+        "borderTopColor": "#171717",
+        "borderTopLeftRadius": "0px",
+        "borderTopRightRadius": "0px",
+        "borderBottomLeftRadius": "0px",
+        "borderBottomRightRadius": "0px",
+        "paddingTop": "0px",
+        "paddingRight": "0px",
+        "paddingBottom": "0px",
+        "paddingLeft": "0px",
+        "marginTop": "0px",
+        "marginBottom": "0px",
+        "gap": "normal",
+        "opacity": "1",
+        "boxShadow": "none",
+        "outlineWidth": "3px"
+      }
+    },
+    {
+      "name": "composer-input",
+      "sel": "[data-composer-input=true]",
+      "found": 1,
+      "geom": {
+        "x": 344.8,
+        "y": 677.5,
+        "w": 839,
+        "h": 40
+      },
+      "cls": "yhfFVG_input",
+      "text": "",
+      "styles": {
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "20px",
+        "letterSpacing": "normal",
+        "color": "#171717",
+        "backgroundColor": "rgba(0,0,0,0.000)",
+        "borderTopWidth": "0px",
+        "borderTopColor": "#171717",
+        "borderTopLeftRadius": "0px",
+        "borderTopRightRadius": "0px",
+        "borderBottomLeftRadius": "0px",
+        "borderBottomRightRadius": "0px",
+        "paddingTop": "0px",
+        "paddingRight": "0px",
+        "paddingBottom": "0px",
+        "paddingLeft": "0px",
+        "marginTop": "0px",
+        "marginBottom": "0px",
+        "gap": "normal",
+        "opacity": "1",
+        "boxShadow": "none",
+        "outlineWidth": "3px"
+      }
+    }
+  ],
+  "discovery": "http",
+  "port": 9223
+}
