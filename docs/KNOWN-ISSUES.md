@@ -5518,3 +5518,76 @@ y 坐标 -5917 / -3467 等）——它们在视口外数屏，属虚拟化的正
 
 余下未逐个核实的候选，按同样三条判据处理；在核实前一律**保持 `added` 状态**，
 不写入基线。
+
+---
+
+## 70. 2026-12-07 测试可信度审计第 2 批：分组头上按方向键弹出菜单
+
+来源：GLM 5.4 只读审计 `tests/session-tree.assert.ts`、`tests/tree-keyboard.spec.ts`、
+`tests/tree-keyboard-snapshot.test.mjs`，报 10 条（高 0 / 中 2 / 低 8）。第 1 批（气泡三文件）
+的处置见提交 `ab52155`，本条只记第 2 批。
+
+### 70.1 现象
+
+在任务树的工作区分组头上用键盘按左/右方向键，分组既不收起也不展开，而是弹出该分组的
+⋯ 菜单。`tree-keyboard.ts` 的 `toggleItem` 写的是「优先点项内第一个 `button[aria-expanded]`，
+没有才点自己」。
+
+### 70.2 证据（已查证）
+
+- **活体 DOM**（DSH 0.2.1-rc.2，2026-12-07 经 9223 只读 CDP，66 个 treeitem）：
+  工作区分组头 `div.dcu-wb-collection-head[role=treeitem][aria-expanded]` 内**只有一个**
+  `button[aria-expanded]`，就是 ⋯ 菜单钮（`button.dcu-wb-more[aria-haspopup=menu]`）；
+  项目头内的两个按钮都**不带** `aria-expanded`（审计标的「无法确定」到此有答案：项目头不受影响）；
+  分区头自身是 `button[role=treeitem]`，内部无按钮。
+- **历史**：「优先点内部控件」分支出自 1.10.0（`aac6798`）。分组头后来改为由 head 自己承接
+  onClick、标签降为 span，项内唯一带 `aria-expanded` 的按钮变成了菜单钮，这条分支没人回来改。
+- **复现**：对未修源码，在展开的分组头上按左方向键，点击落点是 `⋯菜单钮`，分组保持展开。
+- **为什么一直没被发现**：`tests/tree-keyboard.spec.ts` 的夹具把所有可展开项写成「没有任何内部
+  按钮的裸元素」，13 条用例没有一条走到「treeitem 内有带 aria-expanded 的按钮」这个形状。
+
+### 70.3 处置
+
+| 文件 | 改动 |
+|---|---|
+| `src/client/tree-keyboard.ts` | `toggleItem` 只点 treeitem 自己；内容增删后的重算以焦点项为准（否则 roving 跳回选中项） |
+| `src/client/CodexWorkspaceBrowser.tsx` | 任务树会话行去掉写死的 `tabIndex={0}`（行只在装了 roving 的宽栏布局里渲染） |
+| `tests/tree-keyboard.spec.ts` | 夹具按活体结构重写（四种头部形状，层级分区 1 / 分组 2 / 项目 3 / 会话 4），用例 13 → 18 条 |
+| `tests/tree-keyboard-snapshot.test.mjs` | 「无残留 observer」由恒真改为真断言（假观察器继承夹具的记录型实现） |
+| `tests/session-tree.assert.ts` | 删 2 条逐字重复的断言；行首槽偏移补关系锁（未读点居中于 16px 槽，相差 5px）；任务树行的 tabIndex 断言与共用行同向 |
+| `tests/design-system.assert.ts` | `tabIndex={0}` 扫描由正则改为 JSX 语法树 |
+
+**同批多挖出一个恒真守卫**：`design-system.assert.ts` 原来也用 `role="treeitem"[^>]*tabIndex=\{0\}`
+扫全仓 `.tsx`。JSX 开标签里到处是箭头函数，`[^>]*` 在第一个 `=>` 处就断——任务树会话行恰好把
+`tabIndex={0}` 写在几个事件处理器之后，于是全仓唯一一处违规它扫不到。
+
+变异验证（改坏实现 → 对应断言变红 → 原样恢复）：
+
+| 变异 | 结果 |
+|---|---|
+| 恢复旧 `toggleItem` | 分组头相关 3 条用例红 |
+| 内容增删后不带焦点项重算 | 1 条红 |
+| 安装失败路径不 disconnect 半构造的 observer | `active MutationObserver: 1` |
+| 会话行写回 `tabIndex={0}` | 旧正则判为无违规；新语法树扫描报 `CodexWorkspaceBrowser.tsx:969`；`session-tree.assert` 同红 |
+| 未读点偏移 23 → 24 | 关系锁红 |
+| 语法树扫描器 self-test | 只报 4 处真违规；`tabIndex={1}`、`-1`、条件表达式、非 treeitem、注释均不误报 |
+
+### 70.4 同批核实但不修
+
+| 审计项 | 判定 | 理由 |
+|---|---|---|
+| `session-tree.assert.ts` 全文是读源码跑正则，8 处用无界 `[^]*` / `[\s\S]*` 连接 | 成立，属该 lane 的设计 | 断言套件本就是源码契约；逐条是否有行为层对应各不相同，改写属阶段 6.3 |
+| L146 拦不到 `font:` 简写里的字号 | 成立，但是已登记例外 | `design-system.assert.ts` 字号棘轮明文放行 `font:` 简写；`.dcu-wb-section-label` 基础规则里的 `font:500 14px/20px` 被后置的 `typographyStyles` 覆盖（级联顺序见源码 `:369`、`:1082`；活体计算样式为 `14px / 21px`，21px 只可能来自后置规则），是死文本 |
+| 「不经焦点就折叠子树」后 roving 落点被藏起，全树暂无 Tab 入口 | 成立，现宿主走不到 | 展开态 4 个写入点里 2 个程序化的只展开不收起；收起只经由头部的点击/按键，Chromium 下点击必先给头部焦点。观察器「只观察 childList」是 `design-system.assert.ts` 锁定的设计，不为它放开；盲区登记在 `tree-keyboard.spec.ts` 头注 |
+
+### 70.5 未验证
+
+- 没在活体 DSH 上实际按方向键复现与验收：只做了只读 DOM 采集 + jsdom 复现，修复要等部署后在活体复核。
+- 修复后的行为未经屏幕阅读器实测。
+- 「不经焦点就折叠」在非 Chromium 内核（`dsh web` 开在 Safari 等）下是否真会发生：未测。
+
+### 70.6 复核条件
+
+- 部署后在活体上：聚焦任一工作区分组头，按左/右方向键，应只展开/收起，不弹菜单。
+- 宿主或本插件再往 treeitem 内加任何带 `aria-expanded` 的按钮时，`tree-keyboard.spec.ts` 的分组头用例必须仍然绿。
+- 第 3–6 批审计产出照此流程：逐条核实 → 只修真问题 → 变异验证 → 登记。

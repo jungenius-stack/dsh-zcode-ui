@@ -696,10 +696,32 @@ assert.match(workspaceBrowserSource, /<DisclosureBody className="dcu-wb-project-
 assert.match(workspaceBrowserSource, /className="dcu-wb-section-body" role="group"/, '分区体必须是 role="group"')
 // 行内不得写死 tabIndex={0}（那会把全树每一行都塞进 Tab 序列）。
 // 只看 .tsx：tree-keyboard.ts 的注释里就引用了这个写法，扫 .ts 会自指误报。
-const hardcodedTabStops = clientFiles
-  .filter(({ name, text }) => name.endsWith('.tsx') && /role="treeitem"[^>]*tabIndex=\{0\}/.test(text))
-  .map(({ name }) => name)
-assert.deepEqual(hardcodedTabStops, [], `以下文件给 treeitem 写死了 tabIndex={0}（应由 tree-keyboard 的 roving 管理）：${hardcodedTabStops.join(', ')}`)
+// 2026-12-07（GLM 审计第 2 批）：原写法是正则 role="treeitem"[^>]*tabIndex=\{0\}。JSX 开标签里
+// 到处是箭头函数（=>），[^>]* 在第一个箭头处就断——任务树会话行恰好把 tabIndex={0} 写在几个
+// 事件处理器之后，于是全仓唯一一处违规它扫不到，断言一直绿着。改用 TS 的 JSX 语法树按属性判断。
+const jsxAttribute = (node: ts.JsxOpeningElement | ts.JsxSelfClosingElement, name: string, source: ts.SourceFile): ts.JsxAttribute | undefined =>
+  node.attributes.properties.find((attribute): attribute is ts.JsxAttribute =>
+    ts.isJsxAttribute(attribute) && attribute.name.getText(source) === name)
+const hardcodedTabStops: string[] = []
+for (const { name, text } of clientFiles) {
+  if (!name.endsWith('.tsx')) continue
+  const source = ts.createSourceFile(name, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
+  const visit = (node: ts.Node): void => {
+    if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+      const role = jsxAttribute(node, 'role', source)?.initializer
+      const tabIndex = jsxAttribute(node, 'tabIndex', source)?.initializer
+      const isTreeItem = role !== undefined && ts.isStringLiteral(role) && role.text === 'treeitem'
+      const isHardcodedZero = tabIndex !== undefined && ts.isJsxExpression(tabIndex)
+        && tabIndex.expression !== undefined && ts.isNumericLiteral(tabIndex.expression) && tabIndex.expression.text === '0'
+      if (isTreeItem && isHardcodedZero) {
+        hardcodedTabStops.push(`${name}:${source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1}`)
+      }
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(source)
+}
+assert.deepEqual(hardcodedTabStops, [], `以下位置给 treeitem 写死了 tabIndex={0}（应由 tree-keyboard 的 roving 管理）：${hardcodedTabStops.join('、')}`)
 
 // ── 22. 搜索弹窗的键盘与 ARIA 契约必须可守护（2026-10-14 新增）────────────────
 // 背景：宿主在 window 上先注册了 Escape/方向键处理器，插件若把键盘监听挂在**冒泡相**，

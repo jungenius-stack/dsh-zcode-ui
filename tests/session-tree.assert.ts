@@ -182,6 +182,19 @@ assert.match(workspace, /\.dcu-wb-running svg\{display:block;width:14px;height:1
 // 槽位偏移改由 --dcu-wb-slot-left / --dcu-wb-dot-left 下发，两者必须与 padding-left 同步，
 // 否则 absolute 定位的状态槽不会跟着移动，会漂在行中间（实测间隙 11px → 21px）。
 assert.match(workspace, /\.dcu-wb-session-flat\[data-pinned=true\]:not\(:has\(\.dcu-wb-pending\)\),[^]*?\.dcu-wb-session-top:has\(\.dcu-wb-running,.dcu-wb-unread\)\{--dcu-wb-slot-left:\d+px;--dcu-wb-dot-left:\d+px;padding-left:40px\}/, '无项目缩进的会话必须为行首槽（置顶常显、转圈或未读点）让出与会话标题对齐的位置，且槽位偏移同步（night15 P1-b：18/23px 无出处放开值锁结构，40px 维持）')
+// 2026-12-07（GLM 审计第 2 批）：上一条在 night15 P1-b 把 18/23px 放开成 \d+px 之后（绝对值无出处，
+// 不锁值），消息里的「槽位偏移同步」就再没有任何检查。同步本身是纯几何、不需要外部出处：
+// 状态槽 16px 宽（下方 .dcu-wb-pin 一条锁的就是 16px），未读点 6px 宽（.dcu-wb-unread），
+// 点居中于槽即 dot − slot = (16 − 6) / 2 = 5px。这里只锁关系，不锁绝对值。
+{
+  const slotPairs = [...workspace.matchAll(/--dcu-wb-slot-left:(\d+)px;--dcu-wb-dot-left:(\d+)px/g)]
+  assert.equal(slotPairs.length, 3, '行首槽偏移应成对出现在三处（常规行 / 平铺行默认 / 平铺行带状态）')
+  for (const pair of slotPairs) {
+    const slot = Number(pair[1])
+    const dot = Number(pair[2])
+    assert.equal(dot - slot, 5, `未读点必须居中于行首槽（slot ${slot}px / dot ${dot}px）：相差 5px，否则状态槽会漂在行中间`)
+  }
+}
 assert.match(workspace, /\.dcu-wb-pin\{position:absolute;left:var\(--dcu-wb-slot-left\);top:50%;[^}]*width:16px;height:20px;margin-top:-10px/, '置顶按钮必须占运行转圈同一 16×20 行首格，且槽位随行内距下发（P0-4）')
 assert.match(workspace, /\.dcu-wb-session\[data-pinned=true\]:not\(:has\(\.dcu-wb-unread\)\):not\(:has\(\.dcu-wb-running\)\):not\(:has\(\.dcu-wb-pending\)\) \.dcu-wb-pin\{display:grid\}/, '已置顶且行首槽空闲时常显图钉（ZCode showPinnedState 语义）')
 assert.match(workspace, /:not\(\.dcu-wb-session-flat\):not\(\.dcu-wb-session-top\):hover \.dcu-wb-pin[^}]*display:grid/, '常规行悬停时置顶按钮接管行首槽（ZCode pinAction 语义）')
@@ -206,10 +219,13 @@ assert.doesNotMatch(tree, /role="treeitem"[^>]*tabIndex=\{0\}/, '会话行不得
 assert.match(tree, /onKeyDown=\{\(event\) => \{ if \(event\.target !== event\.currentTarget\) return; if \(event\.key === 'Enter' \|\| event\.key === ' '\)/, '共用会话行必须支持 Enter/空格打开，且不吞行内按钮事件')
 // 2026-10-30：确认态从行内类名换成模态弹窗，`confirmingId` 不复存在（见 archive-confirm.ts 头注）。
 assert.match(workspace, /archiveConfirm\.dialog/, '任务树会话行必须渲染归档确认弹窗')
-assert.match(workspace, /tabIndex=\{0\} onKeyDown=\{\(event\) => \{ if \(event\.target !== event\.currentTarget\) return; if \(event\.key === 'Enter' \|\| event\.key === ' '\)/, '任务树会话行必须可聚焦并支持 Enter/空格打开')
+// 2026-12-07（GLM 审计第 2 批）：这条原先锁 tabIndex={0}——恰好是上面禁止共用会话行写死的东西
+// （全树逐行进 Tab 序列）。任务树行同样交给 tree-keyboard 的 roving（行只在装了它的宽栏布局里
+// 渲染），此处改为与共用会话行同向：不得写死。按属性做语法树级扫描的兜底在
+// design-system.assert.ts 第 18 节。
+assert.doesNotMatch(workspace, /tabIndex=\{0\}/, '任务树会话行不得写死 tabIndex={0}（与共用会话行同理，roving 由 tree-keyboard 管理）')
+assert.match(workspace, /onKeyDown=\{\(event\) => \{ if \(event\.target !== event\.currentTarget\) return; if \(event\.key === 'Enter' \|\| event\.key === ' '\)/, '任务树会话行必须支持 Enter/空格打开，且不吞行内按钮事件')
 // 2026-10-30：确认态类名已随弹窗化删除；弹窗是 fixed 定位遮罩，不再需要行内「时间让位」。
-assert.match(workspace, /archiveConfirm\.dialog/, '确认态改为弹窗后，行内仍须渲染归档确认弹窗节点')
-assert.match(archiveConfirm, /event\.key === 'Escape'/, '归档确认必须支持 Escape 取消')
 assert.match(archiveConfirm, /event\.key === 'Escape'/, '归档确认必须支持 Escape 取消')
 // 2026-10-30：弹窗形态下「条目外 pointerdown」换成「遮罩点击」+ 遮罩必须铺满视口（fixed）。
 assert.match(archiveConfirm, /onMouseDown: \(event: \{ target: EventTarget; currentTarget: EventTarget \}\) => \{\s*\n\s*if \(event\.target === event\.currentTarget\) close\(\)/, '点击遮罩必须取消（模态形态的「条目外」等价物）')
