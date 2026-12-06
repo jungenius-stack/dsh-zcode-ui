@@ -1,0 +1,38 @@
+{
+  "note": "侧栏对比结论（2026-12-07 活体实测）。这是调查记录，不是黄金样本：未接入 live-rules。",
+  "capturedAt": "2026-12-06T17:53:19.610Z",
+  "whyNotASample": [
+    "两侧会话项结构不对等：ZCode 用 [data-project-sidebar-panel] 且无 role=treeitem，DSH 用 role=treeitem。无法按同一角色比条目样式。",
+    "ZCode 侧栏 innerText 含真实会话标题，采进仓库有隐私风险。",
+    "背景差异根因是第三方玻璃插件（data-we-sidebar-glass）未启用，不是本插件样式问题，改 CSS 无法对齐。"
+  ],
+  "matches": {
+    "widthPx": 264
+  },
+  "differs": {
+    "background": {
+      "zcode": "rgba(248,248,248,0.7) = #f8f8f8 @70% (oklab 归一化)",
+      "dsh": "rgb(240,240,240) = #f0f0f0 opaque",
+      "cause": "DSH 未启用玻璃态；ZCode 用 background+70% alpha"
+    },
+    "paddingTop": {
+      "zcode": "0px",
+      "dsh": "48px",
+      "cause": "DSH 侧栏源包含会话标题栏留白，ZCode 标题栏在内层"
+    },
+    "itemStructure": {
+      "zcode": "[data-project-sidebar-panel]",
+      "dsh": "role=treeitem"
+    }
+  },
+  "baselineCrossCheck": {
+    "colors.sidebar.light": "#f0f0f0",
+    "colors.background.light": "#f8f8f8",
+    "interpretation": "DSH 用 colors.sidebar(#f0f0f0) 实色；ZCode 实测是 colors.background(#f8f8f8) 加 70% alpha。两者都不是错的，是渲染路径不同。"
+  },
+  "thirdPartyDependency": {
+    "attribute": "data-we-sidebar-glass",
+    "presentOnDsh": false,
+    "provider": "外部玻璃效果插件（非本仓库）"
+  }
+}
