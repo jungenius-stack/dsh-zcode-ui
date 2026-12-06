@@ -246,6 +246,10 @@ html[data-dcu-classic-scrollbar] [data-conversation-scroll]:not(:has([data-conve
   transition:color var(--dcu-motion-feedback-duration) var(--dcu-motion-feedback-ease),background-color var(--dcu-motion-feedback-duration) var(--dcu-motion-feedback-ease);
 }
 .dcu-bubble-toggle:hover{color:var(--dsw-alias-label-primary,#d4d4d4)}
+/* 3.5：折叠按钮此前只有 hover 反馈，键盘 Tab 到它时看不出焦点。
+   与仓内其余焦点环同源（--dsw-focus-ring-color 回退 --dcu-focus），
+   只加 outline 与偏移，不动尺寸/底色/过渡。 */
+.dcu-bubble-toggle:focus-visible{outline:2px solid var(--dsw-focus-ring-color,var(--dcu-focus));outline-offset:2px}
 .dcu-bubble-toggle svg{display:block;transition:transform var(--dcu-motion-feedback-duration) var(--dcu-motion-feedback-ease)}
 [data-dcu-bubble-state="expanded"] > .dcu-bubble-toggle{display:flex;position:static;margin:8px auto 0}
 [data-dcu-bubble-state="collapsed"] > .dcu-bubble-toggle{position:absolute;left:50%;bottom:8px;transform:translateX(-50%)}

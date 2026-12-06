@@ -2,7 +2,7 @@
 
 > 执行者：WorkBuddy AI（小克）  
 > 开始日期：2026-12-03  
-> 当前阶段：阶段 1、2 完成；阶段 3 进行中（3.3 完成，3.4-0 / 3.4-1 / 3.4-2 / 3.4-3 / 3.4-4a-1 / 3.4-4a-2a / 3.4-4a-2b / 3.4-4b-1 / 3.4-4b-2 / 3.4-4c / 3.4-5 / 3.4-6 完成，下一步 3.5）
+> 当前阶段：阶段 1、2 完成；阶段 3 进行中（3.3 完成，3.4-0 / 3.4-1 / 3.4-2 / 3.4-3 / 3.4-4a-1 / 3.4-4a-2a / 3.4-4a-2b / 3.4-4b-1 / 3.4-4b-2 / 3.4-4c / 3.4-5 / 3.4-6 / 3.5 完成，下一步阶段 4）
 > 当前分支：`align/zcode-4.1.2`
 
 ## 状态口径
@@ -483,7 +483,7 @@ references 空 80：无明确父角色（含 colors primitive 色板不在 90 �
 - [x] 3.2 死令牌与字面量清理 — 生成源切换 DONE（未删令牌/字面量）
 - [x] 3.3 主题信号归一化 — 3.3a / 3.3b-1 / 3.3b-2a / 3.3b-2b-1 / 3.3b-2b-2 / 3.3b-2b-3 DONE
 - [x] 3.4 生命周期层 — 3.4-0 / 3.4-1 / 3.4-2 / 3.4-3 / 3.4-4a-1 / 3.4-4a-2a / 3.4-4a-2b / 3.4-4b-1 / 3.4-4b-2 / 3.4-4c / 3.4-5 / 3.4-6 DONE
-- [ ] 3.5 焦点与状态修复
+- [x] 3.5 焦点与状态修复 — 收窄范围完成：气泡 toggle focus-visible；composer loading 与轮次导航空态登记为 deviations。
 - [x] 3.6 行为测试 — 由 3.4-6 覆盖完成。
   - 说明：install/dispose 10 次无残留 → conversation-header、tree-keyboard、virtual-skip、document-hidden、scrollbar-autohide、turn-rail-dedupe、classic-scrollbar、sidebar-width、composer-tool-menus、user-bubble、cost-meter、settings-nav、turn-rail-zcode、official-turn、host-anchor、foreign-surface、composer-width（对应 conversation-header-owners、tree-keyboard-snapshot、turn-rail-virtual-skip-owners、dynamic-resource-owners、scrollbar-autohide-owner、sidebar-snapshot、composer-menu-snapshot、user-bubble-cleanup、cost-meter-cleanup、settings-nav-icons-cleanup、turn-rail-cleanup、official-turn-navigator.spec、client-late-callbacks、foreign-surface-observer.spec、composer-width-cleanup）；多 owner 共享 style 按引用计数卸载 → tests/owned-resources.test.mjs；根节点替换后 observer 重绑定 → 按 D-040 登记为验证缺口，非 PASS；侧栏拖拽改变气泡宽度后重算 overflow → 容器 RO + window resize + motion 兜底三条路径（tests/user-bubble-cleanup.test.mjs）；卸载后无迟到回调 → tests/client-late-callbacks.test.mjs 七条路径。
 
@@ -1199,6 +1199,49 @@ C. 修复的生产缺口：
       未进入阶段 4。
 未执行：部署、发布、推送、打 tag；远端 CI、Windows/Linux 真机；活动 DSH 保持旧版。
 回滚点：本提交（3.4-6）。
+```
+
+**3.5 焦点与状态修复证据（2026-12-06）**：
+
+```text
+A. 气泡 toggle focus-visible（唯一代码改动）：
+  src/client/conversation-layout.ts 在 .dcu-bubble-toggle:hover 后新增
+  .dcu-bubble-toggle:focus-visible{outline:2px solid var(--dsw-focus-ring-color,var(--dcu-focus));outline-offset:2px}
+  未改尺寸（仍 40×32）/边框/底色/阴影/transition/hover。
+
+B. D-041 登记（不写代码）：
+  category verification-gap / componentRefs composer / status active / owner repo / reviewBy 2026-12-31。
+  依据：宿主只输出 data-phase=settling，其计算式同时覆盖 openState==='loading' 与
+  parentAvailabilityPending；DSH 0.2.0-rc.2 全量搜索 aria-busy/data-loading 均 0 命中，
+  DOM 无法区分两种来源，故不标注 aria-busy。settling 亦未登记为契约锚点。
+  evidence 使用仓库内路径：components-r2.md 的 data-phase 统计、host-anchor-contract.ts 的
+  HOST_ANCHOR_GROUPS。
+
+C. D-042 登记（不写代码）：
+  category scope-exclusion / componentRefs turn-navigator / status monitoring /
+  owner repo / approvedBy J管 / approvedAt 2026-12-06 / reviewBy 2026-12-31。
+  依据：TurnNavigator 在 turns.length === 0 时返回 null；data-dcu-official-turn-empty
+  只是官方导航接管信号，不是空提示 UI。未改 components.json 的 empty 状态与 gap 文案。
+
+命令：node scripts/generate-deviations.mjs；node scripts/generate-zcode-design.mjs；
+      node scripts/verify-deviations.mjs；node scripts/generate-deviations.mjs --check；
+      node --import tsx --test tests/conversation-visuals.assert.ts；
+      npx vitest run tests/user-bubble-collapse.spec.ts；
+      npm run test:tools；npm run typecheck；npm run test:unit；
+      node tests/run-assertions.mjs；npm run build；npm run sync:repo；
+      npm run gate；npm run gate:host
+输出：deviations 42 条 / deviation 13 / scope-exclusion 8 / verification-gap 10 /
+      aligned-reference 11 / active 23 / monitoring 8 / resolved 11；生成物逐字节一致；
+      conversation-visuals 断言通过；user-bubble-collapse 7/7；
+      test:tools 212 项（212 pass / 0 skip / 0 fail）；typecheck 通过；
+      test:unit 442 通过/1 跳过；assertions 66 PASS/3 N/A/0 FAIL；
+      build/sync:repo 通过；gate 540/540、0 FAIL、0 SKIP、4 N/A、关键跳过 0；
+      gate:host 13 PASS/1 N/A、关键跳过 0。
+      gate:host N/A 原因：隔离夹具会话无轮次节点，官方轮次导航预览无法渲染。
+边界：仅 A 改代码；B/C 只登记 deviations。未改 components.json、TurnNavigator.tsx、
+      其他视觉值、布局参数、宿主锚点、令牌、模型、基线；未新增未登记选择器。
+未执行：部署、发布、推送、打 tag；远端 CI、Windows/Linux 真机；活动 DSH 保持旧版。
+回滚点：本提交（3.5）。
 ```
 
 **验收证据**：

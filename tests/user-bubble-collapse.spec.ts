@@ -47,6 +47,18 @@ test('长气泡折叠到 120px 并出现「展开」钮', () => {
   expect(toggle?.getAttribute('aria-label')).toBe('展开')
 })
 
+test('折叠按钮可键盘聚焦（button + tabIndex 0 + aria 状态）', () => {
+  const { bubble } = fixture('很长', 1580)
+  syncUserBubble(bubble)
+  const toggle = bubble.querySelector<HTMLButtonElement>('.dcu-bubble-toggle')
+  expect(toggle).not.toBeNull()
+  expect(toggle!.tagName).toBe('BUTTON')
+  expect(toggle!.type).toBe('button')
+  expect(toggle!.tabIndex).toBe(0)
+  expect(toggle!.hasAttribute('aria-expanded')).toBe(true)
+  expect(toggle!.getAttribute('aria-label')).toBe('展开')
+})
+
 test('点击展开取 max(scrollHeight,120)，再点收起', () => {
   const { bubble, content } = fixture('很长', 1580)
   syncUserBubble(bubble)
