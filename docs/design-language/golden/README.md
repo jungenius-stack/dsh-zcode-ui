@@ -114,6 +114,54 @@ node scripts/verify-golden-samples.mjs
 
 默认 `local-only` 的理由：PNG 体积大、二进制 diff 无意义，SHA 才是可校验的证据。
 
+## 可提交采集目录约定
+
+`docs/design-language/golden/captures/` 存放**可提交**的活体采集 JSON，
+供黄金样本的 `source.capturePath` 引用。
+
+### 位置
+
+```text
+docs/design-language/golden/captures/<zcode-version>/<capture-name>.json
+例：captures/4.1.2/sidebar-default-light-1280.json
+```
+
+按 **ZCode 版本**分目录。ZCode 升级后旧采集仍然留着、可追溯，
+不会被新一批采集覆盖掉。
+
+### 为什么需要它
+
+4.1 的校验器要求 `source.capturePath` 指向的文件**真实存在**，且
+`captureSha256` 与 `itemSha256` 必须对上（`scripts/verify-golden-samples.mjs` 的 A–E 检查）。
+也就是说，黄金样本引用的采集**必须进仓库**，否则校验器直接判红。
+采集放在被 gitignore 的目录里，等于让黄金样本永远无法通过校验。
+
+### 为什么不复用现有目录
+
+| 目录 | 为什么不能放 |
+|---|---|
+| `zcode-lab/` | 已被 `.gitignore` 忽略（历史事故产物，含本机路径与账户信息） |
+| `cdp-capture/` | 同样被 `.gitignore` 忽略 |
+| `/design-language/` | 独立 git 仓库的知识库，不归本仓库版本控制 |
+
+所以三者都不能放可提交采集。
+
+### 内容红线
+
+1. **只允许** `zcode-live-capture.mjs` 的原始输出结构（items 型或 headings 型）。
+   不要手改字段、不要裁剪成自定义格式。
+2. **不得含隐私内容**。采集本身带 `url` 字段；若其中含本机用户名或绝对路径，
+   提交前替换为占位符，并在对应的 report / 提交说明里写清**替换了什么**。
+3. **不得含截图 PNG**。截图仍走 `local-only` 策略，只在样本里钉 SHA。
+4. **单文件 ≤ 512 KB**。超过就拆分（按状态或按页面）或裁剪无关条目，
+   不要塞一个大文件进来。
+
+### 与 .gitignore 的关系
+
+本目录**不在** `.gitignore` 里，会被提交。
+不要为了让某次提交通过而去修改 `.gitignore` 的现有条目——
+那会把 `zcode-lab/` 这类含本机信息的历史产物一并放进来。
+
 ## 证据闭环（itemSha256.v1）
 
 只填 SHA 不算证据：校验器必须能顺着指针读回原文并核对值。对**每个**样本，
