@@ -110,7 +110,14 @@ header.ST7X_W_header button[aria-label*="打开方式"]{
   padding:0;
   border-radius:var(--dsw-radius-lg);
 }
-header.ST7X_W_header button:not([role="tab"]){border-radius:var(--dsw-radius-lg)}
+/* 2026-12-07（4.5 活体对比）：排除轮次刻度按钮。
+   本规则特异性 (0,3,2) 一直压过 TurnNavigator 的 .dcu-turn-link（0,1,0），
+   把轮次刻度圆角从 ZCode 实测的 4px 顶成 8px（radius-lg）。
+   证据：golden/captures/4.1.2/turn-navigator-default-light-1280.json 的 turn-item
+   圆角 4px；DSH 同元素实测 8px，且逐条扫描确认命中本规则。
+   刻度是纯图形控件（空文本 button 加伪元素画线），不属顶栏按钮的圆角语义。
+   注意：本文件是模板字符串，注释里不得出现反引号。 */
+header.ST7X_W_header button:not([role="tab"]):not(.dcu-turn-link){border-radius:var(--dsw-radius-lg)}
 
 `
 
