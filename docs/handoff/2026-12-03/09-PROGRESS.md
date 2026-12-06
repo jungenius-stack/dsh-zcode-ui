@@ -1259,7 +1259,7 @@ C. D-042 登记（不写代码）：
 - [x] 4.1 黄金样本 schema — schema + candidate/approved 状态机 + 校验器/索引生成器 DONE（0 样本）
 - [x] 4.2 确定性轮次会话与轮次导航验收 — 隔离宿主播种四轮、hover/click/reduced-motion 真跑，gate:host N/A 1→0
 - [x] 4.3 采集与对比 schema — 双 schema 归一化 + 环境一致性闸门（exit 3）+ 能力边界三态；4.3-fix 修 schema 适用性判定并建可提交采集目录
-- [x] 4.4 首个真实 P0 黄金样本（设置页标题）— 活体采集 → candidate 样本 → 索引 → 校验器 exit 0（1 样本，角色覆盖 1/84）；4.4-A0 接入 gate 成为 golden lane（TOTAL 540→542）
+- [x] 4.4 首个真实 P0 黄金样本（设置页标题）— 活体采集 → candidate → 索引 → 校验 exit 0（1 样本，覆盖 1/84）；4.4-A0 接入 gate 成 golden lane（540→542）；4.4-A 已人工批准（approved 1）
 - [ ] 4.5 扩展活体规则
 
 **验收证据**：
@@ -1837,6 +1837,68 @@ component=settings-page，state=default，variant {theme:light, layout:wide}（w
 未执行项：未批准样本（status 仍 candidate）、未写 approvals/、未做 4.5、
   部署、发布、推送、打 tag 未做。
 回滚点：本提交（4.4-A0）。
+```
+
+**4.4-A 验收证据（2026-12-06，人工批准首个黄金样本）**：
+
+```text
+授权：approvedBy = jungenius-stack（用户本人 2026-12-06 批准）；
+  approvalId = user-approved-2026-12-06-golden-settings-title。
+
+样本 diff 只有三处（git diff 已确认无第四处）：
+  status: candidate → approved
+  + 新增 approvalId 一行
+  notes: "status=candidate，等待人工批准。" → "status=approved（2026-12-06 用户批准）。"
+  props / geometry / itemSha256 / source.* / screenshot.* 均未动。
+
+三方 SHA（均用 shasum -a 256 实算，未用样本内已有值顶替）：
+  样本     64bacf457ec24613be8411980e11b20b651b696a7e83acbaefe3e0f0bc3fc486
+  index    3263bc1d2820938e7ff5114d25b814bd2635bd7b0f3d17efec8c4b10eb7d2edc
+  采集     12abe204dabee2234582db02b15c64a6c01438557c709e2640ed4fe1c946c8c8
+  采集文件 SHA 与批准前完全相同 → 采集文件未被改动，样本内 captureSha256 仍成立。
+  asarSha256 由 node -e 从 docs/baseline.json 读出：272b576b…e627。
+
+新增 docs/design-language/golden/approvals/2026-12-06.json：
+  entries[0] 钉样本 SHA，indexSha256 钉索引 SHA，zcode 段钉 4.1.2 + asarSha。
+  顺序严格为「改样本 → 重生成索引 → 算 SHA → 写记录」；README 第 91 行的顺序描述
+  与实现不一致（有歧义），本步按校验器实现为准，未改 README（另记债）。
+
+命令：node scripts/verify-golden-samples.mjs
+输出：✓ golden：1 样本（approved 1 / candidate 0 / rejected 0 / superseded 0 / revoked 0），
+      角色覆盖 1/84，截图 committed 0 / local-only 1 / none 0 / unverified 0；exit 0
+命令：node scripts/generate-golden-index.mjs --check  输出：✓ 逐字节一致；exit 0
+命令：npm run gate   输出：golden 2 / 2 PASS / 0 FAIL；TOTAL 542 / 542；0 FAIL 0 SKIP 4 N/A
+命令：npm run test:tools  输出：199/199 与 212/212，# fail 0、# skipped 0
+命令：npm run typecheck   输出：通过
+命令：node --test tests/golden-samples.test.mjs  输出：# tests 28 / # pass 28 / # fail 0
+
+变异验证（四条，全部在真实目录，均以 git status 确认改动落在
+  docs/design-language/golden/ 下，全部还原）：
+  P1 已批准样本 props.fontSize 30px → 31px
+     golden 2 / 0 PASS / 2 FAIL；gate exit 1
+     ✗ golden：2 项失败
+       · …r1.json：roles[0].props.fontSize 与采集证据不一致（样本 "31px"，采集 "30px"）
+       · …r1.json：样本 SHA 与审批记录不匹配（样本 345628163da9…，审批 64bacf457ec2…）
+     两条同时触发（props 与 SHA 都变），且 --check 也 FAIL（索引 SHA 随样本变）。
+  P2 删 approvals/2026-12-06.json
+     golden 2 / 1 PASS / 1 FAIL；gate exit 1
+     ✗ golden：1 项失败
+       · …r1.json：approved 样本缺少审批记录条目（settings-page-default-light-1280-dpr2-wide-r1）
+  P3 审批记录 indexSha256 末位 c → 0
+     golden 2 / 1 PASS / 1 FAIL；gate exit 1
+     ✗ golden：1 项失败
+       · approvals/2026-12-06.json：indexSha256 与当前 index.json 的 SHA 不一致——审批后又改过索引或样本集合
+  P4 审批记录 entries[0].sha256 末位 6 → 0（样本不动）
+     golden 2 / 1 PASS / 1 FAIL；gate exit 1
+     ✗ golden：1 项失败
+       · …r1.json：样本 SHA 与审批记录不匹配（样本 64bacf457ec2…，审批 64bacf457ec2…）
+     注意：该报错把两个 SHA 都截断到 12 位，而差异在最后一位，所以两串看起来相同。
+     结论正确（确实不匹配），但文案对定位不友好——登记为观察项，本步不改校验器。
+
+四条还原后：git status 仅剩本步正当改动；verify 重新 exit 0 且 approved 1。
+
+未执行项：未做 4.5；部署、发布、推送、打 tag 未做。
+回滚点：本提交（4.4-A）。
 ```
 
 ## 阶段 5：消费角色级升级 diff

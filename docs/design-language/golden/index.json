@@ -4,7 +4,7 @@
   "samples": [
     {
       "sampleId": "settings-page-default-light-1280-dpr2-wide-r1",
-      "status": "candidate",
+      "status": "approved",
       "component": "settings-page",
       "state": "default",
       "theme": "light",
@@ -13,13 +13,13 @@
         800
       ],
       "dpr": 2,
-      "sha256": "5d428b8c705ba9a1c6763eb4596da4554cffbc2c6099ec847af49904e6053d37"
+      "sha256": "64bacf457ec24613be8411980e11b20b651b696a7e83acbaefe3e0f0bc3fc486"
     }
   ],
   "counts": {
     "total": 1,
-    "candidate": 1,
-    "approved": 0,
+    "candidate": 0,
+    "approved": 1,
     "rejected": 0,
     "superseded": 0,
     "revoked": 0
