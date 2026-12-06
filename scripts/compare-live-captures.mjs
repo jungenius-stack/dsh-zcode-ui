@@ -345,15 +345,30 @@ export function checkEnvironment(zcodeEnv, dshEnv, expectations = {}) {
  * 能力不足不算 PASS、也不算 DIFF：
  *   规则要 styles/geometry 但条目没有 → UNSUPPORTED
  *   规则要 count 但某一边没有该数组 → MISSING
+ *
+ * 返回值是 `{ results, skippedBySchema }`（4.3-fix 起为对象，不再是裸数组）：
+ * 规则只对某些 schema 有意义时（例如 headings 型的 button 计数），若任一侧的 schema
+ * 表达不了它，整条规则**不参与比较**，记进 skippedBySchema。
+ * 跳过不是"未通过"，不进 results、不影响 exit 码——否则会被读成"采集缺失"。
  */
 export function compareNormalized(zcode, dsh, rules = RULES) {
   const results = []
+  const skippedBySchema = []
   for (const [role, rule] of Object.entries(rules)) {
-    // 规则只在它能表达的 schema 上运行：items 型没有 buttons/标题名概念，
-    // 强行比较只会产出无意义的 MISSING。
+    // 判定口径：**每一侧**的 schema 都必须在 appliesTo 里，规则才成立。
+    //
+    // 注意这里量化的是 schemas 而不是 appliesTo：
+    //   schemas.every(s => appliesTo.includes(s))  → 两边都表达得了才跑（正确）
+    //   appliesTo.every(s => schemas.includes(s))  → 要求两种 schema 同时出现（错）
+    // 后者会让 items vs items 自比时连 settings-title（appliesTo 含两种）也被跳过，
+    // 实测会把单 schema 比较的 results 清空。用 some 则相反：只要一边表达得了就跑，
+    // 于是 items 那侧凭空产出 MISSING，把"schema 表达不了"误报成"采集缺失"。
     if (Array.isArray(rule.appliesTo)) {
       const schemas = [zcode.schema, dsh.schema]
-      if (!rule.appliesTo.some(schema => schemas.includes(schema))) continue
+      if (!schemas.every(schema => rule.appliesTo.includes(schema))) {
+        skippedBySchema.push({ role, appliesTo: [...rule.appliesTo], schemas: [...new Set(schemas)] })
+        continue
+      }
     }
     const zAliases = rule.aliases?.zcode ?? []
     const dAliases = rule.aliases?.dsh ?? []
@@ -426,30 +441,39 @@ export function compareNormalized(zcode, dsh, rules = RULES) {
       requires: rule.requires,
     })
   }
-  return results
+  return { results, skippedBySchema }
 }
 
 /**
- * 向后兼容入口：接受原始采集对象（或已归一化对象），只跑 LEGACY_RULES。
- * 4.3 之前的所有调用方（含既有测试）都走这里，行为不变。
+ * 向后兼容入口：接受原始采集对象（或已归一化对象），只跑 LEGACY_RULES，**返回结果数组**。
+ *
+ * 4.3 之前的所有调用方（含既有测试）都走这里，因此这里保持"返回裸数组"的旧形状；
+ * 需要 skippedBySchema 的调用方请用 {@link compareNormalized} 或 {@link compareCaptures}。
  */
 export const compare = (zcode, dsh, rules = LEGACY_RULES) => {
   const z = zcode.entries instanceof Map ? zcode : normalizeCapture(zcode, 'zcode')
   const d = dsh.entries instanceof Map ? dsh : normalizeCapture(dsh, 'dsh')
-  return compareNormalized(z, d, rules)
+  return compareNormalized(z, d, rules).results
 }
 
 /** 完整比较：环境闸 → 角色比较。环境不一致时 results 必须为空。 */
 export function compareCaptures({ zcode, dsh, expectations = {} }) {
   const environment = checkEnvironment(zcode.env, dsh.env, expectations)
   if (!environment.ok) {
-    return { environment, schema: { zcode: zcode.schema, dsh: dsh.schema }, results: [], ok: false }
+    return {
+      environment,
+      schema: { zcode: zcode.schema, dsh: dsh.schema },
+      results: [],
+      skippedBySchema: [],
+      ok: false,
+    }
   }
-  const results = compareNormalized(zcode, dsh, RULES)
+  const { results, skippedBySchema } = compareNormalized(zcode, dsh, RULES)
   return {
     environment,
     schema: { zcode: zcode.schema, dsh: dsh.schema },
     results,
+    skippedBySchema,
     ok: results.every(result => result.status === 'PASS'),
   }
 }
@@ -506,6 +530,7 @@ const main = () => {
           schema: comparison.schema,
           environment: { zcode: zcode.env, dsh: dsh.env, waivers: comparison.environment.waivers },
           results: [],
+          skippedBySchema: comparison.skippedBySchema,
           ok: false,
         }
         mkdirSync(dirname(resolve(outPath)), { recursive: true })
@@ -525,11 +550,20 @@ const main = () => {
         waivers: comparison.environment.waivers,
       },
       results: comparison.results,
+      skippedBySchema: comparison.skippedBySchema,
       ok: comparison.ok,
     }
     if (outPath) {
       mkdirSync(dirname(resolve(outPath)), { recursive: true })
       writeFileSync(resolve(outPath), `${JSON.stringify(report, null, 2)}\n`)
+    }
+    // 因 schema 不适用而省略的规则单独提示：它是"不适用"，不进 results、不影响 exit 码，
+    // 但必须让人看见，否则"少了 2 条"会被误读成采集缺失。
+    if (report.skippedBySchema.length > 0) {
+      const detail = report.skippedBySchema
+        .map(item => `${item.role}(${item.schemas.join('|')})`)
+        .join('、')
+      console.log(`· 因 schema 不适用省略 ${report.skippedBySchema.length} 条规则：${detail}`)
     }
     console.log(JSON.stringify(report, null, 2))
     process.exitCode = report.ok ? 0 : 1

@@ -141,7 +141,7 @@ test('4.3-8. 规则要 styles 但条目是 buttons（styles=null）→ UNSUPPORT
   const rules = {
     'button-styles': { appliesTo: ['headings'], requires: ['styles'], styles: ['color'], aliases: { zcode: ['button:0'], dsh: ['button:0'] } },
   }
-  const [result] = compareNormalized(z, d, rules)
+  const { results: [result] } = compareNormalized(z, d, rules)
   assert.equal(result.status, 'UNSUPPORTED')
   assert.ok(result.unsupported.length > 0)
 })
@@ -149,7 +149,7 @@ test('4.3-8. 规则要 styles 但条目是 buttons（styles=null）→ UNSUPPORT
 test('4.3-9. 只有一边有该角色 → MISSING（保持现有行为）', () => {
   const z = normalizeCapture(itemsCapture(), 'z')
   const d = normalizeCapture({ ...itemsCapture(), items: itemsCapture().items.filter(i => i.name !== 'foreground') }, 'd')
-  const [result] = compareNormalized(z, d, { foreground: RULES.foreground })
+  const { results: [result] } = compareNormalized(z, d, { foreground: RULES.foreground })
   assert.equal(result.status, 'MISSING')
   assert.equal(result.zcode, true)
   assert.equal(result.dsh, false)
@@ -179,4 +179,42 @@ test('4.3-12. 豁免缺 reason（空字符串）→ 报错，不静默接受', (
     () => checkEnvironment(env, env, { allowViewportDiff: true, reason: '   ' }),
     /waiver reason/,
   )
+})
+
+// ── 4.3-fix：schema 适用性（appliesTo 用 every-on-schemas）─────────────────
+// "schema 表达不了"必须记进 skippedBySchema，不能变成 results 里的 MISSING ——
+// 否则会被读成"采集缺失"，让人去追不存在的问题。
+
+test('4.3-13. items vs headings：headings-only 规则被跳过，不出现在 results 里', () => {
+  const z = normalizeCapture(itemsCapture(), 'z')
+  const d = normalizeCapture(headingsCapture(), 'd')
+  const { results, skippedBySchema } = compareNormalized(z, d, RULES)
+  const skippedRoles = skippedBySchema.map(item => item.role)
+  assert.ok(skippedRoles.includes('settings-heading'), 'settings-heading 应因 items 侧表达不了而跳过')
+  assert.ok(skippedRoles.includes('button-existence'), 'button-existence 应因 items 侧表达不了而跳过')
+  assert.equal(results.some(r => r.role === 'settings-heading'), false, '跳过的规则不得进 results（尤其不能是 MISSING）')
+  assert.equal(results.some(r => r.role === 'button-existence'), false)
+  assert.equal(skippedBySchema.length, 2)
+  assert.deepEqual(skippedBySchema.find(i => i.role === 'settings-heading').schemas.sort(), ['headings', 'items'])
+})
+
+test('4.3-14. headings vs headings：headings-only 规则正常执行，skippedBySchema 为空', () => {
+  const z = normalizeCapture(headingsCapture(), 'z')
+  const d = normalizeCapture(headingsCapture(), 'd')
+  const { results, skippedBySchema } = compareNormalized(z, d, RULES)
+  assert.deepEqual(skippedBySchema, [])
+  assert.ok(results.some(r => r.role === 'settings-heading'))
+  assert.ok(results.some(r => r.role === 'button-existence'))
+})
+
+test('4.3-15. items vs items：headings-only 规则被跳过，results 里没有它们', () => {
+  const z = normalizeCapture(itemsCapture(), 'z')
+  const d = normalizeCapture(itemsCapture(), 'd')
+  const { results, skippedBySchema } = compareNormalized(z, d, RULES)
+  assert.equal(skippedBySchema.length, 2)
+  assert.deepEqual(skippedBySchema.map(item => item.role).sort(), ['button-existence', 'settings-heading'])
+  assert.equal(results.some(r => r.role === 'settings-heading'), false)
+  assert.equal(results.some(r => r.role === 'button-existence'), false)
+  // 双 schema 规则仍要正常执行
+  assert.ok(results.some(r => r.role === 'settings-title'))
 })

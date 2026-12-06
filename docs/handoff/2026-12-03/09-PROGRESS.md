@@ -1258,7 +1258,7 @@ C. D-042 登记（不写代码）：
 
 - [x] 4.1 黄金样本 schema — schema + candidate/approved 状态机 + 校验器/索引生成器 DONE（0 样本）
 - [x] 4.2 确定性轮次会话与轮次导航验收 — 隔离宿主播种四轮、hover/click/reduced-motion 真跑，gate:host N/A 1→0
-- [x] 4.3 采集与对比 schema — 双 schema 归一化 + 环境一致性闸门（exit 3）+ 能力边界三态
+- [x] 4.3 采集与对比 schema — 双 schema 归一化 + 环境一致性闸门（exit 3）+ 能力边界三态；4.3-fix 修 schema 适用性判定并建可提交采集目录
 - [ ] 4.4 接入 gate:host
 - [ ] 4.5 扩展活体规则
 
@@ -1588,6 +1588,64 @@ C) 带 viewport 豁免重跑 B → exit 1（角色全 MISSING，因 headings 型
 未执行项：未跑 gate:host——本步只改对比器与测试，不碰宿主、不改隔离夹具、不新增 lane，
           也未把对比器接进 gate（留待 4.4/4.5）。部署、发布、推送、打 tag 未做。
 回滚点：本提交（4.3）。
+```
+
+**4.3-fix 验收证据（2026-12-06）**：
+
+```text
+问题：compareNormalized 的 appliesTo 判定用 .some()，跨 schema 时 headings-only 规则
+（settings-heading、button-existence）在 items 那侧产出 MISSING，把"schema 表达不了"
+误报成"采集缺失"。
+
+签名变更：compareNormalized 由返回裸数组改为返回 { results, skippedBySchema }。
+  同步改动的调用点共 4 处：
+    - scripts/compare-live-captures.mjs:compare（legacy，取 .results，保持返回裸数组）
+    - scripts/compare-live-captures.mjs:compareCaptures（透传 skippedBySchema）
+    - tests/compare-live-captures.test.mjs:4.3-8 与 4.3-9（改解构）
+  report 增加 skippedBySchema 字段；CLI 有跳过时在 stdout 打一行
+  `· 因 schema 不适用省略 N 条规则：<role>(<schemas>)`，不影响 exit 码、不进 results。
+
+**判定口径与需求原文不同（实测后修正）**：需求写的是
+  `rule.appliesTo.every(schema => schemas.includes(schema))`
+按字面实现要求"两种 schema 同时出现"才运行，实测会让 items vs items 自比时连
+settings-title（appliesTo 含两种）也被跳过，把单 schema 比较的 results 清空，
+导致既有 3 条中 2 条红、4.3-6 与 4.3-9 也红。正确写法是量化在 schemas 上：
+  `schemas.every(schema => rule.appliesTo.includes(schema))`
+即"每一侧的 schema 都在 appliesTo 里"。已按后者实现，并在代码注释里写明两种写法的差别。
+
+新增目录：docs/design-language/golden/captures/.gitkeep（git check-ignore 确认未被忽略）；
+golden/README.md 新增「可提交采集目录约定」小节：位置按 <zcode-version>/ 分目录、
+为什么必须进仓库（A–E 校验要求 capturePath 存在且 SHA 对上）、为什么不复用
+zcode-lab/cdp-capture/design-language、四条内容红线（原始结构/隐私替换/无 PNG/≤512KB）、
+与 .gitignore 的关系（不改现有条目）。
+
+命令：node --test tests/compare-live-captures.test.mjs
+输出：# tests 18 / # pass 18 / # fail 0（原 15 全过 + 新增 3）
+命令：npm run test:tools
+输出：第一段 # tests 199 / # pass 199 / # fail 0（原 196 + 3）；第二段 212/212
+命令：npm run typecheck  输出：通过
+命令：npm run gate       输出：TOTAL 540 / 540 PASS / 0 FAIL / 0 SKIP / 4 N/A
+
+A) 同文件自比 → exit 1
+   stdout 首行：· 因 schema 不适用省略 2 条规则：settings-heading(items)、button-existence(items)
+   states: settings-title:MISSING | foreground:PASS | switch-default:PASS
+B) 跨 schema + 跨 viewport → exit 3，stdout 0 字节
+   [INVALID_ENVIRONMENT] viewport: zcode=[1202,800] dsh=[1728,1084]
+C) 带 viewport 豁免 → exit 1
+   stdout 首行：· 因 schema 不适用省略 2 条规则：settings-heading(items|headings)、button-existence(items|headings)
+   states: settings-title:MISSING | foreground:MISSING | switch-default:MISSING（由 5 条降到 3 条）
+   skippedBySchema 长度 2；waivers: [{"field":"viewport","reason":"不同批次采集，viewport 不可比"}]
+
+变异验证（三次，全部还原）：
+  1) every 改回 some → not ok 16 - 4.3-13. items vs headings：headings-only 规则被跳过…
+     （仅 13 红；items vs items 下两种量词都跳过 headings-only 规则，故 15 不红）
+  2) skippedBySchema 改模块级并移出返回值 → not ok 16 / 17 / 18 三条红
+  3) 跳过时不 continue（跳过的规则也进 results）→ not ok 4 / 16 / 18 红
+
+注意：stdout 现在是「提示行 + JSON」，机器消费请用 --out 写文件，或跳过首行再解析。
+未执行项：未跑 gate:host——本步只改对比器与测试、新建空目录占位，不碰宿主。
+          部署、发布、推送、打 tag 未做。
+回滚点：本提交（4.3-fix）。
 ```
 
 ## 阶段 5：消费角色级升级 diff
