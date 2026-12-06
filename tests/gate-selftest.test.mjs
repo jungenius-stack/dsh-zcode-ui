@@ -214,5 +214,5 @@ test('gate 在 Node 22.12.0 下退出 2，且不运行任何 lane', () => {
   assert.match(result.stderr, /v22\.12\.0/)
   assert.match(result.stderr, /\^22\.19\.0 \|\| >=24\.0\.0/)
   assert.match(result.stderr, /22\.23\.4/)
-  assert.doesNotMatch(result.stdout, /== 1\/11/)
+  assert.doesNotMatch(result.stdout, /== 1\/12/)
 })

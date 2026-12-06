@@ -37,6 +37,7 @@ export const LANES = Object.freeze({
   'design-docs': { label: '设计文档', critical: true },
   deviations: { label: '偏离登记', critical: true },
   'doc-governance': { label: '文档治理', critical: true },
+  golden: { label: '黄金样本', critical: true },
   'gate-host': { label: '活宿主门禁', critical: true },
 })
 
