@@ -88,6 +88,21 @@ export const RULES = {
     geometry: ['h'],
     aliases: { zcode: ['composer-input'], dsh: ['composer-input'] },
   },
+  'user-bubble': {
+    // 2026-12-07（4.4 第 4 个页面）：用户气泡本体。
+    // 只比气泡自身的排版与形状，**不比高度**：气泡高度随消息内容长度变化
+    // （实测 ZCode 45px / DSH 178px，那是内容差异不是样式差异）。
+    // 圆角四角都参与比较——2026-12-07 实测 ZCode 是四角等值 24px（squircle 终态），
+    // 不是基线 raw 曾记的「rounded-xl + rounded-tr-xs 尾巴」形。
+    appliesTo: ['items'],
+    requires: ['styles'],
+    styles: [
+      'fontSize', 'lineHeight', 'color', 'backgroundColor',
+      'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft',
+      'borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomRightRadius', 'borderBottomLeftRadius',
+    ],
+    aliases: { zcode: ['user-bubble'], dsh: ['user-bubble'] },
+  },
 }
 
 /**

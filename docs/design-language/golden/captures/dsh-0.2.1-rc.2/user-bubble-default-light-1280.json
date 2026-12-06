@@ -1,7 +1,7 @@
 {
-  "capturedAt": "2026-12-06T16:23:58.656Z",
+  "capturedAt": "2026-12-06T16:58:30.495Z",
   "url": "dsh-app://app/",
-  "title": "<redacted:len=37> — DeepSeek Harness",
+  "title": "<redacted:len=29> — DeepSeek Harness",
   "viewport": [
     1280,
     800
@@ -21,7 +21,7 @@
         "h": 800
       },
       "cls": "theme-zai-light",
-      "text": "<redacted:len=4052>",
+      "text": "<redacted:len=2605>",
       "styles": {
         "fontSize": "16px",
         "fontWeight": "400",
@@ -58,7 +58,7 @@
         "h": 800
       },
       "cls": "",
-      "text": "<redacted:len=4052>",
+      "text": "<redacted:len=2605>",
       "styles": {
         "fontSize": "14px",
         "fontWeight": "400",
@@ -86,32 +86,32 @@
     },
     {
       "name": "user-bubble",
-      "sel": "[data-conversation-scroll] [class*=bubble]",
+      "sel": "[data-chat-flow-kind=user] [class*=bubble]",
       "found": 2,
       "geom": {
-        "x": 863.6,
-        "y": -714.5,
-        "w": 324.6,
-        "h": 42
+        "x": 612.3,
+        "y": 19.5,
+        "w": 576,
+        "h": 178
       },
       "cls": "IzP3Va_bubble",
-      "text": "<redacted:len=20>",
+      "text": "<redacted:len=749>",
       "styles": {
         "fontSize": "14px",
         "fontWeight": "400",
-        "lineHeight": "22px",
-        "letterSpacing": "0.35px",
+        "lineHeight": "21px",
+        "letterSpacing": "normal",
         "color": "#171717",
         "backgroundColor": "rgba(20,20,20,0.051)",
-        "borderTopWidth": "0px",
-        "borderTopColor": "#171717",
-        "borderTopLeftRadius": "12px",
-        "borderTopRightRadius": "12px",
-        "borderBottomLeftRadius": "12px",
-        "borderBottomRightRadius": "12px",
-        "paddingTop": "10px",
+        "borderTopWidth": "1px",
+        "borderTopColor": "rgba(10,10,10,0.102)",
+        "borderTopLeftRadius": "24px",
+        "borderTopRightRadius": "24px",
+        "borderBottomLeftRadius": "24px",
+        "borderBottomRightRadius": "24px",
+        "paddingTop": "12px",
         "paddingRight": "16px",
-        "paddingBottom": "10px",
+        "paddingBottom": "12px",
         "paddingLeft": "16px",
         "marginTop": "0px",
         "marginBottom": "0px",
