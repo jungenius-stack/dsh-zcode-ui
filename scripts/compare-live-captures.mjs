@@ -76,6 +76,18 @@ export const RULES = {
     count: 'buttons',
     aliases: {},
   },
+  'composer-input': {
+    // 2026-12-07（4.4 第 2 个页面）：输入框本体。
+    // 两侧结构不同（ZCode 只有 [contenteditable=true]，DSH 有 [data-composer-input=true]），
+    // 但**元素语义相同**——都是那个可编辑输入区，因此可以按同一角色比较。
+    // 只比输入框自身的排版与底色，不比宽度：两侧容器布局不同
+    // （ZCode 886px / DSH 839px），宽度差属于外层容器而非输入框样式。
+    appliesTo: ['items'],
+    requires: ['styles', 'geometry'],
+    styles: ['fontSize', 'lineHeight', 'color', 'backgroundColor', 'paddingTop', 'borderTopLeftRadius'],
+    geometry: ['h'],
+    aliases: { zcode: ['composer-input'], dsh: ['composer-input'] },
+  },
 }
 
 /**
