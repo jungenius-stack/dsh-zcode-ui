@@ -5,8 +5,8 @@
 
 ## 汇总
 
-- 类别：deviation 13 / scope-exclusion 7 / verification-gap 9 / aligned-reference 11
-- 状态：active 22 / monitoring 7 / resolved 11
+- 类别：deviation 13 / scope-exclusion 8 / verification-gap 10 / aligned-reference 11
+- 状态：active 23 / monitoring 8 / resolved 11
 
 ## 有意偏离（deviation）
 
@@ -332,6 +332,22 @@
 - 退役条件：消息层结构稳定，且性能收益明确大于不确定性。
 - 状态：`monitoring`
 
+### D-042 无轮次时不渲染空提示
+
+- 类别：`scope-exclusion`
+- 角色：—
+- 组件：`turn-navigator`
+- ZCode 期望：轮次索引仅在存在轮次时出现
+- 插件实际：TurnNavigator 在 turns.length === 0 时返回 null；data-dcu-official-turn-empty 只是官方导航接管信号，不是空提示 UI
+- 理由：无轮次时索引没有可用目标，空容器或空提示无信息价值，不为占位硬加 UI
+- 影响：无轮次状态无可见空提示
+- 证据：`src/client/TurnNavigator.tsx::turns.length === 0`、`src/client/official-turn-navigator.ts::markEmptyMarks`、`tests/turn-navigator.spec.ts::alpha.5 尚未注入 useChat 时轮次导航安全返回空态`、`docs/design-language/components.json::turn-navigator.empty`
+- owner：`repo`
+- 批准：J管 / 2026-12-06
+- 复核日期：2026-12-31
+- 退役条件：宿主或 ZCode 明确要求无轮次时展示空提示，或 turns.length === 0 仍存在可导航目标。
+- 状态：`monitoring`
+
 ## 证据缺口（verification-gap）
 
 ### D-021 设置标题窄屏活体证据缺失
@@ -467,6 +483,21 @@
 - owner：`repo`
 - 复核日期：2026-12-31
 - 解决条件：宿主版本变化，或任何场景观测到 documentElement/body/head 替换时重测；若真实发生，只对实际受影响模块补最小重绑。
+- 状态：`active`
+
+### D-041 composer loading 无独立可访问忙碌态
+
+- 类别：`verification-gap`
+- 角色：—
+- 组件：`composer`
+- ZCode 期望：加载态有明确可访问忙碌信号
+- 插件实际：不写 aria-busy：宿主只输出 data-phase=settling（settling 计算式为 shellPhase==='blank' && openState==='loading' && summaryBlank!==true \|\| parentAvailabilityPending），且 settling 期间 composerSeat 为 visibility:hidden
+- 理由：settling 同时覆盖会话打开加载与 parentAvailabilityPending（可续接子会话的父级可用性未返回），后者不是内容加载中；DSH 0.2.0-rc.2 全量搜索 aria-busy/data-loading 均 0 命中，DOM 无法区分两种来源，不能安全标注忙碌态
+- 影响：加载期间屏幕阅读器无忙碌提示；不做错误标注
+- 证据：`docs/baselines/evidence/2026-12-03/analysis/components-r2.md::data-phase 统计（无 settling）`、`src/client/host-anchor-contract.ts::HOST_ANCHOR_GROUPS`
+- owner：`repo`
+- 复核日期：2026-12-31
+- 解决条件：宿主提供独立 loading 信号并登记为锚点，或正式登记 settling 且能区分 loading 与 parentAvailabilityPending。
 - 状态：`active`
 
 ## 已对齐参考（aligned-reference）

@@ -494,3 +494,19 @@ console.log('✓ 侧栏模板串：关键规则齐备、体积合理、无 JSX �
   assert.doesNotMatch(img, /box-shadow/, 'B9 附件图不得加阴影——shadow-2xl 是灯箱 video 误记，正文插图无阴影（2026-11-01 翻案）')
   console.log('✓ B5-B9：码卡/行内码/表格/引用/附件图 15 条防删失 + 阴影反向守卫')
 }
+
+// 3.5：气泡折叠按钮的键盘焦点环。JSDOM 不计算 :focus-visible，故在此静态锁定。
+{
+  const layout = readFileSync(new URL('../src/client/conversation-layout.ts', import.meta.url), 'utf8')
+  assert.match(
+    layout,
+    /\.dcu-bubble-toggle:focus-visible\{outline:2px solid var\(--dsw-focus-ring-color,var\(--dcu-focus\)\);outline-offset:2px\}/,
+    '气泡折叠按钮必须提供可见焦点环：令牌回退到 --dcu-focus，偏移 2px',
+  )
+  const toggle = layout.match(/\.dcu-bubble-toggle\{([\s\S]*?)\n\}/)?.[1] ?? ''
+  assert.match(toggle, /width:40px;height:32px/, '补焦点环不得改变折叠按钮尺寸（仍 40×32）')
+  assert.match(toggle, /border:1px solid var\(--dsw-alias-border-l2/, '补焦点环不得改变折叠按钮边框')
+  assert.match(toggle, /background:var\(--dsw-alias-bg-base/, '补焦点环不得改变折叠按钮底色')
+  assert.match(toggle, /box-shadow:var\(--dsw-shadow-lv1/, '补焦点环不得改变折叠按钮阴影')
+  console.log('✓ 3.5：气泡折叠按钮焦点环存在且未改动尺寸/边框/底色/阴影')
+}
