@@ -50,8 +50,12 @@
     }
   ],
   "screenshot": {
-    "policy": "none"
+    "policy": "local-only",
+    "path": "zcode-lab/golden-shots/settings-title-light-1280.png",
+    "sha256": "36b0427e38d10077866f7a99f53ffa17704ccc608f3a0d2b4e82135fe054cc9d",
+    "width": 1280,
+    "height": 800
   },
   "supersedes": null,
-  "notes": "4.4 第一个真实样本（设置页标题，ZCode 4.1.2 活体），candidate 状态，等待人工批准。采集时 ZCode 停在设置页「外观」，1280x800 / dpr2 / 浅色。颜色格式差异：基线 components.settingsTitle.computed.color 记为 oklch(0.205 0 0)，采集器经 canvas 归一化为 #171717，两者是同一颜色的不同表示；本样本 props 按 4.1 的 E 检查要求照抄采集器的归一化值，不改写为 oklch。本步未截图（--no-shot），故 screenshot.policy=none。"
+  "notes": "4.4 第一个真实样本（设置页标题，ZCode 4.1.2 活体），candidate 状态，等待人工批准。采集时 ZCode 停在设置页「外观」，1280x800 / dpr2 / 浅色。颜色格式差异：基线 components.settingsTitle.computed.color 记为 oklch(0.205 0 0)，采集器经 canvas 归一化为 #171717，两者是同一颜色的不同表示；本样本 props 按 4.1 的 E 检查要求照抄采集器的归一化值，不改写为 oklch。本步未截图（--no-shot），故 screenshot.policy=none。截图存 zcode-lab/golden-shots/（local-only，PNG 不入库），SHA 已钉入 screenshot.sha256。"
 }
