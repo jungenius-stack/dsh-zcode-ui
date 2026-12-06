@@ -83,13 +83,24 @@ test('观察器会标记稍后挂载的官方导航并在停用时清理', async
   expect(nav.hasAttribute('data-dcu-official-turn-navigator')).toBe(false)
 })
 
-test('运行时能力会独立关闭旧导航，避免私有 DOM 信号失效时双导航', async () => {
+test('capability 声称支持但 DOM 无官方导航时，不得隐藏自绘轨（2026-12-07 实测修正）', async () => {
+  // 真实事故：DSH 0.2.1-rc.2 的 capabilities 返回 officialTurnNavigator: true，
+  // 但会话里官方导航并未渲染（nav 数 0）。旧实现只看 capability 就设 SUPPORTED，
+  // CSS 立刻把自绘轨 display:none —— 用户侧轮次导航整体消失且无报错。
+  // 新语义：SUPPORTED 只表示「官方导航确实在 DOM 里」。
   const stop = observeOfficialTurnNavigators(document, async () => new Response(JSON.stringify({
     capabilities: { officialTurnNavigator: true },
   }), { status: 200 }))
   await new Promise(resolve => setTimeout(resolve, 0))
+  // DOM 里没有官方 nav → 属性必须为 false，自绘轨保持可见。
+  expect(document.documentElement.hasAttribute('data-dcu-official-turn-navigator-supported')).toBe(false)
 
+  // 官方导航真的挂载后才允许隐藏自绘轨。
+  document.body.append(officialNavigator())
+  await new Promise(resolve => setTimeout(resolve, 0))
+  await new Promise(resolve => requestAnimationFrame(() => resolve(undefined)))
   expect(document.documentElement.dataset.dcuOfficialTurnNavigatorSupported).toBe('true')
+
   stop()
   expect(document.documentElement.hasAttribute('data-dcu-official-turn-navigator-supported')).toBe(false)
 })

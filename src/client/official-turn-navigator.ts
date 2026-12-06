@@ -142,7 +142,11 @@ export function observeOfficialTurnNavigators(doc: Document = document, fetchImp
       return
     }
     pending = false
-    markOfficialTurnNavigators(doc)
+    // 先标记官方 nav，再按"实际标记数"决定是否隐藏自绘轨。
+    // 顺序不能反：标记是本帧刚写入的，属性必须读同一帧的结果。
+    const marked = markOfficialTurnNavigators(doc)
+    if (marked > 0) doc.documentElement.setAttribute(OFFICIAL_TURN_NAVIGATOR_SUPPORTED_ATTRIBUTE, 'true')
+    else doc.documentElement.removeAttribute(OFFICIAL_TURN_NAVIGATOR_SUPPORTED_ATTRIBUTE)
   }
   const schedule = (): void => {
     if (!active || frame !== undefined) return
@@ -164,11 +168,22 @@ export function observeOfficialTurnNavigators(doc: Document = document, fetchImp
   })
   observer.observe(doc.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', SIDEBAR_MOTION_ATTRIBUTE] })
   schedule()
+  // 2026-12-07 实测修正：capability 接口声称 `officialTurnNavigator: true`（宿主版本能力），
+  // 但真实会话里官方导航**并没有渲染**（DOM 中 nav 数 0）。旧实现只看 capability 就设
+  // SUPPORTED 属性，CSS 立刻把自绘轨 display:none —— 结果 DSH 上轮次导航整体不可见，
+  // 且无任何报错。
+  //
+  // 现在 SUPPORTED 属性只表示「官方导航确实在 DOM 里」：由 run() 每帧按"标记数 > 0"重算，
+  // capability 为 false 时始终不设（让自绘轨接管）。run 在动画期间空转、结束补跑，
+  // 因此属性也会随会话切换正确翻转。
   void runtimeSupportsOfficialTurnNavigator(fetchImpl).then(supported => {
     if (!active) return
-    if (supported) doc.documentElement.setAttribute(OFFICIAL_TURN_NAVIGATOR_SUPPORTED_ATTRIBUTE, 'true')
-    else doc.documentElement.removeAttribute(OFFICIAL_TURN_NAVIGATOR_SUPPORTED_ATTRIBUTE)
-    // 探测结果只决定 CSS 兜底属性；真正的互斥依赖 nav 上的标记，这里补跑一次避免竞态。
+    if (!supported) {
+      doc.documentElement.removeAttribute(OFFICIAL_TURN_NAVIGATOR_SUPPORTED_ATTRIBUTE)
+      schedule()
+      return
+    }
+    // 宿主声明支持：DOM 里有官方 nav 才隐藏自绘轨；没有就保持自绘轨可见。
     schedule()
   })
   return () => {
