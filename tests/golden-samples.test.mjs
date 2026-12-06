@@ -6,7 +6,7 @@
  */
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
@@ -47,8 +47,11 @@ const BASE_SAMPLES = {
  * 组装一份自洽的输入：先按样本重建 index，再把 approvals 的 indexSha256 对齐到新 index。
  *
  * 这样每个用例只需要表达"它要测的那一处篡改"，不会同时撞上索引漂移这条无关错误。
+ *
+ * linkExists 默认交给真实文件系统：采集证据（captures/*.json）必须真存在，
+ * 否则 A 检查会先把所有用例判红。截图仍走 local-only（文件不存在→unverified）。
  */
-function inputs({ samples = BASE_SAMPLES, approvals = [readApproval('approvals/2026-12-06.json')].filter(text => text !== null), linkExists } = {}) {
+function inputs({ samples = BASE_SAMPLES, approvals = [readApproval('approvals/2026-12-06.json')].filter(text => text !== null), linkExists = existsSync } = {}) {
   const sampleFiles = Object.entries(samples).map(([name, text]) => ({ path: join(FIXTURES, name), text }))
   const built = buildGoldenIndex(sampleFiles)
   assert.deepEqual(built.errors, [], '夹具本身必须可索引')
@@ -69,7 +72,7 @@ function inputs({ samples = BASE_SAMPLES, approvals = [readApproval('approvals/2
     components: COMPONENTS,
     baselineFacts: BASELINE_FACTS,
     repo: REPO,
-    linkExists: linkExists ?? (() => false),
+    linkExists,
   }
 }
 
@@ -252,4 +255,82 @@ test('18. sampleId 前缀重算规则与夹具自洽', () => {
     assert.ok(match, `${sample.sampleId} 必须匹配 ^[a-z0-9-]+-r\\d+$`)
     assert.equal(match[1], goldenIdPrefix(sample), `${sample.sampleId} 的前缀必须能由字段重算`)
   }
+})
+
+// ── 19-23：证据闭环（A-E）─────────────────────────────────────────────────
+// 这些用例只改一个变量：要么改样本声明，要么改磁盘上的采集文件。
+// 关键在 23：只改 props、不动 itemSha256，才能证明"checksum 对得上但值在撒谎"会被抓。
+
+const CAPTURE_COLLAPSED = join(FIXTURES, 'captures', 'user-bubble-collapsed.json')
+
+/** 从采集文件里取某条 item，并按 itemSha256.v1 口径算它自己的 SHA。 */
+function captureItemSha(name) {
+  const capture = JSON.parse(readFileSync(CAPTURE_COLLAPSED, 'utf8'))
+  const item = capture.items.find(candidate => candidate.name === name)
+  return sha256(JSON.stringify(item))
+}
+
+test('19. capturePath 不存在 → 红', () => {
+  const samples = mutateSample('candidate.json', sample => {
+    sample.source.capturePath = 'tests/fixtures/golden/captures/THIS-FILE-DOES-NOT-EXIST.json'
+  })
+  const result = verifyGoldenData(inputs({ samples }))
+  expectFail(result, /证据文件不存在/)
+})
+
+test('20. capturePath 存在但 captureSha256 不匹配 → 红', () => {
+  const samples = mutateSample('candidate.json', sample => {
+    sample.source.captureSha256 = '0'.repeat(64)
+  })
+  const result = verifyGoldenData(inputs({ samples }))
+  expectFail(result, /证据文件 SHA-256/)
+})
+
+test('21. itemSha256 与采集条目真实 SHA 不符 → 红', () => {
+  const real = captureItemSha('userBubble')
+  const samples = mutateSample('candidate.json', sample => {
+    sample.roles[0].itemSha256 = real === '1'.repeat(64) ? '2'.repeat(64) : '1'.repeat(64)
+  })
+  const result = verifyGoldenData(inputs({ samples }))
+  expectFail(result, /itemSha256/)
+})
+
+test('22. itemName 在采集文件里 found=0 → 红', () => {
+  // 用一个只存在于夹具里的假采集文件，把 found 设成 0，不动共享的 captures/。
+  const capturePath = join(FIXTURES, 'captures', 'found-zero.json')
+  const item = { name: 'userBubble', sel: '[data-v4-user-input-bubble]', found: 0 }
+  const text = `${JSON.stringify({
+    capturedAt: '2026-12-06T09:00:00.000Z',
+    url: 'file:///fixtures/zcode/found-zero.html',
+    title: 'found=0 fixture',
+    viewport: [1280, 820],
+    dpr: 2,
+    htmlClass: 'theme-zai-light platform-mac-desktop',
+    bodyDark: false,
+    items: [item],
+  }, null, 2)}\n`
+
+  const samples = mutateSample('candidate.json', sample => {
+    sample.source.capturePath = capturePath
+    sample.source.captureSha256 = sha256(text)
+    sample.roles[0].itemSha256 = sha256(JSON.stringify(item))
+  })
+  const result = verifyGoldenData({
+    ...inputs({ samples }),
+    // 采集文件只存在于内存：用注入的 exists/readText 把它喂给 A/B，不落盘。
+    linkExists: path => path === capturePath || existsSync(path),
+    readText: path => path === capturePath ? text : readFileSync(path, 'utf8'),
+  })
+  expectFail(result, /found=0/)
+})
+
+test('23. props 值与采集证据不一致（itemSha256 仍自洽）→ 红', () => {
+  const real = captureItemSha('userBubble')
+  const samples = mutateSample('candidate.json', sample => {
+    // 只改 props 的 fontSize；itemSha256 保持采集条目的真实值不动。
+    sample.roles[0].props.fontSize = '15px'
+    sample.roles[0].itemSha256 = real
+  })
+  const result = verifyGoldenData(inputs({ samples }))
+  expectFail(result, /与采集证据不一致/)
 })

@@ -92,6 +92,7 @@ function sameSet(a, b) {
  * @param {{version: string, asarSha: string}} input.baselineFacts 批准基线事实
  * @param {string} [input.repo] 仓库根，用于截图/引用文件存在性
  * @param {(path: string) => boolean} [input.linkExists] 覆盖文件存在性判定（测试注入）
+ * @param {(path: string) => string} [input.readText] 覆盖文件读取（测试注入内存证据）
  */
 export function verifyGoldenData({
   sampleFiles = [],
@@ -102,6 +103,7 @@ export function verifyGoldenData({
   baselineFacts,
   repo = ROOT,
   linkExists,
+  readText,
 }) {
   const errors = []
   const fail = message => errors.push(message)
@@ -131,6 +133,7 @@ export function verifyGoldenData({
   const consumableRoles = (model.roles ?? []).filter(role => role.consumption?.referenceOnly !== true).map(role => role.id)
   const componentById = new Map((components.components ?? []).map(component => [component.id, component]))
   const exists = typeof linkExists === 'function' ? linkExists : path => existsSync(join(repo, path))
+  const readEvidence = typeof readText === 'function' ? readText : path => readFileSync(join(repo, path), 'utf8')
 
   const parsed = []
   const seenIds = new Map()
@@ -247,6 +250,9 @@ export function verifyGoldenData({
       fail(`${where}：source.asarSha256 与批准基线 asarSha 不一致（没证据不许 approve）`)
     }
 
+    // ── A-E：证据闭环。对每个样本都执行，不论 status ─────────────────────
+    const captureEvidence = verifyCaptureEvidence({ sample, where, exists, readEvidence, fail, repo })
+
     if (Array.isArray(sample.roles)) {
       for (const [index, role] of sample.roles.entries()) {
         const roleId = role?.roleId
@@ -267,6 +273,13 @@ export function verifyGoldenData({
           if (typeof role.props[key] !== 'string' || role.props[key] === '') {
             fail(`${where}：roles[${index}].props.${key} 必须是非空字符串`)
           }
+        }
+        // E：值必须与采集条目逐项相等——防"checksum 对得上但样本在撒谎"。
+        if (captureEvidence !== null) {
+          if (typeof role?.itemSha256 === 'string' && role.itemSha256 !== captureEvidence.itemSha) {
+            fail(`${where}：roles[${index}].itemSha256 与采集条目不匹配（期望 ${captureEvidence.itemSha.slice(0, 12)}…，样本声明 ${role.itemSha256.slice(0, 12)}…）`)
+          }
+          compareEvidenceValues({ role, index, where, captureEvidence: captureEvidence.item, fail })
         }
         const tolerance = role?.tolerance ?? {}
         const nonZero = Object.entries(tolerance).filter(([, value]) => typeof value === 'number' && value !== 0)
@@ -419,6 +432,112 @@ export function verifyGoldenData({
     screenshots,
   }
   return { ok: errors.length === 0, errors, stats }
+}
+
+/** geometry 只允许采集器的四个键；width/height 之类的别名一律视为错。 */
+const GEOMETRY_KEYS = ['x', 'y', 'w', 'h']
+
+/**
+ * A-E：证据闭环。
+ *
+ * 只要 source 里没有合法的 evidenceUnavailableReason（必须引 D-xxx，且该 D 必须
+ * 已在 deviations.json 登记），证据文件就必须存在、SHA 必须对上、itemName 必须命中
+ * 且 found>0、itemSha256 必须等于 sha256(JSON.stringify(item))。
+ *
+ * 返回采集条目（供 E 的值比对使用）；任一环节失败返回 null，并已写入 errors。
+ */
+function verifyCaptureEvidence({ sample, where, exists, readEvidence, fail, repo }) {
+  const source = sample.source ?? {}
+  const reason = source.evidenceUnavailableReason
+  const excused = typeof reason === 'string' && /D-\d{3}/.test(reason)
+  if (typeof reason === 'string' && reason.trim() !== '' && !excused) {
+    fail(`${where}：source.evidenceUnavailableReason 必须引用 deviations.json 中已登记的 D-xxx，实测 ${JSON.stringify(reason)}`)
+  }
+
+  const capturePath = source.capturePath
+  if (typeof capturePath !== 'string' || capturePath === '') {
+    fail(`${where}：source.capturePath 必须是非空字符串`)
+    return null
+  }
+  if (!exists(capturePath)) {
+    if (excused) return null
+    fail(`${where}：source.capturePath 指向的证据文件不存在（${capturePath}）`)
+    return null
+  }
+
+  let text
+  try {
+    text = readEvidence(capturePath)
+  } catch (error) {
+    fail(`${where}：source.capturePath 读取失败（${capturePath}：${error.message}）`)
+    return null
+  }
+
+  const actualSha = sha256(text)
+  if (actualSha !== source.captureSha256) {
+    fail(`${where}：证据文件 SHA-256 不匹配（期望 ${String(source.captureSha256).slice(0, 12)}…，实测 ${actualSha.slice(0, 12)}…）`)
+    return null
+  }
+
+  let capture
+  try {
+    capture = JSON.parse(text)
+  } catch (error) {
+    fail(`${where}：证据文件不是合法 JSON（${capturePath}：${error.message}）`)
+    return null
+  }
+  if (!Array.isArray(capture?.items)) {
+    fail(`${where}：证据文件缺少 items 数组（${capturePath}）`)
+    return null
+  }
+
+  const item = capture.items.find(candidate => candidate?.name === source.itemName)
+  if (item === undefined) {
+    fail(`${where}：itemName ${JSON.stringify(source.itemName)} 不在采集文件中（${capturePath}）`)
+    return null
+  }
+  if (item.found === 0) {
+    fail(`${where}：itemName ${JSON.stringify(source.itemName)} 在采集文件里 found=0，不能作为规格`)
+    return null
+  }
+
+  const itemSha = sha256(JSON.stringify(item))
+  return { item, itemSha }
+}
+
+/**
+ * E：roles[].props / geometry 必须严格等于采集条目，防"checksum 对但值在撒谎"。
+ *
+ * tolerance 不参与：它是对 DSH 比较时的容差，不是对 ZCode 证据的容差。
+ */
+function compareEvidenceValues({ role, index, where, captureEvidence, fail }) {
+  const styles = captureEvidence.styles ?? {}
+  for (const [key, value] of Object.entries(role?.props ?? {})) {
+    if (!(key in styles)) {
+      fail(`${where}：roles[${index}].props.${key} 在采集条目 styles 中不存在`)
+      continue
+    }
+    if (styles[key] !== value) {
+      fail(`${where}：roles[${index}].props.${key} 与采集证据不一致（样本 ${JSON.stringify(value)}，采集 ${JSON.stringify(styles[key])}）`)
+    }
+  }
+
+  const geometry = role?.geometry
+  if (geometry === undefined || geometry === null) return
+  const geom = captureEvidence.geom ?? {}
+  for (const key of Object.keys(geometry)) {
+    if (!GEOMETRY_KEYS.includes(key)) {
+      fail(`${where}：roles[${index}].geometry 出现非法键 ${JSON.stringify(key)}（只允许 ${GEOMETRY_KEYS.join('/')}，width/height 不算）`)
+      continue
+    }
+    if (!(key in geom)) {
+      fail(`${where}：roles[${index}].geometry.${key} 在采集条目 geom 中不存在`)
+      continue
+    }
+    if (Number(geometry[key]) !== Number(geom[key])) {
+      fail(`${where}：roles[${index}].geometry.${key} 与采集证据不一致（样本 ${JSON.stringify(geometry[key])}，采集 ${JSON.stringify(geom[key])}）`)
+    }
+  }
 }
 
 function emptyStats() {

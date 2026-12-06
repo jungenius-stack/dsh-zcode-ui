@@ -114,6 +114,62 @@ node scripts/verify-golden-samples.mjs
 
 默认 `local-only` 的理由：PNG 体积大、二进制 diff 无意义，SHA 才是可校验的证据。
 
+## 证据闭环（itemSha256.v1）
+
+只填 SHA 不算证据：校验器必须能顺着指针读回原文并核对值。对**每个**样本，
+不论 status，都执行下面五条。
+
+- **A. 证据文件必须存在**：`source.capturePath` 指向的文件必须可读；缺失即红。
+- **B. 文件 SHA 必须对上**：该文件内容的 SHA-256 必须等于 `source.captureSha256`。
+- **C. 条目必须命中**：采集文件必须含 `items`；按 `source.itemName` 找到条目，
+  找不到或 `found === 0` 都判红——`found=0` 的条目是"选择器没选中"，不能当规格。
+- **D. itemSha256 必须对上**：`itemSha256 = sha256(JSON.stringify(item))`。
+- **E. 值必须逐项相等**：`roles[].props` 每项必须严格等于该条目 `styles[key]`；
+  `roles[].geometry` 的键只能是 `x` / `y` / `w` / `h`（**不接受 `width` / `height`**），
+  值必须等于 `geom` 同名项。
+
+### itemSha256.v1 口径
+
+```text
+itemSha256 = sha256(JSON.stringify(item))
+```
+
+- `item` 是 `JSON.parse(captureText).items[i]` 得到的那个对象，**原样序列化**；
+- **不做 key 排序、不做数值重排、不重新格式化**；
+- 换言之：谁重排了 key，谁的 SHA 就会变——这是刻意的，便于发现夹具被手改；
+- 若 4.4 需要另一种规范化口径，**升 v2 并在 README 写清新口径**，
+  不得就地修改 v1 的语义（历史样本必须仍可按 v1 复算）。
+
+### props 必须照抄采集器的归一化值
+
+采集器 `zcode-live-capture.mjs` 在写出前已把颜色归一化：
+
+| 采集器输出 | 样本必须写 | 不能写 |
+|---|---|---|
+| 不透明色 | `#171717` | `rgb(23, 23, 23)` |
+| 半透明色 | `rgba(13,13,13,0.05)` | `rgba(13, 13, 13, 0.05)`（带空格） |
+| 长度 | `14px` | `14` |
+
+长度一律带单位，颜色一律按上面的形式。样本里若写别的格式，E 会判红——
+**不要**在样本里"美化"证据。
+
+### tolerance 不参与 E
+
+`roles[].tolerance` 是**对 DSH 实现比较时**允许的偏差，不是对 ZCode 证据的容差。
+因此 E 不比对 tolerance；它的约束只有一条：非 0 值必须带引用 `D-xxx` 的
+`toleranceReason`。
+
+### evidenceUnavailableReason 不是逃生门
+
+`source.evidenceUnavailableReason` 只在证据文件确实无法入库时使用，且必须：
+
+1. 是非空字符串；
+2. 匹配 `/D-\d{3}/`，指向 `deviations.json` 里**已登记**的条目；
+3. 该条目的存在本身要被复核（reviewBy 到期即重新评估）。
+
+它只豁免 A（文件缺失），**不豁免** B/C/D/E——也就是说，即便文件在，
+SHA、条目、值仍要全部对上。没有"全跳过"的开关。
+
 ## 4.1 的交付范围
 
 4.1 只交付**机器**：schema、README、索引生成器、校验器、夹具与测试。

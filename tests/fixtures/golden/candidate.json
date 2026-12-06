@@ -10,7 +10,10 @@
   },
   "environment": {
     "theme": "light",
-    "viewport": [1280, 820],
+    "viewport": [
+      1280,
+      820
+    ],
     "dpr": 2,
     "rootFontSize": "16px",
     "page": {
@@ -24,8 +27,8 @@
     "zcodeVersion": "4.1.2",
     "asarSha256": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
     "capturedAt": "2026-12-06T09:00:00.000Z",
-    "capturePath": "zcode-lab/captures/2026-12-06/user-bubble-collapsed.json",
-    "captureSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "capturePath": "tests/fixtures/golden/captures/user-bubble-collapsed.json",
+    "captureSha256": "c701b308c6c648c8678573d79414040e1ce6de266dacc3dbe5ec18c9785d964e",
     "itemName": "userBubble"
   },
   "roles": [
@@ -37,15 +40,35 @@
       },
       "props": {
         "fontSize": "14px",
+        "fontWeight": "400",
         "lineHeight": "24.5px",
-        "color": "rgb(23, 23, 23)",
-        "backgroundColor": "rgba(13, 13, 13, 0.05)"
+        "letterSpacing": "normal",
+        "color": "#171717",
+        "backgroundColor": "rgba(13,13,13,0.05)",
+        "borderTopWidth": "0px",
+        "borderTopColor": "rgba(0,0,0,0)",
+        "borderTopLeftRadius": "12px",
+        "borderTopRightRadius": "12px",
+        "borderBottomLeftRadius": "12px",
+        "borderBottomRightRadius": "12px",
+        "paddingTop": "12px",
+        "paddingRight": "16px",
+        "paddingBottom": "12px",
+        "paddingLeft": "16px",
+        "marginTop": "0px",
+        "marginBottom": "0px",
+        "gap": "normal",
+        "opacity": "1",
+        "boxShadow": "none",
+        "outlineWidth": "0px"
       },
       "geometry": {
-        "width": 576,
-        "height": 120
+        "x": 704,
+        "y": 240,
+        "w": 576,
+        "h": 120
       },
-      "itemSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+      "itemSha256": "6591cb3e62d7f98baa25a39cb426d126a693abc44053f1e296d05fccee023fd2"
     }
   ],
   "screenshot": {
