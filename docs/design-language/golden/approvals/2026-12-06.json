@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "approvalId": "user-approved-2026-12-06-golden-settings-title",
+  "approvedBy": "jungenius-stack",
+  "approvedAt": "2026-12-06",
+  "entries": [
+    {
+      "sampleId": "settings-page-default-light-1280-dpr2-wide-r1",
+      "sha256": "64bacf457ec24613be8411980e11b20b651b696a7e83acbaefe3e0f0bc3fc486",
+      "approvalId": "user-approved-2026-12-06-golden-settings-title"
+    }
+  ],
+  "indexSha256": "3263bc1d2820938e7ff5114d25b814bd2635bd7b0f3d17efec8c4b10eb7d2edc",
+  "zcode": {
+    "version": "4.1.2",
+    "asarSha256": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627"
+  },
+  "notes": "4.4 首个黄金样本人工批准（用户 2026-12-06）。样本 props 逐项等于采集条目；color 以采集器归一化后的 #171717 记录，基线记 oklch(0.205 0 0)，同色不同表示。截图 local-only，PNG 存 zcode-lab/ 不入库。"
+}
