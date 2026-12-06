@@ -105,13 +105,20 @@ function applyRoving(root: HTMLElement, book: DomSnapshotBook, preferred?: HTMLE
   target.tabIndex = 0
 }
 
-/** 展开/收起一个可展开项：优先点它内部的展开控件，其次点它自己。 */
+/**
+ * 展开/收起一个可展开项：点 treeitem **自己**。
+ *
+ * 2026-12-07（GLM 审计第 2 批 + DSH 0.2.1-rc.2 活体只读核实）：此前是「优先点项内第一个
+ * `button[aria-expanded]`，没有才点自己」。这条分支按 ARIA 语义本来就不成立——
+ * `aria-expanded` 描述的是**元素自己**的展开状态；键盘处理只在 treeitem 自带 aria-expanded
+ * 时才调到这里，所以它自己就是 disclosure 控件。项内再有带 aria-expanded 的按钮，那是
+ * 另一个 disclosure。活体任务树里那个按钮正是工作区分组头的 ⋯ 菜单钮
+ * （`button.dcu-wb-more[aria-haspopup=menu][aria-expanded]`）：在分组头上按左/右方向键
+ * 会弹出菜单，分组既不收起也不展开。项目头不受影响（内部两个按钮都不带 aria-expanded）。
+ *
+ * 现有的四种可展开头部（分区按钮、分组头、未分组头、项目头）都由自己承接 onClick。
+ */
 function toggleItem(item: HTMLElement): void {
-  const control = item.querySelector<HTMLElement>('button[aria-expanded]')
-  if (control !== null) {
-    control.click()
-    return
-  }
   item.click()
 }
 
@@ -148,6 +155,13 @@ function createTreeKeyboardController(root: HTMLElement): TreeKeyboardController
     normalizeWrappers(root, book)
     assignLevels(root, book)
     applyRoving(root, book, preferred)
+  }
+
+  /** 树内当前聚焦的 treeitem；焦点不在树内（或不在任何 treeitem 上）时为 null。 */
+  const focusedItem = (): HTMLElement | null => {
+    const active = root.ownerDocument.activeElement
+    if (active === null || !root.contains(active)) return null
+    return active instanceof HTMLElement ? active.closest<HTMLElement>(TREEITEM) : null
   }
 
   const focusAt = (index: number): void => {
@@ -250,7 +264,10 @@ function createTreeKeyboardController(root: HTMLElement): TreeKeyboardController
     root.addEventListener('keydown', onKeyDown, true)
     root.addEventListener('focusin', onFocusIn)
     observer = new MutationObserver(() => {
-      if (!disposed) refresh()
+      // 内容增删后的重算以**焦点项**为准，否则 roving 会跳回选中项：方向键走到别处之后，
+      // 宿主一重渲染，「Tab 出去再回来」就落回旧位置（applyRoving 的默认落点是选中项）。
+      // 焦点不在树内时行为不变——仍落到选中项或第一个可见项。
+      if (!disposed) refresh(focusedItem())
     })
     observer.observe(root, { childList: true, subtree: true })
     return { dispose }

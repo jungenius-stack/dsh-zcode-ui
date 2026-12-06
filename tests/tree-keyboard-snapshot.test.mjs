@@ -138,19 +138,23 @@ test('tree-keyboard create 失败恢复已写属性，可重新安装', t => {
   const root = h.document.getElementById('tree')
   const first = root.querySelector('#first')
   const wrapper = root.querySelector('.wrapper')
-  const NativeMutationObserver = globalThis.MutationObserver
-  globalThis.MutationObserver = class {
+  // 假观察器继承夹具的记录型 MockMutationObserver：实例照常登记，只是 observe 必抛。
+  // 2026-12-07（GLM 审计第 2 批）：原先换成不登记的裸 class，记录表永远是空的，
+  // 下面「无残留 observer」那句断言恒真。
+  const RecordingMutationObserver = globalThis.MutationObserver
+  globalThis.MutationObserver = class extends RecordingMutationObserver {
     observe() { throw new Error('tree observer failed') }
-    disconnect() {}
   }
   try {
     assert.throws(() => installTreeKeyboard(root), /tree observer failed/)
   } finally {
-    globalThis.MutationObserver = NativeMutationObserver
+    globalThis.MutationObserver = RecordingMutationObserver
   }
   assert.equal(wrapper.hasAttribute('role'), false)
   assert.deepEqual(snapshot(first), { role: 'treeitem', level: '9', tabindex: '3' })
   assert.equal(h.active.listeners.length, 0)
+  // observer 在 observe 抛错前已经 new 出来：它必须被 disconnect，否则是一处无人持有的监听。
+  assert.equal(h.records.mutationObservers.length, 1)
   assert.equal(h.active.mutationObservers.length, 0)
   h.assertNoLeaks()
 
