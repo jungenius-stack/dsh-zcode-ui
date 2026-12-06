@@ -42,15 +42,25 @@ function harness(t) {
 
   const scroller = dom.window.document.createElement('div')
   scroller.setAttribute('data-conversation-scroll', '')
+  // 2026-12-07（假绿审计修正）：夹具必须造**真实宿主结构**。旧夹具用
+  // setAttribute('data-v4-user-input-bubble') 造了一个宿主不提供的属性
+  // （DSH 0.2.1-rc.2 的真实气泡只有哈希类名），导致这 12 条生命周期测试
+  // 只命中旧选择器分支，线上真正走的新结构发现路径一次都没执行过。
+  const flow = dom.window.document.createElement('div')
+  flow.setAttribute('data-chat-flow-kind', 'user')
+  const node = dom.window.document.createElement('div')
+  node.setAttribute('data-slot', 'conversation.chat.node')
   const bubble = dom.window.document.createElement('div')
-  bubble.setAttribute('data-v4-user-input-bubble', '')
+  bubble.className = 'IzP3Va_bubble'
   const content = dom.window.document.createElement('span')
   content.textContent = '很长'
   let scrollHeight = 200
   Object.defineProperty(content, 'scrollHeight', { configurable: true, get: () => scrollHeight })
   content.getBoundingClientRect = () => ({ width: 100, height: scrollHeight, top: 0, bottom: scrollHeight, left: 0, right: 100 })
   bubble.append(content)
-  scroller.append(bubble)
+  node.append(bubble)
+  flow.append(node)
+  scroller.append(flow)
   dom.window.document.body.append(scroller)
 
   const flushFrames = () => {
