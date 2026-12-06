@@ -5714,3 +5714,87 @@ IM Connect 1.0.19（2026-10-27）起，新建的频道会话 id 是 `dsh-im-sess
 
 - hero 阶段的工作区行、打开中的工具菜单，没有在活体上核对（见 72.1）。
 - 23 项布局检查本批未改动，照常通过，但不在本批的变异验证范围内。
+
+## 73. 2026-12-07 测试可信度审计第 5 批：toast 放行认错了宿主，自有入口缺失分区等 4 秒
+
+来源：GLM 5.4 只读审计 `tests/settings-page.spec.ts`、`tests/settings-integration.assert.ts`、
+`tests/settings-resilience.spec.ts`，报 12 条（高 0 / 中 5 / 低 7），另列 4 条「需活体核对」。
+逐条核实：11 条属实（其中 1 条只有一半属实），1 条是误报；核对中又挖出 1 条 GLM 没报的恒真断言。
+本批改了两处源码（都是行为，不是视觉值），其余是测试。
+
+### 73.1 四条活体核对
+
+| 待核对的宿主特征 | 结论 | 证据 |
+|---|---|---|
+| `body > [id=zcode-toast-host]` | **DSH 没有这个元素** | 活体 DSH 0.2.1-rc.2 主包 `/assets/index-CN7NIWNw.js`（921071 字节，页面内只读取回）：toast 是 `createPortal(div.toast[role=alert] > 图标 + span.text > [文案, button.action…], document.body)`；全包搜不到 `toast-host`，阳性对照 `--dsh-toast-hold` 在。最低支持版本 `dsh-client-ui-primitives@0.2.0-rc.2` 的包源码同构。宿主 profile（profiles / local-plugins / shop 下的 js/mjs/cjs）里只有本插件自己的产物含这个字符串 |
+| `settings.launcher` owner 的 `settingsShortcut` / `openOnboarding` | 官方契约 | `dsh-client-ui-settings` 的 `lib/types/client/contract/slots.d.ts`：`SettingsLauncherOwnerProps { wide; settingsOpen; settingsShortcut?; openSettings; openOnboarding(id) }` |
+| `settings.onboarding` owner 的 `complete` / `stepId` | 官方契约 | 同文件：`SettingsOnboardingOwnerProps { stepId; explicit?; complete; openSection }` |
+| `[aria-haspopup="dialog"]` 触发器 | 活体设置座里没有宿主触发器 | 2026-12-07 只读采集：`[data-dcu-settings-owner]` 1 个、自有 trigger 0 个；侧栏里带 `aria-haspopup="dialog"` 的 3 个按钮都是第三方 session-kit 的，不在设置座内。调用方都以 `settingsSeat.current` 为查找根，够不着它们 |
+
+### 73.2 两处源码改动
+
+**`#zcode-toast-host` 放行是死码，而且是两个应用搞混的产物。** night2（提交 `1e06892`，2026-11-03，
+surface-4 M3）把 ZCode 参考应用的 toast 容器（`design-language/night6/structure.md`）当成了
+「DSH 官方 toast 宿主根」，在 `CodexSettingsPage.tsx` 的隔离逻辑、焦点守卫、焦点陷阱三处按 id 放行。
+DSH 的 toast 一直是 body 直接子级的 `div[role=alert]`，本就由 role=alert 那条放行；id 分支在支持的
+宿主范围内一次也命中不了。已删除，并加反向断言：代码里不得再出现 `[id=zcode-toast-host]` 或
+`.id === 'zcode-toast-host'`（注释可以留来历）。
+
+**自有设置入口遇到不存在的分区，原来要等 4 秒。** `openSettingsSection` 有两条分支：账号入口
+（活体宿主）在事件里当场回复「选中 / 缺失」；自有入口（宿主没有账号入口时插件自绘的按钮）只回复
+「选中」，缺失时不拦截，于是落进保留宿主壳的 DOM 导航——先打开常规页，等
+`SETTINGS_NAVIGATION_TIMEOUT_MS`（4 秒）超时才 `console.warn` 并回调 `onMissing`。侧栏
+`selectExternalSection` 的兜底（跳关于页装依赖）因此晚到 4 秒，中间还闪一下常规页；
+而 `routeOptionalSettingsSection` 的注释早就把「先展示通用设置并等待导航超时」列为要避免的情况。
+现在两条分支一致：缺失立即回调。影响面只在「没有账号入口的宿主」；活体宿主走账号入口分支，行为不变。
+
+### 73.3 处置
+
+| 文件 | 改动 |
+|---|---|
+| `src/client/CodexSettingsPage.tsx` | 删 `#zcode-toast-host` 放行（隔离 1 处、焦点守卫与焦点陷阱的选择器 2 处）；导航处理对自有入口也回复 missing |
+| `src/client/settings-navigation.ts` | 自有 trigger 与账号入口同走「事件当场回复」；DOM 导航只留给第三方 `[role="dialog"]` 旧壳 |
+| `tests/settings-page.spec.ts` | toast 用例按活体结构重搭（`div[role=alert] > span > button`），加阳性对照（同级普通分支必须被藏掉、晚挂的普通分支焦点被拉回）；新增「无 role 的 `#zcode-toast-host` 照常隔离」「自有入口缺失分区立即回调」「缺失直接落关于页不闪常规」；账号入口夹具不再自调 spy，改数点击次数；补 `settingsOpen` / `openOnboarding` / `stepId` 的契约断言。用例 24 → 28 |
+| `tests/settings-resilience.spec.ts` | 「保留内容」用真实依赖行（骨架与就绪列表同类名，旧断言恒真）；补通用失败回退与成功渲染；消息桥 10 条行为用例（origin / source / 内容形状 / 成功与失败回复 / 卸载移除监听），此前只有一条顺序正则。运行时用例 8 → 25 |
+| `tests/settings-integration.assert.ts` | 5 处单标识符 / OR 断言改为锁调用点；「必须显示扩展管理分组」改为锁 2026-11-21 的隐藏裁决；删 1 条重复；`as never` 由「只扫 index.ts」改为全目录扫描 + 7 点豁免（豁免点消失也要删豁免） |
+
+GLM 报的 12 条里，第 11 条只有一半属实：L242 与 L323 确为同一断言，已删后者；
+「L72 与 L205 重复」按表达式、按文案各分组比对一次，不成立。
+
+### 73.4 核对中多挖出的一条
+
+`closest('[inert]')` 在 jsdom 29.1.1 里恒为 null——jsdom 不把 `inert` 反射成属性。
+`settings-page.spec.ts` 有 4 处靠它断言「没被隔离」：原有 3 处 `toBeNull()` 永远绿；
+新写的 1 处 `toBe(wrapper)` 反倒先红了才发现。已换成沿祖先查 `data-dcu-settings-isolated`，
+并各配对照。其他测试文件没有这种写法。
+
+### 73.5 变异验证
+
+34 个变异，33 个由断言判红，1 个是等价变异（见下）。
+
+| 变异 | 结果 |
+|---|---|
+| 重新按 id 放行 `#zcode-toast-host` | 行为用例 1 条红，反向断言红 |
+| 去掉 role=alert 放行 / 不打隔离标记 / 焦点守卫不放行 toast | 各红（2 / 12 / 1 条） |
+| 自有入口重新落进旧壳 DOM 导航 | 2 条红 |
+| 导航处理不再给自有入口回复 missing | **仍绿，等价变异**：调用方把「没有回复」也当缺失，两条路最终都是 `onMissing` |
+| 直达分区前先点账号入口 | 红（先撞在「缺失时不打开设置页」上，点击计数断言排在它后面） |
+| `openOnboarding` 空实现 / `stepId` 传错 / `settingsOpen` 写死 | 各红 |
+| 退出时顺手移除被隔离的分支 | 新旧用例都红——旧用例靠焦点断言兜住，所以 `isConnected` 那条只是写法补强 |
+| 刷新失败时清空依赖列表 | 新用例红；**旧用例仍绿** |
+| 任何 HTTP 错误都报未授权 / 网络错误包成 401 / 成功后不进 ready | 各红 |
+| 消息桥不校验 origin / source / 内容形状 | 各红 |
+| 回复发到 `*` / 失败也回 ok=true / 卸载不移除监听 | 各红 |
+| 扩展管理常量放开 / 绕开常量渲染 | 新断言红；旧断言仍绿 |
+| 紧凑轨的定时任务 / IM 助理按钮换图标 | 各红；旧的 `/ZIconSchedule/` 仍绿 |
+| 写草稿调用点改掉 / 官方卡片不并入 inject 面 | 各红；旧断言仍绿 |
+| 个别调用点的查找根换掉 | 第一版新断言只锁「至少一处用设置座」，这个变异下仍绿；补成逐处都锁之后红。旧断言仍绿 |
+| 无豁免的文件新增 `as never` / 已有豁免的文件新增另一处 / 类型擦除消掉但豁免没删 | 各红；旧断言（只扫 index.ts）仍绿 |
+
+### 73.6 未验证
+
+- 自有入口分支的行为只在 jsdom 验证。活体宿主有账号入口，走不到这条分支；
+  `verify-settings-exit.mjs` 只覆盖该分支的退出动画与焦点恢复，不覆盖缺失分区。
+- toast 只核对了结构；层级与几何没在活体核对。
+- `npm run gate:host` 本批未跑。本批两处源码改动，一处只影响没有账号入口的宿主，
+  另一处删掉的分支在活体宿主上本来就命中不了。

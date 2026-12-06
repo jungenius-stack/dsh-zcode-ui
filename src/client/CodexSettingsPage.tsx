@@ -97,10 +97,10 @@ export function CodexSettingsPage({ wide, sections, onboarding, connectionState,
       if (!Array.isArray(labels)) return
       const row = labels.flatMap(label => rows.filter(item => (item.id === 'general' ? t('settings.general') : item.label) === label))[0]
       if (!row) {
-        if (element === launcherRoot.current) {
-          event.preventDefault()
-          detail.result = 'missing'
-        }
+        // 账号入口和自有入口都同步持有分区表：分区不存在就当场回复 missing，由调用方立即走兜底。
+        // 自有入口以前不回复，调用方会落进保留宿主壳的 DOM 导航：先开常规页、等 4 秒超时才兜底。
+        event.preventDefault()
+        detail.result = 'missing'
         return
       }
       event.preventDefault()
@@ -148,9 +148,9 @@ export function CodexSettingsPage({ wide, sections, onboarding, connectionState,
       // Pet 使用 body 下的专用容器，跨页面保留显示与交互，不放行其他浮层。
       if (element.parentElement === document.body && element.hasAttribute('data-dsh-pet-overlay')) return
       // 官方 Toast createPortal 到 body；只放行 body 直接子级，避免会话树里的 role=alert 被当成 sibling 漏出。
-      // night2 surface-4 M3：官方 toast 宿主根 #zcode-toast-host 无 role 属性（惰性创建的
-      // div#zcode-toast-host），必须按 id 放行——否则设置页开启时 toast 全树被 inert，关闭钮点不动。
-      if (element.parentElement === document.body && element.id === 'zcode-toast-host') return
+      // 2026-12-07（GLM 审计第 5 批）：此前还有一条按 id 放行 `#zcode-toast-host` 的分支，是 night2 把
+      // ZCode 参考应用的 toast 容器当成了 DSH 宿主根。DSH 主包里没有这个 id（活体 0.2.1-rc.2 与最低
+      // 支持版本 0.2.0-rc.2 的 toast 都是 body 直接子级的 div[role=alert]），该分支已删除。
       if (element.parentElement === document.body && element.getAttribute('role') === 'alert') return
       if (element === onboardingRoot.current || guideModals.includes(element)) return
       if (guideModals.some(modal => element.contains(modal))) {
@@ -181,14 +181,14 @@ export function CodexSettingsPage({ wide, sections, onboarding, connectionState,
       const target = event.target
       if (!(target instanceof Node) || page.current === null || !settingsElementAvailable(page.current)) return
       if (page.current.contains(target) || onboardingRoot.current?.contains(target)
-        || [...document.querySelectorAll('body > [data-dsh-pet-overlay], body > [role=alert], body > [id=zcode-toast-host]')].some(root => root.contains(target))
+        || [...document.querySelectorAll('body > [data-dsh-pet-overlay], body > [role=alert]')].some(root => root.contains(target))
         || settingsOverlays().some(overlay => overlay.contains(target))) return
       back.current?.focus()
     }
     const wrapFocus = (event: KeyboardEvent) => {
       if (event.key !== 'Tab' || event.defaultPrevented || page.current === null
         || !settingsElementAvailable(page.current) || settingsOverlays().length > 0) return
-      const roots = [page.current, onboardingRoot.current, ...document.querySelectorAll<HTMLElement>('body > [data-dsh-pet-overlay], body > [role=alert], body > [id=zcode-toast-host]')].filter((root): root is HTMLElement => root !== null)
+      const roots = [page.current, onboardingRoot.current, ...document.querySelectorAll<HTMLElement>('body > [data-dsh-pet-overlay], body > [role=alert]')].filter((root): root is HTMLElement => root !== null)
       const items = roots.flatMap(root => [...root.querySelectorAll<HTMLElement>('button,input,select,textarea,a[href],[tabindex]')])
         .filter(element => element.tabIndex >= 0 && !element.matches(':disabled') && settingsElementAvailable(element))
       const next = event.shiftKey ? items.at(-1) : items[0]
