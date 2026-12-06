@@ -66,6 +66,14 @@ export const LIVE_RULES = [
     // 不比高度/宽度：都随消息内容长度变化，不属于样式规格。
     note: '用户气泡；字号/行高/颜色/背景/四向内边距/四角圆角 共 12 项全等（不比尺寸：随内容变化）',
   },
+  {
+    role: 'turn-navigator-item',
+    zcode: 'docs/design-language/golden/captures/4.1.2/turn-navigator-default-light-1280.json',
+    dsh: 'docs/design-language/golden/captures/dsh-0.2.1-rc.2/turn-navigator-default-light-1280.json',
+    pageAnchor: 'body',
+    // 不比字号行高（刻度是空文本按钮，继承值）与刻度数量（随会话轮数变化）。
+    note: '轮次刻度；颜色/背景/圆角/透明度/阴影 + 24×10 尺寸全等（不比字号行高与数量）',
+  },
 ]
 
 /**
