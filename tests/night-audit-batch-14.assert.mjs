@@ -268,10 +268,19 @@ assert.match(
 )
 
 // ── 8. 能力探测 ∩ 结构标记：CSS 互斥双条件逐字锁 ────────────────────────────
+// 2026-12-07 实测修正：capability=true 不等于「官方导航已渲染」。DSH 0.2.1-rc.2
+// 返回 officialTurnNavigator:true 但 DOM 里 nav 数 0；旧实现据此设 SUPPORTED，
+// CSS 把自绘轨 display:none，导致轮次导航整体不可见且无报错。
+// 新约定：SUPPORTED 由 run() 按"实际标记数 > 0"决定；capability=false 时强制移除。
 assert.match(
   official,
-  /runtimeSupportsOfficialTurnNavigator\(fetchImpl\)\.then\(supported => \{\n\s*if \(!active\) return\n\s*if \(supported\) doc\.documentElement\.setAttribute\(OFFICIAL_TURN_NAVIGATOR_SUPPORTED_ATTRIBUTE, 'true'\)\n\s*else doc\.documentElement\.removeAttribute\(OFFICIAL_TURN_NAVIGATOR_SUPPORTED_ATTRIBUTE\)/,
-  '能力探测结果必须双态写回 html 属性（supported→set / 否则 remove），且探测前检查 active 防卸载后再写',
+  /const marked = markOfficialTurnNavigators\(doc\)\n\s*if \(marked > 0\) doc\.documentElement\.setAttribute\(OFFICIAL_TURN_NAVIGATOR_SUPPORTED_ATTRIBUTE, 'true'\)\n\s*else doc\.documentElement\.removeAttribute\(OFFICIAL_TURN_NAVIGATOR_SUPPORTED_ATTRIBUTE\)/,
+  'SUPPORTED 属性必须由「官方 nav 实际标记数」决定，不能只看 capability（否则 capability 谎言会让自绘轨被隐藏）',
+)
+assert.match(
+  official,
+  /runtimeSupportsOfficialTurnNavigator\(fetchImpl\)\.then\(supported => \{\n\s*if \(!active\) return\n\s*if \(!supported\) \{\n\s*doc\.documentElement\.removeAttribute\(OFFICIAL_TURN_NAVIGATOR_SUPPORTED_ATTRIBUTE\)/,
+  'capability 为 false 时必须强制移除属性（让自绘轨接管），且探测回调前检查 active 防卸载后再写',
 )
 assert.ok(
   sidebar.includes(
