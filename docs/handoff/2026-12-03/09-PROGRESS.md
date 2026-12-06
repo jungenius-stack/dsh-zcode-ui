@@ -1259,7 +1259,7 @@ C. D-042 登记（不写代码）：
 - [x] 4.1 黄金样本 schema — schema + candidate/approved 状态机 + 校验器/索引生成器 DONE（0 样本）
 - [x] 4.2 确定性轮次会话与轮次导航验收 — 隔离宿主播种四轮、hover/click/reduced-motion 真跑，gate:host N/A 1→0
 - [x] 4.3 采集与对比 schema — 双 schema 归一化 + 环境一致性闸门（exit 3）+ 能力边界三态；4.3-fix 修 schema 适用性判定并建可提交采集目录
-- [x] 4.4 首个真实 P0 黄金样本（设置页标题）— 活体采集 → candidate 样本 → 索引 → 校验器 exit 0（1 样本，角色覆盖 1/84）
+- [x] 4.4 首个真实 P0 黄金样本（设置页标题）— 活体采集 → candidate 样本 → 索引 → 校验器 exit 0（1 样本，角色覆盖 1/84）；4.4-A0 接入 gate 成为 golden lane（TOTAL 540→542）
 - [ ] 4.5 扩展活体规则
 
 **验收证据**：
@@ -1763,6 +1763,80 @@ component=settings-page，state=default，variant {theme:light, layout:wide}（w
 未执行项：未批准（status 仍 candidate）、未写 approvals/、未做 4.4-A0、
   部署、发布、推送、打 tag 未做。
 回滚点：本提交（4.4-S）。
+```
+
+**4.4-A0 验收证据（2026-12-06，golden 接入 gate）**：
+
+```text
+(1) 修 notes 自相矛盾：样本 notes 由「追加式」改写为一段自洽文本，删除
+    「本步未截图（--no-shot），故 screenshot.policy=none」整句（与
+    policy=local-only 直接冲突），保留四条仍为真的信息（首样本/candidate、
+    1280x800·dpr2·浅色·设置页「外观」、oklch vs #171717 同色不同表示、
+    截图 local-only 且 SHA 已钉）。JSON diff 只有 notes 一行。
+    期间一次失误已修正：先用 json.dump 整形导致 viewport 数组被拆成多行，
+    超出了「只改 notes」的范围；已 git checkout 复原，改用纯文本替换，
+    最终 diff 仅 notes 一行。
+
+(2) 接 gate：
+  scripts/lib/lane-result.mjs  LANES 在 doc-governance 与 gate-host 之间
+    插入 golden: { label: '黄金样本', critical: true }（Object.freeze 未变）。
+  scripts/gate.mjs  步骤编号 11 → 12（11 处 /11 全部替换，替换后计数 0）；
+    在「10/12 偏离登记」块之后、「文档治理」之前插入 11/12 黄金样本段，
+    两条检查：verify-golden-samples、generate-golden-index --check；
+    文档治理改为 12/12。LAYOUT 数组未动，未删任何现有 lane。
+  package.json  test:tools 末尾追加 && node scripts/verify-golden-samples.mjs
+    && node scripts/generate-golden-index.mjs --check。
+  tests/gate-selftest.test.mjs  217 行断言 /== 1\/11/ → /== 1\/12/。
+
+验证输出：
+  npm run gate  → 步骤 1/12 … 12/12 连续；golden lane 2 执行 / 2 PASS / 0 FAIL；
+    TOTAL 542 / 542 PASS / 0 FAIL / 0 SKIP / 4 N/A；关键跳过 0；exit 0
+  npm run test:tools → 第一段 199/199、第二段 212/212，0 fail 0 skip（脚本校验不计入
+    # tests，故仍是 199 而非 199+N）
+  npm run typecheck → 通过
+  node --test tests/gate-selftest.test.mjs → 10/10
+  node --test tests/golden-samples.test.mjs → 28/28
+  node scripts/verify-doc-governance.mjs → exit 0
+
+空样本目录（CI 干净检出）：
+  node scripts/verify-golden-samples.mjs --repo /tmp/dcu-empty-golden
+  → · golden：0 samples（4.1 只交付机器；真实样本由 4.4 活体采集补齐）
+  → exit 0
+  证明 sampleFiles 为空时不红，test:tools 追加的两条命令在 CI 上安全。
+
+变异验证（四条，全部在真实目录上做，均以 git status 确认改动落到
+  docs/design-language/golden/ 下，全部还原）：
+  M1 样本 roles[0].props.fontSize "30px" → "31px"
+     golden lane 2 执行 / 0 PASS / 2 FAIL；gate exit 1
+     FAIL  verify-golden-samples  (0.1s)
+           ✗ golden：1 项失败
+             · …r1.json：roles[0].props.fontSize 与采集证据不一致（样本 "31px"，采集 "30px"）
+  M2 采集文件 text "外观" → "外观X"（样本不动）
+     golden 2 / 1 PASS / 1 FAIL；gate exit 1
+     FAIL  verify-golden-samples  (0.1s)
+           ✗ golden：1 项失败
+             · …r1.json：证据文件 SHA-256 不匹配（期望 12abe204dabe…，实测 91ab53e45e98…）
+  M3 删采集文件
+     golden 2 / 1 PASS / 1 FAIL；gate exit 1
+     FAIL  verify-golden-samples  (0.2s)
+           ✗ golden：1 项失败
+             · …r1.json：source.capturePath 指向的证据文件不存在（…/captures/4.1.2/settings-title-light-1280.json）
+  M4 样本 status=candidate → approved + 加 approvalId（不写审批记录）
+     golden 2 / 0 PASS / 2 FAIL（两条都红：索引 SHA 随样本变，--check 也 FAIL）
+     FAIL  verify-golden-samples  (0.1s)
+           ✗ golden：1 项失败
+             · …r1.json：approved 样本缺少审批记录条目（settings-page-default-light-1280-dpr2-wide-r1）
+     FAIL  generate-golden-index --check  (0.0s)
+
+残留缺口（本步不修，如实记录）：
+  .github/workflows/ci.yml 里仍无 golden 检查，CI 远端 BLOCKED 无法验证，
+  故本步未改 CI。当前保护只在本机/可跑 gate 的环境生效。
+  另外 test:tools 追加的两条命令跑在仓库真实目录上：干净检出（0 样本）exit 0，
+  但只要样本存在且被改坏，test:tools 就会红——这正是 4.4-A0 想要的效果。
+
+未执行项：未批准样本（status 仍 candidate）、未写 approvals/、未做 4.5、
+  部署、发布、推送、打 tag 未做。
+回滚点：本提交（4.4-A0）。
 ```
 
 ## 阶段 5：消费角色级升级 diff
