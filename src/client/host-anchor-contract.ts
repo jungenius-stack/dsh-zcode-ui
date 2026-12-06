@@ -55,7 +55,7 @@ export const HOST_ANCHOR_GROUPS: readonly HostAnchorGroup[] = [
   {
     scope: '[data-composer-card]',
     consequence: '发送键会退回宿主默认配色，加号的悬停底与输入壳尺寸规则失效',
-    anchors: ['[class$=_primary]', '[class*="_add"]', '[class*="wXeviG_trigger"]'],
+    anchors: ['[class$=_primary]', '[class*="_add"]', '[class*="wXeviG_trigger"]', '[class*="cl2Rlq_trigger"]'],
   },
   {
     scope: '[data-conversation-scroll] .md-code-block',
