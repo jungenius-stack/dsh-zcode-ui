@@ -95,6 +95,38 @@ test('SKIP 命中允许清单 → 转 N/A；未命中 → 阻断', () => {
   assert.equal(allowed.results[1].dueDate, FUTURE)
 })
 
+// ── 4.2-fix：三种前缀分类（`⚠ 跳过` / `⚠ 未验证` / 其余）────────────────────
+// `⚠ 未验证` 必须归 SKIP 而不是 PASS：它是"该验没验成"，不是"通过"。
+
+test('分类：`⚠ 跳过` 前缀 → SKIP，reason 是原文', () => {
+  const [result] = compatChecksToResults(['⚠ 跳过「官方轮次导航预览」：本次未启用确定性轮次'])
+  assert.equal(result.status, STATUS.SKIP)
+  assert.match(result.reason, /⚠ 跳过/)
+})
+
+test('分类：`⚠ 未验证` 前缀 → SKIP，不静默算 PASS', () => {
+  const text = '⚠ 未验证「官方更多操作入口及 Session ZIP 下载」：宿主未发出 download 事件'
+  const [result] = compatChecksToResults([text])
+  assert.equal(result.status, STATUS.SKIP, '`⚠ 未验证` 必须归 SKIP，不能是 PASS')
+  assert.equal(result.reason, text, 'reason 必须是原文，供允许清单登记')
+})
+
+test('分类：普通文本 → PASS，reason 为 ok', () => {
+  const [result] = compatChecksToResults(['真实长消息无展开覆盖、官方轮次导航预览向右并保留动画'])
+  assert.equal(result.status, STATUS.PASS)
+  assert.equal(result.reason, 'ok')
+})
+
+test('分类：混合三条 → SKIP / SKIP / PASS，SKIP 的 reason 是原文', () => {
+  const skipText = '⚠ 跳过「官方轮次导航预览」：本次未启用确定性轮次'
+  const unverifiedText = '⚠ 未验证「官方更多操作入口及 Session ZIP 下载」：未发出 download 事件'
+  const passText = '设置页打开、Escape 关闭与焦点恢复'
+  const results = compatChecksToResults([skipText, unverifiedText, passText])
+  assert.deepEqual(results.map(result => result.status), [STATUS.SKIP, STATUS.SKIP, STATUS.PASS])
+  assert.equal(results[0].reason, skipText)
+  assert.equal(results[1].reason, unverifiedText)
+})
+
 test('BLOCKED 一律阻断', () => {
   const result = makeResult({ lane: 'vitest', check: 'report', status: STATUS.BLOCKED, reason: '没有 JSON 报告' })
   const summary = summarize([result], { allowlist: [], today: TODAY })
@@ -133,8 +165,9 @@ test('允许清单缺 dueDate 直接报错', () => {
 test('仓库允许清单条目合法且未过期', () => {
   const entries = loadAllowlist(REPO)
   // 下限是"不许被误删到几乎清空"的守卫，不是精确计数。
-  // 2026-12-06（4.2）：官方轮次导航预览改为默认执行后，那条 N/A 被删除，7 → 6。
-  assert.ok(entries.length >= 6)
+  // 2026-12-06（4.2）：gate-host 那条 reason 被改写为"仅在 DCU_SEED_ROUNDS=0 时命中"，
+  // 条目本身保留，总数仍为 7，因此下限维持 7。
+  assert.ok(entries.length >= 7)
   for (const entry of entries) {
     assert.ok(entry.dueDate >= todayISO(), `${entry.lane}/${entry.check} 已过期（${entry.dueDate}）`)
   }

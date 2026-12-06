@@ -29,6 +29,9 @@ function loadRounds() {
     if (typeof round?.user !== 'string' || round.user === '') {
       throw new Error(`[compat-panel] rounds[${index}] 缺少 user 文案`)
     }
+    // assistant 文案当前只校验不 append：宿主对静态 append 的 assistant/message
+    // 会让 session-move 与 Session 日志导出失败（2026-12-06 实测，见 KNOWN-ISSUES）。
+    // 保留校验是为了夹具内容完整；等 4.3/4.4 确认宿主要求后再启用 append。
     if (typeof round?.assistant !== 'string' || round.assistant === '') {
       throw new Error(`[compat-panel] rounds[${index}] 缺少 assistant 文案`)
     }

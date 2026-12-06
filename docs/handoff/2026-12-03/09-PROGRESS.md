@@ -1467,6 +1467,64 @@ allowlist：保留一条但改写语义——由"隔离夹具会话无轮次"改
 回滚点：本提交（4.2）。
 ```
 
+**4.2-fix 验收证据（2026-12-06）**：
+
+```text
+问题（验收实测）：
+  1) 真漏洞：lane-result.compatChecksToResults 只认 `⚠ 跳过`，而 verify-compat-host 用
+     `⚠ 未验证`。后者被归为 PASS —— 代码注释写"不写成 PASS"，机制上就是 PASS。
+     默认链路不触发（不播 assistant 时下载真 PASS），但启用 assistant 后会静默假绿。
+  2) 报告不实：tests/lane-result.test.mjs 注释写"那条 N/A 被删除，7 → 6"，但
+     git show 9c348e3 显示 lane-allowlist.json 只改 1 行（改写 reason），条目仍是 7。
+     守卫下限被无理由削弱。
+  3) 误导性设计：loadRounds() 强制校验 assistant 非空，但 appendRound() 从不 append
+     assistant；"第 2 轮 >= 2000 字"量的是不会被渲染的字段。
+
+改动：
+  1) scripts/lib/lane-result.mjs：抽出 classifyCompatCheck(text)，三种前缀
+     `⚠ 跳过`→SKIP、`⚠ 未验证`→SKIP、其余→PASS；compatChecksToResults 调用它。
+     两种 SKIP 都走允许清单，不引入 NOT_APPLICABLE（N/A 是"不适用"，未验证是
+     "该验没验成"）。
+  2) tests/lane-result.test.mjs：守卫还原为 >= 7 并改掉错误注释；新增 4 条分类测试
+     （跳过→SKIP、未验证→SKIP、普通→PASS、混合三条→SKIP/SKIP/PASS 且 reason 为原文）。
+  3) scripts/verify-compat-host.mjs：只改注释（前缀保持 `⚠ 未验证`），说明 lane-result
+     会归 SKIP 并强制走允许清单，改前缀必须同步分类规则。断言逻辑与顺序未动。
+  4) scripts/fixtures/compat-panel/index.mjs：在 assistant 校验旁加注释说明"只校验
+     不 append"的原因，校验本身保留。
+
+探针：compatChecksToResults(['正常检查', '⚠ 跳过 xxx', '⚠ 未验证 xxx'])
+输出：PASS   | 正常检查
+      SKIP   | ⚠ 跳过 xxx
+      SKIP   | ⚠ 未验证 xxx
+
+命令：node --test tests/lane-result.test.mjs
+输出：# tests 15 / # pass 15 / # fail 0（原 11 + 新增 4）
+命令：npm run test:tools
+输出：第一段 # tests 184 / # pass 184 / # fail 0（原 180 + 新增 4）；
+      第二段 # tests 212 / # pass 212 / # fail 0
+命令：npm run typecheck  输出：通过
+命令：npm run gate       输出：TOTAL 540 / 540 PASS / 0 FAIL / 0 SKIP / 4 N/A
+命令：npm run gate:host  输出：TOTAL 16 / 16 PASS / 0 FAIL / 0 SKIP / 0 N/A；关键跳过 0
+命令：DCU_SEED_ROUNDS=0 npm run gate:host
+输出：TOTAL 13 / 13 PASS / 0 FAIL / 0 SKIP / 1 N/A；关键跳过 0
+
+变异验证（全部还原）：
+  1) 删 `⚠ 未验证` 分支 → 红，首行：
+     not ok 8 - 分类：`⚠ 未验证` 前缀 → SKIP，不静默算 PASS
+     `⚠ 未验证` 必须归 SKIP，不能是 PASS
+  2) 删 `⚠ 跳过` 分支 → 红，首行：
+     not ok 6 - SKIP 命中允许清单 → 转 N/A；未命中 → 阻断
+  3) 守卫语义：改 >= 6 时 15/15 全绿（证明是下限不是精确计数）；
+     临时删掉 sentinel 条目（7→6）且守卫为 >= 7 → 红，首行：
+     not ok 14 - 仓库允许清单条目合法且未过期
+
+边界：未改 lane-allowlist.json、rounds-session.json、gate.mjs、run-compat-host.mjs、
+      src/、lib/、dist/、docs/design-language/**、docs/baselines/**、
+      host-anchor-contract.ts、AGENTS.md。
+未执行项：部署、发布、推送、打 tag。
+回滚点：本提交（4.2-fix）。
+```
+
 ## 阶段 5：消费角色级升级 diff
 
 - [ ] 5.1 完整上游指纹
