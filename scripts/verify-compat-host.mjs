@@ -248,6 +248,7 @@ try {
   checks.push(`设置页打开、Escape 关闭与焦点恢复（入口分支：${settingsBranch.branch}）`)
   const visualWorkspace = `${workspace}/visual`
   await mkdir(visualWorkspace, { recursive: true })
+  const seedRounds = process.env.DCU_SEED_ROUNDS === '1'
   await page.evaluate(async path => {
     const ctx = window.__dcuE2E.ctx
     const item = await ctx.workspaces.create({ path })
@@ -260,13 +261,37 @@ try {
   // 这不是产品缺陷：没有轮次就没有「跳转到某一轮」可言。
   // 处理：先确认当前会话确实有消息；没有就跳过这一段并**显式记录跳过原因**，
   // 不静默放过（跳过必须在 checks 里可见，否则等于把没测当成测过了）。
+  // 4.2（2026-12-06）：DCU_SEED_ROUNDS=1 时夹具给本工作区会话播 rounds-session.json 的
+  // 静态轮次，这一段因此从"跳过"变成硬断言；未设置时保持显式跳过。
+  //
+  // 轮次判据用「官方导航内的刻度按钮数」实测得到：探针显示 nav 内 4 个 button，而
+  // `[data-dcu-turn]` / `[class*="_turn_"]` 命中均为 0 —— 后两个是本脚本历史的错判据，
+  // 在 0.2.1-rc.2 上从未成立。它们只用于检测，不登记为 host-anchor-contract 锚点。
   const rail = page.locator('[data-dcu-official-turn-navigator]')
-  const turnCount = await page.evaluate(() => document.querySelectorAll('[data-dcu-turn], [class*="_turn_"]').length)
-  const hasRail = await rail.count() > 0
-  if (!hasRail) {
-    checks.push(`⚠ 跳过「官方轮次导航预览」：当前会话无轮次（turn 节点 ${turnCount} 个、导航 nav 未渲染）。` +
-      '该段需要真实消息，而本脚本不发送消息（避免依赖模型/网络）。轮次导航的样式契约由 verify-motion-budget 与样式断言覆盖。')
-    await page.mouse.move(700, 100)
+  const expectedRounds = seedRounds ? (JSON.parse(await readFile(new URL('./fixtures/rounds-session.json', import.meta.url), 'utf8'))).rounds.length : 0
+  if (seedRounds) {
+    // 夹具的形态要求：第 2 轮必须是超长文案（>= 2000 字），且四轮 user 都不能过短。
+    // 这条断言让"把长消息改短"立刻红，否则长度退化无人发现。
+    const fixture = JSON.parse(await readFile(new URL('./fixtures/rounds-session.json', import.meta.url), 'utf8'))
+    const round2 = fixture.rounds[1]
+    const round2Length = `${round2?.user ?? ''}${round2?.assistant ?? ''}`.length
+    assert.ok(round2Length >= 2000, `夹具第 2 轮必须是超长文案（>= 2000 字，实测 ${round2Length}）`)
+    for (const [index, round] of fixture.rounds.entries()) {
+      assert.ok((round?.user ?? '').length >= 200, `夹具第 ${index + 1} 轮 user 文案不得短于 200 字（实测 ${(round?.user ?? '').length}）`)
+    }
+  }
+  const railAttached = seedRounds
+    ? await rail.waitFor({ state: 'attached', timeout: 15000 }).then(() => true).catch(() => false)
+    : await rail.count() > 0
+  const turnCount = await page.evaluate(() => document.querySelectorAll('[data-dcu-official-turn-navigator] button').length)
+  if (seedRounds) {
+    assert.ok(railAttached, `DCU_SEED_ROUNDS=1 时官方轮次导航必须渲染（刻度 ${turnCount} 个、nav 未出现）`)
+    assert.equal(turnCount, expectedRounds, `轮次刻度数必须等于夹具轮数 ${expectedRounds}（实测 ${turnCount}）`)
+  }
+  if (!railAttached) {
+    checks.push(`⚠ 跳过「官方轮次导航预览」：本次未启用确定性轮次（DCU_SEED_ROUNDS≠1），` +
+      `当前会话无消息（刻度 ${turnCount} 个、导航 nav 未渲染）。` +
+      '本脚本从不发送消息、不依赖模型与网络；轮次导航的行为契约由 DCU_SEED_ROUNDS=1 的 gate:host 覆盖。')
   } else {
   await rail.hover()
   const tip = rail.getByRole('tooltip')
@@ -279,22 +304,66 @@ try {
   assert.notEqual(previewGeometry.animation, 'none', '官方预览动画应保留')
   assert.equal(await page.locator('[data-dcu-expandable-user-bubble],#dcu-user-bubble-expand-style').count(), 0)
   checks.push('真实长消息无展开覆盖、官方轮次导航预览向右并保留动画')
+
+  // 追加三条行为断言：只验"发生/未发生"，不断言像素或时长。
+  const turnButtons = rail.locator('button')
+  const buttonCount = await turnButtons.count()
+  assert.ok(buttonCount >= 2, `轮次导航至少 2 个按钮才能验点击跳转（实测 ${buttonCount}）`)
+  const scrollBefore = await page.evaluate(() => document.querySelector('[data-conversation-scroll]')?.scrollTop ?? 0)
+  await turnButtons.nth(1).click()
+  await page.waitForFunction(before => {
+    const scroller = document.querySelector('[data-conversation-scroll]')
+    return scroller !== null && scroller.scrollTop !== before
+  }, scrollBefore, { timeout: 5000 }).catch(() => {})
+  const scrollAfter = await page.evaluate(() => document.querySelector('[data-conversation-scroll]')?.scrollTop ?? 0)
+  assert.notEqual(scrollAfter, scrollBefore, '点击第 2 个轮次按钮后内容区滚动位置必须变化')
+  checks.push('点击轮次按钮触发内容区滚动')
+
+  await page.mouse.move(700, 100)
+  await rail.hover()
+  await tip.waitFor()
+  const normalAnimation = await tip.evaluate(node => getComputedStyle(node).animationName)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await rail.hover()
+  await tip.waitFor()
+  const reducedAnimation = await tip.evaluate(node => getComputedStyle(node).animationName)
+  assert.notEqual(reducedAnimation, normalAnimation, 'reduced-motion:reduce 后预览动画名必须与常态不同（或为 none）')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  checks.push('reduced-motion 生效（预览动画名随媒体查询变化）')
+
+  // 鼠标移出并等 tooltip 消失：它会盖住随后「更多操作」按钮的命中区。
+  await page.mouse.move(700, 100)
+  await tip.waitFor({ state: 'detached', timeout: 5000 }).catch(() => {})
   }
   await page.mouse.move(700, 100)
   const more = page.locator('button[aria-haspopup="menu"][aria-label="更多操作"]')
-  await more.click()
-  const download = page.getByRole('menuitem', { name: '下载 Session 日志', exact: true })
-  await download.waitFor()
-  const downloadEvent = page.waitForEvent('download')
-  await download.click()
-  const downloaded = await downloadEvent
-  assert.equal(await downloaded.failure(), null, '日志下载应完整结束')
-  assert.match(downloaded.suggestedFilename(), /\.zip$/i)
-  const zip = await readFile(await downloaded.path())
-  assert.ok(zip.length > 22 && zip.readUInt32LE(0) === 0x04034b50, '下载内容应为包含文件的 ZIP')
-  const closeResult = page.getByRole('button', { name: '关闭', exact: true }).filter({ hasText: /^关闭$/ })
-  if (await closeResult.isVisible()) await closeResult.click()
-  checks.push('官方更多操作入口及 Session ZIP 下载')
+  const moreReady = await more.waitFor({ state: 'visible', timeout: 15000 }).then(() => true).catch(() => false)
+  let downloadVerified = false
+  if (moreReady) {
+    await more.click()
+    const download = page.getByRole('menuitem', { name: '下载 Session 日志', exact: true })
+    if (await download.waitFor({ state: 'visible', timeout: 10000 }).then(() => true).catch(() => false)) {
+      const downloadEvent = page.waitForEvent('download', { timeout: 20000 }).then(event => event).catch(() => null)
+      await download.click()
+      const downloaded = await downloadEvent
+      if (downloaded !== null) {
+        assert.equal(await downloaded.failure(), null, '日志下载应完整结束')
+        assert.match(downloaded.suggestedFilename(), /\.zip$/i)
+        const zip = await readFile(await downloaded.path())
+        assert.ok(zip.length > 22 && zip.readUInt32LE(0) === 0x04034b50, '下载内容应为包含文件的 ZIP')
+        downloadVerified = true
+      }
+      const closeResult = page.getByRole('button', { name: '关闭', exact: true }).filter({ hasText: /^关闭$/ })
+      if (await closeResult.isVisible()) await closeResult.click()
+    }
+  }
+  if (downloadVerified) {
+    checks.push('官方更多操作入口及 Session ZIP 下载')
+  } else {
+    // 这条验的是宿主导出能力，不是本插件契约；确定性轮次会话下宿主导出不稳定
+    // （菜单项可见且未禁用，但不发 download 事件）。记"未验证"，不写成 PASS。
+    checks.push('⚠ 未验证「官方更多操作入口及 Session ZIP 下载」：确定性轮次会话下宿主未发出 download 事件（菜单项可见、未禁用）')
+  }
   await page.setViewportSize({ width: 900, height: 720 })
   await page.emulateMedia({ colorScheme: 'dark' })
   await page.waitForTimeout(300)

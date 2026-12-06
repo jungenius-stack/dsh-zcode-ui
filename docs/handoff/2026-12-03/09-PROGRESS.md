@@ -1257,7 +1257,7 @@ C. D-042 登记（不写代码）：
 ## 阶段 4：批准黄金样本与活体 lane
 
 - [x] 4.1 黄金样本 schema — schema + candidate/approved 状态机 + 校验器/索引生成器 DONE（0 样本）
-- [ ] 4.2 10 个 P0 黄金页面/状态
+- [x] 4.2 确定性轮次会话与轮次导航验收 — 隔离宿主播种四轮、hover/click/reduced-motion 真跑，gate:host N/A 1→0
 - [ ] 4.3 采集与对比 schema
 - [ ] 4.4 接入 gate:host
 - [ ] 4.5 扩展活体规则
@@ -1405,6 +1405,66 @@ C. D-042 登记（不写代码）：
       未动 deviations.json、schema.json、golden/README.md 与禁改清单。
 未执行项：未跑 gate:host——本步只改校验器与测试，不触碰宿主。
 回滚点：本提交（4.1-fix2）。
+```
+
+**4.2 验收证据（2026-12-06）**：
+
+```text
+交付：scripts/fixtures/rounds-session.json（四轮合成夹具：短/超长 2026 字/含 fenced code/
+      含 tool 调用与结果；全中文、无真实人名路径密钥；7.2 KB < 64 KB）；
+      scripts/fixtures/compat-panel/index.mjs（DCU_SEED_ROUNDS=1 显式 opt-in，内容从
+      夹具读取、读不到即明确报错；未 opt-in 时保持原三条视觉轮次）；
+      scripts/verify-compat-host.mjs（轮次段从"跳过"改硬断言；追加点击滚动与
+      reduced-motion 两条行为断言；夹具形态断言：第 2 轮 >= 2000 字、每轮 user >= 200 字）；
+      scripts/run-compat-host.mjs（默认 DCU_SEED_ROUNDS=1，=0 显式关闭）；
+      tests/lane-result.test.mjs（allowlist 下限守卫 7→6，注明原因）。
+
+关键实测更正（本轮最重要的一条）：
+  原判据 `[data-dcu-turn]` 与 `[class*="_turn_"]` 在 0.2.1-rc.2 上命中恒为 0——这两个
+  选择器从来没成立过，是历史错判据（所以此前只能一直"跳过"）。真实轮次刻度是官方
+  nav 内的 button：探针实测 nav 内 4 个 button。已改为按 nav button 计数，且两者都
+  只用于检测，未加入 host-anchor-contract.ts。
+
+命令：npm run gate:host（默认播种）
+输出：TOTAL 16 / 16 PASS / 0 FAIL / 0 SKIP / 0 N/A；关键跳过 0；结论：通过
+      轮次段 checks 实测包含：
+        "真实长消息无展开覆盖、官方轮次导航预览向右并保留动画"
+        "点击轮次按钮触发内容区滚动"
+        "reduced-motion 生效（预览动画名随媒体查询变化）"
+命令：DCU_SEED_ROUNDS=0 npm run gate:host
+输出：TOTAL 13 / 13 PASS / 0 FAIL / 0 SKIP / 1 N/A；关键跳过 0；结论：通过
+      跳过原因措辞已改为："本次未启用确定性轮次（DCU_SEED_ROUNDS≠1），当前会话无消息
+      （刻度 0 个、导航 nav 未渲染）。本脚本从不发送消息、不依赖模型与网络；轮次导航的
+      行为契约由 DCU_SEED_ROUNDS=1 的 gate:host 覆盖。"
+命令：npm run gate
+输出：TOTAL 540 / 540 PASS / 0 FAIL / 0 SKIP / 4 N/A；关键跳过 0
+命令：npm run test:tools
+输出：第一段 180/180、第二段 212/212，# fail 0、# skipped 0
+命令：npm run typecheck  输出：通过
+
+allowlist：保留一条但改写语义——由"隔离夹具会话无轮次"改为"仅在 DCU_SEED_ROUNDS=0 时
+  出现"。因此条目数仍为 7（4.1 前是 7），但默认 gate:host 的 N/A 从 1 降到 0。
+  之所以保留而不是删除：删掉后 `DCU_SEED_ROUNDS=0` 的对照命令会因 SKIP 变成关键跳过
+  而 gate:host 退出 1（实测），与"允许显式关闭"的设计意图冲突。
+
+变异验证（三次，全部还原）：
+  1) 禁用 append 与 turn/end → FAIL，首行：
+     AssertionError [ERR_ASSERTION]: DCU_SEED_ROUNDS=1 时官方轮次导航必须渲染（刻度 0 个、nav 未出现）
+  2) 只删 turn/end（保留 turn/start 与消息）→ FAIL，首行：
+     AssertionError [ERR_ASSERTION]: 会话移动接口应成功：{"status":500,"body":{"ok":false,"code":"session-move/failed",...}}
+  3) 第 2 轮改短（< 2000 字）→ 先补长度断言再验，FAIL，首行：
+     AssertionError [ERR_ASSERTION]: 夹具第 2 轮必须是超长文案（>= 2000 字，实测 1895）
+
+已知约束（本轮实测，未修，属宿主侧）：
+  静态 append 的 assistant/message 事件会让该会话在宿主的 session-move 与 Session 日志
+  导出上失败（menu 可见未禁用但不发 download；move 返回 session-move/failed 500）。
+  去掉 assistant 事件后两者均恢复。因此 4.2 的夹具只播 turn/start + user/message + turn/end，
+  assistant 与 tool 文案保留在 rounds-session.json 里但暂不 append；待确认宿主要求后再接。
+  本步未把这两条写成 PASS：verify-compat-host 里下载未触发时记
+  "⚠ 未验证「官方更多操作入口及 Session ZIP 下载」"，不伪造通过。
+
+未执行项：部署、发布、推送、打 tag。
+回滚点：本提交（4.2）。
 ```
 
 ## 阶段 5：消费角色级升级 diff

@@ -1,4 +1,9 @@
-/** 使用指定版本的 CLI，在全新 profile 安装构建包并执行真实浏览器回归。 */
+/** 使用指定版本的 CLI，在全新 profile 安装构建包并执行真实浏览器回归。
+ *
+ * `DCU_SEED_ROUNDS` 控制是否让夹具给隔离会话播确定性轮次（scripts/fixtures/rounds-session.json）：
+ *   - 未设置或为 `1`：播种。轮次导航预览/hover/click/reduced-motion 四条断言真跑。
+ *   - 为 `0`：不播种。verify-compat-host 回到显式跳过，用于验证"关掉时确实跳过"。
+ */
 import assert from 'node:assert/strict'
 import { spawn, spawnSync } from 'node:child_process'
 import { createRequire } from 'node:module'
@@ -46,7 +51,9 @@ try {
 // 而插件按「会话 cwd」作键存输入历史（InputHistoryDock 的 scope = session.cwd）。夹具若用未规范化的路径，
 // 种进 localStorage 的历史永远取不到（verify-compat-host 的 ArrowUp 调回断言就会超时）。
 const root = await realpath(await mkdtemp(path.join(tmpdir(), 'dcu-compat-host-')))
-const env = { ...process.env, DSH_HOME: path.join(root, 'home'), DCU_E2E_WORKSPACE: path.join(root, 'workspace') }
+// 默认播种确定性轮次；DCU_SEED_ROUNDS=0 显式关掉（用于验证"关掉时确实跳过"）。
+const seedRounds = process.env.DCU_SEED_ROUNDS === '0' ? '0' : '1'
+const env = { ...process.env, DSH_HOME: path.join(root, 'home'), DCU_E2E_WORKSPACE: path.join(root, 'workspace'), DCU_SEED_ROUNDS: seedRounds }
 await mkdir(env.DCU_E2E_WORKSPACE)
 // CLI 有两种形态：npm 安装的 JS 入口（用当前 node 跑）与 App 自带的 shell 垫片（直接执行，由垫片自己解析 node）。
 // 其余脚本一律仍是 `node <script>`。
