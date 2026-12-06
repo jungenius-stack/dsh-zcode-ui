@@ -19,6 +19,8 @@ import {
   kebab,
   normalizeColor,
   resolveVariable,
+  extractJsSignals,
+  diffJsSignals,
 } from '../scripts/lib/role-resolution.mjs'
 import { buildRoleDiff, extractAlpha } from '../scripts/role-diff.mjs'
 
@@ -151,4 +153,59 @@ test('噪声比：角色 0 变化时为 null（不是 0，避免误读成"完美
   const diff = buildRoleDiff({ baseline: BASELINE, cssVariables: vars })
   assert.equal(diff.stats.rolesChanged, 0)
   assert.equal(diff.stats.noiseRatio, null)
+})
+
+// ── 阶段 5.1 第 3 类验证：JS-only 升级必须被发现 ─────────────────────────────
+// 背景：部分角色不是 CSS 变量驱动，而是 JS 里夹取/计算的常量。实测 ZCode 4.1.2 的
+// styles-CcuRr74i.js 里有 `Math.min(20,Math.max(12,Math.round(e))):14` 与
+// `setProperty("--ui-font-size", ...)`，对应基线 typography.uiFontSizeBase
+// = { defaultPx: 14, minPx: 12, maxPx: 20 }。
+
+const JS_OK = 'function qf(e){return Math.min(20,Math.max(12,Math.round(e))):14}function Jf(e){t.setProperty(`--ui-font-size`)}'
+
+test('JS-only：无变化时零 diff（对照）', () => {
+  const signals = extractJsSignals(JS_OK)
+  assert.equal(signals.maxPx, 20)
+  assert.equal(signals.minPx, 12)
+  assert.equal(signals.defaultPx, 14)
+  assert.equal(signals.writesUiFontSize, true)
+  assert.deepEqual(diffJsSignals({ baseline: BASELINE, jsSignals: signals }), [])
+})
+
+test('JS-only：clamp 上限变化必须报 changed', () => {
+  const signals = extractJsSignals(JS_OK.replace('Math.min(20', 'Math.min(22'))
+  const changed = diffJsSignals({ baseline: BASELINE, jsSignals: signals })
+  const hit = changed.find(c => c.signal === 'js:maxPx')
+  assert.ok(hit !== undefined, '上限 20→22 必须被发现')
+  assert.equal(hit.expected, 20)
+  assert.equal(hit.actual, 22)
+})
+
+test('JS-only：clamp 下限变化必须报 changed', () => {
+  const signals = extractJsSignals(JS_OK.replace('Math.max(12', 'Math.max(10'))
+  const hit = diffJsSignals({ baseline: BASELINE, jsSignals: signals }).find(c => c.signal === 'js:minPx')
+  assert.ok(hit !== undefined)
+  assert.equal(hit.actual, 10)
+})
+
+test('JS-only：默认值变化必须报 changed', () => {
+  const signals = extractJsSignals(JS_OK.replace('):14', '):16'))
+  const hit = diffJsSignals({ baseline: BASELINE, jsSignals: signals }).find(c => c.signal === 'js:defaultPx')
+  assert.ok(hit !== undefined)
+  assert.equal(hit.actual, 16)
+})
+
+test('JS-only：--ui-font-size 写入点消失也必须报（机制本身没了）', () => {
+  const signals = extractJsSignals('function qf(e){return Math.min(20,Math.max(12,Math.round(e))):14}')
+  assert.equal(signals.writesUiFontSize, false)
+  const hit = diffJsSignals({ baseline: BASELINE, jsSignals: signals }).find(c => c.signal === 'js:writesUiFontSize')
+  assert.ok(hit !== undefined, '写入点消失必须报，不能静默')
+  assert.equal(hit.expected, true)
+  assert.equal(hit.actual, false)
+})
+
+test('JS-only 变化会并入 buildRoleDiff 的 changed（信号名以 js: 前缀区分来源）', () => {
+  const signals = extractJsSignals(JS_OK.replace('Math.min(20', 'Math.min(22'))
+  const diff = buildRoleDiff({ baseline: BASELINE, cssVariables: new Map(), jsSignals: signals })
+  assert.ok(diff.changed.some(c => c.signal === 'js:maxPx'), 'JS 变化必须出现在 changed 里')
 })

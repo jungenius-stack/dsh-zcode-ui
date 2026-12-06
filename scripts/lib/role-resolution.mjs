@@ -38,6 +38,77 @@ export function cssVariableCandidates(category, name) {
 }
 
 /**
+ * JS 信号提取（阶段 5.1「JS-only 升级也要发现」）。
+ *
+ * 为什么需要它：部分角色不是 CSS 变量驱动的，而是 JS 里夹取/计算的常量。
+ * 实测 ZCode 4.1.2 的 `styles-CcuRr74i.js` 里有：
+ *   `qf(e){return ... Math.min(20,Math.max(12,Math.round(e))) : 14}`
+ *   `setProperty("--ui-font-size", `${qf(e)}px`)`
+ * 这条链对应基线的 typography.uiFontSizeBase = { defaultPx: 14, minPx: 12, maxPx: 20 }。
+ *
+ * 只提取**能被基线字段直接对上**的三类常量，不做泛化 JS 解析：
+ *   - clamp 三元组：`Math.min(<max>, Math.max(<min>, ...))` 或取值分支里的默认值；
+ *   - 默认字号字面量（`: 14` 形态）；
+ *   - `--ui-font-size` 写入点的存在性（存在即说明该机制仍在用）。
+ */
+export function extractJsSignals(jsText) {
+  const signals = {}
+  // clamp 三元组：Math.min(A, Math.max(B, ...))
+  const clamp = /Math\.min\(\s*(\d+(?:\.\d+)?)\s*,\s*Math\.max\(\s*(\d+(?:\.\d+)?)\s*,/.exec(jsText)
+  if (clamp !== null) {
+    signals.maxPx = Number(clamp[1])
+    signals.minPx = Number(clamp[2])
+  }
+  // 默认值：`? ... : <n>` 里紧跟 clamp 的默认回落（实测 `: 14`）
+  // 原文形如 `Math.min(20,Math.max(12,Math.round(e))):14` —— 两个右括号紧贴冒号。
+  const defaultFallback = /Math\.max\(\s*\d+\s*,\s*Math\.round\([^)]*\)\)\)\s*:\s*(\d+(?:\.\d+)?)/.exec(jsText)
+  if (defaultFallback !== null) signals.defaultPx = Number(defaultFallback[1])
+  // --ui-font-size 写入点：存在即说明"由 JS 控制根字号"这条机制还在
+  signals.writesUiFontSize = jsText.includes('--ui-font-size')
+  return signals
+}
+
+/**
+ * 把 JS 信号与基线某角色的 computed 比对，产出 changed 条目。
+ *
+ * 目前只覆盖 typography.uiFontSizeBase（实测形态）。其它角色若将来需要，
+ * 在此按同样的「信号字段名 → computed 字段名」一一对应扩展，不猜。
+ */
+export function diffJsSignals({ baseline, jsSignals }) {
+  const changed = []
+  const role = baseline.roles?.typography?.uiFontSizeBase
+  if (role === undefined || role.computed === null || typeof role.computed !== 'object') return changed
+  const mapping = { defaultPx: 'defaultPx', minPx: 'minPx', maxPx: 'maxPx' }
+  // 机制存在性：基线有该角色说明它由 JS 的 --ui-font-size 写入驱动。
+  // 若新版 JS 里这个写入点消失，机制本身就没�� —— 必须报，不能静默。
+  if (jsSignals.writesUiFontSize === false) {
+    changed.push({
+      roleId: 'typography.uiFontSizeBase',
+      signal: 'js:writesUiFontSize',
+      expected: true,
+      actual: false,
+      rawExpression: 'styles-*.js 中不再出现 --ui-font-size 写入点',
+    })
+  }
+
+  for (const [signalKey, computedKey] of Object.entries(mapping)) {
+    const expected = role.computed[computedKey]
+    const actual = jsSignals[signalKey]
+    if (expected === undefined || actual === undefined) continue
+    if (Number(expected) !== Number(actual)) {
+      changed.push({
+        roleId: 'typography.uiFontSizeBase',
+        signal: `js:${signalKey}`,
+        expected: expected,
+        actual: actual,
+        rawExpression: 'styles-*.js clamp/默认值',
+      })
+    }
+  }
+  return changed
+}
+
+/**
  * 按**主题层优先级**提取 CSS 自定义属性。
  *
  * 为什么不能用「第一个声明为准」：真实 asar 的 --color-* 在多个选择器下各有一份，
