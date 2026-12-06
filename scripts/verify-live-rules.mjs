@@ -74,6 +74,21 @@ export const LIVE_RULES = [
     // 不比字号行高（刻度是空文本按钮，继承值）与刻度数量（随会话轮数变化）。
     note: '轮次刻度；颜色/背景/圆角/透明度/阴影 + 24×10 尺寸全等（不比字号行高与数量）',
   },
+  {
+    role: 'tool-menu-add',
+    zcode: 'docs/design-language/golden/captures/4.1.2/tool-menu-default-light-1280.json',
+    dsh: 'docs/design-language/golden/captures/dsh-0.2.1-rc.2/tool-menu-default-light-1280.json',
+    pageAnchor: 'body',
+    note: '输入区图标钮；颜色/背景/圆角/透明度/阴影 + 28×28 尺寸全等',
+  },
+  {
+    role: 'tool-menu-model',
+    zcode: 'docs/design-language/golden/captures/4.1.2/tool-menu-default-light-1280.json',
+    dsh: 'docs/design-language/golden/captures/dsh-0.2.1-rc.2/tool-menu-default-light-1280.json',
+    pageAnchor: 'body',
+    // 不比宽度（模型名长短）与字号（继承链不同）。
+    note: '模型 chip；颜色/背景/圆角/透明度/阴影 + 高度 6 项全等（不比宽度与字号）',
+  },
 ]
 
 /**

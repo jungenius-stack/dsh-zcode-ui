@@ -115,6 +115,25 @@ export const RULES = {
     geometry: ['w', 'h'],
     aliases: { zcode: ['turn-item'], dsh: ['turn-item'] },
   },
+  'tool-menu-add': {
+    // 2026-12-07（4.4 第 6 个页面）：输入区「添加上下文」类图标按钮。
+    // 只比配色与形状 + 尺寸（两侧都是 28×28 的方形图标钮，宽度稳定可比）。
+    appliesTo: ['items'],
+    requires: ['styles', 'geometry'],
+    styles: ['color', 'backgroundColor', 'borderTopLeftRadius', 'opacity', 'boxShadow'],
+    geometry: ['w', 'h'],
+    aliases: { zcode: ['tool-menu-add'], dsh: ['tool-menu-add'] },
+  },
+  'tool-menu-model': {
+    // 模型选择 chip。**不比宽度**：文案随当前模型名长短变化
+    // （ZCode 197.9px vs DSH 188.4px 即模型名差异），不是样式规格。
+    // 也不比 fontSize：chip 内有的带图标有的不带，字号继承链不同。
+    appliesTo: ['items'],
+    requires: ['styles', 'geometry'],
+    styles: ['color', 'backgroundColor', 'borderTopLeftRadius', 'opacity', 'boxShadow'],
+    geometry: ['h'],
+    aliases: { zcode: ['tool-menu-model'], dsh: ['tool-menu-model'] },
+  },
 }
 
 /**
