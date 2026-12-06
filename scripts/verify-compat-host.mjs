@@ -360,8 +360,10 @@ try {
   if (downloadVerified) {
     checks.push('官方更多操作入口及 Session ZIP 下载')
   } else {
-    // 这条验的是宿主导出能力，不是本插件契约；确定性轮次会话下宿主导出不稳定
-    // （菜单项可见且未禁用，但不发 download 事件）。记"未验证"，不写成 PASS。
+    // 这条验的是宿主导出能力，不是本插件契约。确定性轮次会话若启用 assistant/message，
+    // 宿主导出不发 download 事件（菜单项可见且未禁用）。
+    // 前缀用 `⚠ 未验证`：lane-result 会把它归为 SKIP 并强制走允许清单，
+    // 不会静默算 PASS。若移除该分支或改前缀，必须在 lane-result 同步分类规则。
     checks.push('⚠ 未验证「官方更多操作入口及 Session ZIP 下载」：确定性轮次会话下宿主未发出 download 事件（菜单项可见、未禁用）')
   }
   await page.setViewportSize({ width: 900, height: 720 })

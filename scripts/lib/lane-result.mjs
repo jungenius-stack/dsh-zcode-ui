@@ -218,18 +218,36 @@ export function formatSummary(summary) {
 }
 
 /**
+ * 把一条 compat check 文本分类成结果状态。
+ *
+ * 三种前缀，优先级从高到低：
+ *   `⚠ 跳过`   → SKIP（该检查本次没执行）
+ *   `⚠ 未验证` → SKIP（该验但没验成；语义仍是"没真正执行"，不是"不适用"）
+ *   其余        → PASS
+ *
+ * 两种 SKIP 都走允许清单：必须显式登记 reason + dueDate，不会静默放行。
+ * 这里刻意不引入 NOT_APPLICABLE —— N/A 表示"不适用"，未验证是"该验没验成"。
+ */
+export function classifyCompatCheck(check) {
+  const text = String(check)
+  if (text.includes('⚠ 跳过')) return { status: STATUS.SKIP, reason: text }
+  if (text.includes('⚠ 未验证')) return { status: STATUS.SKIP, reason: text }
+  return { status: STATUS.PASS, reason: 'ok' }
+}
+
+/**
  * compat harness 的 checks → 结果。
- * 出现「⚠ 跳过」即为 SKIP；其余视为 PASS。SKIP 是否可豁免交给允许清单。
+ * 分类规则见 {@link classifyCompatCheck}；SKIP 是否可豁免交给允许清单。
  */
 export function compatChecksToResults(checks) {
   return checks.map(check => {
     const text = String(check)
-    const skipped = text.includes('⚠ 跳过')
+    const { status, reason } = classifyCompatCheck(text)
     return makeResult({
       lane: 'gate-host',
       check: text,
-      status: skipped ? STATUS.SKIP : STATUS.PASS,
-      reason: skipped ? text : 'ok',
+      status,
+      reason,
     })
   })
 }
