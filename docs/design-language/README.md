@@ -142,7 +142,7 @@ node scripts/verify-components.mjs
 - `scripts/generate-deviations.mjs`：生成正式文档；`--check` 检测漂移；
 - `deviations-draft.md`：保留 2.5 扫描、推理与六项最终裁决过程。
 
-当前 39 条：deviation 13 / scope-exclusion 7 / verification-gap 8 / aligned-reference 11；状态 active 21 / monitoring 7 / resolved 11。
+当前 42 条：deviation 13 / scope-exclusion 8 / verification-gap 10 / aligned-reference 11；状态 active 23 / monitoring 8 / resolved 11。
 
 ```bash
 node scripts/verify-deviations.mjs
