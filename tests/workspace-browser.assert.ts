@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { collapseProjectSessionWindow, expandedForCurrentSession, expandedForSessionMove, isTaskSession, moveBefore, nextProjectSessionWindow, orderByIds, pinnedHeaderDropIndicator, projectFolderPresentation, projectSessionWindow, readSessionDrag, readWorkspaceDrag, readWorkspaceGroupDrag, reorderDropBeforeId, resolvePinnedSectionDrop, sessionDropAction, sessionDropAfterRowId, ungroupedSessionIds, visibleSessionIds, writeSessionDrag, writeWorkspaceDrag, writeWorkspaceGroupDrag } from '../src/client/workspace-browser.ts'
 
+// 2026-12-07（GLM 审计第 3 批）：夹具里「频道会话 / 定时会话」的 id 此前与实现共用同一组未经验证的
+// 前缀，实现和测试会一起错、一起绿。查第三方插件已发布源码后补上第二代频道前缀：
+// IM Connect 1.0.19（2026-10-27）起新建会话为 dsh-im-session-<uuid>，im: 只用于存量会话。
 const sessions = {
   a: { id: 'a', origin: 'user', blank: false },
   b: { id: 'b', origin: 'subagent', blank: false },
@@ -10,12 +14,15 @@ const sessions = {
   f: { id: 'f', origin: 'user', blank: false, displayTitle: '2026-08-18 20:00 - 天气预报' },
   g: { id: 'im:telegram:dm:1:x', origin: 'user', blank: false, displayTitle: '你好' },
   h: { id: 'h', origin: 'user', blank: false, displayTitle: '未归组会话' },
+  i: { id: 'dsh-im-session-3f2a9c1e-8b7d-4e6f-9a0b-1c2d3e4f5a6b', origin: 'user', blank: false, displayTitle: '你好' },
 }
+const allIds = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i']
 
-assert.deepEqual(visibleSessionIds(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'], sessions, ['d']), ['a', 'f', 'h'])
-assert.deepEqual(ungroupedSessionIds(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'], sessions, ['a'], ['d']), ['f', 'h'])
+assert.deepEqual(visibleSessionIds(allIds, sessions, ['d']), ['a', 'f', 'h'])
+assert.deepEqual(ungroupedSessionIds(allIds, sessions, ['a'], ['d']), ['f', 'h'])
 assert.equal(isTaskSession(sessions.e), false)
-assert.equal(isTaskSession(sessions.g), false)
+assert.equal(isTaskSession(sessions.g), false, '早期 im: 前缀的频道会话不得进入任务树')
+assert.equal(isTaskSession(sessions.i), false, 'IM Connect 1.0.19 起的新建频道会话不得进入任务树')
 assert.equal(isTaskSession(sessions.a), true)
 assert.deepEqual(moveBefore(['a', 'b', 'c'], 'c', 'a'), ['c', 'a', 'b'])
 assert.deepEqual(moveBefore(['a', 'b', 'c'], 'a', undefined), ['b', 'c', 'a'])
@@ -171,6 +178,53 @@ assert.deepEqual(
   assert.equal(sessionDropAction('source', 'target'), 'move', '跨项目拖放必须执行会话迁移')
   assert.equal(sessionDropAction(undefined, 'target'), 'move', '未归属项目的最近会话拖入项目时必须执行会话迁移')
 }
+{
+  // dragover 阶段（Chromium 的 drag data store 处于 protected 模式）：getData 不抛错，但一律返回空串，
+  // 载荷要到 drop 才读得到。上面四组的假 DataTransfer 永远可读，走的其实只是 drop 那一刻的路径；
+  // 线上每一次拖拽都必经的「读不到载荷 → 回落本地状态」此前零用例（2026-12-07 GLM 审计第 3 批）。
+  const protectedMode = { effectAllowed: 'move', setData: () => {}, getData: () => '' } as unknown as DataTransfer
+  assert.equal(readSessionDrag(protectedMode, 'state-session'), 'state-session', 'dragover 读不到载荷时必须回落到本地状态里的会话')
+  assert.equal(readSessionDrag(protectedMode), undefined, '读不到载荷且没有本地状态时不得凭空认出会话')
+  assert.equal(readWorkspaceDrag(protectedMode, 'state-workspace'), 'state-workspace', 'dragover 读不到载荷时必须回落到本地状态里的项目')
+  assert.equal(readWorkspaceDrag(protectedMode), undefined, '读不到载荷且没有本地状态时不得凭空认出项目')
+  assert.equal(readWorkspaceGroupDrag(protectedMode, 'state-group'), 'state-group', 'dragover 读不到载荷时必须回落到本地状态里的分组')
+  assert.equal(readWorkspaceGroupDrag(protectedMode), undefined, '读不到载荷且没有本地状态时不得凭空认出分组')
+  // getData 直接抛错的内核：catch 分支同样回落。
+  const throwing = {
+    effectAllowed: 'move',
+    setData: () => {},
+    getData: () => { throw new Error('protected') },
+  } as unknown as DataTransfer
+  assert.equal(readSessionDrag(throwing, 'state-session'), 'state-session', 'getData 抛错时必须回落到本地状态里的会话')
+  assert.equal(readWorkspaceDrag(throwing, 'state-workspace'), 'state-workspace', 'getData 抛错时必须回落到本地状态里的项目')
+  assert.equal(readWorkspaceGroupDrag(throwing, 'state-group'), 'state-group', 'getData 抛错时必须回落到本地状态里的分组')
+}
+// dragover 阶段读不到载荷，识别全靠本地状态；本地状态的互斥靠的是「每种拖拽开始时先清掉另外两种」。
+// 这段逻辑在组件的事件处理器里，纯函数测试够不着，按源码锁住（2026-12-07 GLM 审计第 3 批：
+// 上面几条「不得误判为另一种拖拽」的断言只在载荷可读时成立，此前没有任何用例走到这里）。
+{
+  const browserSource = readFileSync(new URL('../src/client/CodexWorkspaceBrowser.tsx', import.meta.url), 'utf8')
+  const mustClear = {
+    session: ['setWorkspaceDragId(undefined)', 'setWorkspaceGroupDragId(undefined)'],
+    workspace: ['setSessionDrag(undefined)', 'setWorkspaceGroupDragId(undefined)'],
+    'workspace-group': ['setSessionDrag(undefined)', 'setWorkspaceDragId(undefined)'],
+  }
+  const seen: Record<string, number> = {}
+  for (const [, body] of browserSource.matchAll(/onDragStart=\{\(event\) => \{([^}]*)\}/g)) {
+    if (body === undefined) continue
+    const kind = body.includes('writeSessionDrag(') ? 'session'
+      : body.includes('writeWorkspaceDrag(') ? 'workspace'
+        : body.includes('writeWorkspaceGroupDrag(') ? 'workspace-group'
+          : undefined
+    // 只拦不拖的处理器（event.preventDefault）不持有拖拽状态，不在锁的范围内。
+    if (kind === undefined) continue
+    seen[kind] = (seen[kind] ?? 0) + 1
+    for (const clear of mustClear[kind]) {
+      assert.ok(body.includes(clear), `拖拽 ${kind} 开始时必须先清掉另外两种拖拽状态：处理器里缺少 ${clear}`)
+    }
+  }
+  assert.deepEqual(seen, { session: 2, workspace: 1, 'workspace-group': 1 }, '源码锁必须真的扫到全部 4 个写入载荷的 dragstart 处理器')
+}
 
 const twenty = Array.from({ length: 20 }, (_, index) => `s${index + 1}`)
 assert.deepEqual(
@@ -210,11 +264,9 @@ const visibleWindow = twenty.slice(0, 5)
 assert.equal(sessionDropAfterRowId({ hoveredId: 's5', beforeId: 's6' }, visibleWindow), 's5', '下一行被折起时，蓝线必须画在当前悬停行下方')
 assert.equal(sessionDropAfterRowId({ hoveredId: 's4', beforeId: 's5' }, visibleWindow), undefined, '下一行仍可见时不得改画到悬停行下方')
 assert.equal(sessionDropAfterRowId({ hoveredId: 's5', beforeId: undefined }, visibleWindow), 's5', '落到完整列表末尾时，蓝线画在最后一条可见会话下方')
-assert.deepEqual(
-  visibleWindow.filter(id => sessionDropAfterRowId({ hoveredId: 's5', beforeId: 's6' }, visibleWindow) === id),
-  ['s5'],
-  '折起锚点时不得把 after 线画满整列可见会话',
-)
+// 2026-12-07（GLM 审计第 3 批）：此处原有一条用测试自己写的 filter「模拟渲染」的断言，断言的是函数
+// 返回的常量等于它自己——同组入参上面第一条已经断言过，纯冗余；而消息声称的「不得画满整列」
+// 是组件渲染层的性质，纯函数这里碰不到。已删除，不拿恒真的断言冒充界面性质的验证。
 const renderedWithCurrentSession = ['a', 'b', 'c', 'd', 'e', 'g']
 assert.deepEqual(
   renderedWithCurrentSession.filter(id => sessionDropAfterRowId({ hoveredId: 'e', beforeId: 'f' }, renderedWithCurrentSession) === id),

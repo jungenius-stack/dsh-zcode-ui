@@ -5591,3 +5591,70 @@ y 坐标 -5917 / -3467 等）——它们在视口外数屏，属虚拟化的正
 - 部署后在活体上：聚焦任一工作区分组头，按左/右方向键，应只展开/收起，不弹菜单。
 - 宿主或本插件再往 treeitem 内加任何带 `aria-expanded` 的按钮时，`tree-keyboard.spec.ts` 的分组头用例必须仍然绿。
 - 第 3–6 批审计产出照此流程：逐条核实 → 只修真问题 → 变异验证 → 登记。
+
+---
+
+## 71. 2026-12-07 测试可信度审计第 3 批：新前缀的频道会话混进任务树
+
+来源：GLM 5.4 只读审计 `tests/sidebar-session.spec.ts`、`tests/sidebar-drag.spec.ts`、
+`tests/workspace-browser.assert.ts`，报 6 条（高 0 / 中 0 / 低 6）。其中「夹具与实现共用同一组未经验证的
+频道/定时 id 前缀」一条 GLM 自标「无法确定、低」，核实后升级为真缺陷；其余 5 条属实，都是测试层的问题。
+
+### 71.1 现象
+
+IM Connect 1.0.19（2026-10-27）起，新建的频道会话 id 是 `dsh-im-session-<uuid>`；本插件的
+`isChannelSession` 只认早期的 `im:`，于是这些会话被当成普通任务：
+
+- 混进任务树（`workspace-browser.ts` 的 `isTaskSession`）；
+- 漏出定时树的排除名单（`ScheduleBrowser.tsx`）；
+- 被自动起标题（`session-title.ts` 的 `shouldSkipAutoTitle`）。
+
+测试夹具用的也是 `im:telegram:dm:1:x`，实现和测试共用同一个过期假设，一起错、一起绿。
+
+### 71.2 证据
+
+- **第三方插件已发布源码**：`@michengai/dsh-im-connect@1.0.58` 的 `lib/engine/session-id.js`——
+  `IM_SESSION_PREFIX = 'dsh-im-session-'`（新建会话）、`IM_SESSION_PREFIX_LEGACY = 'im:'`（仅存量会话），
+  其 `isImSessionId` 两代都认；它的 CHANGELOG 1.0.19 明文记录了这次格式变更。
+- `@michengai/dsh-automation@1.1.4` 的客户端同样按 `dsh-im-session-` / `im:` 两代前缀排除频道会话，
+  `AUTOMATION_SESSION_PREFIX` 未变。
+- **本仓**：此前全仓没有出现过 `dsh-im-session-`；两个前缀常量出自 2026-10-12 的存档基线，
+  上游 dsh-codex-ui 1.1.34（2026-10-10）早于对方 10-27 的改动。
+- **复现**：对未修源码，`visibleSessionIds` 把 `dsh-im-session-…` 的会话放进了任务树（返回值多出一项）；
+  `shouldSkipAutoTitle` 对它返回 false。
+
+### 71.3 处置
+
+| 文件 | 改动 |
+|---|---|
+| `src/client/channel-api.ts` | `isChannelSession` 两代前缀都认；头注记下来源与复核条件 |
+| `src/session-title.ts` | 跳过判断改走 `isChannelSession`，不再直接匹配单个前缀 |
+| `tests/channel-api.assert.ts`、`tests/session-title.spec.ts`、`tests/workspace-browser.assert.ts` | 补新前缀用例；任务树夹具加入第二代频道会话 |
+| `tests/sidebar-drag.spec.ts` | 去掉用 `if` 包住的断言（会随 MIN 调整静默消失）；更正「任何 MIN 取值下都成立」，把适用范围（MIN ≥ 196）断言出来；补「起始宽已等于 MIN」用例 |
+| `tests/workspace-browser.assert.ts` | 补 dragover 读不到载荷（返回空串 / 抛错）时回落本地状态的用例；按源码锁住「每种拖拽开始时清掉另外两种状态」；删一条与上文重复的恒真断言 |
+
+变异验证（改坏实现 → 对应断言变红 → 原样恢复）：
+
+| 变异 | 结果 |
+|---|---|
+| 去掉存量 `im:` 的识别 / 退回只认 `im:` | 各自对应用例红 |
+| 自动起标题只跳过旧前缀 | 红 |
+| 收起保护量 32 → 31 | 4 条红 |
+| 起始宽等于 MIN 时永不收起 | 2 条红（补用例之前这条变异是绿的） |
+| 侧栏下限 200 → 190 | 只有「回归防线」红：明示的适用范围，不是实现问题 |
+| 两个 dragstart 处理器各少清一种状态 | 源码锁红，报出缺的是哪一句 |
+| dragover 不回落本地状态 / `text/plain` 不兜异常 | 红 |
+
+`sidebar-session.spec.ts`（1 条，GLM 报无发现）已复核：纯函数、调用序列逐项断言，无问题。
+
+### 71.4 未验证
+
+- 没在装了 IM Connect 的活体宿主上复现与验收：本机没装 IM Connect（2026-12-07 只读采集，任务树 43 行
+  没有任何频道/定时 id，侧栏也没有频道、定时页签）。证据等级止于第三方插件的已发布源码。
+- IM Connect 的「在任务树显示 IM 会话」开关作用于官方任务树的 `sessionFilters`；本插件的任务树不读
+  那个注册表，行为一律是「频道会话不进任务树」。这是既有设计，本次没改，也没验证两者并存时的实际观感。
+
+### 71.5 复核条件
+
+- 装了 IM Connect ≥ 1.0.19 的宿主上：新收到的频道消息不应在任务树里新开一行，也不应触发自动起标题。
+- IM Connect 再改 id 格式或停止兼容 `im:` 存量时，同步 `channel-api.ts`。

@@ -88,6 +88,8 @@ describe('shouldSkipAutoTitle', () => {
   test('跳过定时、频道、子代理和 fork', () => {
     expect(shouldSkipAutoTitle({ id: 'dsh-automation-session-1' })).toBe(true)
     expect(shouldSkipAutoTitle({ id: 'im:telegram:dm:1:x' })).toBe(true)
+    // IM Connect 1.0.19 起的新建频道会话（dsh-im-session-<uuid>）同样不得自动起标题（2026-12-07 GLM 审计第 3 批）。
+    expect(shouldSkipAutoTitle({ id: 'dsh-im-session-3f2a9c1e-8b7d-4e6f-9a0b-1c2d3e4f5a6b' })).toBe(true)
     expect(shouldSkipAutoTitle({ id: 'child', origin: 'subagent' })).toBe(true)
     expect(shouldSkipAutoTitle({ id: 'child', header: { parentSession: 'parent' } })).toBe(true)
   })
