@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "sampleId": "user-bubble-collapsed-light-1280-dpr2-overflow-r1",
+  "status": "candidate",
+  "component": "user-bubble",
+  "state": "collapsed",
+  "variant": {
+    "theme": "light",
+    "length": "overflow"
+  },
+  "environment": {
+    "theme": "light",
+    "viewport": [1280, 820],
+    "dpr": 2,
+    "rootFontSize": "16px",
+    "page": {
+      "id": "conversation-main",
+      "urlPattern": "/chat/{sessionId}",
+      "titlePattern": "会话 - *"
+    }
+  },
+  "source": {
+    "kind": "live-capture",
+    "zcodeVersion": "4.1.2",
+    "asarSha256": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+    "capturedAt": "2026-12-06T09:00:00.000Z",
+    "capturePath": "zcode-lab/captures/2026-12-06/user-bubble-collapsed.json",
+    "captureSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "itemName": "userBubble"
+  },
+  "roles": [
+    {
+      "roleId": "components.userBubble",
+      "target": {
+        "zcode": "[data-v4-user-input-bubble]",
+        "dsh": "[data-v4-user-input-bubble]"
+      },
+      "props": {
+        "fontSize": "14px",
+        "lineHeight": "24.5px",
+        "color": "rgb(23, 23, 23)",
+        "backgroundColor": "rgba(13, 13, 13, 0.05)"
+      },
+      "geometry": {
+        "width": 576,
+        "height": 120
+      },
+      "itemSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+    }
+  ],
+  "screenshot": {
+    "policy": "local-only",
+    "path": "zcode-lab/captures/2026-12-06/user-bubble-collapsed.png",
+    "sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+    "width": 1280,
+    "height": 820
+  },
+  "supersedes": null,
+  "notes": "candidate：来自活体采集，等待人工核对后再决定是否批准。"
+}

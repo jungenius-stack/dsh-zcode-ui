@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "source": "docs/design-language/golden/samples",
+  "samples": [],
+  "counts": {
+    "total": 0,
+    "candidate": 0,
+    "approved": 0,
+    "rejected": 0,
+    "superseded": 0,
+    "revoked": 0
+  }
+}

@@ -1,0 +1,222 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsh-zcode-ui.local/design-language/golden/schema.json",
+  "title": "DSH ZCode UI golden sample",
+  "description": "一个经证据确认的 ZCode 目标快照。candidate 只是候选，approved 必须有审批记录与 SHA 匹配。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "sampleId",
+    "status",
+    "component",
+    "state",
+    "variant",
+    "environment",
+    "source",
+    "roles",
+    "screenshot",
+    "supersedes"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "sampleId": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+-r[0-9]+$"
+    },
+    "status": {
+      "enum": ["candidate", "approved", "rejected", "superseded", "revoked"]
+    },
+    "component": {
+      "enum": ["settings-page", "sidebar", "composer", "user-bubble", "tool-menu", "turn-navigator"]
+    },
+    "state": {
+      "enum": ["default", "hover", "focus", "disabled", "loading", "empty", "error", "selected", "expanded", "collapsed"]
+    },
+    "variant": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["theme", "viewport", "dpr", "rootFontSize", "page"],
+      "properties": {
+        "theme": { "enum": ["light", "dark"] },
+        "viewport": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "type": "integer", "minimum": 1 }
+        },
+        "dpr": { "enum": [1, 2] },
+        "rootFontSize": {
+          "type": "string",
+          "pattern": "^[0-9]+(\\.[0-9]+)?px$"
+        },
+        "page": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "urlPattern", "titlePattern"],
+          "properties": {
+            "id": { "type": "string", "minLength": 1 },
+            "urlPattern": { "type": "string", "minLength": 1 },
+            "titlePattern": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "zcodeVersion", "asarSha256", "capturedAt", "capturePath", "captureSha256", "itemName"],
+      "properties": {
+        "kind": { "enum": ["live-capture", "asar-static"] },
+        "zcodeVersion": { "type": "string", "minLength": 1 },
+        "asarSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "capturedAt": { "type": "string", "format": "date-time" },
+        "capturePath": { "type": "string", "minLength": 1 },
+        "captureSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "itemName": { "type": "string", "minLength": 1 }
+      }
+    },
+    "roles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["roleId", "target", "props", "itemSha256"],
+        "properties": {
+          "roleId": { "type": "string", "minLength": 1 },
+          "target": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["zcode", "dsh"],
+            "properties": {
+              "zcode": { "type": "string", "minLength": 1 },
+              "dsh": { "type": "string", "minLength": 1 }
+            }
+          },
+          "props": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": { "type": "string", "minLength": 1 }
+          },
+          "geometry": {
+            "type": "object",
+            "additionalProperties": { "type": "number" }
+          },
+          "tolerance": {
+            "type": "object",
+            "additionalProperties": { "type": "number" }
+          },
+          "toleranceReason": { "type": "string" },
+          "itemSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        }
+      }
+    },
+    "screenshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["policy"],
+      "properties": {
+        "policy": { "enum": ["local-only", "committed", "none"] },
+        "path": { "type": "string", "minLength": 1 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "width": { "type": "integer", "minimum": 1 },
+        "height": { "type": "integer", "minimum": 1 }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "policy": { "enum": ["local-only", "committed"] } }, "required": ["policy"] },
+          "then": { "required": ["path", "sha256"] }
+        }
+      ]
+    },
+    "supersedes": { "type": ["string", "null"] },
+    "supersededBy": { "type": "string", "minLength": 1 },
+    "approvalId": { "type": "string", "minLength": 1 },
+    "rejectedBy": { "type": "string", "minLength": 1 },
+    "rejectedAt": { "type": "string", "format": "date-time" },
+    "revokedBy": { "type": "string", "minLength": 1 },
+    "revokedAt": { "type": "string", "format": "date-time" },
+    "reason": { "type": "string", "minLength": 1 },
+    "notes": { "type": "string" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "status": { "const": "candidate" } }, "required": ["status"] },
+      "then": {
+        "not": {
+          "anyOf": [
+            { "required": ["approvalId"] },
+            { "required": ["supersededBy"] },
+            { "required": ["rejectedBy"] },
+            { "required": ["rejectedAt"] },
+            { "required": ["revokedBy"] },
+            { "required": ["revokedAt"] },
+            { "required": ["reason"] }
+          ]
+        }
+      }
+    },
+    {
+      "if": { "properties": { "status": { "const": "approved" } }, "required": ["status"] },
+      "then": {
+        "required": ["approvalId"],
+        "not": {
+          "anyOf": [
+            { "required": ["supersededBy"] },
+            { "required": ["rejectedBy"] },
+            { "required": ["rejectedAt"] },
+            { "required": ["revokedBy"] },
+            { "required": ["revokedAt"] }
+          ]
+        }
+      }
+    },
+    {
+      "if": { "properties": { "status": { "const": "rejected" } }, "required": ["status"] },
+      "then": {
+        "required": ["rejectedBy", "rejectedAt", "reason"],
+        "not": {
+          "anyOf": [
+            { "required": ["approvalId"] },
+            { "required": ["supersededBy"] },
+            { "required": ["revokedBy"] },
+            { "required": ["revokedAt"] }
+          ]
+        }
+      }
+    },
+    {
+      "if": { "properties": { "status": { "const": "superseded" } }, "required": ["status"] },
+      "then": {
+        "required": ["supersededBy", "approvalId"],
+        "not": {
+          "anyOf": [
+            { "required": ["rejectedBy"] },
+            { "required": ["rejectedAt"] },
+            { "required": ["revokedBy"] },
+            { "required": ["revokedAt"] }
+          ]
+        }
+      }
+    },
+    {
+      "if": { "properties": { "status": { "const": "revoked" } }, "required": ["status"] },
+      "then": {
+        "required": ["revokedBy", "revokedAt", "reason", "approvalId"],
+        "not": {
+          "anyOf": [
+            { "required": ["supersededBy"] },
+            { "required": ["rejectedBy"] },
+            { "required": ["rejectedAt"] }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -356,3 +356,20 @@ node scripts/verify-design-model.mjs            # schema + 跨记录规则校验
 ## 当前交付范围
 
 本阶段包含 `schema.json`、`classification.json`、`references.json`、`model.json`、生成器、校验器、`tests/design-model.test.mjs`，阶段 2.3 的 `components.json`、`components.schema.json`、`scripts/verify-components.mjs`、`tests/components.test.mjs`，阶段 2.4 的 `generated/` 四个文件、`scripts/generate-design-docs.mjs`、`scripts/verify-design-docs.mjs`、`tests/design-docs.test.mjs`，阶段 2.5 的 `deviations-draft.md`、`deviations.json`、`deviations.schema.json`、`scripts/verify-deviations.mjs`、`scripts/generate-deviations.mjs`、`tests/deviations.test.mjs`，阶段 2.6b-1 的 `docs/ZCODE-DESIGN.md`、`scripts/generate-zcode-design.mjs`、`scripts/verify-zcode-design.mjs`、`tests/zcode-design-doc.test.mjs` 与 `docs/history/` 归档，以及阶段 3.1 的 `token-layers.json`、`scripts/generate-token-maps.mjs`、`scripts/lib/token-layers.mjs`、`tests/token-layers.test.mjs`，阶段 3.2 的 `src/client/zcode-tokens.generated.ts`、`tests/token-cutover.test.mjs`、`tests/fixtures/zcode-token-maps-3.1.json`；3.1 不修改 `src/`、样式、令牌值或批准基线，3.2 只切换令牌生成源并重建仓库 `lib/`，不部署。
+
+## 黄金样本（阶段 4.1）
+
+`docs/design-language/golden/` 是组件×状态的目标快照机器，不是当前实现的快照：
+
+- `schema.json`：单样本 JSON Schema 2020-12；`README.md`：状态机、字段表、审批流程、截图策略；
+- `samples/` 放样本、`approvals/` 放人工审批记录，`index.json` 是生成索引（禁止手改）；
+- sampleId 规则 `<component>-<state>-<theme>-<viewportW>-dpr<d>-<变体值>-r<N>`，校验器会从字段重算比对；
+- 状态机：`candidate → approved / rejected`，`approved → superseded / revoked`；
+- **没有 approve CLI，也没有任何自动批准路径**：只能人工写 `approvals/<YYYY-MM-DD>.json` 再把样本改成 `approved`；
+- 4.1 只交付机器，`samples/` 与 `approvals/` 为空（0 样本）；真实样本由 4.4 活体采集补齐。
+
+```bash
+node scripts/verify-golden-samples.mjs        # 校验 schema / SHA / 审批 / 基线一致性
+node scripts/generate-golden-index.mjs        # 重算 index.json
+node scripts/generate-golden-index.mjs --check
+```

@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "sampleId": "user-bubble-hover-light-1280-dpr2-short-r1",
+  "status": "rejected",
+  "component": "user-bubble",
+  "state": "hover",
+  "variant": {
+    "theme": "light",
+    "length": "short"
+  },
+  "environment": {
+    "theme": "light",
+    "viewport": [1280, 820],
+    "dpr": 2,
+    "rootFontSize": "16px",
+    "page": {
+      "id": "conversation-main",
+      "urlPattern": "/chat/{sessionId}",
+      "titlePattern": "会话 - *"
+    }
+  },
+  "source": {
+    "kind": "asar-static",
+    "zcodeVersion": "4.1.2",
+    "asarSha256": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+    "capturedAt": "2026-12-06T09:10:00.000Z",
+    "capturePath": "zcode-lab/captures/2026-12-06/user-bubble-hover.json",
+    "captureSha256": "7777777777777777777777777777777777777777777777777777777777777777",
+    "itemName": "userBubble"
+  },
+  "roles": [
+    {
+      "roleId": "components.userBubble",
+      "target": {
+        "zcode": "[data-v4-user-input-bubble]:hover",
+        "dsh": "[data-v4-user-input-bubble]:hover"
+      },
+      "props": {
+        "fontSize": "14px",
+        "backgroundColor": "rgba(13, 13, 13, 0.08)"
+      },
+      "itemSha256": "8888888888888888888888888888888888888888888888888888888888888888"
+    }
+  ],
+  "screenshot": {
+    "policy": "none"
+  },
+  "supersedes": null,
+  "rejectedBy": "J管",
+  "rejectedAt": "2026-12-06T10:00:00.000Z",
+  "reason": "hover 背景采集自静态 asar，未活体确认；不能作为规格。",
+  "notes": "rejected：留档，不参与规格比对。"
+}
