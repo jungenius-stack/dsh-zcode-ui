@@ -5440,3 +5440,81 @@ y 坐标 -5917 / -3467 等）——它们在视口外数屏，属虚拟化的正
 宿主版本变化（当前 **0.2.1-rc.2**），或 4.3/4.4 需要启用 `assistant` 时重新评估。
 
 届时应先判断这属于**宿主要求**（例如必须先 `session/flush` 落盘才能移动/导出）还是**宿主缺陷**，再决定是补 flush 还是登记为宿主约束。在没有结论之前，不要通过"把 `⚠ 未验证` 改成 `⚠ 跳过`"或"删掉允许清单条目"来让门禁变绿。
+
+## 69. 2026-12-07 4.1.2 基线 90 角色未覆盖 asar 里 188 个语义色变量
+
+**状态**：已知覆盖缺口，非回归；按「DSH 有对应面才收」原则暂不批量补。
+
+### 69.1 现象
+
+阶段 5 的 `node scripts/role-diff.mjs` 在 asar 与批准基线**完全同源**的情况下，
+仍报告 `added: 188`。这些是 asar 里存在、但 `docs/baselines/zcode-4.1.2.json`
+的 90 个角色**没有收录**的语义色变量。
+
+实测口径（当前 asar，4.1.2 / `272b576b…`）：
+- asar `styles-*.css` 自定义属性 441 个；
+- 其中 400+ 是 Tailwind 原始层（`--color-red-500`、`--container-lg`、`--text-xs`、
+  `--blur-md`、`--spacing`），已被 role-diff 的 `isSemanticCandidate` 排除；
+- 余下 188 个是语义色名，role-diff 归入 `added`。
+
+### 69.2 分类（按是否该收）
+
+| 类别 | 数量级 | 例子 | 该不该收 |
+|---|---|---|---|
+| 终端色板 | 21 | `terminal-black` … `terminal-bright-white`、`terminal-bg/fg/cursor` | **不收**：是色板，不是语义角色 |
+| 第三方/特定功能 | 50+ | `highspeed-*`(41)、`trajectory-*`(5)、`voice-*`(2)、`usage-chart-*`、`workflow-*` | **不收**：ZCode 特定功能，DSH 无对应渲染面 |
+| 真实 UI 语义 | 108 | `header`、`hover`、`accent`、`popover`、`card-border`、`input-border`、`tab`、`secondary` | **待逐个核实**（见 69.3） |
+| Git/远程 | 24 | `git-*`(10)、`diff-*`(4)、`remote-ssh/wsl/docker-*`(10) | **不收**：实测 DSH 当前无 git 面板 / diff 视图 / SSH 远程面 |
+
+### 69.3 为什么「真实 UI 语义」这一档也不能凭名字收
+
+实测反例：`--color-header` 在 ZCode 里声明为 `#fff`，但**ZCode 自己的 header
+渲染背景是透明的**（`getComputedStyle(header).backgroundColor === 'rgba(0, 0, 0, 0)'`）。
+即：CSS 变量有声明 ≠ 该面实际用了它。
+
+同批变量里 `card-border` / `input-border` 的声明值都是 `var(--color-border)`，
+说明它们只是已有角色的别名，收进来会与 `colors.border` 重复。
+
+结论：这 108 个必须**逐个**确认「DSH 有对应渲染面 + 该面确实消费此角色」才能收，
+不能按命名批量补。
+
+### 69.4 当前处置
+
+- `role-diff.mjs` 保留 `added` 输出（这是升级时的**决策输入**，不是失败信号）；
+- 服务端基线**不改**——补角色属于「扩大分母」，必须逐个带 `consumedBy` 与证据，
+  且会让 90 角色的 coverage 分母全部变动，需单独一步并重新批准；
+- 挑选增量角色的判据（三条全满足才收）：
+  1. DSH 有该渲染面（有锚点或槽位，不是"理论上该有"）；
+  2. 该面确实消费此角色（`consumedBy` 能写具体文件与用途）；
+  3. 有版本化 ZCode 证据（活体或 asar 原文）。
+
+### 69.5 复核条件
+
+- DSH 新增 git 面板 / diff 视图 / 终端 / 远程开发面时，重评对应分组；
+- ZCode 升级后重跑 `role-diff.mjs`，若 `added` 数量级明显变化，重审本条目分类；
+- 任何一批增量角色被批准收录时，在本条记录收录清单与批准记录 ID。
+
+### 69.6 2026-12-07 逐个核实结果：首批 7 个候选全部不收
+
+按 69.4 的三条判据逐个核实（DSH 有面 + 该面确实消费 + 有版本化证据），
+结论是**一个都不能收**：
+
+| 候选 | ZCode 声明值 | 核实结果 | 判定 |
+|---|---|---|---|
+| `--color-header` | `#fff` | ZCode 自己的 `<header>` 渲染背景是**透明**（实测 `getComputedStyle(header).backgroundColor === 'rgba(0,0,0,0)'`）；DSH 的 `.dcu-head` 同样透明。变量有声明但两侧都没用 | 不收 |
+| `--color-hover` | `#0d0d0d0d` | 与已收录 `colors.selected` 的 `raw.light` **完全相同**（`#0d0d0d0d`，alpha 0.051）。是别名，不是新角色 | 不收 |
+| `--color-tab` | `#f0f0f0` | DSH 的 `[role=tab]` 背景透明；ZCode tab 也未消费该变量作底色 | 不收 |
+| `--color-accent` | `#ebf4ff` | DSH 无对应渲染面（实测无 accent 用途元素） | 不收 |
+| `--color-secondary` | `#e6e6e6` | DSH 同名概念用的是**前景色** `rgb(38,38,38)`，语义不对应 | 不收 |
+| `--color-card-border` | `var(--color-border)` | 是已有 `colors.border` 的别名 | 不收 |
+| `--color-input-border` | `var(--color-border)` | 同上 | 不收 |
+
+两条方法论结论（比数字更重要）：
+
+1. **「变量有声明」≠「该面在用」**。`--color-header` 是最直接的反例：
+   声明了 `#fff`，但 ZCode 与 DSH 的实际 header 都是透明。
+2. **很多 `added` 只是别名**。`hover`/`card-border`/`input-border` 都指向已有角色，
+   收进来会让 coverage 分母虚增、却不增加任何真实覆盖面。
+
+余下未逐个核实的候选，按同样三条判据处理；在核实前一律**保持 `added` 状态**，
+不写入基线。
