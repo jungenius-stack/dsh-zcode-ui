@@ -39,6 +39,15 @@ export const LIVE_RULES = [
     pageAnchor: 'zcode=settings-title dsh=settings-heading',
     note: '设置页标题；六项（fontSize/lineHeight/fontWeight/letterSpacing/color/geom.h）全等',
   },
+  {
+    role: 'switch-default',
+    zcode: 'docs/design-language/golden/captures/4.1.2/settings-title-light-1280.json',
+    dsh: 'docs/design-language/golden/captures/dsh-0.2.1-rc.2/settings-title-light-1280.json',
+    pageAnchor: 'zcode=settings-title dsh=settings-heading',
+    // 圆角"全圆"两侧写法不同（ZCode 1.67772e+07px / DSH 999px），由
+    // styleValuesEquivalent 按"半径 >= 高度一半"判等；不接受其它数值容差。
+    note: '设置页开关；尺寸 32×18 / padding 1px / 背景一致，圆角按全圆语义等价',
+  },
 ]
 
 /**

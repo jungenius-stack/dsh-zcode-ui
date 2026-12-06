@@ -281,6 +281,35 @@ export function parsePageAnchor(value) {
 }
 
 /**
+ * 样式值语义等价判定。
+ *
+ * 为什么需要它：同一个视觉结果可以有多种 CSS 写法，逐字符比较会制造假差异。
+ * 目前只处理一条有实测证据的情形：
+ *
+ *   圆角"全圆"——ZCode 用 Tailwind `rounded-full` 编译成 1.67772e+07px
+ *   （= 2^24，一个足够大的哨兵值），DSH 插件写 999px。两者渲染结果相同：
+ *   只要半径 ≥ 元素高度的一半（且 ≥ 宽度的一半时左右都圆），四角就是全圆。
+ *   实测证据：captures/4.1.2/... 的 switch radius=1.67772e+07px / geom.h=18，
+ *   captures/dsh-0.2.1-rc.2/... 同元素 999px / geom.h=18，视觉一致。
+ *
+ * 不做的事：
+ *   - 不做通用数值容差（那会把"30px vs 31px"这类真差异也吞掉）；
+ *   - 不按属性名硬编码白名单式的"忽略"，只在**语义确实等价**时判等。
+ */
+export function styleValuesEquivalent(prop, zValue, dValue, zGeom, dGeom) {
+  if (zValue === dValue) return true
+  if (!/^border(Top|Bottom)?(Left|Right)?Radius$|^borderRadius$/.test(prop)) return false
+  const zpx = parseFloat(String(zValue))
+  const dpx = parseFloat(String(dValue))
+  if (!Number.isFinite(zpx) || !Number.isFinite(dpx)) return false
+  // 两侧都必须"达到全圆"才算等价：半径 >= 自身高度的一半。
+  const zn = Number(zGeom?.h ?? 0)
+  const dn = Number(dGeom?.h ?? 0)
+  if (zn <= 0 || dn <= 0) return false
+  return zpx * 2 >= zn && dpx * 2 >= dn
+}
+
+/**
  * 环境一致性闸门。
  *
  * 任何一项不一致 → INVALID_ENVIRONMENT，调用方不得继续做角色比较。
@@ -480,11 +509,13 @@ export function compareNormalized(zcode, dsh, rules = RULES) {
       continue
     }
 
+
     const diffs = []
     for (const prop of rule.styles ?? []) {
       const zv = z.styles?.[prop]
       const dv = d.styles?.[prop]
-      if (zv !== dv) diffs.push({ kind: 'style', prop, zcode: zv, dsh: dv })
+      if (styleValuesEquivalent(prop, zv, dv, z.geom, d.geom)) continue
+      diffs.push({ kind: 'style', prop, zcode: zv, dsh: dv })
     }
     for (const prop of rule.geometry ?? []) {
       const zv = z.geom?.[prop]
