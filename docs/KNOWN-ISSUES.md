@@ -5658,3 +5658,59 @@ IM Connect 1.0.19（2026-10-27）起，新建的频道会话 id 是 `dsh-im-sess
 
 - 装了 IM Connect ≥ 1.0.19 的宿主上：新收到的频道消息不应在任务树里新开一行，也不应触发自动起标题。
 - IM Connect 再改 id 格式或停止兼容 `im:` 存量时，同步 `channel-api.ts`。
+
+---
+
+## 72. 2026-12-07 测试可信度审计第 4 批：输入区测试守不住宿主契约
+
+来源：GLM 5.4 只读审计 `tests/composer-width.spec.ts`、`tests/composer-width-cleanup.test.mjs`、
+`tests/composer-menu-snapshot.test.mjs`、`tests/composer-trigger-menu.spec.ts`，报 6 条（高 0 / 中 3 / 低 3），
+另列 6 条「需活体核对」的宿主特征。6 条全部属实，都是测试层问题；本批没有改源码。
+
+### 72.1 六条宿主假设的核对结果
+
+本批提示词新增了「需活体核对清单」：GLM 查不到活体，把拿不准的宿主特征单独列出，由 ZCode 逐条核对。
+
+| 夹具依赖的宿主特征 | 结论 | 证据 |
+|---|---|---|
+| 宽度键 `dsh.conversation.contentWidth` 是宿主读取的键 | 成立 | 活体 localStorage 有此键（值 1106.0078125，带小数，来自宿主自己的拖拽手柄）；宿主包 `ConversationWidthControls.js` 的 `WIDTH_PREF_KEY` 同名 |
+| 输入卡片里的工具按钮带 `aria-haspopup` / `aria-expanded` | 成立 | 活体三个真实工具按钮：加号（listbox）、模型芯片（menu）、第三方（dialog）；都不是卡片的直接子级 |
+| 工作区行的首个子级是 `button` | 成立，仅源码 | 宿主包 `WorkspaceChip` 的根元素是 `button` |
+| 工作区行在 `[data-conversation-scroll]` 之内 | 成立，仅源码 | 宿主包：`scrollBody[data-conversation-scroll] > composerSeat > … > heroWorkspaceRow` |
+| `_viewport` 是 `[role=menu]` 的直接子级 | 成立，仅源码 | 宿主包 Menu：菜单根 > 材质层 + `div.viewport`；条目是「包裹层 > 按钮」 |
+| 带 `aria-haspopup="listbox"` 的按钮存在 | 成立 | 活体加号按钮；旧夹具造的「指令」按钮线上没有 |
+
+证据等级：宿主包为 node_modules 里的 `@deepseek-ai/dsh-client-ui-conversation@0.2.0-rc.2` 与
+`dsh-client-ui-primitives@0.2.0-rc.2`；活体为 DSH 0.2.1-rc.2，2026-12-07 只读采集，当前页面在 `active` 阶段。
+标「仅源码」的三条**没有在活体的 hero 页或打开中的菜单上看过**——不为核对去切换页面或开菜单。
+
+### 72.2 处置
+
+| 文件 | 改动 |
+|---|---|
+| `tests/composer-width.spec.ts` | 假存储改为认键（Map），断言只写宿主读取的那一个键；宿主锁补上 `WIDTH_PREF_KEY` |
+| `tests/composer-menu-snapshot.test.mjs` | 夹具按上面的真实结构重写；「过滤后恢复」用例改成两个方向都真的改动（原用例查 Beta，插件对两行都是空操作）；卸载后补一条「插件加上的过滤标记被清掉」；用例 8 → 15：搜索框键盘、键盘打开工具、锚点过期、点击前已存在的菜单、嵌套子菜单、只有首个子级按钮算项目触发器、viewport 不是直接子级 |
+| `tests/composer-trigger-menu.spec.ts` | 触发器换成活体形状；补阳性对照（同结构去掉外框必须被接管）与「插件是否尝试打标」的追踪；删一条恒真断言；新增「没有近期工具点击时不接管」 |
+
+写用例时踩到的一个坑：jsdom 的 `focus()` 会排一个 0 延迟定时器，生命周期夹具的假时钟不推进就把它记成泄漏。
+在夹具里调过 `focus()` 的用例，收尾要 `h.advanceTimers(0)`。
+
+变异验证（改坏实现 → 对应断言变红 → 原样恢复），13 项全部由断言判红：
+
+| 变异 | 结果 |
+|---|---|
+| 卸载时不恢复属性快照 | 6 条红 |
+| 键盘处理只认 viewport 的直接子按钮（旧夹具的形状） | 红。旧夹具下这条路径是死代码，怎么改都绿 |
+| 键盘处理不聚焦 / 键盘打开不记锚点 | 各 1 条红 |
+| 点击前已存在的菜单也被接管 / 嵌套子菜单也挂载 | 红 |
+| 行内任意按钮都算项目触发器 / viewport 不要求直接子级 | 各 1 条红 |
+| 锚点窗口 1 秒 → 60 秒 | 红 |
+| 不再排除 @ 建议菜单 / 没有锚点也挂载 | 红。后者第一版只靠未捕获异常判红，已改为直接断言「没有尝试打标」 |
+| 宽度键写错 / 初始化写到别的键 | 各 4–5 条红。旧假存储下都是绿的 |
+
+`tests/composer-width-cleanup.test.mjs`（2 条，GLM 报无发现）已复核：只测手柄的安装/卸载生命周期，无问题。
+
+### 72.3 未验证
+
+- hero 阶段的工作区行、打开中的工具菜单，没有在活体上核对（见 72.1）。
+- 23 项布局检查本批未改动，照常通过，但不在本批的变异验证范围内。
