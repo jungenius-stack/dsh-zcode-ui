@@ -1,10 +1,24 @@
 {
   "schemaVersion": 1,
   "source": "docs/design-language/golden/samples",
-  "samples": [],
+  "samples": [
+    {
+      "sampleId": "settings-page-default-light-1280-dpr2-wide-r1",
+      "status": "candidate",
+      "component": "settings-page",
+      "state": "default",
+      "theme": "light",
+      "viewport": [
+        1280,
+        800
+      ],
+      "dpr": 2,
+      "sha256": "864ccbdb167387312639d3ab170bce85f11b6b5bc43ad9a9352de5dc2d07979c"
+    }
+  ],
   "counts": {
-    "total": 0,
-    "candidate": 0,
+    "total": 1,
+    "candidate": 1,
     "approved": 0,
     "rejected": 0,
     "superseded": 0,
