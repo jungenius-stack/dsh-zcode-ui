@@ -58,7 +58,13 @@ export const RULES = {
   'switch-default': {
     appliesTo: ['items', 'headings'],
     requires: ['styles', 'geometry'],
-    styles: ['fontSize', 'lineHeight', 'color', 'backgroundColor'],
+    // 2026-12-06（4.5）：只比开关**自身**的视觉属性。
+    // 原先把 fontSize/lineHeight/color 也算进来是错的——开关是空文本的
+    // `[role=switch]` 按钮（实测 innerText === ""），这三项是继承自父容器的值，
+    // 不是开关规格。实测 DSH 13px/#000000 vs ZCode 14px/#171717 的"差异"
+    // 全部来自这个误判，与开关外观无关。
+    // 真正决定外观的是：尺寸、内边距、圆角、背景（轨道色）。
+    styles: ['backgroundColor', 'borderTopLeftRadius', 'paddingTop'],
     geometry: ['w', 'h'],
     // headings 型的开关按 `switch:<index>` 命名，第一个开关即 switch:0。
     aliases: { zcode: ['switch', 'switch:0'], dsh: ['switch', 'switch:0'] },
@@ -248,6 +254,33 @@ function findEntry(capture, aliases) {
 }
 
 /**
+ * 解析 page anchor 参数。
+ *
+ * 支持两种写法：
+ *   `settings-title`                       → 两侧共用同一别名表
+ *   `zcode=settings-title dsh=settings-heading` → 两侧各自别名（逗号分隔可多个）
+ *
+ * 为什么需要两种：两侧采集预设的条目名本来就可能不同（ZCode 的 preset 叫
+ * `settings-title`，DSH 的 preset 叫 `settings-heading`），这是采集侧的命名差异，
+ * 不是页面不同。要求两侧同名等于把采集命名当契约，是错的方向。
+ */
+export function parsePageAnchor(value) {
+  const text = String(value ?? '').trim()
+  const sideMatch = (side) => {
+    const m = new RegExp(`${side}=([^\\s]+)`).exec(text)
+    return m === null ? null : m[1].split(',').map(s => s.trim()).filter(Boolean)
+  }
+  const zSide = sideMatch('zcode')
+  const dSide = sideMatch('dsh')
+  if (zSide !== null || dSide !== null) {
+    const fallback = [...(zSide ?? []), ...(dSide ?? [])]
+    return { zcode: zSide ?? fallback, dsh: dSide ?? fallback }
+  }
+  const list = text.split(',').map(s => s.trim()).filter(Boolean)
+  return { zcode: list, dsh: list }
+}
+
+/**
  * 环境一致性闸门。
  *
  * 任何一项不一致 → INVALID_ENVIRONMENT，调用方不得继续做角色比较。
@@ -258,7 +291,7 @@ function findEntry(capture, aliases) {
  * @param {object} expectations { allowViewportDiff, allowThemeDiff, allowPageDiff,
  *                                allowRootFontSizeDiff, allowDprDiff, reason }
  */
-export function checkEnvironment(zcodeEnv, dshEnv, expectations = {}) {
+export function checkEnvironment(zcodeEnv, dshEnv, expectations = {}, zcodeCapture = null, dshCapture = null) {
   const allow = {
     dpr: false,
     viewport: false,
@@ -319,7 +352,33 @@ export function checkEnvironment(zcodeEnv, dshEnv, expectations = {}) {
     }
   }
 
-  if (!samePage(zcodeEnv.page, dshEnv.page)) {
+  // ── page（页面身份）───────────────────────────────────────────────────────
+  //
+  // 2026-12-06（4.5）：跨应用比较时 URL **必然不同**——ZCode 是
+  // `file:///Applications/ZCode.app/.../index.html`，DSH 是 `dsh-app://app/`。
+  // 若仍按 host+path 判等，任何 ZCode↔DSH 对比都会 INVALID_ENVIRONMENT，
+  // 这道检查在真实用途里等于恒假。
+  //
+  // 但也不能删：它的本意是"别拿错页面比"（本该比设置页，却采成了会话页）。
+  // 正确的判据不是 URL，而是**该页面的锚点是否命中**。因此改为：
+  //   - 调用方给 pageAnchor（如 settings-title）时：两侧都必须命中该条目，
+  //     命中即视为同一逻辑页面；一边没命中 → INVALID_ENVIRONMENT；
+  //   - 未给 pageAnchor 时：只比对 host+path（保持旧行为），供同应用比较使用。
+  const pageAnchor = allow.pageAnchor
+  if (typeof pageAnchor === 'string' && pageAnchor !== '') {
+    // 两侧条目的名字可能不同（例如 ZCode 采 `settings-title`、DSH 采 `settings-heading`），
+    // 因此接受 `zcode=<a,b> dsh=<c,d>` 形式；单值时两侧共用同一别名表。
+    const parsed = parsePageAnchor(pageAnchor)
+    const zHit = zcodeCapture !== null && findEntry(zcodeCapture, parsed.zcode) !== null
+    const dHit = dshCapture !== null && findEntry(dshCapture, parsed.dsh) !== null
+    if (!zHit || !dHit) {
+      diffs.push({
+        field: 'page',
+        zcode: zHit ? `anchor:${parsed.zcode.join('|')} 命中` : `anchor:${parsed.zcode.join('|')} 未命中`,
+        dsh: dHit ? `anchor:${parsed.dsh.join('|')} 命中` : `anchor:${parsed.dsh.join('|')} 未命中`,
+      })
+    }
+  } else if (!samePage(zcodeEnv.page, dshEnv.page)) {
     if (allow.allowPageDiff === true) {
       waivers.push({ field: 'page', reason })
     } else {
@@ -458,7 +517,7 @@ export const compare = (zcode, dsh, rules = LEGACY_RULES) => {
 
 /** 完整比较：环境闸 → 角色比较。环境不一致时 results 必须为空。 */
 export function compareCaptures({ zcode, dsh, expectations = {} }) {
-  const environment = checkEnvironment(zcode.env, dsh.env, expectations)
+  const environment = checkEnvironment(zcode.env, dsh.env, expectations, zcode, dsh)
   if (!environment.ok) {
     return {
       environment,
@@ -468,7 +527,21 @@ export function compareCaptures({ zcode, dsh, expectations = {} }) {
       ok: false,
     }
   }
-  const { results, skippedBySchema } = compareNormalized(zcode, dsh, RULES)
+  // only：只跑指定角色（逗号分隔）。用于 gate lane 先接入已验证的角色，
+  // 其余角色（如 switch-default 待 DSH 重启后复采）不阻塞门禁。
+  // 未指定时跑全部规则，保持旧行为。
+  const onlyList = typeof expectations.only === 'string' && expectations.only.trim() !== ''
+    ? expectations.only.split(',').map(s => s.trim()).filter(Boolean)
+    : null
+  let rules = RULES
+  if (onlyList !== null) {
+    rules = {}
+    for (const role of onlyList) {
+      if (RULES[role] === undefined) throw new Error(`未知角色：${role}（可选：${Object.keys(RULES).join(' / ')}）`)
+      rules[role] = RULES[role]
+    }
+  }
+  const { results, skippedBySchema } = compareNormalized(zcode, dsh, rules)
   return {
     environment,
     schema: { zcode: zcode.schema, dsh: dsh.schema },
@@ -499,7 +572,7 @@ const main = () => {
   const dshPath = resolve(arg('--dsh', ''))
   const outPath = arg('--out', '')
   if (!zcodePath || !dshPath) {
-    console.error('usage: compare-live-captures.mjs --zcode <json> --dsh <json> [--out <json>] [--allow-viewport-diff --waiver-reason <text>]')
+    console.error('usage: compare-live-captures.mjs --zcode <json> --dsh <json> [--out <json>] [--page-anchor <entry-name>] [--allow-viewport-diff --waiver-reason <text>]')
     process.exit(2)
   }
 
@@ -514,6 +587,10 @@ const main = () => {
         allowThemeDiff: has('--allow-theme-diff'),
         allowPageDiff: has('--allow-page-diff'),
         allowRootFontSizeDiff: has('--allow-root-font-size-diff'),
+        // 2026-12-06（4.5）：跨应用比较时 URL 必然不同，传 --page-anchor <条目名>
+        // 改为按"该页面锚点是否命中"判断是否同一逻辑页面（替代 URL 判等）。
+        pageAnchor: arg('--page-anchor', ''),
+        only: arg('--only', ''),
         reason: arg('--waiver-reason', ''),
       },
     })
