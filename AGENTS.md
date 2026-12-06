@@ -60,7 +60,7 @@ src/client/                   客户端侧（约 100 个文件）
   zcode-theme.ts              主题样式与同步
   host-anchor-contract.ts     宿主选择器运行时契约
   host-selector-scan.ts       完整哈希前缀扫描
-tests/                        135 项：59 *.spec.ts + 42 *.assert.ts + 27 *.assert.mjs + 工具测试
+tests/                        185 项：59 *.spec.ts + 42 *.assert.ts + 27 *.assert.mjs + 43 *.test.mjs + 14 工具/夹具
 scripts/                      73 个 .mjs；gate 的 LAYOUT 23 项
 docs/                         CHARTER、HANDOFF、KNOWN-ISSUES、DEVIATIONS、baselines 等
 lib/                          构建产物（提交入库，宿主实际加载这里）
@@ -136,7 +136,7 @@ design-language/ cdp-capture/ zcode-lab/   证据资产，gitignore
 | `src/client` 有 116 个文件 | 实际 100 个；116 是 `src/` 全部（含根目录 16 个） |
 | 源码里有 `deepseek-reasoner` | `src/` 与 `tests/` 中 grep 为 0 |
 | `channel-browser.tsx`、`session-migration.ts` 在 `src/client/` | 实际是 `ChannelBrowser.tsx`；迁移等在 `src/` 根 |
-| 仓库有 14 万测试文件，`git add -A` 危险 | `git ls-files` 391 个；`tests/` 135 项；14 万是采集资产且已 gitignore |
+| 仓库有 14 万测试文件，`git add -A` 危险 | `git ls-files` 544 个；`tests/` 185 项；14 万是采集资产且已 gitignore |
 | `*.bak-*` 会被提交 | `.gitignore` 已覆盖；不入库 |
 
 ## 六、执行规则

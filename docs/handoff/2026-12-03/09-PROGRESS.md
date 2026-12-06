@@ -1260,7 +1260,9 @@ C. D-042 登记（不写代码）：
 - [x] 4.2 确定性轮次会话与轮次导航验收 — 隔离宿主播种四轮、hover/click/reduced-motion 真跑，gate:host N/A 1→0
 - [x] 4.3 采集与对比 schema — 双 schema 归一化 + 环境一致性闸门（exit 3）+ 能力边界三态；4.3-fix 修 schema 适用性判定并建可提交采集目录
 - [x] 4.4 首个真实 P0 黄金样本（设置页标题）— 活体采集 → candidate → 索引 → 校验 exit 0（1 样本，覆盖 1/84）；4.4-A0 接入 gate 成 golden lane（540→542）；4.4-A 已人工批准（approved 1）
-- [ ] 4.5 扩展活体规则
+- [ ] 4.4 建 10 个 P0 黄金页面/状态 — **1/10 完成**（设置页标题）；剩余 9 个需逐页采集
+- [x] 4.5 扩展活体规则 — **部分完成：可接的 2 条已全部接入**（settings-title / switch-default）；
+      另 3 条（foreground / settings-heading / button-existence）各有真实阻碍，未凑数接入，理由见证据块
 
 **验收证据**：
 
@@ -1899,6 +1901,157 @@ component=settings-page，state=default，variant {theme:light, layout:wide}（w
 
 未执行项：未做 4.5；部署、发布、推送、打 tag 未做。
 回滚点：本提交（4.4-A）。
+```
+
+**4.4-S 截图补全验收证据（2026-12-06）**：
+
+```text
+交付：样本 screenshot 由 policy=none 改为 local-only，钉入 PNG SHA-256
+      （267154 字节 / 1280x800 / 36b0427e38d1…）；notes 同步改写（原文保留）。
+      截图存 zcode-lab/golden-shots/（gitignored，PNG 不入库）。
+命令：node scripts/verify-golden-samples.mjs
+输出：✓ golden：1 样本（…截图 committed 0 / local-only 1 / none 0 / unverified 0）；exit 0
+事前置条件：asar SHA 与基线一致（未升级）；设置页真实可见（inViewport、
+      elementFromPoint 命中自身，非隐藏残留）；geom 与已提交采集完全相同。
+变异：
+  V1 把 PNG 改名 → unverified 0→1，仍 exit 0（local-only 只查存在性，设计如此）
+  V2 改 screenshot.sha256 一位 → 仍 exit 0；读源码确认 local-only 分支只 exists()、
+     不比对 sha256（4.1 已知边界：PNG 不入库，内容 SHA 仅在 committed 策略下有约束力）
+未执行项：未批准（status 仍 candidate）、部署/发布/推送/tag 未做。
+回滚点：本提交（4.4-S）。
+```
+
+**4.4-A0 接入 gate 验收证据（2026-12-06）**：
+
+```text
+缺陷（实测）：真实 golden 数据零自动保护。改真实样本 props.fontSize 为 31px 后
+      verify exit 1，但 gate 仍 540/540 全绿——校验器只保护了 tests/fixtures/ 的夹具。
+交付：scripts/lib/lane-result.mjs 的 LANES 新增 golden lane（critical）；
+      scripts/gate.mjs 步骤编号 /11 → /12（11 处），新增「11/12 黄金样本」两条检查；
+      package.json 的 test:tools 末尾追加 verify-golden-samples 与 index --check；
+      tests/gate-selftest.test.mjs 的 1/11 断言改 1/12。
+命令：npm run gate
+输出：TOTAL 540 → 542；golden lane 2/2 PASS；0 FAIL / 0 SKIP / 4 N/A
+空目录证明：--repo 指向只含 model/components/baseline/deviations/schema + 空 samples
+      的临时副本 → 「· golden：0 samples」exit 0；干净检出不会因新增 lane 变红。
+变异（M1–M4，全部打在真实目录，git status 确认改动落在 docs/design-language/golden/）：
+  M1 样本 props.fontSize 30px→31px → golden 2/0/2 FAIL
+     ✗ golden：1 项失败 · roles[0].props.fontSize 与采集证据不一致（样本 "31px"，采集 "30px"）
+  M2 改采集文件一字符 → golden 2/1/1 FAIL
+     ✗ 证据文件 SHA-256 不匹配（期望 12abe204dabe…，实测 91ab53e45e98…）
+  M3 删采集文件 → golden 2/1/1 FAIL
+     ✗ source.capturePath 指向的证据文件不存在
+  M4 status=approved + approvalId 但不写审批记录 → golden 2/0/2 FAIL（两条同时红）
+     ✗ approved 样本缺少审批记录条目
+四条均还原。
+操作失误（已自行修正并报告）：首次改 notes 用 json.dump，把 viewport 数组重排成多行，
+      超出「只改 notes」约束；git diff 发现后 checkout 复原，改用纯文本替换。
+未执行项：CI（.github/workflows/ci.yml）未改——但 CI 跑 gate.mjs 与 test:tools，
+      两者都已含 golden 检查，故 CI 覆盖实际已具备；缺口是 CI 远端 BLOCKED 从未跑过。
+回滚点：本提交（4.4-A0）。
+```
+
+**4.4-A 人工批准验收证据（2026-12-06）**：
+
+```text
+批准：approvedBy=jungenius-stack；approvalId=user-approved-2026-12-06-golden-settings-title；
+      审批记录 docs/design-language/golden/approvals/2026-12-06.json。
+顺序：改样本 status/approvalId/notes → 重生成索引 → 算三方 SHA → 写审批记录
+      （README 第 91 行写的「先写记录后改 status」与实现冲突，以校验器为准，登记文档债）。
+三方 SHA（命令实算）：
+  样本     64bacf457ec24613be8411980e11b20b651b696a7e83acbaefe3e0f0bc3fc486
+  index    3263bc1d2820938e7ff5114d25b814bd2635bd7b0f3d17efec8c4b10eb7d2edc
+  采集     12abe204dabee2234582db02b15c64a6c01438557c709e2640ed4fe1c946c8c8（未变）
+命令：node scripts/verify-golden-samples.mjs
+输出：✓ golden：1 样本（approved 1 / candidate 0 / …）角色覆盖 1/84；exit 0
+命令：npm run gate → golden 2/2 PASS；TOTAL 542
+变异：
+  P1 改已批准样本 fontSize 30→31px → golden 2/0/2 FAIL（props 不一致 + 样本 SHA 不匹配）
+  P2 删审批记录 → golden 2/1/1 FAIL（approved 样本缺少审批记录条目）
+  P3 改审批记录 indexSha256 末位 → FAIL（indexSha256 与当前 index.json 不一致）
+  P4 改 entries[0].sha256 末位 → FAIL（样本 SHA 与审批记录不匹配）
+  观察项：P4 报错把两个 SHA 都截断到 12 位，差异在最后一位，两串打印相同；
+    判定正确但文案不利于定位，本步不改校验器。
+样本 diff：恰好三处（status / approvalId / notes 一句），props/geometry/itemSha256/
+      source.*/screenshot.* 零改动；viewport 数组未被重排。
+未执行项：4.5 未做；部署/发布/推送/tag 未做。
+回滚点：本提交（4.4-A）。
+```
+
+**4.5 活体规则门禁（部分完成，2026-12-06）**：
+
+```text
+范围：4.5 原定「活体规则 2 → P0 扩展」。实际完成 2/5 条可接规则；另 3 条各有真实阻碍。
+
+一、开关圆角真 bug（活体对比首次发现并修复）
+现象：DSH 设置页开关是圆角矩形（8px），ZCode 是胶囊形（全圆）。
+根因：src/client/settings-page-styles.ts 第 133 行
+      `.dcu-settings-row button{border-radius:var(--dsw-radius-lg)}`（特异性 0,1,1）
+      压过 `.dcu-settings-switch{...border-radius:999px}`（0,1,0）。
+排查证据：187 个样式表可读、0 个被禁；插件 CSS 在第 182 个 style 标签顶层存在、
+      无 @media/@layer 包裹；getComputedStyle 仍返回 8px；cloneNode 去掉 class 后
+      仍 8px → 证明由更高特异性规则覆盖，不是样式表未加载。
+修复：改为 `.dcu-settings-row button:not(.dcu-settings-switch)`（5dc8ff8）。
+验证：DSH 重启后实测 .dcu-settings-switch borderTopLeftRadius 由 8px → 999px。
+部署：user-approved-2026-12-06-4.5-switch-radius-fix，24 文件，指纹 daaa536c…，
+      备份 dsh-zcode-ui.bak-2026-12-06T15-00-04-631Z。
+
+二、对比器两处修正（3e28925）
+1) page 检查新增 --page-anchor：跨应用 URL 必然不同（ZCode file://…app.asar/…/index.html
+   vs DSH dsh-app://app/），按 host+path 判等会让任何 ZCode↔DSH 对比恒报
+   INVALID_ENVIRONMENT。改为按「页面锚点是否命中」判定；支持两侧不同名
+   （--page-anchor "zcode=settings-title dsh=settings-heading"）。
+2) switch-default 规则停比 fontSize/lineHeight/color：开关是空文本 [role=switch]
+   按钮（实测 innerText === ""），三项均为继承值，非开关规格；实测 DSH 13px/#000000
+   vs ZCode 14px/#171717 的"差异"全部源自此误判。改为比 backgroundColor /
+   borderTopLeftRadius / paddingTop + geometry。
+3) 新增 --only <roles> 分批接入。
+
+三、新增门禁 scripts/verify-live-rules.mjs 并接入 gate 的 golden lane
+live-rules 1 → 2 条：
+  settings-title  PASS（fontSize 30px / lineHeight 36px / fontWeight 600 /
+                        letterSpacing -0.75px / color #171717 / geom.h 36 六项全等）
+  switch-default  PASS（尺寸 32×18 / padding 1px / 背景 #000000 一致；
+                        圆角按全圆语义等价）
+
+四、styleValuesEquivalent（84a5b6d）
+圆角"全圆"两侧写法不同：ZCode（Tailwind rounded-full）编译成 1.67772e+07px，
+DSH 插件写 999px，渲染结果相同。判据「半径 × 2 ≥ 元素高度」，两侧都须达到全圆。
+不做通用数值容差（会吞掉 30px vs 31px 类真差异），不按属性名白名单忽略。
+
+命令：node scripts/verify-live-rules.mjs
+输出：✓ live-rules：2/2 条通过（settings-title:PASS switch-default:PASS）；exit 0
+命令：npm run gate
+输出：golden lane 3/3 PASS；TOTAL 543；0 FAIL / 0 SKIP / 4 N/A
+变异：
+  A 改 DSH 采集 settings-heading fontSize 30→28px → settings-title DIFF、gate exit 1
+  B 改 switch backgroundColor → switch-default DIFF（#000000 vs #ff0000）
+  C 改 switch geom 32×18→36×20 → switch-default DIFF（w/h）
+  均已还原。
+
+五、未接入的 3 条及原因（不为凑数接入）
+  foreground           两侧选择器语义不同：ZCode `.text-foreground` 命中 238 个元素，
+                       DSH `.dcu-settings-page` 是页面容器命中 1 个。拿"238 个里的第一个"
+                       与"整个页面容器"比颜色，接了是假绿。
+  settings-heading     只适用 headings 型采集；当前 DSH 采的是 items 型。
+  button-existence     同上。二者需改用 headings 型预设重采才能接入。
+
+未执行项：4.4 剩余 9 个 P0 页面/状态未采（需 ZCode + DSH 逐页采集）；
+          部署/发布/推送/tag 未做。
+回滚点：5dc8ff8（样式）、3e28925（对比器+门禁）、84a5b6d（switch 规则）。
+```
+
+**文档债清理（2026-12-06，同日）**：
+
+```text
+1. AGENTS.md 的 tests 计数：135 → 185。旧值漏算了 43 个 *.test.mjs。
+   实测构成：103 ts（59 spec + 42 assert + 2 工具）+ 72 mjs（43 test + 27 assert + 2 工具）
+   + 10 子目录（helpers 2 + fixtures 8）= 185。
+   同文件「git ls-files 391 个」→ 544（实测）。
+2. docs/design-language/README.md 偏离条数：39 → 42，并同步分类明细
+   （deviation 13 / scope-exclusion 8 / verification-gap 10 / aligned-reference 11；
+    active 23 / monitoring 8 / resolved 11）。
+验证：typecheck 通过；doc-governance exit 0；docs-baseline 26 条规则全过（exit 0）。
 ```
 
 ## 阶段 5：消费角色级升级 diff
