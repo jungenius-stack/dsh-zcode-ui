@@ -63,6 +63,8 @@ const itemsCapture = (overrides = {}) => ({
     { name: 'composer-input', found: 1, styles: { fontSize: '14px', lineHeight: '20px', color: '#171717', backgroundColor: 'rgba(0,0,0,0.000)', paddingTop: '0px', borderTopLeftRadius: '0px' }, geom: { w: 886, h: 40 } },
     // 2026-12-07：user-bubble 规则只比样式（不提供 geom，规则也不要求）。
     { name: 'user-bubble', found: 1, styles: { fontSize: '14px', lineHeight: '21px', color: '#171717', backgroundColor: 'rgba(20,20,20,0.051)', paddingTop: '12px', paddingRight: '16px', paddingBottom: '12px', paddingLeft: '16px', borderTopLeftRadius: '24px', borderTopRightRadius: '24px', borderBottomRightRadius: '24px', borderBottomLeftRadius: '24px' }, geom: { w: 300, h: 45 } },
+    // 2026-12-07：turn-navigator-item 只比图形与配色（不比字号行高：刻度是空文本按钮，继承值）。
+    { name: 'turn-item', found: 1, styles: { color: '#171717', backgroundColor: 'rgba(0,0,0,0.000)', borderTopLeftRadius: '4px', opacity: '1', boxShadow: 'none' }, geom: { w: 24, h: 10 } },
   ],
 })
 
@@ -202,7 +204,8 @@ test('4.3-13. items vs headings：headings-only 规则被跳过，不出现在 r
   // 因此也进 skippedBySchema。跳过的语义是"该 schema 表达不了此角色"，不是错误。
   assert.ok(skippedRoles.includes('composer-input'), 'composer-input 应因 headings 侧表达不了而跳过')
   assert.ok(skippedRoles.includes('user-bubble'), 'user-bubble 应因 headings 侧表达不了而跳过')
-  assert.equal(skippedBySchema.length, 4)
+  assert.ok(skippedRoles.includes('turn-navigator-item'), 'turn-navigator-item 应因 headings 侧表达不了而跳过')
+  assert.equal(skippedBySchema.length, 5)
   assert.deepEqual(skippedBySchema.find(i => i.role === 'settings-heading').schemas.sort(), ['headings', 'items'])
 })
 
@@ -213,7 +216,7 @@ test('4.3-14. headings vs headings：headings-only 规则正常执行，skippedB
   // headings vs headings：settings-heading 与 button-existence 正常执行；
   // composer-input 只适用 items，两侧都是 headings，故被跳过（跳过的语义是
   // "该 schema 表达不了此角色"，不是失败）。
-  assert.deepEqual(skippedBySchema.map(item => item.role).sort(), ['composer-input', 'user-bubble'])
+  assert.deepEqual(skippedBySchema.map(item => item.role).sort(), ['composer-input', 'turn-navigator-item', 'user-bubble'])
   assert.ok(results.some(r => r.role === 'settings-heading'))
   assert.ok(results.some(r => r.role === 'button-existence'))
 })

@@ -103,6 +103,18 @@ export const RULES = {
     ],
     aliases: { zcode: ['user-bubble'], dsh: ['user-bubble'] },
   },
+  'turn-navigator-item': {
+    // 2026-12-07（4.4 第 5 个页面）：轮次导航的单个刻度按钮。
+    // 只比**图形与配色**，不比 fontSize/lineHeight：刻度是空文本 button
+    // （两侧实测 innerText === ""），字号行高都是继承值，不是刻度规格；
+    // 实测差异（ZCode 16/24 vs DSH 13/18）即来自此，与刻度外观无关。
+    // 也不比数量：ZCode 53 个刻度（53 轮）vs DSH 1 个（当前会话 1 轮），随会话变化。
+    appliesTo: ['items'],
+    requires: ['styles', 'geometry'],
+    styles: ['color', 'backgroundColor', 'borderTopLeftRadius', 'opacity', 'boxShadow'],
+    geometry: ['w', 'h'],
+    aliases: { zcode: ['turn-item'], dsh: ['turn-item'] },
+  },
 }
 
 /**

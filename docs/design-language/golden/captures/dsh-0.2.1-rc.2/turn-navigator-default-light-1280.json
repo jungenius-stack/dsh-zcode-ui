@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-12-06T17:19:39.852Z",
+  "capturedAt": "2026-12-06T17:30:57.316Z",
   "url": "dsh-app://app/",
   "title": "<redacted:len=29> — DeepSeek Harness",
   "viewport": [
@@ -105,10 +105,10 @@
         "backgroundColor": "rgba(0,0,0,0.000)",
         "borderTopWidth": "0px",
         "borderTopColor": "#171717",
-        "borderTopLeftRadius": "8px",
-        "borderTopRightRadius": "8px",
-        "borderBottomLeftRadius": "8px",
-        "borderBottomRightRadius": "8px",
+        "borderTopLeftRadius": "4px",
+        "borderTopRightRadius": "4px",
+        "borderBottomLeftRadius": "4px",
+        "borderBottomRightRadius": "4px",
         "paddingTop": "0px",
         "paddingRight": "0px",
         "paddingBottom": "0px",
