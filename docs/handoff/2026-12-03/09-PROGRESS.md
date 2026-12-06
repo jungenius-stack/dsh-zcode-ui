@@ -1712,6 +1712,59 @@ component=settings-page，state=default，variant {theme:light, layout:wide}（w
 回滚点：本提交（4.4 单页面版）。
 ```
 
+**4.4-S 验收证据（2026-12-06，补截图，不改批准状态）**：
+
+```text
+前置：lsof 确认 ZCode（PID 96806）仍监听 9224；应用版本 4.1.2；
+  /Applications/ZCode.app/Contents/Resources/app.asar 的 SHA-256
+  = 272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627
+  与 docs/baseline.json approved.asarSha 完全一致 → 未升级，可继续。
+页面：titleHit=1、text "外观"、rect {350.5,53,59.164,36}、inViewport=true、
+  display/visibility/opacity 正常、elementFromPoint 命中自身 → 设置页真实可见
+  （不是残留在 DOM 里的隐藏节点）。
+  viewport [1280,800] / dpr 2 / htmlClass 含 theme-zai-light。
+
+截图：zcode-lab/golden-shots/settings-title-light-1280.png（267154 字节）
+  SHA-256 = 36b0427e38d10077866f7a99f53ffa17704ccc608f3a0d2b4e82135fe054cc9d
+一致性核对（本次探针 vs 已提交采集）：
+  geom 完全相同 {"x":350.5,"y":53,"w":59.2,"h":36}；viewport/dpr/htmlClass 相同；
+  fontSize 30px、color #171717 等 5 项 props 逐项相同。
+
+样本改动仅两个字段：screenshot（none → local-only，含 path/sha256/1280x800）与
+  notes（末尾追加一句，原文未删）。status 保持 candidate，未写 approvals/，
+  未改 props / geometry / itemSha256 / source.*，采集文件未动。
+截图副产品的 JSON 已删除（只留 PNG），避免与已提交采集混淆。
+
+命令：node scripts/generate-golden-index.mjs        输出：✓ 已写入 1 样本
+命令：node scripts/generate-golden-index.mjs --check 输出：✓ 逐字节一致；exit 0
+命令：node scripts/verify-golden-samples.mjs
+输出：✓ golden：1 样本（approved 0 / candidate 1 / rejected 0 / superseded 0 / revoked 0），
+      角色覆盖 1/84，截图 committed 0 / local-only 1 / none 0 / unverified 0；exit 0
+
+变异（两条，均已还原）：
+  V1 把 PNG 改名 → unverified 0 → 1，local-only 仍 1，仍 exit 0（宽松行为符合设计）
+  V2 把 screenshot.sha256 改一位 → 仍 exit 0、unverified 0（观察项）
+     源码确认原因：scripts/verify-golden-samples.mjs:321-324 的 local-only 分支只做
+       screenshots.localOnly += 1 与 exists(screenshot.path) 存在性检查，
+      **不比对 sha256**。这是 4.1 设计的已知边界：PNG 不入库，内容 SHA 只在
+      committed 策略下才有意义。若要收紧，需另开一步改校验器（本步明确不改）。
+
+命令：node --test tests/golden-samples.test.mjs  输出：# tests 28 / # pass 28 / # fail 0
+命令：npm run test:tools  输出：199/199 与 212/212，# fail 0、# skipped 0
+命令：npm run typecheck   输出：通过
+命令：npm run gate        输出：TOTAL 540 / 540 PASS / 0 FAIL / 0 SKIP / 4 N/A
+
+已知遗留（本步未做，非本步范围）：
+  gate 仍无 golden lane（gate.mjs 的显式清单里没有 verify-golden-samples.mjs），
+  因此样本改动不会被 npm run gate 拦住——实测把 props.fontSize 改成 31px 后
+  gate 仍 540/540 全绿。本步只补截图，未接 lane（那是 4.4-A0 的范围）。
+  PNG 只在本机 zcode-lab/，换机器或清理后会变 unverified（设计如此）。
+
+未执行项：未批准（status 仍 candidate）、未写 approvals/、未做 4.4-A0、
+  部署、发布、推送、打 tag 未做。
+回滚点：本提交（4.4-S）。
+```
+
 ## 阶段 5：消费角色级升级 diff
 
 - [ ] 5.1 完整上游指纹
