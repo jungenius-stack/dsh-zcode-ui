@@ -8,17 +8,71 @@
  *   展开钮仅在溢出时出现，aria-expanded / aria-label=展开|收起，图标 16px；
  *   正文变化后回到折叠态。
  *
- * 宿主结构（4.1.2 v4 契约）：[data-v4-user-input-bubble] > 内容节点 > 正文。
- * 根节点是 display:contents，没有盒子可限高 —— 由 conversation-layout 的 CSS 把它
- * 变成块盒（只改属性）。本模块只写 inline max-height、注入一个按钮、维护
- * data-dcu-bubble-* 状态；不隐藏、不搬移、不拆分宿主任何节点。
+ * 宿主结构（2026-12-07 实测，DSH 0.2.1-rc.2）：
+ *   [data-chat-flow-kind="user"] > [data-slot="conversation.chat.node"]
+ *     > div > div > <气泡（MessageItem 模块哈希类名）>
  *
- * 历史教训：旧版「用户卡片 + 长文本展开」因改写气泡结构、且把 data 标记误打到
- * 应答尾部而被撤回（见 conversation-bubbles.ts 与 tests/conversation-bubbles.assert.ts）。
- * 因此这里只认 v4 数据属性标记的气泡，不碰附件/引用节点。
+ * 历史：此前只认 `[data-v4-user-input-bubble]`，但该属性在 0.2.1-rc.2 的**真实会话里
+ * 并不存在**（实测气泡只有 class，无任何 data 属性）。后果是气泡样式 8 处规则与
+ * 折叠功能整体失效，而单测因为自己 setAttribute 造了该属性所以一直绿。
+ *
+ * 现在的取法（两层，先稳定后兜底）：
+ *   1. `[data-chat-flow-kind="user"]` —— 宿主给的语义属性，标记"这是一条用户消息"；
+ *   2. 其下 `[class*="bubble"]` —— 宿主 MessageItem 模块的哈希类名，宿主升级会变，
+ *      因此只作兜底；不再要求 data-v4 属性。
+ * 退役条件：宿主提供 `[data-slot="conversation.user.bubble"]` 之类稳定槽位时，
+ * 删掉 class* 分支（登记在 host-anchor-contract.ts）。
  */
 
-const BUBBLE_SELECTOR = '[data-conversation-scroll] [data-v4-user-input-bubble]'
+/**
+ * 气泡选择器（两段式）：
+ *   BASE  —— 稳定语义锚点：宿主标记"这是一条用户消息"的属性；
+ *   LEAF  —— 该消息里的气泡容器。`class*="bubble"` 是兜底：真实会话里气泡
+ *            只有哈希类名、没有 data-v4-user-input-bubble。
+ *
+ * 故意**不**用 `[data-v4-user-input-bubble]` 作唯一判据：该属性在 DSH 0.2.1-rc.2
+ * 的真实会话里不存在，只认它会让整个气泡子系统静默失效（2026-12-07 实测）。
+ */
+const BUBBLE_BASE_SELECTOR = '[data-conversation-scroll] [data-chat-flow-kind="user"]'
+const BUBBLE_LEAF_SELECTOR = '[class*="bubble"]'
+/** 旧版标记：某些场景（隔离宿主夹具）仍会带，保留以兼容既有测试与回退路径。 */
+const LEGACY_BUBBLE_SELECTOR = '[data-conversation-scroll] [data-v4-user-input-bubble]'
+
+/**
+ * 取「当前文档里所有用户气泡」，新结构优先、旧标记兜底。
+ *
+ * 为什么不在 CSS/查询里用一个 `:is(A, B)` 复合选择器：新旧结构的气泡分别是
+ * 「flow-kind=user 下的 class*=bubble」与「带 data-v4 属性的任意节点」，
+ * 前者还要排除嵌套命中（bubble 内可能还有 class 含 bubble 的装饰节点）。
+ * 用函数收口比写一条长选择器更容易读，也便于测试单独覆盖两个分支。
+ */
+function collectBubbles(root: ParentNode = document): HTMLElement[] {
+  const fresh: HTMLElement[] = []
+  for (const base of root.querySelectorAll<HTMLElement>(BUBBLE_BASE_SELECTOR)) {
+    for (const leaf of base.querySelectorAll<HTMLElement>(BUBBLE_LEAF_SELECTOR)) {
+      // 只取最外层气泡容器：若其祖先（在 base 之内）已带 bubble 类，说明这是装饰子节点。
+      let nested = false
+      for (let p = leaf.parentElement; p !== null && p !== base; p = p.parentElement) {
+        if (p.matches(BUBBLE_LEAF_SELECTOR)) { nested = true; break }
+      }
+      if (!nested) fresh.push(leaf)
+    }
+  }
+  const legacy = [...root.querySelectorAll<HTMLElement>(LEGACY_BUBBLE_SELECTOR)]
+  // 去重：旧标记节点可能同时满足新结构。
+  const seen = new Set<HTMLElement>(fresh)
+  return [...fresh, ...legacy.filter(node => !seen.has(node))]
+}
+
+/** 从任意节点回溯到它所属的气泡容器；不在气泡内返回 null。 */
+function bubbleOf(node: Element | null): HTMLElement | null {
+  if (node === null) return null
+  const legacy = node.closest<HTMLElement>(LEGACY_BUBBLE_SELECTOR)
+  if (legacy !== null) return legacy
+  const leaf = node.closest<HTMLElement>(BUBBLE_LEAF_SELECTOR)
+  if (leaf === null) return null
+  return leaf.closest<HTMLElement>(BUBBLE_BASE_SELECTOR) !== null ? leaf : null
+}
 /** 侧栏开合动画期间的标记（与 official-turn-navigator / sidebar-width 共用同一属性名）。 */
 const SIDEBAR_MOTION_ATTRIBUTE = 'data-dcu-sidebar-motion'
 const TOGGLE_CLASS = 'dcu-bubble-toggle'
@@ -151,7 +205,9 @@ function ensureResizeObserver(bubble: HTMLElement, state: BubbleState): void {
  * 避免旧版那样把应答尾部误判成用户提问。
  */
 export function syncUserBubble(bubble: HTMLElement, onResize?: (bubble: HTMLElement) => void): void {
-  if (!bubble.matches('[data-v4-user-input-bubble]')) return
+  // 只处理真正的用户气泡：旧标记（data-v4）或新结构（flow-kind=user 下的 *bubble）。
+  // 不能对任意节点生效——宿主里不少元素的 class 也含 "bubble"，那是装饰节点。
+  if (bubbleOf(bubble) !== bubble) return
   const content = contentOf(bubble)
   if (content === null) return
 
@@ -278,10 +334,9 @@ export function installUserBubbleCollapse(): () => void {
 
   const queueFrom = (node: Node): void => {
     if (!(node instanceof HTMLElement)) return
-    const owner = node.closest<HTMLElement>(BUBBLE_SELECTOR)
+    const owner = bubbleOf(node)
     if (owner !== null) queue(owner)
-    if (node.matches(BUBBLE_SELECTOR)) queue(node)
-    for (const inner of node.querySelectorAll<HTMLElement>(BUBBLE_SELECTOR)) queue(inner)
+    for (const inner of collectBubbles(node)) queue(inner)
   }
 
   const observer = new MutationObserver(records => {
@@ -293,7 +348,7 @@ export function installUserBubbleCollapse(): () => void {
         continue
       }
       if (record.type === 'characterData') {
-        const bubble = record.target.parentElement?.closest<HTMLElement>(BUBBLE_SELECTOR)
+        const bubble = bubbleOf(record.target.parentElement)
         if (bubble) queue(bubble)
         continue
       }
@@ -310,17 +365,17 @@ export function installUserBubbleCollapse(): () => void {
 
   const onResize = (): void => {
     if (disposed) return
-    for (const bubble of document.querySelectorAll<HTMLElement>(BUBBLE_SELECTOR)) queue(bubble)
+    for (const bubble of collectBubbles()) queue(bubble)
   }
   window.addEventListener('resize', onResize)
 
   // 首次扫描同样受守卫约束：安装时若正好在开合动画中，走队列而不是立刻读布局。
   if (motionActive()) {
     waitingForMotion = true
-    for (const bubble of document.querySelectorAll<HTMLElement>(BUBBLE_SELECTOR)) pending.add(bubble)
+    for (const bubble of collectBubbles()) pending.add(bubble)
     armMotionTimeout()
   } else {
-    for (const bubble of document.querySelectorAll<HTMLElement>(BUBBLE_SELECTOR)) syncUserBubble(bubble, queue)
+    for (const bubble of collectBubbles()) syncUserBubble(bubble, queue)
   }
 
   let disposeCalled = false

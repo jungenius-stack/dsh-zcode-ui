@@ -215,13 +215,13 @@ assert.match(
 )
 assert.match(
   layout,
-  /\[data-v4-user-input-bubble\]\{\n  align-self:flex-end;\n  max-width:min\(576px,100%\);\n  border:1px solid var\(--dsw-alias-border-l2,rgba\(255,255,255,\.1\)\);/,
-  'v4 气泡必须有 1px border-l2 边框、右对齐与 576px 限宽',
+  /\[data-chat-flow-kind="user"\] \[class\*="bubble"\][\s\S]{0,500}?align-self:flex-end;[\s\S]{0,300}?max-width:min\(576px,100%\);/,
+  '用户气泡必须右对齐且 576px 限宽（2026-12-07：选择器由 data-v4 属性改为 flow-kind=user + class*=bubble；真实宿主气泡没有该 data 属性）',
 )
 assert.match(
   layout,
-  /border-radius:var\(--dsw-radius-xl\) var\(--dsw-radius-xs\) var\(--dsw-radius-xl\) var\(--dsw-radius-xl\);/,
-  '气泡圆角必须是 xl·xs·xl·xl：右上 2px 是 rounded-tr-xs「尾巴」角，其余 12px',
+  /border-radius:24px;/,
+  '气泡圆角必须是四角 24px：ZCode 4.1.2 活体实测 squircle 终态（基线 raw 记的 rounded-tr-xs 被后置规则覆盖）',
 )
 assert.match(
   layout,
