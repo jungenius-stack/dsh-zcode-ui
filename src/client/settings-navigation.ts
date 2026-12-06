@@ -48,25 +48,28 @@ export function openSettingsRoot(root: HTMLElement | null): void {
 
 export function openSettingsSection(root: HTMLElement | null, label: string | readonly string[], onMissing?: () => void, onSelected?: () => void): void {
   const labels = typeof label === 'string' ? [label] : label
-  const trigger = root?.querySelector<HTMLElement>(SETTINGS_OWNER_SELECTOR) ?? root?.querySelector<HTMLButtonElement>(SETTINGS_TRIGGER_SELECTOR)
+  const owner = root?.querySelector<HTMLElement>(SETTINGS_OWNER_SELECTOR)
+  const trigger = owner ?? root?.querySelector<HTMLButtonElement>(SETTINGS_TRIGGER_SELECTOR)
   if (trigger === null || trigger === undefined) {
     onMissing?.()
     return
   }
   const opening = cancelPendingNavigation !== undefined
   cancelPendingNavigation?.()
-  // 自有设置壳在一次状态提交中打开目标分区；旧壳仍走下方 DOM 导航。
-  const request = new CustomEvent(SETTINGS_OPEN_SECTION_EVENT, { detail: { labels }, cancelable: true })
-  const detail: SettingsNavigationRequest = { labels }
-  const ownerRequest = new CustomEvent(SETTINGS_OPEN_SECTION_EVENT, { detail, cancelable: true })
-  if (trigger.hasAttribute('data-dcu-settings-owner')) {
-    trigger.dispatchEvent(ownerRequest)
+  // 账号入口和自有设置壳都在一次状态提交里打开目标分区：选中或缺失由事件当场回复（detail.result）。
+  // 2026-12-07（GLM 审计第 5 批）：自有入口以前只回复「选中」，缺失时不拦截，于是落进下方旧壳的
+  // DOM 导航——先打开常规页，等 SETTINGS_NAVIGATION_TIMEOUT_MS 超时才回调 onMissing。
+  if ((owner !== null && owner !== undefined) || trigger.hasAttribute('data-dcu-settings-trigger')) {
+    const detail: SettingsNavigationRequest = { labels }
+    trigger.dispatchEvent(new CustomEvent(SETTINGS_OPEN_SECTION_EVENT, { detail, cancelable: true }))
     if (detail.result === 'selected') onSelected?.()
     else onMissing?.()
     return
   }
+  // 保留的宿主设置壳：入口是第三方按钮，页面异步出现，只能观察 DOM。
+  const request = new CustomEvent(SETTINGS_OPEN_SECTION_EVENT, { detail: { labels }, cancelable: true })
   if (!trigger.dispatchEvent(request)) { onSelected?.(); return }
-  const pageSelector = trigger.hasAttribute('data-dcu-settings-trigger') ? '[data-dcu-settings-page]' : '[role="dialog"]'
+  const pageSelector = '[role="dialog"]'
   if (!opening && document.querySelector(pageSelector) === null) trigger.click()
   let frame: number | undefined
   let finished = false

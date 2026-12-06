@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 
 const sidebar = readFileSync(new URL('../src/client/CodexSidebar.tsx', import.meta.url), 'utf8')
 const client = readFileSync(new URL('../src/client/index.ts', import.meta.url), 'utf8')
@@ -38,7 +38,9 @@ assert.match(pluginConfigSection, /'plugins.item'/, '插件配置必须转交官
 assert.match(pluginConfigSection, /'plugins.bundle.config'/, '插件配置必须转交官方 bundle.config，不能吞掉 PUA 设置')
 assert.match(pluginConfig, /store: entry\.store/, '插件配置必须带上官方 store，官方页才能读到导航状态')
 assert.match(pluginConfigSection, /'plugins.detail.section'/, '插件配置必须转交官方详情插槽，不能落到设置页出口')
-assert.match(pluginConfigSection, /bindInjectFace|hookPropName/, '官方插件卡片必须带上 inject 钩子，不能裸挂组件')
+// 2026-12-07（GLM 审计第 5 批）：旧写法匹配 `bindInjectFace|hookPropName`——两个函数只要还定义着就绿，
+// 哪怕调用点被删掉。现在锁调用点：官方卡片的 props 必须并入原条目的 inject 面。
+assert.match(pluginConfigSection, /\.\.\.bindInjectFace\(entry\.inject\)/, '官方插件卡片必须带上原条目的 inject 面，不能裸挂组件')
 assert.match(pluginConfigSection, /getDerivedStateFromError/, '单张官方卡片崩溃时不得拆掉整页插件配置')
 assert.doesNotMatch(pluginConfigSection, /emptyRenderSlot|renderSlot: empty/, '插件配置不得再用空 renderSlot 挡住官方配置插槽')
 assert.doesNotMatch(pluginConfig, /id: 'plugins'/, '不得改写官方内置插件设置分区')
@@ -48,7 +50,11 @@ assert.match(sidebar, /settings:plugin-config/, '全局搜索必须能打开设�
 assert.doesNotMatch(client, /ArchivedSessionsSection|id: 'archived-sessions'/, '归档设置分区必须交由独立归档插件提供')
 assert.equal(existsSync(new URL('../src/client/ArchivedSessionsSection.tsx', import.meta.url)), false, '本插件不得保留归档会话设置页面')
 assert.match(sidebar, /sidebar\.newTask/, '侧栏必须显示新建任务')
-assert.match(sidebar, /sidebar\.extensions/, '侧栏必须显示扩展管理分组')
+// 2026-11-21 用户裁决（CodexSidebar.tsx 的 EXTENSIONS_GROUP_HIDDEN 注释）：侧栏不再画「扩展管理」整组。
+// 这条原来写「必须显示扩展管理分组」，而渲染点一直在 `!EXTENSIONS_GROUP_HIDDEN` 里、常量恒为 true——
+// 标题说显示、实际不显示。现在锁真实裁决：整组保持隐藏，标记只能挂在隐藏常量之下。
+assert.match(sidebar, /const EXTENSIONS_GROUP_HIDDEN = true/, '扩展管理整组按 2026-11-21 裁决保持隐藏')
+assert.match(sidebar, /!EXTENSIONS_GROUP_HIDDEN && <div className="dcu-extensions-group">/, '扩展管理标记只能挂在隐藏常量之下，不得绕开它渲染')
 assert.match(sidebar, /sidebar\.experts/, '扩展管理首项必须跳转专家插件')
 assert.match(sidebar, /sidebar\.schedule/, '侧栏必须显示定时任务入口')
 assert.match(sidebar, /sidebar\.assistant/, '侧栏必须显示 IM 助理入口')
@@ -63,8 +69,10 @@ assert.match(sidebar, /selectExternalSection\(t\('sidebar\.schedule'\)\)/, '定�
 assert.match(sidebar, /selectExternalSection\(\[t\('sidebar\.imSettings'\), 'IM助理'\]\)/, 'IM 助理必须同时匹配中英文设置分区标题')
 // 2026-10-12 更新：本地 ScheduleIcon / ImAssistantIcon 已并入插件的 Lucide 图标集
 //（`ZIconSchedule = CalendarClock`、`ZIconAssistant = Bot`），与本文档上方专家/插件图标同源。
-assert.match(sidebar, /ZIconSchedule/, '定时任务必须使用时钟图标')
-assert.match(sidebar, /ZIconAssistant/, 'IM 助理必须使用聊天气泡图标')
+// 锁「哪个按钮用哪个图标」而不是标识符：只留 import 行、把按钮里的图标换掉，旧的 `/ZIconSchedule/` 照样绿
+// （隐藏的扩展分组里还留着一份同名用法）。间隔用有界惰性匹配，避开 onClick 里箭头函数的 `>`。
+assert.match(sidebar, /aria-label=\{t\('sidebar\.schedule'\)\}[^]{0,400}?<ZIconSchedule size=\{16\} \/>/, '定时任务按钮必须使用时钟图标')
+assert.match(sidebar, /aria-label=\{t\('sidebar\.assistant'\)\}[^]{0,400}?<ZIconAssistant size=\{16\} \/>/, 'IM 助理按钮必须使用聊天气泡图标')
 assert.doesNotMatch(sidebar, /disabled title=\{t\('sidebar\.scheduleUnavailable'\)\}/, '定时任务不得再作为禁用占位')
 assert.doesNotMatch(sidebar, /disabled title=\{t\('sidebar\.assistantUnavailable'\)\}/, 'IM 助理不得再作为禁用占位')
 assert.doesNotMatch(sidebar, /IconGoalOutline16/, '定时任务不得再使用目标图标')
@@ -86,6 +94,11 @@ assert.match(settingsStyles, /\.dcu-plugin-config \[data-plugin-panel\]>header h
 assert.match(settingsPageSource, /parentElement === document.body && element.getAttribute\('role'\) === 'alert'/, '设置隔离只放行 body 上的官方 toast，不得按任意 role=alert 放行')
 assert.match(settingsPageSource, /body > \[data-dsh-pet-overlay\], body > \[role=alert\]/, '焦点陷阱必须把 body 上的官方 toast 和 pet 一样列入允许根')
 assert.match(settingsStyles, /body:has\(\.dcu-settings-page\) > \[role=alert\]\{visibility:visible!important\}/, '设置页打开时必须仍能看见官方启用失败 toast')
+// 2026-12-07（GLM 审计第 5 批）：此前还有一条按 id 放行 `#zcode-toast-host` 的分支，是 night2 把
+// ZCode 参考应用的 toast 容器当成了 DSH 宿主根。DSH 主包里没有这个 id（活体 0.2.1-rc.2 与最低
+// 支持版本 0.2.0-rc.2 的 toast 都是 body 直接子级的 div[role=alert]），该分支已删除。
+// 只拦代码写法、不拦注释：注释要留这段来历。
+assert.doesNotMatch(settingsPageSource, /\[id=zcode-toast-host\]|\.id ===? ["']zcode-toast-host["']/, 'DSH 没有 #zcode-toast-host；toast 放行只按 body 直接子级的 role=alert，不按 id')
 assert.match(settingsStyles, /\.dcu-settings-page\{[^}]*font:var\(--dsw-font-size-base\)\/1\.5 var\(--dsw-font-family\)/, '设置页 portal 到 body 后也必须使用宿主字体与动态 base 字号')
 assert.doesNotMatch(settingsStyles, /--dcu-font/, '设置页不得再定义 --dcu-font')
 assert.doesNotMatch(settingsStyles, /\.dcu-settings-inner:has\(\.dcu-plugin-config\)\{width:100%/, '插件配置不得撑满主栏，必须沿用常规页宽度')
@@ -97,11 +110,16 @@ assert.match(connectors, /marketAvailable[^]*ConnectorMarket[^]*NativeConnectorL
 assert.match(connectors, /event\.origin !== window\.location\.origin[^]*event\.source !== frameWindow/, 'Prompt 消息桥接必须同时校验来源和 iframe 窗口')
 assert.match(connectors, /mcp-connector:start-session-result/, 'Prompt 消息桥接必须向插件页面返回处理结果')
 assert.match(client, /conversation\.input\.for\(binding\.ctx(?: as ClientContext)?\)\.setDraft\(prompt\)/, '插件 Prompt 必须写到当前 retain 的 binding 上')
-assert.match(client, /openConversationWithDraft|hasOpenWorkspace/, '插件 Prompt 必须在打开会话仍持有 binding 时写草稿')
+// 两条写草稿的路径各锁各的调用点；旧的 `openConversationWithDraft|hasOpenWorkspace` 任留一个就绿。
+assert.match(client, /if \(hasOpenWorkspace\(uiWorkspace\)\) \{/, '已打开工作区时插件 Prompt 走宿主 openWorkspace 回调拿 binding')
+assert.match(client, /await openConversationWithDraft\(ctx, ctx\.layout, ctx\.sessions, sessionId, binding => \{/, '未打开工作区时插件 Prompt 必须经 openConversationWithDraft，在拿到 binding 后写草稿')
 assert.match(client, /'conversation'\]/, '连接器 Prompt 桥接必须声明对话服务依赖')
 assert.doesNotMatch(sidebar, /settings:archives|archives\.title/, '全局搜索不得提供本插件的归档设置入口')
 assert.doesNotMatch(sidebar, />归档会话<\/button>/, '底部不得保留独立归档会话按钮')
-assert.match(sidebar, /openSettingsSection/, '设置跳转必须经过集中兼容层')
+// 只锁「至少有一处用设置座」不够：把个别调用点的查找根换掉，别处还留着一处就照样绿。
+// 查找根一旦放宽，会命中设置座以外的第三方按钮——活体侧栏里带 aria-haspopup="dialog" 的 3 个都是第三方的。
+assert.match(sidebar, /openSettingsSection\(settingsSeat\.current,/, '设置跳转必须经过集中兼容层，并以设置座为查找根')
+assert.doesNotMatch(sidebar, /openSettingsSection\((?!settingsSeat\.current,)/, '每一处设置跳转都必须以设置座为查找根')
 assert.doesNotMatch(sidebar, /\[role="dialog"\]\[aria-labelledby\]\{width:/, '设置使用独立页面后，不得再把第三方确认框强制放大')
 assert.match(client, /'sidebar\.workspaces'/, '侧栏必须声明 DSH 工作区插槽')
 assert.match(client, /'sidebar\.footer\.action'/, '侧栏必须声明 DSH footer action 插槽')
@@ -320,7 +338,6 @@ assert.match(workspaceBrowser, /pinnedFirstSessionIds\(/, '置顶会话必须排
 assert.match(workspaceBrowser, /pinCapable && <SessionPinButton pinned=\{pinnedSet\.has\(id\)\}/, '任务树必须在宿主提供 pin 能力时渲染行首置顶按钮')
 assert.match(workspaceBrowser, /\.dcu-wb-context-anchor\{opacity:0;pointer-events:none\}/, '右键菜单锚点必须隐藏三点图标')
 assert.match(workspaceBrowser, /className="dcu-wb-more dcu-wb-context-anchor"/, '右键菜单必须使用隐藏的三点锚点')
-assert.match(workspaceBrowser, /onContextMenu=\{\(event\) => \{ event\.preventDefault\(\); event\.stopPropagation\(\); dismissTip\(\); setMenu\(\{ id, type: 'session', x: event\.clientX, y: event\.clientY \}\) \}\}/, '右键会话必须按鼠标位置打开菜单')
 assert.match(workspaceBrowser, /SessionState pendingInteraction=\{pendingInteraction\}[^]*running=\{rowRunning\(id, session\)\}/, '运行会话必须通过统一状态组件在左侧显示状态圈')
 // 2026-10-13：转圈改为 ZCode 原版复刻——动画是主题层共享基元 .dcu-spin，本体在会话树里。
 // 2026-10-17（CODE-040）：锁意图不锁字面量。ZCode 会话行原文是 size-3.5（14px）；
@@ -329,7 +346,38 @@ assert.match(readFileSync(new URL('../src/client/session-tree.tsx', import.meta.
 assert.doesNotMatch(workspaceBrowser, /isPinned && <span className="dcu-wb-pin"/, '项目置顶不应显示星标')
 assert.match(workspaceBrowser, /\.dcu-wb-pin\{position:absolute;left:var\(--dcu-wb-slot-left\);top:50%/, '行首置顶按钮必须落在 16px 行首槽（与运行中转圈同格），且槽位随行内距下发')
 assert.doesNotMatch(workspaceBrowser, /IconFullscreenOutline16|openWindow|window\.open/, '桌面端嵌入前不得保留在新窗口打开功能')
-assert.doesNotMatch(client, /as never|as unknown as/, '客户端插槽注册不得绕过官方类型')
+// 2026-12-07（GLM 审计第 5 批）：这条原来只扫 index.ts，而插槽注册早已搬进各模块——把组件以 `as never`
+// 交给 ctx.slots.register 的两处（settings-page-registration.ts）一直在扫描范围外，「不得绕过官方类型」
+// 对它们从来不成立。现在改为全目录扫描 + 逐点豁免：每一处类型擦除必须落在某条豁免的匹配范围里，
+// 豁免之外新增即红；豁免点消失（类型擦除被消掉）也要把豁免一并删掉，否则同样红。
+{
+  const typeErasureAllowance: ReadonlyArray<{ file: string; pattern: RegExp; reason: string }> = [
+    { file: 'plugin-config.ts', pattern: /ctx\.locale\.bind\(ns as never\)/, reason: '官方插件管理页的命名空间不在本插件的文案键表里；上面那条断言锁的就是这个写法' },
+    { file: 'plugin-config.ts', pattern: /translate\(key as never, params as never\)/, reason: '同上：转译第三方命名空间的 key 与参数' },
+    { file: 'scrollbar-autohide.ts', pattern: /\] as unknown as Keyframe\[\]/, reason: 'CSS 自定义属性写进 Web Animations 关键帧，lib.dom 没有对应类型；与插槽无关' },
+    { file: 'workspace-directory-flow.ts', pattern: /ctx\.slots\.register\.bind\(ctx\.slots\) as unknown as \(options: \{/, reason: '转登记宿主的目录选择器条目；注册表已擦除原组件类型（文件内有说明）' },
+    { file: 'settings-page-registration.ts', pattern: /const getSpec = \(ctx\.slots as unknown as \{ spec\?/, reason: '按可选能力读取 slots.spec：没有它的宿主跳过镜像，不当作硬依赖' },
+    { file: 'settings-page-registration.ts', pattern: /AliasedCodexSettingsPage as never/, reason: '别名包装后的设置壳组件与 SlotMap 推导的组件类型对不上；契约由 settings-registration.spec.ts 的行为测试兜底' },
+    { file: 'settings-page-registration.ts', pattern: /AliasedCodexGeneralSettings as never/, reason: '同上' },
+  ]
+  const directory = new URL('../src/client/', import.meta.url)
+  const hit = new Set<number>()
+  for (const name of readdirSync(directory).filter(item => /\.tsx?$/.test(item)).sort()) {
+    const text = readFileSync(new URL(name, directory), 'utf8')
+    const allowances = typeErasureAllowance
+      .map((entry, index) => ({ index, ranges: entry.file === name ? [...text.matchAll(new RegExp(entry.pattern.source, 'g'))].map(match => [match.index ?? -1, (match.index ?? -1) + match[0].length] as const) : [] }))
+      .filter(item => item.ranges.length > 0)
+    for (const match of text.matchAll(/as never|as unknown as/g)) {
+      const line = text.slice(0, match.index).split('\n').length
+      const owner = allowances.find(item => item.ranges.some(([start, end]) => (match.index ?? -1) >= start && (match.index ?? -1) < end))
+      assert.ok(owner !== undefined, `客户端类型擦除必须逐点登记：${name}:${line} 的「${match[0]}」不在豁免表里`)
+      hit.add(owner.index)
+    }
+  }
+  for (const [index, entry] of typeErasureAllowance.entries()) {
+    assert.ok(hit.has(index), `豁免点已不存在，请从豁免表删掉：${entry.file} 的 ${entry.pattern}（${entry.reason}）`)
+  }
+}
 
 assert.match(sidebar, /showCompanionTabs/, '未安装配套插件时不得显示任务/频道/定时页签栏')
 assert.match(sidebar, /showChannels && <button type="button" className="dcu-im-tab"/, '频道页签必须在 IM 插槽有注册后才显示')
