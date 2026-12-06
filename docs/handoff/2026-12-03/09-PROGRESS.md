@@ -1368,6 +1368,45 @@ C. D-042 登记（不写代码）：
 回滚点：本提交（4.1-fix）。
 ```
 
+**4.1-fix2 验收证据（2026-12-06）**：
+
+```text
+问题（验收实测）：verifyCaptureEvidence 的豁免判定只有 /D-\d{3}/ 正则，
+注释与 README 都写"必须指向 deviations.json 里已登记的条目"，但该文件从未被读取。
+往真实 samples/ 放样本（capturePath 不存在 + evidenceUnavailableReason="D-999 随便写的"）
+机器 exit 0 放行。
+修复：新增 isEvidenceExemptionAllowed({ reason, deviations })，三条同时成立才豁免——
+  1) reason 非空且 matchAll 出至少一个 D-ID；
+  2) 每个 D-ID 在 deviations.records 中存在；
+  3) 每个 D-ID 的 category ∈ {verification-gap, scope-exclusion} 且 status !== 'resolved'。
+  verifyGoldenData 新增 deviations 入参（缺文件/解析失败按输入不可读处理）；
+  loadGoldenInputs 读入 DEVIATIONS_PATH。豁免范围不变：只豁免 A，B/C/D/E 照旧全查。
+命令：node scripts/verify-golden-samples.mjs
+输出：· golden：0 samples（4.1 只交付机器；真实样本由 4.4 活体采集补齐）；exit 0
+命令：node scripts/generate-golden-index.mjs --check
+输出：✓ golden-index：0 样本与 index.json 逐字节一致；exit 0
+命令：node --test tests/golden-samples.test.mjs
+输出：# tests 28 / # pass 28 / # fail 0 / # skipped 0
+命令：npm run test:tools
+输出：第一段 # tests 180 / # pass 180 / # fail 0 / skipped 0（原 176 + 新增 4）；
+      第二段 # tests 212 / # pass 212 / # fail 0
+命令：npm run typecheck  输出：通过
+命令：npm run gate
+输出：TOTAL 540 / 540 PASS / 0 FAIL / 0 SKIP / 4 N/A；关键跳过 0
+变异验证（三次，全部还原；首行错误均为断言文案「必须判红」，因为它证明该用例
+本应红却拿到了 ok=true）：
+  1) 豁免退回正则直通 → 用例 24 红
+  2) 去掉 status !== 'resolved' → 用例 26 红
+  3) 去掉 category 判断 → 用例 25 红
+验收逃逸复现：把 D-999 样本放回真实 samples/ → exit 1，首行错误：
+  docs/design-language/golden/samples/escape-d999.json：source.evidenceUnavailableReason 引用了未登记的 D-999
+  已删除该样本，真实目录仍只有 .gitkeep。
+边界：只改 verify-golden-samples.mjs 与 tests/golden-samples.test.mjs；
+      未动 deviations.json、schema.json、golden/README.md 与禁改清单。
+未执行项：未跑 gate:host——本步只改校验器与测试，不触碰宿主。
+回滚点：本提交（4.1-fix2）。
+```
+
 ## 阶段 5：消费角色级升级 diff
 
 - [ ] 5.1 完整上游指纹
