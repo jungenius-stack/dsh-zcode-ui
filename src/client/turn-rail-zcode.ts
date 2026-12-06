@@ -399,6 +399,14 @@ function keepActiveVisible(rail: HTMLElement): void {
 }
 
 function scan(): void {
+  /* 宿主切会话、轮次退到 2 以下时会整个卸掉 nav，不会通知本插件。留在 rails 里的条目
+     会带走监听、定时器、滚动动画和观察器订阅 —— 每切一次会话积一份，直到整插件停用。
+     这里在每轮 scan 里回收已脱离文档的轨道。 */
+  for (const [rail, state] of rails) {
+    if (rail.isConnected) continue
+    disposeRail(rail, state)
+    rails.delete(rail)
+  }
   document.querySelectorAll<HTMLElement>(NAV_SELECTOR).forEach((rail) => {
     bindRail(rail)
     syncContentHeight(rail)
@@ -483,7 +491,13 @@ function syncSlotAnchor(rail: HTMLElement): void {
  * （宿主先钳 top，我再 translate，实测 idx3 偏差 35px、idx42 偏差 -35px）。
  * 所以必须判断「理想 top 是否越界」：越界说明宿主已经钳过，不能再补偿。
  */
-const PREVIEW_SELECTOR = '.JXrxFq_preview'
+/**
+ * 悬停预览框。宿主结构（2026-12-07 核对活体 0.2.1-rc.2 app.asar 与 chat@0.2.0-rc.2 源码）：
+ * nav.frame > div[role=tooltip].<hash>_preview，带内联 --turn-preview-center。
+ * 块名 preview 稳定、哈希前缀随构建变，所以优先按 role=tooltip 定位——只认哈希类名的话，
+ * 宿主换一次构建（0.2.0-rc.2 的 eGxaPq_ 与 0.2.1-rc.2 的 JXrxFq_ 就不一样）顶对齐就静默失效。
+ */
+const PREVIEW_SELECTOR = '[role="tooltip"], .JXrxFq_preview'
 const PREVIEW_HALF = 50
 const PREVIEW_NORMAL_H = 98
 
@@ -670,17 +684,21 @@ export function observeZcodeTurnRail(): void {
   })
 }
 
+/** 释放一条轨道的全部挂载：监听、定时器、滚动动画、原始值还原、观察器退订。 */
+function disposeRail(rail: HTMLElement, state: RailState): void {
+  state.scheduler.clear()
+  for (const dispose of state.disposers) dispose()
+  for (const scroller of state.animatedScrollers) cancelScrollAnimation(scroller)
+  sizeObserver?.unobserve(rail)
+  restoreRailDom(rail as MarkedRail, state)
+}
+
 export function stopZcodeTurnRail(): void {
   observer?.disconnect()
   observer = undefined
   sizeObserver?.disconnect()
   sizeObserver = undefined
-  for (const [rail, state] of rails) {
-    state.scheduler.clear()
-    for (const dispose of state.disposers) dispose()
-    for (const scroller of state.animatedScrollers) cancelScrollAnimation(scroller)
-    restoreRailDom(rail as MarkedRail, state)
-  }
+  for (const [rail, state] of rails) disposeRail(rail, state)
   rails.clear()
   bound = false
 }
