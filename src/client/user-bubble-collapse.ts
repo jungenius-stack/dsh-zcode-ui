@@ -334,8 +334,12 @@ export function installUserBubbleCollapse(): () => void {
 
   const queueFrom = (node: Node): void => {
     if (!(node instanceof HTMLElement)) return
-    const owner = bubbleOf(node)
-    if (owner !== null) queue(owner)
+    // 2026-12-07（假绿审计发现）：`collectBubbles(node)` 用 node.querySelectorAll，
+    // **不含 node 自己**。若宿主把整条用户消息一次性插入（addedNode 就是
+    // [data-chat-flow-kind="user"] 那个节点），collectBubbles 从后代找得到气泡
+    // （气泡是它的后代），但如果 addedNode 恰好是气泡本身，两条路径都会落空。
+    // 因此显式补一次「node 自身是气泡」的判定，不依赖宿主插入粒度。
+    if (bubbleOf(node) === node) queue(node)
     for (const inner of collectBubbles(node)) queue(inner)
   }
 
