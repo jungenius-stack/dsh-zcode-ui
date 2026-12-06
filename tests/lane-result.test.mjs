@@ -38,13 +38,21 @@ test('makeResult 校验 lane / 检查名 / 原因 / 到期日', () => {
   assert.doesNotThrow(() => makeResult({ lane: 'sentinel', check: 'x', status: STATUS.NOT_APPLICABLE, reason: '不适用', dueDate: FUTURE }))
 })
 
-test('每个 lane 注入一次 SKIP 都必须非零退出', () => {
-  for (const lane of Object.keys(LANES)) {
+test('关键 lane 注入 SKIP 必须阻断；非关键 lane 只记录不阻断', () => {
+  for (const [lane, meta] of Object.entries(LANES)) {
     const result = makeResult({ lane, check: `${lane}-注入检查`, status: STATUS.SKIP, reason: '注入跳过' })
     const summary = summarize([result], { allowlist: [], today: TODAY })
-    assert.equal(summary.exitCode, 1, `${lane} 的 SKIP 必须阻断`)
-    assert.equal(summary.ok, false)
-    assert.ok(summary.criticalSkips >= 1, `${lane} 的关键跳过计数必须 > 0`)
+    // criticalSkips 只统计关键 lane 的 SKIP（见 summarize 实现）。
+    if (meta.critical) {
+      assert.ok(summary.criticalSkips >= 1, `${lane} 的关键跳过计数必须 > 0`)
+      assert.equal(summary.exitCode, 1, `关键 lane ${lane} 的 SKIP 必须阻断`)
+      assert.equal(summary.ok, false)
+    } else {
+      // 非关键 lane（如 role-diff 这类诊断工具）：SKIP 计入 skip 总数，但不阻断门禁。
+      assert.equal(summary.criticalSkips, 0, `非关键 lane ${lane} 不应计入关键跳过`)
+      assert.ok(summary.totals.skip >= 1, `非关键 lane ${lane} 的 SKIP 仍须被记录`)
+      assert.equal(summary.ok, true, `非关键 lane ${lane} 的 SKIP 不应单独阻断`)
+    }
   }
 })
 
