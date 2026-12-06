@@ -281,6 +281,19 @@ add(
   goldenIndex.ok ? STATUS.PASS : STATUS.FAIL,
   goldenIndex.ok ? 'ok' : lastLines(goldenIndex.output),
 )
+// 2026-12-06（4.5-A）：活体规则门禁。把已批准黄金样本对应的
+// 「ZCode 采集 ↔ DSH 采集」对比接进 gate；采集文件缺失时为 N/A（干净检出）。
+const liveRules = run(['scripts/verify-live-rules.mjs'], 'verify-live-rules')
+if (liveRules.ok && /^· live-rules：.*不适用/m.test(liveRules.output)) {
+  add('golden', 'verify-live-rules', STATUS.NOT_APPLICABLE, firstLine(liveRules.output))
+} else {
+  add(
+    'golden',
+    'verify-live-rules',
+    liveRules.ok ? STATUS.PASS : STATUS.FAIL,
+    liveRules.ok ? firstLine(liveRules.output) : lastLines(liveRules.output),
+  )
+}
 
 console.log('\n== 12/12 文档治理 ==')
 const docGovernance = run(['scripts/verify-doc-governance.mjs'], 'verify-doc-governance')
