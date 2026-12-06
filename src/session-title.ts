@@ -1,4 +1,4 @@
-import { CHANNEL_SESSION_PREFIX } from './client/channel-api.ts'
+import { isChannelSession } from './client/channel-api.ts'
 import { en, zh, type CodexUiKey } from './client/locales.ts'
 import { AUTOMATION_SESSION_PREFIX } from './client/schedule-sessions.ts'
 
@@ -205,8 +205,9 @@ export function assembleSessionTitle(type: string, theme: string, locale?: Sessi
 
 export function shouldSkipAutoTitle(session: SessionTitleTarget): boolean {
   const origin = session.origin ?? session.header?.origin
+  // 频道会话走 isChannelSession：新旧两代前缀都认（见 channel-api.ts 头注），不直接匹配某一个前缀。
   return session.id.startsWith(AUTOMATION_SESSION_PREFIX)
-    || session.id.startsWith(CHANNEL_SESSION_PREFIX)
+    || isChannelSession(session.id)
     || origin === 'subagent'
     || (session.header?.parentSession !== undefined && session.header.parentSession !== '')
 }
