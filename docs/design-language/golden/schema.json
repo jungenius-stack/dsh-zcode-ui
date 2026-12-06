@@ -78,7 +78,12 @@
         "capturedAt": { "type": "string", "format": "date-time" },
         "capturePath": { "type": "string", "minLength": 1 },
         "captureSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
-        "itemName": { "type": "string", "minLength": 1 }
+        "itemName": { "type": "string", "minLength": 1 },
+        "evidenceUnavailableReason": {
+          "type": "string",
+          "minLength": 1,
+          "description": "唯一的证据缺失通道：必须引用已登记的 D-xxx；不是通用逃生门。"
+        }
       }
     },
     "roles": {

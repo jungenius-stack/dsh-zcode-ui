@@ -1312,6 +1312,62 @@ C. D-042 登记（不写代码）：
 回滚点：本提交（4.1）。
 ```
 
+**4.1-fix 验收证据（2026-12-06）**：
+
+```text
+问题（验收实测）：capturePath / captureSha256 / itemSha256 在 schema 里必填，但校验器
+一次都没读（grep 计数 0）；asarSha256 可直接从 docs/baseline.json 抄，于是证据指针
+可以全是编的，机器仍 exit 0。违反 phase-4「缺来源或批准记录的 baseline 不能 approved」。
+修复：在 source 校验之后新增 A-E 五条证据闭环，对每个样本不论 status 都执行——
+  A) capturePath 必须存在（唯一例外：source.evidenceUnavailableReason 非空且匹配
+     /D-\d{3}/；该字段是 schema 唯一新增的可选字段，不是通用逃生门）；
+  B) 文件内容 SHA-256 必须等于 captureSha256（错误带期望/实测前 12 位）；
+  C) items 必须含 itemName，且 found>0（found=0 视为选择器没选中，不能当规格）；
+  D) itemSha256 = sha256(JSON.stringify(item))，不排序不重排（口径写入 golden/README.md，
+     标注 itemSha256.v1）；
+  E) roles[].props 逐项严格等于条目 styles，geometry 只允许 x/y/w/h 且等于 geom 同名值；
+     tolerance 不参与（那是对 DSH 比较的容差）。
+夹具改造：新增 casts/user-bubble-collapsed.json、captures/user-bubble-default.json、
+  captures/user-bubble-hover.json 三份采集夹具；三个样本的 capturePath/captureSha256/
+  itemSha256 全部改为真实 SHA；props 改为照抄归一化 styles（#171717、rgba(13,13,13,0.05)）；
+  geometry 由 {width,height} 改为 {x,y,w,h}。
+  rejected 样本的 source.kind 由 asar-static 改为 live-capture，并配真实存在的
+  captures/user-bubble-hover.json——理由是 A/B 不带 kind 例外，改 kind 比造一条
+  asar-static 的假证据链更诚实；该样本仍保持 rejected，不进入规格。
+命令：node scripts/verify-golden-samples.mjs
+输出：· golden：0 samples（4.1 只交付机器；真实样本由 4.4 活体采集补齐）；exit 0
+命令：node scripts/generate-golden-index.mjs --check
+输出：✓ golden-index：0 样本与 index.json 逐字节一致；exit 0
+命令：node --test tests/golden-samples.test.mjs
+输出：# tests 24 / # pass 24 / # fail 0 / # skipped 0
+命令：npm run test:tools
+输出：第一段 # tests 176 / # pass 176 / # fail 0 / skipped 0（原 171 + 新增 5）；
+      第二段 # tests 212 / # pass 212 / # fail 0
+命令：npm run typecheck  输出：通过
+命令：npm run gate
+输出：TOTAL 540 / 540 PASS / 0 FAIL / 0 SKIP / 4 N/A；关键跳过 0
+变异验证（六次，全部还原）：
+  1) 删 captures/user-bubble-collapsed.json → 用例 1/2/14/20 红，首行错误：
+     tests/fixtures/golden/candidate.json：source.capturePath 指向的证据文件不存在（tests/fixtures/golden/captures/user-bubble-collapsed.json）
+  2) 改该采集文件一个字符 → 用例 1/2/14/21 红，首行错误：
+     tests/fixtures/golden/candidate.json：证据文件 SHA-256 不匹配（期望 c701b308c6c6…，实测 93fdab69fa00…）
+  3) 改采集条目 styles.paddingTop 12px→13px（并同步文件 SHA 以绕过 B）→ 用例 1 红，首行错误：
+     tests/fixtures/golden/candidate.json：roles[0].itemSha256 与采集条目不匹配（期望 3a3d3b43c4b6…，样本声明 6591cb3e62d7…）
+  4) 采集条目 found 改 0（同步文件 SHA 与 itemSha256 以绕过 B/D）→ 用例 1 红，首行错误：
+     tests/fixtures/golden/candidate.json：itemName "userBubble" 在采集文件里 found=0，不能作为规格
+  5) 真实 samples/ 放伪造候选（capturePath 不存在、SHA 全 0）→ CLI exit 1，首行错误：
+     docs/design-language/golden/samples/forged-candidate.json：source.capturePath 指向的证据文件不存在（zcode-lab/THIS-FILE-DOES-NOT-EXIST.json）
+  6) 同上但 status=approved + 手写自洽审批记录（含正确 indexSha256 与样本 SHA）→ 仍 exit 1，
+     首行错误同上（A 先于审批链触发，伪造在证据层就被挡下）。
+  还原后真实目录只剩 .gitkeep，verify exit 0、index --check 通过、24/24 全绿；
+  src/ lib/ dist/ 与禁改清单 git diff 为空。
+批准记录：tests/fixtures/golden/approvals/2026-12-06.json（夹具专用）；
+          docs/design-language/golden/approvals/ 真实目录仍为空，未产出任何真实批准。
+未执行项：未跑 gate:host——本步只改校验器/夹具/文档，不触碰宿主、不新增选择器、
+          不改运行时；活体 lane 接入属 4.4。
+回滚点：本提交（4.1-fix）。
+```
+
 ## 阶段 5：消费角色级升级 diff
 
 - [ ] 5.1 完整上游指纹

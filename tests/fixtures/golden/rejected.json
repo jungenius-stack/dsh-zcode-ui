@@ -20,12 +20,12 @@
     }
   },
   "source": {
-    "kind": "asar-static",
+    "kind": "live-capture",
     "zcodeVersion": "4.1.2",
     "asarSha256": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
     "capturedAt": "2026-12-06T09:10:00.000Z",
-    "capturePath": "zcode-lab/captures/2026-12-06/user-bubble-hover.json",
-    "captureSha256": "7777777777777777777777777777777777777777777777777777777777777777",
+    "capturePath": "tests/fixtures/golden/captures/user-bubble-hover.json",
+    "captureSha256": "68dbc7dd87ef9f2785231f641c7b7a8362a60a0162a0991b99bf972a0facb709",
     "itemName": "userBubble"
   },
   "roles": [
@@ -37,9 +37,15 @@
       },
       "props": {
         "fontSize": "14px",
-        "backgroundColor": "rgba(13, 13, 13, 0.08)"
+        "backgroundColor": "rgba(13,13,13,0.08)"
       },
-      "itemSha256": "8888888888888888888888888888888888888888888888888888888888888888"
+      "geometry": {
+        "x": 704,
+        "y": 240,
+        "w": 576,
+        "h": 48
+      },
+      "itemSha256": "301a56594fb8dce4e356054c2ec07d3c5ea6b93a9fb81d7a7ddba138e84f2bce"
     }
   ],
   "screenshot": {
@@ -48,6 +54,6 @@
   "supersedes": null,
   "rejectedBy": "J管",
   "rejectedAt": "2026-12-06T10:00:00.000Z",
-  "reason": "hover 背景采集自静态 asar，未活体确认；不能作为规格。",
-  "notes": "rejected：留档，不参与规格比对。"
+  "reason": "hover 背景证据只来自夹具采集，未在真实 ZCode 活体复核；不能作为规格。",
+  "notes": "rejected：留档，不参与规格比对；无截图故 policy=none。"
 }
