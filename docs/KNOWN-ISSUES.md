@@ -5399,3 +5399,44 @@ y 坐标 -5917 / -3467 等）——它们在视口外数屏，属虚拟化的正
 
 同类缺口检查过一遍：本仓其余「探测器 + 阈值」结构（`sidebar-width` / `composer-width` /
 `official-turn-navigator`）都有活宿主实测记录（§51）或运行时自检，唯独这一处是纯合成页验证。
+
+## 68. 2026-12-06 隔离夹具静态写入 `assistant/message` 会让宿主会话移动与日志导出失败
+
+**状态**：宿主侧约束，未修；处置为"夹具只校验不 append"。
+
+### 68.1 现象
+
+`scripts/fixtures/compat-panel/index.mjs` 用 `session.append('assistant/message', …)` 静态写入后，同一条 gate:host 链路里两处宿主能力同时失效：
+
+| 检查 | 表现 |
+| --- | --- |
+| `verify-session-features-host.mjs` 的会话移动 | 接口返回 `{"status":500,"code":"session-move/failed"}`，文案「暂时无法移动该会话，请稍后重试。」 |
+| `verify-compat-host.mjs` 的「更多操作 → 下载 Session 日志」 | 菜单项**可见且未禁用**，但 15–30s 内不发 `download` 事件 |
+
+两处都不是插件代码报错，而是宿主持久化/导出路径失败。
+
+### 68.2 对照
+
+同一夹具只写 `turn/start` + `user/message` + `turn/end`（不含 `assistant/message`）时，上面两条都正常通过。因此触发点是 `assistant/message` 这个事件类型，而不是"会话有内容"本身。
+
+### 68.3 已排除：与内容长度无关
+
+把第 2 轮 assistant 文案从 1878 字压到 200 字（甚至压到极短）后仍然失败；`stream` 用空数组也是合法形状（`assertAssistantSettlementShape` 只要求 `turn` / `step` 为非负整数、`stream` 为数组）。故不是体积、不是超时、也不是事件形状不合法。
+
+### 68.4 影响范围
+
+只影响**隔离宿主里的 compat-panel 夹具**，以及 `verify-compat-host.mjs` 的下载段与 `verify-session-features-host.mjs` 的移动段。
+
+不影响插件运行时；不影响真实用户会话——真实会话的 `assistant/message` 由宿主自己写入并正常落盘。
+
+### 68.5 当前处置
+
+- `compat-panel` 只校验 `assistant` 字段存在，但**不 append**（见 `index.mjs` 的 `loadRounds` 注释，32–34 行）；
+- `scripts/fixtures/rounds-session.json` 保留四轮完整内容（含 assistant 与 tool），等宿主要求明确后再启用 append；
+- `verify-compat-host.mjs` 的下载段在未发出 `download` 时记 `⚠ 未验证`；该前缀经 4.2-fix 后归 **SKIP** 并强制走 `scripts/lane-allowlist.json`，不会静默算 PASS。
+
+### 68.6 复核条件
+
+宿主版本变化（当前 **0.2.1-rc.2**），或 4.3/4.4 需要启用 `assistant` 时重新评估。
+
+届时应先判断这属于**宿主要求**（例如必须先 `session/flush` 落盘才能移动/导出）还是**宿主缺陷**，再决定是补 flush 还是登记为宿主约束。在没有结论之前，不要通过"把 `⚠ 未验证` 改成 `⚠ 跳过`"或"删掉允许清单条目"来让门禁变绿。
