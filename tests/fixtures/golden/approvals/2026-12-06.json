@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "approvedBy": "J管",
+  "approvedAt": "2026-12-06",
+  "zcode": {
+    "version": "4.1.2",
+    "asarSha256": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627"
+  },
+  "entries": [
+    {
+      "sampleId": "user-bubble-default-light-1280-dpr2-short-r1",
+      "sha256": "5674756225ef10bcd88f84102079fce311b3b6f6be677ab4e60605d14395cff8",
+      "approvalId": "golden-2026-12-06-user-bubble-default"
+    }
+  ],
+  "indexSha256": "f06c36f3a2b42d012084360c8c1ba41167117cd4d374198b842af7fa72497267"
+}

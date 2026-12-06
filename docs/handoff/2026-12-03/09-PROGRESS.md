@@ -1256,7 +1256,7 @@ C. D-042 登记（不写代码）：
 
 ## 阶段 4：批准黄金样本与活体 lane
 
-- [ ] 4.1 黄金样本 schema
+- [x] 4.1 黄金样本 schema — schema + candidate/approved 状态机 + 校验器/索引生成器 DONE（0 样本）
 - [ ] 4.2 10 个 P0 黄金页面/状态
 - [ ] 4.3 采集与对比 schema
 - [ ] 4.4 接入 gate:host
@@ -1269,6 +1269,47 @@ C. D-042 登记（不写代码）：
 批准记录：
 未执行项：
 回滚点：
+```
+
+**4.1 验收证据（2026-12-06）**：
+
+```text
+交付：docs/design-language/golden/{schema.json,README.md,index.json}；
+      samples/.gitkeep 与 approvals/.gitkeep（均为空，0 样本）；
+      scripts/lib/capture-props.mjs（22 个属性，顺序照抄活体采集）；
+      scripts/verify-golden-samples.mjs（纯函数 verifyGoldenData + CLI）；
+      scripts/generate-golden-index.mjs（重算索引 + --check 漂移检测）；
+      tests/fixtures/golden/{candidate,approved,rejected,index}.json 与 approvals/2026-12-06.json；
+      tests/golden-samples.test.mjs（19 个用例）。
+命令：node scripts/verify-golden-samples.mjs
+输出：· golden：0 samples（4.1 只交付机器；真实样本由 4.4 活体采集补齐）；exit 0
+命令：node scripts/generate-golden-index.mjs --check
+输出：✓ golden-index：0 样本与 index.json 逐字节一致；exit 0
+命令：node --test tests/golden-samples.test.mjs
+输出：# tests 19 / # pass 19 / # fail 0
+命令：npm run test:tools
+输出：第一段（node --test）# tests 171 / # pass 171 / # fail 0 / skipped 0
+      （原 152 + 新增 19）；第二段 # tests 212 / # pass 212 / # fail 0
+命令：npm run typecheck
+输出：通过
+命令：npm run gate
+输出：TOTAL 540 / 540 PASS / 0 FAIL / 0 SKIP / 4 N/A；关键跳过 0
+      说明：gate 的 lane 为 typecheck、assertions、vitest、layout、语义基线、产物
+      manifest、干净构建、哨兵、设计文档、偏离登记、文档治理，不含 test:tools。
+      因此新增 19 条不会改变 gate 总数 540；它们计入 test:tools 第一段 152→171。
+变异验证：
+  1) 删 approvals/2026-12-06.json → 用例 1/2 红，首行错误：
+     tests/fixtures/golden/approved.json：approved 样本缺少审批记录条目（user-bubble-default-light-1280-dpr2-short-r1）
+  2) 改 approved.json 一个字符 → 用例 1/2 红，首行错误：
+     tests/fixtures/golden/approved.json：样本 SHA 与审批记录不匹配（样本 15ae72847d16…，审批 5674756225ef…）
+  3) 两夹具 sampleId 改成同一个 → 用例 1 红，首行错误：
+     sampleId 重复：user-bubble-collapsed-light-1280-dpr2-overflow-r1（tests/fixtures/golden/candidate.json 与 tests/fixtures/golden/rejected.json）
+  三次均还原；还原后 19/19 全绿，src/ lib/ dist/ 与禁改清单 git diff 为空。
+批准记录：tests/fixtures/golden/approvals/2026-12-06.json（夹具专用，不覆盖真实样本）；
+          approvals/ 真实目录为空，未产出任何真实批准。
+未执行项：未跑 gate:host——本步不触碰宿主、不新增选择器、不改运行时；
+          活体 lane 接入属 4.4。
+回滚点：本提交（4.1）。
 ```
 
 ## 阶段 5：消费角色级升级 diff

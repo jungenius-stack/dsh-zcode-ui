@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "source": "docs/design-language/golden/samples",
+  "samples": [
+    {
+      "sampleId": "user-bubble-collapsed-light-1280-dpr2-overflow-r1",
+      "status": "candidate",
+      "component": "user-bubble",
+      "state": "collapsed",
+      "theme": "light",
+      "viewport": [
+        1280,
+        820
+      ],
+      "dpr": 2,
+      "sha256": "a971a4bef0276ae32294e4e6f354dce455e2b3272bbb998873049510bea5be83"
+    },
+    {
+      "sampleId": "user-bubble-default-light-1280-dpr2-short-r1",
+      "status": "approved",
+      "component": "user-bubble",
+      "state": "default",
+      "theme": "light",
+      "viewport": [
+        1280,
+        820
+      ],
+      "dpr": 2,
+      "sha256": "5674756225ef10bcd88f84102079fce311b3b6f6be677ab4e60605d14395cff8"
+    },
+    {
+      "sampleId": "user-bubble-hover-light-1280-dpr2-short-r1",
+      "status": "rejected",
+      "component": "user-bubble",
+      "state": "hover",
+      "theme": "light",
+      "viewport": [
+        1280,
+        820
+      ],
+      "dpr": 2,
+      "sha256": "7e71f1d49e6c2f1b4ef40393534dd8a381d84a4b926e29797626d6afcbcaf6d6"
+    }
+  ],
+  "counts": {
+    "total": 3,
+    "candidate": 1,
+    "approved": 1,
+    "rejected": 1,
+    "superseded": 0,
+    "revoked": 0
+  }
+}
