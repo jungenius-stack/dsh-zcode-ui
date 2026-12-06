@@ -455,6 +455,23 @@ body[data-ds-dark-theme] [data-composer-card] button[class*="wXeviG_trigger"][ar
 [data-composer-card] button[class*="wXeviG_trigger"][aria-label*="工作区内修改"] *{
   color:var(--dsw-alias-icon-blue);
 }
+/* 2026-12-07（4.5 活体对比）：模型选择器补前景色。
+   宿主 cl2Rlq_trigger 默认文字为 rgba(23,23,23,.6)（60% 前景），而 ZCode 实测为不透明。
+   证据：golden/captures/4.1.2/tool-menu-default-light-1280.json 的 tool-menu-model 条目
+   color=#171717；DSH 同元素实测 rgba(23,23,23,0.6)，且 disabled=false / opacity=1，
+   排除了禁用态。与「完全权限」「工作区内修改」同属输入区 chip 前景统一问题。 */
+[data-composer-card] button[class*="cl2Rlq_trigger"],
+[data-composer-card] button[class*="cl2Rlq_trigger"] *{
+  color:var(--dsw-alias-label-primary,#171717);
+}
+body[data-ds-dark-theme] [data-composer-card] button[class*="cl2Rlq_trigger"],
+body[data-ds-dark-theme] [data-composer-card] button[class*="cl2Rlq_trigger"] *,
+[data-ds-dark-theme] [data-composer-card] button[class*="cl2Rlq_trigger"],
+[data-ds-dark-theme] [data-composer-card] button[class*="cl2Rlq_trigger"] *,
+.theme-zai-dark [data-composer-card] button[class*="cl2Rlq_trigger"],
+.theme-zai-dark [data-composer-card] button[class*="cl2Rlq_trigger"] *{
+  color:var(--dsw-alias-label-primary,#f5f5f5);
+}
 /* 「优化」按钮（.dsh-po-btn，来自 @y1x1n/dsh-prompt-optimizer）的胶囊圆角是**JS 内联样式**，
    实测 style 属性里直接写着胶囊圆角值 —— 内联优先级高于任何选择器，
    普通 CSS 改不动它，所以这里必须用 !important 才能统一到 8px。
