@@ -97,7 +97,8 @@ expect('.theme-zai-dark', '--dcu-tip-bg', '#2b2b2b', '暗色浮层底漂移')
 
 // 9. 设置页导航项。
 expect(light, '--dcu-settings-nav-size', '16px', '设置页导航字号漂移')
-expect(light, '--dcu-settings-nav-radius', '12px', '设置页导航圆角漂移')
+// 6.6：--dcu-settings-nav-radius 已删除。它自始至终没有 var() 消费者，
+// 设置页导航项的圆角实走 --dsw-radius-lg；锁一个死令牌只会让「令牌都有消费者」失真。
 
 // 10. 文档隐藏全停。
 assert.ok(

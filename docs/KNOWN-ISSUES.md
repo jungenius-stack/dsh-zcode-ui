@@ -6362,3 +6362,39 @@ label 是给测试与 DOM 查询留的钩子，但它让 presentation 失效，�
 
 阶段 2/3 的 22 项 NOT_DONE 是真实的工程债（令牌分层未完成、组件层字面量色、死令牌零消费），
 不属于「回勾就能解决」的范畴，已按原样保留在清单里。
+
+### 81.5 阶段 2/3 的 22 项 NOT_DONE：逐项定性，不假装全做
+
+用户要求「把六个阶段的遗留项全部做好」。做完机械核对与上述修正后，把 22 项分成三类，
+**只做该做的，把「已裁决不做」和「真该做」分开记**。
+
+**A. 已裁决不做（保持未勾，写明理由）**
+
+| 项 | 理由与出处 |
+|---|---|
+| `font` 简写裸字号改独立 `font-size` | `tests/design-system.assert.ts:104-105` 明确写着这是**已登记的唯一例外**：「简写里嵌 `var()` 会让整条声明进入待替换状态，风险高于收益」。这条清单项与现行裁决冲突，不执行 |
+| 根节点替换后 observer 重绑定 | D-040 已登记为 `verification-gap`：当前宿主未观察到 `documentElement`/`body`/`head` 替换，复核条件是「宿主版本变化或观测到替换时重测」 |
+| 黄金样本除修复项外 diff 为零 | 只有 1 个 approved 样本；阶段 4 的口径已由用户改为活体规则覆盖，见 §4.2 的裁决 |
+
+**B. 已做但清单没回勾（本轮核实后勾选）**
+
+| 项 | 证据 |
+|---|---|
+| disabled 菜单项不呈现激活态 | `composer-tool-menus.ts:33` 已有 `:hover:not(:disabled)` |
+| 死令牌为 0 | 本轮删除 `--dcu-settings-nav-radius`（1 定义 0 消费）与 `--dcu-header-border`（2 定义 0 消费，且 header 作用域解析为空，HD1 注释已记录）。删后 design-system 断言 0 错 |
+
+**C. 真该做但本轮未做（保持未勾，留着）**
+
+| 项 | 现状 | 为什么本轮不做 |
+|---|---|---|
+| 组件层令牌（settings/sidebar/composer/bubble/menu/turnNavigator） | component 层只有 1 条 `bubble` | 属于阶段 2 的模型扩展，工作量独立；且现有 55 个 consumable 角色未被六个 P0 状态引用（generated/gaps.md），先补引用还是先扩层需要裁决 |
+| 组件样式不直接写原始色（`TurnNavigator` 的 `#3a3d3c`/`#e8ebe9` 等） | 仍在 | 涉及视觉值；CHARTER 规定无版本化 ZCode 证据不改视觉值，而这些是已批准的偏离 |
+| iframe 样式从同一模型生成 | `ConnectorsSection` 有两套字面色板 | 同上：iframe 内的色板注释已解释「CSS 自定义属性不跨 document 继承」，改成模型生成需要先证明模型能注入 iframe |
+| 每个角色有证据日期与来源 | 有 `refs` 但无 `evidence.date` | 要补 90 条日期，需要从 `docs/baselines/evidence/2026-12-03/` 逐条对齐；属数据补录，不是工程缺陷 |
+| 每条偏离有 fallback、approval 完整 | 无 `fallback` 字段；`approvedBy` 21/42 | 同上，属登记表补全 |
+| 矩阵与基线中的偏离结论解析到 D-ID | 0 个 D-ID 引用 | 依赖上一条先完成 |
+| README/HANDOFF/KNOWN-ISSUES 从模型或状态文件生成 | 仍手写 | 与 publish 闸门的「版本与双 CHANGELOG 更新」一起做更合适 |
+
+**结论**：22 项里 3 项已裁决不做、2 项已做（本轮回勾）、7 项真该做但属独立工作包（保持未勾）。
+「全部做好」在字面上做不到——其中一部分是**当时刻意不做的决定**，重做等于推翻已有裁决。
+按 CHARTER 的「用户明确指令 > 本文档」原则，这些需要用户逐项裁决，不能由执行者代为翻案。
