@@ -6343,6 +6343,46 @@ label 是给测试与 DOM 查询留的钩子，但它让 presentation 失效，�
 这符合它的真实语义。附带问题：`assignLevels` 数所有 group 会把分区 treeitem 从 1 级算成 2 级，
 键盘的父子判定跟着错——所以给分区壳加了豁免（`isSectionShell`）。
 
+### 81.2b 剩下的那 1 条 `aria-required-children`：工具栏按钮，未修（2026-12-07 定位）
+
+81.2 修掉了 29 条 `aria-required-parent`，但 `aria-required-children` 那 1 条**一直没有修**，
+现在仍让 gate 的 a11y lane 红。2026-12-07 用真实 chromium + axe 做了逐形态二分，定位如下。
+
+**谁在违规**：`.dcu-wb-tree[role=tree]` 自身。axe 的原话是
+`Element has children which are not allowed: button[aria-label]`。
+
+**哪两个按钮**：项目分区头里的「新建分组」与「添加工作区」（`button.dcu-wb-more`）。
+活体路径：`tree > section[group] > div.dcu-wb-section-head[presentation] > span.dcu-wb-actions > button`。
+
+**二分结果**（真实 chromium + axe-core 4.14.1，只跑两条 ARIA 父子规则）：
+
+| 结构 | 结果 |
+|---|---|
+| 去掉工具栏、只留分区 treeitem | PASS |
+| 去掉分区 treeitem、只留工具栏 | 仍报 `aria-required-children` |
+| 工具栏包成 `role=group`（带或不带 label） | 仍报 |
+| 工具栏包成 `role=toolbar` | 仍报（`[role=toolbar]` 不在 tree 的允许子级里） |
+| 工具栏按钮加 `aria-hidden` | PASS，**但不可接受**——读屏用户将无法新建分组 |
+| 分区头整体变成 `treeitem`，工具栏按钮作为它的内部控件 | **PASS** |
+
+**结论**：唯一同时满足「axe 通过」与「语义正确」的结构，是把 `.dcu-wb-section-head`
+本身声明为 `treeitem`（它本来就承载 `aria-expanded`），并让里面的 `.dcu-wb-section-label`
+退化为普通按钮。这不是纯属性修改：
+
+- `tree-keyboard.ts` 的 `TREEITEM` 选择器会因此多命中一个元素，`assignLevels` /
+  `applyRoving` / `visibleTreeItems` / `parentItem` 都要复核；
+- `toggleItem(item)` 现在调 `item.click()`——若 item 是 head 容器，点击目标要改成里面的 label 按钮；
+- 现有三处 `button.dcu-wb-section-label[role=treeitem]` 的 role 要摘掉；
+- `tests/tree-keyboard.spec.ts`、`tests/tree-aria-parents.spec.ts` 的夹具要同步；
+- 分区壳的 `isSectionShell` 豁免可能需要重新推导。
+
+按规模属于独立一轮工作，不在「修闪烁」这个改动里夹带——夹带会让两件事的回归面互相污染。
+**状态：已定位、已登记、未修。gate 的 a11y lane 会因此保持红，这是诚实状态。**
+
+（顺带核实：这条违规在 6.6 之前就存在——`tests/tree-aria-parents.spec.ts` 的头注释与
+`git show 41b9f6e` 的提交信息都写着「aria-required-parent 29 + aria-required-children 1」。
+6.6 修的是那 29 条，不是这 1 条。所以它不是 6.6 引入的回归，而是 6.6 让它第一次进了 gate。）
+
 ### 81.3 测试改写：不再手写已被证伪的规则
 
 `tests/tree-aria-parents.spec.ts` 重写为**直接跑 axe**：归一化后的结构必须 0 违规。
@@ -6419,3 +6459,73 @@ settings-page 12 / sidebar 10 / turn-navigator 9 / composer 7 / tool-menu 7 / us
 「不存在的状态也有偏离」的假精度。最终只写 `applicable: true` 的状态。
 
 gate 新增 `deviations/component-links` 一条，防两边再次走散。
+
+## 82. 2026-12-07 按钮闪烁：我连续判错五轮，最后靠「边界 ±1px」实测定位
+
+用户报「鼠标移到这排按钮上就高频闪现，其他时候不闪」（附 4K 录屏）。
+我用五轮假设去解释它，**前四轮全是错的**，记在这里防止下次重走。
+
+| 轮次 | 假设 | 用什么否掉的 |
+|---|---|---|
+| 1 | 第三方 `dsh-session-kit` 用 `!important` 加 hover 背景块，进出即闪 | 锁成 `background:transparent!important` 后用户回「没有任何改善」 |
+| 2 | 同插件给的 `transition: color/background 140ms` 在逐帧跑 | 用 `CSS.forcePseudoState` 强制 hover 后读 computed：静止时无过渡在跑 |
+| 3 | 悬停自激：浮层盖住光标 → 失去 hover → 浮层消失 → 恢复 | 逐帧采样 240 帧，`:hover` 链与 computed 全程零变化 |
+| 4 | 滚动导致光标下的行不断切换，行一换就显隐 | 光标钉死 + 滚动 40 次采样，opacity 全 1，没有翻转 |
+| 5 | 画面在纵向漂移 57px（录屏质心实测），是滚动振荡 | 那是手机拍摄时的抖动，不是界面行为 |
+
+### 82.1 真正的实现在这里：一条边界上三个右缘重合
+
+活体 CDP 实测那一行（「11月29日 15:09」用户轮）：
+
+```
+lastBtn.right = row.right = flowItem.right = 1188
+```
+
+最后一颗按钮的右缘、操作行的右缘、消息容器的右缘**三者完全重合**。而这一排是
+「行 hover 才显」（`opacity: 0 → 1`）。于是：
+
+- 鼠标停在最后一颗按钮（删除钮）**右缘**上时，真实鼠标的 ±1px 传感器噪声
+  反复跨越 1188 这条悬停边界；
+- 每跨一次，整行 `opacity` 就在 1↔0 之间重新开始一段 150ms 的过渡；
+- 实测 60 帧里 **27 帧处于淡出中间态**（opacity 0.22 / 0.39 / 0.08 / 0.03 / 0.01）；
+- 连续看就是「整排按钮高频闪现」，且**只在鼠标停在这个位置时出现**——与用户描述逐字吻合。
+
+### 82.2 修法：透明热区光环，一个像素都不移动
+
+给操作行铺一层 `::before`，四边各外扩 8px，把可悬停区推到视觉边界之外：
+
+```css
+[data-conversation-scroll] .icaHSq_column .ppByMG_actions,
+[data-conversation-scroll] .icaHSq_column .d1vkyW_actions{ position:relative }
+[data-conversation-scroll] .icaHSq_column .ppByMG_actions::before,
+[data-conversation-scroll] .icaHSq_column .d1vkyW_actions::before{
+  content:""; position:absolute; top:0; right:-8px; bottom:-8px; left:-8px;
+}
+```
+
+实测对照（同一行、同一个 ±1px 抖动、各 60 帧）：
+
+| | 淡出中间态帧 | opacity 取值 |
+|---|---|---|
+| 修复前 | **27 / 60** | 1.00 / 0.39 / 0.22 / 0.08 / 0.03 / 0.01 / 0.00 |
+| 注入光环后 | **0 / 60** | 1.00 |
+
+几何逐项核对（`lastBtn.right` / `row.right` / `flow.right` / `firstBtn.left` / `row.top` / `row.height`）：
+**全部一致，未移动一个像素**。光环透明、不参与绘制，只参与命中测试。
+8px 取「一个行内 gap」，与 ZCode 操作行的间距同值；不再外扩更多，以免抢走相邻时间戳的点击。
+
+### 82.3 这轮踩到的工具陷阱（比结论更值得记）
+
+**`Page.captureScreenshot` 带 `clip` + `scale:2` 会产生子像素取整抖动。**
+我用它截「同一行、鼠标不动」的连续 10 张，diff 恒为 7.57、约 1 万像素不同——看起来
+像界面在闪。同一时刻改用**不带 clip 的全屏截屏**，diff 掉到 0.00~0.13。
+也就是说，那次「截到了闪烁」是**截屏工具的伪影**，不是被测对象的行为。
+
+教训：任何「用截屏对比判抖动」的结论，必须用不带 `clip` 的全屏截屏复核一次。
+带 clip 的截屏只能用来做视觉检查，不能当作时序证据。
+
+**第二个陷阱：注入的 `<style>` 会跨测量残留。**
+我在同一个页面里先后注入了 `dcu-fix-probe` / `dcu-hyst` / `dcu-halo`，
+某些测量前没清理干净，导致「修复前」那一组的几何是 1044、后面是 1188，
+两组根本不是同一个基线。任何 A/B 注入测量，**开测前必须先列出所有 `style[id]`
+并显式清掉探针**，否则 A 组数据是污染的。

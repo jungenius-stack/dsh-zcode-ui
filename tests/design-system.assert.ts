@@ -128,10 +128,15 @@ for (const intent of ['feedback', 'move', 'enter', 'exit', 'press']) {
 
 // ── 4. 不得有未令牌化的过渡字面量（循环装饰动画除外）─────────────────────────
 // 循环装饰动画（加载旋转、进度条波浪）不属于过渡规范适用范围，见 docs/ZCODE-DESIGN.md §7.1。
+// ⚠ 与下面「外来内容契约」同一条踩过的坑：**注释不是声明**——注释里的 transition 选不中任何元素。
+// 本文件下方侧栏覆盖检查早已为此先剥注释（2026-10-16 记录），这里 2026-12-07 补齐同一处理：
+// 取证注释会原样引用第三方的 `transition: color 140ms ease`（写的是「对方长这样」），
+// 不剥注释的话，记录事实的证据反而把断言弄红，逼人删掉证据。
 const strayMotion: string[] = []
 for (const { name, text } of clientFiles) {
   if (name === 'zcode-theme.ts') continue
-  for (const match of text.matchAll(/(?:transition|animation)[^;{}"]*\d+(?:\.\d+)?m?s\s+(?:ease[a-z-]*|linear|steps\([^)]*\))[^;{}"]*/g)) {
+  const scanned = text.replace(/\/\*[\s\S]*?\*\//g, '')
+  for (const match of scanned.matchAll(/(?:transition|animation)[^;{}"]*\d+(?:\.\d+)?m?s\s+(?:ease[a-z-]*|linear|steps\([^)]*\))[^;{}"]*/g)) {
     if (match[0].includes('infinite')) continue
     // 2026-10-28 豁免：启动画面整层复刻 ZCode 启动页原文（0.16s 就绪淡出 / 0.72s logo pop），
     // 那套时序不属于应用内动效四档的管辖范围 —— 它在应用就绪之前播放。
