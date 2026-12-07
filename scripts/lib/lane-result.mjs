@@ -39,6 +39,7 @@ export const LANES = Object.freeze({
   'doc-governance': { label: '文档治理', critical: true },
   'role-diff': { label: '角色级升级 diff', critical: false },
   'anchor-governance': { label: '锚点治理账本', critical: true },
+  'perf-lane': { label: '性能 lane', critical: false },
   golden: { label: '黄金样本', critical: true },
   'gate-host': { label: '活宿主门禁', critical: true },
 })
