@@ -21,10 +21,15 @@
       "scope": null,
       "classification": "warning",
       "owner": {
-        "packages": [],
-        "confident": false,
-        "reason": "纯块名会在多个宿主包与模块里重复出现，无法从已安装源码唯一归属",
-        "source": "unknown"
+        "packages": [
+          "dsh-client-ui-layout"
+        ],
+        "origins": [
+          "live-asar"
+        ],
+        "confident": true,
+        "basis": "hash",
+        "source": "extracted"
       },
       "fallback": {
         "value": "侧栏列布局规则失效",
@@ -53,7 +58,7 @@
       "owner": {
         "packages": [],
         "confident": false,
-        "reason": "纯块名会在多个宿主包与模块里重复出现，无法从已安装源码唯一归属",
+        "reason": "当前 node_modules 与 --host-root 的活体包都没有该哈希；可能来自更早的构建或已被上游移除",
         "source": "unknown"
       },
       "fallback": {
@@ -164,9 +169,16 @@
       "scope": null,
       "classification": "warning",
       "owner": {
-        "packages": [],
+        "packages": [
+          "dsh-client-ui-layout"
+        ],
+        "origins": [
+          "live-asar",
+          "node_modules"
+        ],
         "confident": false,
-        "reason": "纯块名会在多个宿主包与模块里重复出现，无法从已安装源码唯一归属",
+        "basis": "weak",
+        "reason": "裸块名的唯一命中不能证明归属：块名不携带所属模块信息，换一个构建可能出现在别的包。仅作线索",
         "source": "unknown"
       },
       "fallback": {
@@ -190,9 +202,16 @@
       "scope": "[data-phase=hero]",
       "classification": "hard-check",
       "owner": {
-        "packages": [],
+        "packages": [
+          "dsh-client-ui-conversation"
+        ],
+        "origins": [
+          "live-asar",
+          "node_modules"
+        ],
         "confident": false,
-        "reason": "纯块名会在多个宿主包与模块里重复出现，无法从已安装源码唯一归属",
+        "basis": "weak",
+        "reason": "裸块名的唯一命中不能证明归属：块名不携带所属模块信息，换一个构建可能出现在别的包。仅作线索",
         "source": "unknown"
       },
       "fallback": {
@@ -270,9 +289,16 @@
       "scope": "[data-phase=hero]",
       "classification": "hard-check",
       "owner": {
-        "packages": [],
+        "packages": [
+          "dsh-client-ui-conversation"
+        ],
+        "origins": [
+          "live-asar",
+          "node_modules"
+        ],
         "confident": false,
-        "reason": "纯块名会在多个宿主包与模块里重复出现，无法从已安装源码唯一归属",
+        "basis": "weak",
+        "reason": "裸块名的唯一命中不能证明归属：块名不携带所属模块信息，换一个构建可能出现在别的包。仅作线索",
         "source": "unknown"
       },
       "fallback": {
@@ -405,9 +431,16 @@
       "scope": "[data-phase=hero]",
       "classification": "hard-check",
       "owner": {
-        "packages": [],
+        "packages": [
+          "dsh-client-ui-conversation"
+        ],
+        "origins": [
+          "live-asar",
+          "node_modules"
+        ],
         "confident": false,
-        "reason": "纯块名会在多个宿主包与模块里重复出现，无法从已安装源码唯一归属",
+        "basis": "weak",
+        "reason": "裸块名的唯一命中不能证明归属：块名不携带所属模块信息，换一个构建可能出现在别的包。仅作线索",
         "source": "unknown"
       },
       "fallback": {
@@ -460,9 +493,15 @@
       "scope": null,
       "classification": "warning",
       "owner": {
-        "packages": [],
+        "packages": [
+          "dsh-client-ui-tool"
+        ],
+        "origins": [
+          "live-asar"
+        ],
         "confident": false,
-        "reason": "纯块名会在多个宿主包与模块里重复出现，无法从已安装源码唯一归属",
+        "basis": "weak",
+        "reason": "裸块名的唯一命中不能证明归属：块名不携带所属模块信息，换一个构建可能出现在别的包。仅作线索",
         "source": "unknown"
       },
       "fallback": {
@@ -486,9 +525,15 @@
       "scope": null,
       "classification": "warning",
       "owner": {
-        "packages": [],
+        "packages": [
+          "dsh-client-ui-tool"
+        ],
+        "origins": [
+          "live-asar"
+        ],
         "confident": false,
-        "reason": "纯块名会在多个宿主包与模块里重复出现，无法从已安装源码唯一归属",
+        "basis": "weak",
+        "reason": "裸块名的唯一命中不能证明归属：块名不携带所属模块信息，换一个构建可能出现在别的包。仅作线索",
         "source": "unknown"
       },
       "fallback": {
@@ -575,9 +620,16 @@
       "scope": null,
       "classification": "warning",
       "owner": {
-        "packages": [],
+        "packages": [
+          "dsh-client-ui-conversation"
+        ],
+        "origins": [
+          "live-asar",
+          "node_modules"
+        ],
         "confident": false,
-        "reason": "纯块名会在多个宿主包与模块里重复出现，无法从已安装源码唯一归属",
+        "basis": "weak",
+        "reason": "裸块名的唯一命中不能证明归属：块名不携带所属模块信息，换一个构建可能出现在别的包。仅作线索",
         "source": "unknown"
       },
       "fallback": {
@@ -601,9 +653,16 @@
       "scope": null,
       "classification": "warning",
       "owner": {
-        "packages": [],
+        "packages": [
+          "dsh-client-ui-layout"
+        ],
+        "origins": [
+          "live-asar",
+          "node_modules"
+        ],
         "confident": false,
-        "reason": "纯块名会在多个宿主包与模块里重复出现，无法从已安装源码唯一归属",
+        "basis": "weak",
+        "reason": "裸块名的唯一命中不能证明归属：块名不携带所属模块信息，换一个构建可能出现在别的包。仅作线索",
         "source": "unknown"
       },
       "fallback": {
@@ -627,9 +686,15 @@
       "scope": null,
       "classification": "warning",
       "owner": {
-        "packages": [],
+        "packages": [
+          "dsh-client-ui-trajectory"
+        ],
+        "origins": [
+          "live-asar"
+        ],
         "confident": false,
-        "reason": "纯块名会在多个宿主包与模块里重复出现，无法从已安装源码唯一归属",
+        "basis": "weak",
+        "reason": "裸块名的唯一命中不能证明归属：块名不携带所属模块信息，换一个构建可能出现在别的包。仅作线索",
         "source": "unknown"
       },
       "fallback": {
@@ -797,7 +862,7 @@
       "owner": {
         "packages": [],
         "confident": false,
-        "reason": "纯块名会在多个宿主包与模块里重复出现，无法从已安装源码唯一归属",
+        "reason": "当前 node_modules 与 --host-root 的活体包都没有该哈希；可能来自更早的构建或已被上游移除",
         "source": "unknown"
       },
       "fallback": {
@@ -881,9 +946,16 @@
       "scope": null,
       "classification": "warning",
       "owner": {
-        "packages": [],
+        "packages": [
+          "dsh-client-ui-chat"
+        ],
+        "origins": [
+          "live-asar",
+          "node_modules"
+        ],
         "confident": false,
-        "reason": "纯块名会在多个宿主包与模块里重复出现，无法从已安装源码唯一归属",
+        "basis": "weak",
+        "reason": "裸块名的唯一命中不能证明归属：块名不携带所属模块信息，换一个构建可能出现在别的包。仅作线索",
         "source": "unknown"
       },
       "fallback": {
@@ -994,10 +1066,15 @@
       "scope": "[data-composer-card]",
       "classification": "hard-check",
       "owner": {
-        "packages": [],
-        "confident": false,
-        "reason": "当前 node_modules 只有最低支持版本（0.2.0-rc.2）的包；该哈希来自更新的宿主构建，无法在此归属",
-        "source": "unknown"
+        "packages": [
+          "dsh-client-ui-model-selection"
+        ],
+        "origins": [
+          "live-asar"
+        ],
+        "confident": true,
+        "basis": "hash",
+        "source": "extracted"
       },
       "fallback": {
         "value": "发送键会退回宿主默认配色，加号的悬停底与输入壳尺寸规则失效",
@@ -1072,10 +1149,15 @@
       "scope": null,
       "classification": "warning",
       "owner": {
-        "packages": [],
-        "confident": false,
-        "reason": "当前 node_modules 只有最低支持版本（0.2.0-rc.2）的包；该哈希来自更新的宿主构建，无法在此归属",
-        "source": "unknown"
+        "packages": [
+          "dsh-client-ui-chat"
+        ],
+        "origins": [
+          "live-asar"
+        ],
+        "confident": true,
+        "basis": "hash",
+        "source": "extracted"
       },
       "fallback": {
         "value": "操作按钮排序/几何失效",
@@ -1124,10 +1206,15 @@
       "scope": null,
       "classification": "warning",
       "owner": {
-        "packages": [],
-        "confident": false,
-        "reason": "当前 node_modules 只有最低支持版本（0.2.0-rc.2）的包；该哈希来自更新的宿主构建，无法在此归属",
-        "source": "unknown"
+        "packages": [
+          "dsh-client-ui-approval"
+        ],
+        "origins": [
+          "live-asar"
+        ],
+        "confident": true,
+        "basis": "hash",
+        "source": "extracted"
       },
       "fallback": {
         "value": "用户气泡底色与圆角规则失效",
@@ -1182,9 +1269,16 @@
       "scope": null,
       "classification": "warning",
       "owner": {
-        "packages": [],
+        "packages": [
+          "dsh-client-ui-conversation"
+        ],
+        "origins": [
+          "live-asar",
+          "node_modules"
+        ],
         "confident": false,
-        "reason": "纯块名会在多个宿主包与模块里重复出现，无法从已安装源码唯一归属",
+        "basis": "weak",
+        "reason": "裸块名的唯一命中不能证明归属：块名不携带所属模块信息，换一个构建可能出现在别的包。仅作线索",
         "source": "unknown"
       },
       "fallback": {
@@ -1208,10 +1302,15 @@
       "scope": null,
       "classification": "warning",
       "owner": {
-        "packages": [],
-        "confident": false,
-        "reason": "当前 node_modules 只有最低支持版本（0.2.0-rc.2）的包；该哈希来自更新的宿主构建，无法在此归属",
-        "source": "unknown"
+        "packages": [
+          "dsh-client-ui-chat"
+        ],
+        "origins": [
+          "live-asar"
+        ],
+        "confident": true,
+        "basis": "hash",
+        "source": "extracted"
       },
       "fallback": {
         "value": "推理竖线消失",
@@ -1234,10 +1333,15 @@
       "scope": null,
       "classification": "reference",
       "owner": {
-        "packages": [],
-        "confident": false,
-        "reason": "当前 node_modules 只有最低支持版本（0.2.0-rc.2）的包；该哈希来自更新的宿主构建，无法在此归属",
-        "source": "unknown"
+        "packages": [
+          "dsh-client-ui-chat"
+        ],
+        "origins": [
+          "live-asar"
+        ],
+        "confident": true,
+        "basis": "hash",
+        "source": "extracted"
       },
       "fallback": {
         "value": "列布局收敛失效",
@@ -1260,10 +1364,15 @@
       "scope": null,
       "classification": "reference",
       "owner": {
-        "packages": [],
-        "confident": false,
-        "reason": "当前 node_modules 只有最低支持版本（0.2.0-rc.2）的包；该哈希来自更新的宿主构建，无法在此归属",
-        "source": "unknown"
+        "packages": [
+          "dsh-client-ui-chat"
+        ],
+        "origins": [
+          "live-asar"
+        ],
+        "confident": true,
+        "basis": "hash",
+        "source": "extracted"
       },
       "fallback": {
         "value": "流式项几何收敛失效",
@@ -1287,10 +1396,15 @@
       "scope": null,
       "classification": "reference",
       "owner": {
-        "packages": [],
-        "confident": false,
-        "reason": "当前 node_modules 只有最低支持版本（0.2.0-rc.2）的包；该哈希来自更新的宿主构建，无法在此归属",
-        "source": "unknown"
+        "packages": [
+          "dsh-client-ui-chat"
+        ],
+        "origins": [
+          "live-asar"
+        ],
+        "confident": true,
+        "basis": "hash",
+        "source": "extracted"
       },
       "fallback": {
         "value": "附件间距兜底失效",
@@ -1313,10 +1427,15 @@
       "scope": null,
       "classification": "reference",
       "owner": {
-        "packages": [],
-        "confident": false,
-        "reason": "当前 node_modules 只有最低支持版本（0.2.0-rc.2）的包；该哈希来自更新的宿主构建，无法在此归属",
-        "source": "unknown"
+        "packages": [
+          "dsh-client-ui-chat"
+        ],
+        "origins": [
+          "live-asar"
+        ],
+        "confident": true,
+        "basis": "hash",
+        "source": "extracted"
       },
       "fallback": {
         "value": "重试按钮几何兜底失效",
@@ -1339,10 +1458,15 @@
       "scope": null,
       "classification": "reference",
       "owner": {
-        "packages": [],
-        "confident": false,
-        "reason": "当前 node_modules 只有最低支持版本（0.2.0-rc.2）的包；该哈希来自更新的宿主构建，无法在此归属",
-        "source": "unknown"
+        "packages": [
+          "dsh-client-ui-chat"
+        ],
+        "origins": [
+          "live-asar"
+        ],
+        "confident": true,
+        "basis": "hash",
+        "source": "extracted"
       },
       "fallback": {
         "value": "旧结构兜底样式失效；4.1.2 新结构由 data-chat-flow-kind=user 定位",
@@ -1367,10 +1491,15 @@
       "scope": null,
       "classification": "reference",
       "owner": {
-        "packages": [],
-        "confident": false,
-        "reason": "当前 node_modules 只有最低支持版本（0.2.0-rc.2）的包；该哈希来自更新的宿主构建，无法在此归属",
-        "source": "unknown"
+        "packages": [
+          "dsh-client-ui-chat"
+        ],
+        "origins": [
+          "live-asar"
+        ],
+        "confident": true,
+        "basis": "hash",
+        "source": "extracted"
       },
       "fallback": {
         "value": "旧结构间距兜底失效",
@@ -1395,10 +1524,15 @@
       "scope": null,
       "classification": "warning",
       "owner": {
-        "packages": [],
-        "confident": false,
-        "reason": "当前 node_modules 只有最低支持版本（0.2.0-rc.2）的包；该哈希来自更新的宿主构建，无法在此归属",
-        "source": "unknown"
+        "packages": [
+          "dsh-client-ui-chat"
+        ],
+        "origins": [
+          "live-asar"
+        ],
+        "confident": true,
+        "basis": "hash",
+        "source": "extracted"
       },
       "fallback": {
         "value": "预览边框与圆角失效",
@@ -1422,10 +1556,15 @@
       "scope": null,
       "classification": "warning",
       "owner": {
-        "packages": [],
-        "confident": false,
-        "reason": "当前 node_modules 只有最低支持版本（0.2.0-rc.2）的包；该哈希来自更新的宿主构建，无法在此归属",
-        "source": "unknown"
+        "packages": [
+          "dsh-client-ui-chat"
+        ],
+        "origins": [
+          "live-asar"
+        ],
+        "confident": true,
+        "basis": "hash",
+        "source": "extracted"
       },
       "fallback": {
         "value": "标记颜色失效",
@@ -1449,10 +1588,15 @@
       "scope": null,
       "classification": "warning",
       "owner": {
-        "packages": [],
-        "confident": false,
-        "reason": "当前 node_modules 只有最低支持版本（0.2.0-rc.2）的包；该哈希来自更新的宿主构建，无法在此归属",
-        "source": "unknown"
+        "packages": [
+          "dsh-client-ui-chat"
+        ],
+        "origins": [
+          "live-asar"
+        ],
+        "confident": true,
+        "basis": "hash",
+        "source": "extracted"
       },
       "fallback": {
         "value": "标记布局失效",
@@ -1476,10 +1620,15 @@
       "scope": null,
       "classification": "warning",
       "owner": {
-        "packages": [],
-        "confident": false,
-        "reason": "当前 node_modules 只有最低支持版本（0.2.0-rc.2）的包；该哈希来自更新的宿主构建，无法在此归属",
-        "source": "unknown"
+        "packages": [
+          "dsh-client-ui-chat"
+        ],
+        "origins": [
+          "live-asar"
+        ],
+        "confident": true,
+        "basis": "hash",
+        "source": "extracted"
       },
       "fallback": {
         "value": "预览排版失效",
@@ -1503,10 +1652,15 @@
       "scope": null,
       "classification": "warning",
       "owner": {
-        "packages": [],
-        "confident": false,
-        "reason": "当前 node_modules 只有最低支持版本（0.2.0-rc.2）的包；该哈希来自更新的宿主构建，无法在此归属",
-        "source": "unknown"
+        "packages": [
+          "dsh-client-ui-chat"
+        ],
+        "origins": [
+          "live-asar"
+        ],
+        "confident": true,
+        "basis": "hash",
+        "source": "extracted"
       },
       "fallback": {
         "value": "提示词排版失效",
@@ -1529,10 +1683,15 @@
       "scope": null,
       "classification": "warning",
       "owner": {
-        "packages": [],
-        "confident": false,
-        "reason": "当前 node_modules 只有最低支持版本（0.2.0-rc.2）的包；该哈希来自更新的宿主构建，无法在此归属",
-        "source": "unknown"
+        "packages": [
+          "dsh-client-ui-chat"
+        ],
+        "origins": [
+          "live-asar"
+        ],
+        "confident": true,
+        "basis": "hash",
+        "source": "extracted"
       },
       "fallback": {
         "value": "响应排版失效",
@@ -1555,10 +1714,15 @@
       "scope": null,
       "classification": "warning",
       "owner": {
-        "packages": [],
-        "confident": false,
-        "reason": "当前 node_modules 只有最低支持版本（0.2.0-rc.2）的包；该哈希来自更新的宿主构建，无法在此归属",
-        "source": "unknown"
+        "packages": [
+          "dsh-client-ui-chat"
+        ],
+        "origins": [
+          "live-asar"
+        ],
+        "confident": true,
+        "basis": "hash",
+        "source": "extracted"
       },
       "fallback": {
         "value": "预览内容定位失效",
@@ -1583,10 +1747,15 @@
       "scope": null,
       "classification": "reference",
       "owner": {
-        "packages": [],
-        "confident": false,
-        "reason": "当前 node_modules 只有最低支持版本（0.2.0-rc.2）的包；该哈希来自更新的宿主构建，无法在此归属",
-        "source": "unknown"
+        "packages": [
+          "dsh-client-ui-message-feedback"
+        ],
+        "origins": [
+          "live-asar"
+        ],
+        "confident": true,
+        "basis": "hash",
+        "source": "extracted"
       },
       "fallback": {
         "value": "操作按钮几何失效",
@@ -1609,10 +1778,15 @@
       "scope": null,
       "classification": "reference",
       "owner": {
-        "packages": [],
-        "confident": false,
-        "reason": "当前 node_modules 只有最低支持版本（0.2.0-rc.2）的包；该哈希来自更新的宿主构建，无法在此归属",
-        "source": "unknown"
+        "packages": [
+          "dsh-client-ui-chat"
+        ],
+        "origins": [
+          "live-asar"
+        ],
+        "confident": true,
+        "basis": "hash",
+        "source": "extracted"
       },
       "fallback": {
         "value": "操作按钮几何失效",
@@ -1635,10 +1809,15 @@
       "scope": null,
       "classification": "reference",
       "owner": {
-        "packages": [],
-        "confident": false,
-        "reason": "当前 node_modules 只有最低支持版本（0.2.0-rc.2）的包；该哈希来自更新的宿主构建，无法在此归属",
-        "source": "unknown"
+        "packages": [
+          "dsh-client-ui-chat"
+        ],
+        "origins": [
+          "live-asar"
+        ],
+        "confident": true,
+        "basis": "hash",
+        "source": "extracted"
       },
       "fallback": {
         "value": "操作组布局失效",
@@ -1661,10 +1840,15 @@
       "scope": null,
       "classification": "reference",
       "owner": {
-        "packages": [],
-        "confident": false,
-        "reason": "当前 node_modules 只有最低支持版本（0.2.0-rc.2）的包；该哈希来自更新的宿主构建，无法在此归属",
-        "source": "unknown"
+        "packages": [
+          "dsh-client-ui-chat"
+        ],
+        "origins": [
+          "live-asar"
+        ],
+        "confident": true,
+        "basis": "hash",
+        "source": "extracted"
       },
       "fallback": {
         "value": "时间标签定位失效",
@@ -1687,10 +1871,15 @@
       "scope": null,
       "classification": "reference",
       "owner": {
-        "packages": [],
-        "confident": false,
-        "reason": "当前 node_modules 只有最低支持版本（0.2.0-rc.2）的包；该哈希来自更新的宿主构建，无法在此归属",
-        "source": "unknown"
+        "packages": [
+          "dsh-client-ui-chat"
+        ],
+        "origins": [
+          "live-asar"
+        ],
+        "confident": true,
+        "basis": "hash",
+        "source": "extracted"
       },
       "fallback": {
         "value": "时间标签定位失效",
@@ -1750,10 +1939,15 @@
       "scope": null,
       "classification": "warning",
       "owner": {
-        "packages": [],
-        "confident": false,
-        "reason": "当前 node_modules 只有最低支持版本（0.2.0-rc.2）的包；该哈希来自更新的宿主构建，无法在此归属",
-        "source": "unknown"
+        "packages": [
+          "dsh-client-ui-conversation"
+        ],
+        "origins": [
+          "live-asar"
+        ],
+        "confident": true,
+        "basis": "hash",
+        "source": "extracted"
       },
       "fallback": {
         "value": "顶栏按钮几何与页签规则整体失效",
@@ -1777,10 +1971,15 @@
       "scope": null,
       "classification": "warning",
       "owner": {
-        "packages": [],
-        "confident": false,
-        "reason": "当前 node_modules 只有最低支持版本（0.2.0-rc.2）的包；该哈希来自更新的宿主构建，无法在此归属",
-        "source": "unknown"
+        "packages": [
+          "dsh-client-ui-conversation"
+        ],
+        "origins": [
+          "live-asar"
+        ],
+        "confident": true,
+        "basis": "hash",
+        "source": "extracted"
       },
       "fallback": {
         "value": "面包屑图标按钮不回落到 28×28",
@@ -1803,10 +2002,15 @@
       "scope": null,
       "classification": "warning",
       "owner": {
-        "packages": [],
-        "confident": false,
-        "reason": "当前 node_modules 只有最低支持版本（0.2.0-rc.2）的包；该哈希来自更新的宿主构建，无法在此归属",
-        "source": "unknown"
+        "packages": [
+          "dsh-client-ui-conversation"
+        ],
+        "origins": [
+          "live-asar"
+        ],
+        "confident": true,
+        "basis": "hash",
+        "source": "extracted"
       },
       "fallback": {
         "value": "顶栏按钮圆角与图标几何规则失效",
@@ -1829,10 +2033,15 @@
       "scope": null,
       "classification": "warning",
       "owner": {
-        "packages": [],
-        "confident": false,
-        "reason": "当前 node_modules 只有最低支持版本（0.2.0-rc.2）的包；该哈希来自更新的宿主构建，无法在此归属",
-        "source": "unknown"
+        "packages": [
+          "dsh-client-ui-conversation"
+        ],
+        "origins": [
+          "live-asar"
+        ],
+        "confident": true,
+        "basis": "hash",
+        "source": "extracted"
       },
       "fallback": {
         "value": "工具按钮尺寸与排序规则失效",
@@ -1855,10 +2064,15 @@
       "scope": null,
       "classification": "warning",
       "owner": {
-        "packages": [],
-        "confident": false,
-        "reason": "当前 node_modules 只有最低支持版本（0.2.0-rc.2）的包；该哈希来自更新的宿主构建，无法在此归属",
-        "source": "unknown"
+        "packages": [
+          "dsh-client-ui-conversation"
+        ],
+        "origins": [
+          "live-asar"
+        ],
+        "confident": true,
+        "basis": "hash",
+        "source": "extracted"
       },
       "fallback": {
         "value": "页签字号与滑块规则失效",
@@ -1881,9 +2095,15 @@
       "scope": null,
       "classification": "warning",
       "owner": {
-        "packages": [],
+        "packages": [
+          "dsh-client-ui-theme"
+        ],
+        "origins": [
+          "live-asar"
+        ],
         "confident": false,
-        "reason": "纯块名会在多个宿主包与模块里重复出现，无法从已安装源码唯一归属",
+        "basis": "weak",
+        "reason": "裸块名的唯一命中不能证明归属：块名不携带所属模块信息，换一个构建可能出现在别的包。仅作线索",
         "source": "unknown"
       },
       "fallback": {
@@ -1907,9 +2127,16 @@
       "scope": null,
       "classification": "warning",
       "owner": {
-        "packages": [],
+        "packages": [
+          "dsh-client-ui-conversation"
+        ],
+        "origins": [
+          "live-asar",
+          "node_modules"
+        ],
         "confident": false,
-        "reason": "纯块名会在多个宿主包与模块里重复出现，无法从已安装源码唯一归属",
+        "basis": "weak",
+        "reason": "裸块名的唯一命中不能证明归属：块名不携带所属模块信息，换一个构建可能出现在别的包。仅作线索",
         "source": "unknown"
       },
       "fallback": {
@@ -1959,9 +2186,16 @@
       "scope": null,
       "classification": "warning",
       "owner": {
-        "packages": [],
+        "packages": [
+          "dsh-client-ui-conversation"
+        ],
+        "origins": [
+          "live-asar",
+          "node_modules"
+        ],
         "confident": false,
-        "reason": "纯块名会在多个宿主包与模块里重复出现，无法从已安装源码唯一归属",
+        "basis": "weak",
+        "reason": "裸块名的唯一命中不能证明归属：块名不携带所属模块信息，换一个构建可能出现在别的包。仅作线索",
         "source": "unknown"
       },
       "fallback": {
@@ -1985,10 +2219,15 @@
       "scope": "[data-composer-card]",
       "classification": "hard-check",
       "owner": {
-        "packages": [],
-        "confident": false,
-        "reason": "当前 node_modules 只有最低支持版本（0.2.0-rc.2）的包；该哈希来自更新的宿主构建，无法在此归属",
-        "source": "unknown"
+        "packages": [
+          "dsh-client-ui-permission-presets"
+        ],
+        "origins": [
+          "live-asar"
+        ],
+        "confident": true,
+        "basis": "hash",
+        "source": "extracted"
       },
       "fallback": {
         "value": "发送键会退回宿主默认配色，加号的悬停底与输入壳尺寸规则失效",

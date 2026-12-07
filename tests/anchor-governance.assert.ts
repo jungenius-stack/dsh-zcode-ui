@@ -76,8 +76,69 @@ for (const entry of ledger.entries) {
 // 告警不阻断，但要让人看见。
 for (const warning of warnings) console.log(`⚠ ${warning}`)
 
+/*
+ * owner 的三档必须都表达出来，且 weak 线索不能冒充归属。
+ *
+ * 背景：仓库 node_modules 只有最低支持版本（0.2.0-rc.2，哈希 eGxaPq_），活体跑 0.2.1-rc.2
+ * （哈希 JXrxFq_）。`npm run anchors:rebuild` 会先解活体包再算归属，此时带哈希的锚点能真归属。
+ * 但**裸块名**（`titleCluster`、`themeCube`）即使只在活体某一个包里出现，也不能算归属：
+ * 块名不携带所属模块信息，换一个构建就可能出现在别的包。账本用 basis 字段区分这两者。
+ */
+type OwnerEntry = LedgerEntry & {
+  readonly owner: {
+    readonly source: string
+    readonly confident?: boolean
+    readonly basis?: string
+    readonly reason?: string
+    readonly origins?: readonly string[]
+    readonly packages: readonly string[]
+  }
+}
+const ownerEntries = entries as OwnerEntry[]
+const confident = ownerEntries.filter(entry => entry.owner.confident === true)
+const weak = ownerEntries.filter(entry => entry.owner.basis === 'weak')
+const unknown = ownerEntries.filter(entry => entry.owner.source === 'unknown' && entry.owner.basis === undefined)
+
+assert.equal(confident.length, metrics.owner.extracted, 'owner.confident 为真的条目数必须与 metrics.owner.extracted 一致')
+for (const entry of confident) {
+  assert.equal(entry.owner.basis, 'hash', `${entry.anchor} 声称归属可信，但 basis 不是 hash`)
+  assert.ok(entry.owner.packages.length > 0, `${entry.anchor} 声称归属可信，但没有包名`)
+}
+for (const entry of weak) {
+  assert.equal(entry.owner.source, 'unknown', `${entry.anchor} 是裸块名线索，不能算已知归属`)
+  assert.equal(typeof entry.owner.reason, 'string', `${entry.anchor} 标了 weak 但没有说明`)
+}
+for (const entry of unknown) {
+  assert.equal(typeof entry.owner.reason, 'string', `${entry.anchor} 归属未知但没写原因`)
+}
+
+// 若账本是从活体包建的（owner.extracted > 0），必须真的解开了带哈希的那批：
+// 轮次导航的 JXrxFq_* 是活体 0.2.1-rc.2 的哈希，仓库 node_modules 里一个都不存在。
+const turnRail = ownerEntries.filter(entry => entry.anchor.startsWith('JXrxFq_'))
+assert.ok(turnRail.length > 0, '账本里应该有 JXrxFq_* 锚点')
+
+/*
+ * 这一条不能写成 `if (metrics.owner.extracted > 0) { … }`：降级重建时 extracted 会一起变成 0，
+ * 条件直接把检查跳过，账本悄悄退回「全部 unknown」也没人拦——第一版就是这样假绿的。
+ * 正确写法是反过来：JXrxFq_* 是活体 0.2.1-rc.2 的哈希，只要它出现在账本里，
+ * 就说明账本应当带着活体归属信息；解不开就是退化了，直接红。
+ */
+const resolved = turnRail.filter(entry => entry.owner.confident === true)
+assert.equal(
+  resolved.length,
+  turnRail.length,
+  `JXrxFq_* 必须全部归属成功（${resolved.length}/${turnRail.length}）。`
+  + ' 这些是活体 0.2.1-rc.2 的哈希，仓库 node_modules（0.2.0-rc.2）里一个都没有：'
+  + ' 归属为 0 说明账本被降级重建过，跑 npm run anchors:rebuild 而不是裸的 --write。',
+)
+assert.ok(
+  resolved.every(entry => (entry.owner.origins ?? []).includes('live-asar')),
+  'JXrxFq_* 的归属必须标 origins: live-asar，否则无法区分「活体核实过」与「从旧包猜的」',
+)
+
 console.log(
   `✓ anchor-governance: ${metrics.total} 条 / hard-check ${metrics.classification['hard-check']}`
   + ` · warning ${metrics.classification.warning} · reference ${metrics.classification.reference}`
+  + ` / owner 哈希归属 ${confident.length} · 裸块名线索 ${weak.length} · 未知 ${unknown.length}`
   + ` / fallback 提取 ${metrics.fallback.extracted} 推断 ${metrics.fallback.inferred} 未知 ${metrics.fallback.unknown}`,
 )

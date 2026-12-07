@@ -8,8 +8,8 @@
 
 | 指标 | 值 | 口径 |
 | --- | --- | --- |
-| 断言脚本 | 69 | `tests/*.assert.{ts,mjs}` |
-| ├ TypeScript | 42 | `tests/*.assert.ts` |
+| 断言脚本 | 70 | `tests/*.assert.{ts,mjs}` |
+| ├ TypeScript | 43 | `tests/*.assert.ts` |
 | └ ES Module | 27 | `tests/*.assert.mjs` |
 | vitest 文件 | 59 | `tests/*.spec.ts` |
 | 真机布局脚本 | 23 | `scripts/gate.mjs` 的 LAYOUT（与 package.json test:layout 交叉校验） |

@@ -85,45 +85,91 @@ function componentMap() {
 }
 
 /**
- * 已安装宿主包里哪些产出这个锚点（仅 --write 时算一次并落盘）。
+ * 哪些宿主包产出这个锚点。
  *
- * 只有**带哈希前缀**的锚点能唯一归属：`JXrxFq_preview` 里的 `JXrxFq` 是某个构建的
- * CSS-module 前缀。纯块名（`_section`、`_header`）会在多个包、多个模块里同时出现，
- * 那种情况必须记 `unknown` 而不是挑一个看起来最像的——挑错比不知道更糟。
+ * 归属只能靠**哈希前缀**：`JXrxFq_preview` 里的 `JXrxFq` 是某个构建的 CSS-module 前缀。
+ * 纯块名（`_section`、`_header`）会在多个包、多个模块里同时出现，那种情况必须记 `unknown`
+ * 而不是挑一个看起来最像的——挑错比不知道更糟。
+ *
+ * 搜索根有两个来源，都要搜：
+ *   1. 仓库 node_modules（最低支持版本 0.2.0-rc.2，哈希前缀与活体不同）；
+ *   2. `--host-root` 指向的活体包目录（从 app.asar 解出，见 scripts/extract-host-packages.mjs）。
+ * 每个命中都带 origin，避免「owner 已知」被读成「已在活体核实」。
  */
-function hostOwners() {
-  const pnpm = resolve(ROOT, 'node_modules/.pnpm')
-  if (!existsSync(pnpm)) return () => ({ packages: [], confident: false })
+function hostOwners(extraRoots = []) {
   const packages = []
-  for (const entry of readdirSync(pnpm)) {
-    const match = entry.match(/^@deepseek-ai\+(dsh-client-ui-[^@]+)@/)
-    if (match === null) continue
-    const lib = join(pnpm, entry, 'node_modules', '@deepseek-ai', match[1], 'lib')
-    if (!existsSync(lib)) continue
-    const texts = readdirSync(lib)
-      .filter(name => /\.(js|mjs)$/.test(name))
-      .map(name => join(lib, name))
-      .filter(path => statSync(path).isFile())
-      .map(path => readFileSync(path, 'utf8'))
-    if (texts.length > 0) packages.push({ name: match[1], text: texts.join('\n') })
+  const pnpm = resolve(ROOT, 'node_modules/.pnpm')
+  if (existsSync(pnpm)) {
+    for (const entry of readdirSync(pnpm)) {
+      const match = entry.match(/^@deepseek-ai\+(dsh-client-ui-[^@]+)@/)
+      if (match === null) continue
+      const lib = join(pnpm, entry, 'node_modules', '@deepseek-ai', match[1], 'lib')
+      if (!existsSync(lib)) continue
+      const texts = readdirSync(lib)
+        .filter(name => /\.(js|mjs)$/.test(name))
+        .map(name => join(lib, name))
+        .filter(path => statSync(path).isFile())
+        .map(path => readFileSync(path, 'utf8'))
+      if (texts.length > 0) packages.push({ name: match[1], origin: 'node_modules', text: texts.join('\n') })
+    }
+  }
+  for (const root of extraRoots) {
+    if (!existsSync(root)) continue
+    for (const entry of readdirSync(root, { withFileTypes: true })) {
+      if (!entry.isDirectory() || !entry.name.startsWith('dsh-client-ui-')) continue
+      const lib = join(root, entry.name, 'lib')
+      if (!existsSync(lib)) continue
+      const texts = readdirSync(lib)
+        .filter(name => /\.(js|mjs)$/.test(name))
+        .map(name => join(lib, name))
+        .filter(path => statSync(path).isFile())
+        .map(path => readFileSync(path, 'utf8'))
+      if (texts.length > 0) packages.push({ name: entry.name, origin: 'live-asar', text: texts.join('\n') })
+    }
   }
   return anchor => {
     const token = anchor
       .replace(/^\[class([*^$|~]?)=?\s*["']?/, '')
       .replace(/["'\]]$/, '')
       .replace(/^\./, '')
-    // 只有形如 `<Hash>_<block>` 的才认；纯块名一律 unknown。
-    if (!/^[A-Za-z0-9]+_[A-Za-z]/.test(token)) {
-      return { packages: [], confident: false, reason: '纯块名会在多个宿主包与模块里重复出现，无法从已安装源码唯一归属' }
+    const hasHash = /^_?[A-Za-z0-9]+_[A-Za-z]/.test(token) && !/^_[A-Za-z]+$/.test(token)
+    const hits = packages.filter(pkg => pkg.text.includes(token))
+    const names = [...new Set(hits.map(pkg => pkg.name))]
+    const origins = [...new Set(hits.map(pkg => pkg.origin))].sort()
+
+    // 带哈希前缀 + 唯一命中：真归属。哈希是构建期的模块指纹，不会跨包重名。
+    if (hasHash && names.length === 1) {
+      return { packages: names, origins, confident: true, basis: 'hash' }
     }
-    const hits = packages.filter(pkg => pkg.text.includes(token)).map(pkg => pkg.name)
-    if (hits.length === 1) return { packages: hits, confident: true }
-    if (hits.length > 1) return { packages: hits, confident: false, reason: `该哈希串在 ${hits.length} 个宿主包里出现` }
-    return {
-      packages: [],
-      confident: false,
-      reason: '当前 node_modules 只有最低支持版本（0.2.0-rc.2）的包；该哈希来自更新的宿主构建，无法在此归属',
+    if (hasHash && names.length > 1) {
+      return { packages: names, confident: false, reason: `该哈希串在 ${names.length} 个宿主包里出现` }
     }
+    // 带哈希但一处都没命中：说明这个构建里没有它。
+    if (hasHash) {
+      return {
+        packages: [],
+        confident: false,
+        reason: extraRoots.length === 0
+          ? '当前 node_modules 只有最低支持版本（0.2.0-rc.2）的包；该哈希来自更新的宿主构建，用 --host-root 指向活体包可归属'
+          : '当前 node_modules 与 --host-root 的活体包都没有该哈希；可能来自更早的构建或已被上游移除',
+      }
+    }
+    /*
+     * 裸块名（`titleCluster`、`themeCube`、`widthHandle`）的唯一命中**不是归属证据**：
+     * 它只是「这个英文词恰好只在这一个包里出现」。同类块名换一个构建就可能出现在别的包，
+     * 而且块名本身不携带所属模块的信息。所以记 `weak`：仍给出候选包，但 source 仍是 unknown，
+     * 让人知道「这是线索，不是事实」。
+     */
+    if (names.length === 1) {
+      return {
+        packages: names,
+        origins,
+        confident: false,
+        basis: 'weak',
+        reason: '裸块名的唯一命中不能证明归属：块名不携带所属模块信息，换一个构建可能出现在别的包。仅作线索',
+      }
+    }
+    return { packages: [], confident: false, reason: '纯块名会在多个宿主包与模块里重复出现，无法从已安装源码唯一归属' }
   }
 }
 
@@ -168,10 +214,10 @@ function classify(anchor, inCheckedGroup) {
   return 'warning'
 }
 
-export function buildLedger() {
+export function buildLedger({ hostRoots = [] } = {}) {
   const consumersOf = sourceConsumers()
   const componentsOf = componentMap()
-  const ownersOf = hostOwners()
+  const ownersOf = hostOwners(hostRoots)
   const entries = []
 
   const push = (anchor, scope, why, inCheckedGroup) => {
@@ -189,7 +235,12 @@ export function buildLedger() {
       classification,
       owner: {
         packages: owner.packages,
+        // 命中来自哪个搜索根：node_modules（最低支持版本）还是 live-asar（活体解出的包）。
+        // 少了这个字段，「owner 已知」会被读成「已在活体核实」。
+        ...(owner.origins === undefined ? {} : { origins: owner.origins }),
         confident: owner.confident,
+        // basis：hash = 哈希前缀唯一命中（可信）；weak = 裸块名唯一命中（只是线索）。
+        ...(owner.basis === undefined ? {} : { basis: owner.basis }),
         ...(owner.confident ? {} : { reason: owner.reason }),
         source: owner.confident ? 'extracted' : 'unknown',
       },
@@ -298,14 +349,16 @@ const isMain = process.argv[1] !== undefined && import.meta.url === pathToFileUR
 if (isMain) {
   const write = process.argv.includes('--write')
   const json = process.argv.includes('--json')
+  // --host-root 可重复；指向从 app.asar 解出的宿主包目录（含 dsh-client-ui-* 子目录）。
+  const hostRoots = process.argv.flatMap((token, index) => token === '--host-root' && process.argv[index + 1] ? [resolve(process.argv[index + 1])] : [])
 
   if (write) {
-    const ledger = buildLedger()
+    const ledger = buildLedger({ hostRoots })
     writeFileSync(resolve(ROOT, LEDGER_PATH), `${JSON.stringify(ledger, null, 2)}\n`)
     const metrics = ledgerMetrics(ledger)
     console.log(`✓ 已重建 ${LEDGER_PATH}：${metrics.total} 条`)
     console.log(`  classification: ${JSON.stringify(metrics.classification)}`)
-    console.log(`  owner 已知 ${metrics.owner.extracted} / 未知 ${metrics.owner.unknown}`)
+    console.log(`  owner 已知 ${metrics.owner.extracted} / 未知 ${metrics.owner.unknown}${hostRoots.length > 0 ? `（含 ${hostRoots.length} 个活体包根）` : '（未指定 --host-root，只搜了 node_modules）'}`)
     console.log(`  fallback 提取 ${metrics.fallback.extracted} / 推断 ${metrics.fallback.inferred} / 未知 ${metrics.fallback.unknown}`)
     console.log(`  有组件映射 ${metrics.withComponents} 条，无直接消费者 ${metrics.withoutConsumers} 条`)
     process.exit(0)
