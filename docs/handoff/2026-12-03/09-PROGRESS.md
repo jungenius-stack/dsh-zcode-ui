@@ -1,8 +1,8 @@
 # 执行进度
 
-> 执行者：WorkBuddy AI（小克）  
-> 开始日期：2026-12-03  
-> 当前阶段：阶段 1–5 完成（证据已归档）；阶段 6 进行中（6.1 完成，6.2–6.6 待做）
+> 执行者：WorkBuddy AI（小克）
+> 开始日期：2026-12-03
+> 当前阶段：**6.2 锚点治理进行中**；1–5 已完成（见下方状态表），6.1 已完成，6.3–6.6 未开始
 > 当前分支：`align/zcode-4.1.2`
 
 ## 状态口径
@@ -21,20 +21,61 @@
 | B2 | 不提交 `design-language/` 原始采集；证据落 `docs/baselines/evidence/2026-12-03/`；refs 解析已提交证据；缺原始目录不得假红 | 1.5 证据改造 |
 | D-01 | 发布渠道采用推荐默认值：GitHub 直装 | 1.1 统一 README/文档口径 |
 
-
-> **阶段 1–3 已归档**：[09-PROGRESS-ARCHIVE-1.md](09-PROGRESS-ARCHIVE-1.md)（137KB → 归档 83KB）
-> **阶段 4–5 已归档**：[09-PROGRESS-ARCHIVE-2.md](09-PROGRESS-ARCHIVE-2.md)（52KB）
+> **阶段 1–3 已归档**：[09-PROGRESS-ARCHIVE-1.md](09-PROGRESS-ARCHIVE-1.md)
+> **阶段 4–5 已归档**：[09-PROGRESS-ARCHIVE-2.md](09-PROGRESS-ARCHIVE-2.md)
 > 拆分于 2026-12-07，原因：原文件 137KB，每次会话固定读取约 5 万 token，成本过高。
-> 主文件现约 2.5KB，只保留进行中的阶段 6 与当前状态。
+> 主文件现约 4KB，只保留状态表、进行中的阶段 6 与当前状态。
+
+## 阶段 4 / 5 状态校准（2026-12-07）
+
+> **背景**：`phases/phase-4.md` 与 `phase-5.md` 的清单此前 **0 勾选**，而主文件头部写「阶段 1–5 完成」——
+> 两者矛盾。本次按**提交线与仓库实物**逐项核对，结果如下。核对口径：只认能被第三方复跑的
+> 证据（脚本、测试、库内文件），不认提交信息里的自述。
+
+### 阶段 4
+
+| 任务 | 状态 | 依据 |
+|---|---|---|
+| 4.1 黄金样本 schema | **DONE** | `golden/schema.json` 的 required 覆盖角色/组件/状态/环境/来源/截图/优先级；`status` 枚举五态（candidate/approved/rejected/superseded/revoked）；`verify-golden-samples.mjs` 强制 approved 必须有 `approvals/*.json` 里 sampleId + sha256 匹配的条目、`approvedBy`/`approvedAt` 必填 |
+| 4.2 建 10 个 P0 黄金页面/状态 | **部分完成（1/10）** | 库内只有 1 个 approved 样本 `settings-page-default-light-1280-dpr2-wide-r1`。其余 P0 页面走的是「活体规则」而非黄金样本，见 4.5 |
+| 4.3 双 schema + 环境一致性 | **DONE** | `compare-live-captures.mjs` 同时支持 `items` 与 `headings/switches/buttons`；退出码 3 = `INVALID_ENVIRONMENT`，与 PASS/DIFF 分开 |
+| 4.4 接入 gate:host | **DONE** | `verify-compat-host.mjs` 有 `DCU_SEED_ROUNDS=1` 的确定性轮次，断言刻度数 = 夹具轮数；测试报送 `⚠ 跳过` 而非静默放过 |
+| 4.5 扩展活体规则 | **完成 5/6 个 P0 页面** | `verify-live-rules.mjs` 的 `LIVE_RULES` 当前 6 条（设置标题、开关、输入区、用户气泡、轮次刻度、工具菜单）。**侧栏不作为黄金样本**，理由已落 `golden/sidebar-investigation-2026-12-07.json`：两侧会话项结构不对等（ZCode `[data-project-sidebar-panel]` vs DSH `role=treeitem`）、ZCode 标题有隐私风险、背景差异根因是第三方玻璃插件未启用 |
+
+**4.2 与 4.5 的口径冲突**：原计划「10 个 P0 黄金页面」被实际执行成了「6 个活体规则 + 1 个黄金样本」。
+两种证明方式不等价（黄金样本比截图+计算样式，活体规则只比指定角色的指定属性）。需要用户裁决：
+是补足黄金样本数量，还是把验收口径改成「活体规则覆盖 P0 页面」。
+
+### 阶段 5
+
+| 任务 | 状态 | 依据 |
+|---|---|---|
+| 5.1 完整上游指纹 | **DONE** | `role-diff.mjs` 支持 `--asar` / `--plist` / `DCU_ZCODE_ASAR` 环境变量；路径缺失返回退出码 3 NOT_APPLICABLE 并明写「不猜、不伪装通过」；`verify-asar-freshness.mjs` 校验 asar SHA 与版本 |
+| 5.2 角色解析图 | **DONE** | `role-diff.mjs` 从原始变量解析到语义角色，未映射的进 `unresolved` |
+| 5.3 角色级 diff | **DONE** | 输出 added / changed / deprecated / unresolved 四类 |
+| 5.4 噪声比 | **DONE** | `stats.noiseRatio = rawVariablesChanged / rolesChanged`，角色 0 变化时为 `null` 而非伪造数值 |
+| 5.5 批准门禁 | **DONE** | `role-diff` 以**非关键 lane** 接入 gate（`4222ab4`）；观测变化不自动写 approved 基线 |
+
+> 阶段 5 的 6 条验收全部落在上面这些脚本里，可由 `npm run gate` 的 `role-diff` lane 复跑。
 
 ## 阶段 6：适配器退役与运行加固
 
-- [ ] 6.1 选择器解析
-- [ ] 6.2 锚点治理
-- [ ] 6.3 运行时契约
-- [ ] 6.4 适配器退役
-- [ ] 6.5 性能 lane
-- [ ] 6.6 可访问性与跨平台
+- [x] 6.1 选择器解析 — **DONE**（`f97e4b2`：正则改词法解析，剥注释、还原转义引号；锚点 78 → 76）
+- [x] 6.2 锚点治理 — **DONE（2026-12-07）**
+  - 新增 `docs/design-language/anchor-governance.json`：73 条账本，每条带
+    `id / classification / owner / fallback / retireWhen / reviewBy / consumedBy / components / why`。
+  - 新增 `scripts/anchor-governance.mjs`：从 `host-anchor-contract.ts` + 源码 + `components.json` 重建；
+    `--write` 生成，默认校验（集合一致、字段合法、reviewBy 未过期）。
+  - 分类实测：**hard-check 10 / warning 51 / reference 12**。
+  - 可信度分档：fallback **71 条从源提取 / 2 条推断 / 0 条未知**；owner **0 条已知**
+    （node_modules 只有 0.2.0-rc.2 的 `eGxaPq_`，活体 0.2.1-rc.2 的哈希无法归属——记 unknown 并写原因，不猜）。
+  - 新增 `tests/anchor-governance.assert.ts` + gate 的 `anchor-governance` lane。
+  - 双向验证：新增未治理锚点 → 红（`锚点在契约里但没有治理条目`）；登记但源码无引用 → 红（`找不到使用点`）。
+  - 未完成：`owner` 全部未知，需在装有 0.2.1-rc.2 包的环境重跑 `--write`；6.4 的退役动作依赖它。
+- [ ] 6.3 运行时契约 — TODO
+- [ ] 6.4 适配器退役 — TODO（依赖 6.2 的 retireWhen 字段）
+- [ ] 6.5 性能 lane — TODO（`scripts/perf-*.mjs` 已有 19 个脚本，但无版本化夹具、无三次连跑波动范围、未接入 gate）
+- [ ] 6.6 可访问性与跨平台 — TODO（`verify-a11y-and-overflow.mjs` 只覆盖部分；无 390/900/1280 × DPR 矩阵；无 Windows/Linux 门禁）
 
 **验收证据**：
 
@@ -48,12 +89,20 @@
 
 ## 发布闸门
 
-- [ ] 版本与双 CHANGELOG 更新
+- [ ] 版本与双 CHANGELOG 更新（当前 2.3.11，未发布；里程碑表要求阶段 1 就到 2.3.12）
 - [ ] 全量 gate / gate:host / 黄金 / diff / 性能通过
 - [ ] 回滚 runbook 与上一 tarball 就绪
-- [ ] 用户批准部署
+- [ ] 用户批准部署 — **已执行一次**（2026-12-07，六批审计修复）
 - [ ] 用户批准打 tag / 发布
 - [ ] 删除版本账未发布例外
+
+## 当前状态（2026-12-07）
+
+- 分支 `align/zcode-4.1.2`，HEAD `ec93fda`，工作树干净，**未推送**。
+- `npm run gate` 585/585（typecheck 1 / 断言 66 / vitest 483 / 布局 23），FAIL 0 SKIP 0，4 项 N/A 带到期日。
+- `npm run test:tools` 225/225。
+- 活动 DSH 已部署 `ec93fda` 构建（部署位指纹 `1f7d0602…`），需重启桌面端生效。
+- 测试可信度审计（GLM 六批）已结束，19/172 个测试文件，挖出 5 处源码缺陷，全部已修并部署。
 
 ## 阻塞记录
 

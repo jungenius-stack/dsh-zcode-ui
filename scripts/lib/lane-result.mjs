@@ -38,6 +38,7 @@ export const LANES = Object.freeze({
   deviations: { label: '偏离登记', critical: true },
   'doc-governance': { label: '文档治理', critical: true },
   'role-diff': { label: '角色级升级 diff', critical: false },
+  'anchor-governance': { label: '锚点治理账本', critical: true },
   golden: { label: '黄金样本', critical: true },
   'gate-host': { label: '活宿主门禁', critical: true },
 })
