@@ -54,7 +54,20 @@
           "tests": [
             "tests/settings-page.spec.ts::设置 portal 使用主侧栏宽度，重新打开与折叠时保持展开宽度"
           ],
-          "deviationIds": [],
+          "deviationIds": [
+            "D-001",
+            "D-002",
+            "D-003",
+            "D-009",
+            "D-014",
+            "D-015",
+            "D-021",
+            "D-029",
+            "D-032",
+            "D-033",
+            "D-035",
+            "D-038"
+          ],
           "coverage": "full",
           "gaps": []
         },
@@ -73,7 +86,20 @@
             "src/client/settings-page-styles.ts::.dcu-settings-back:hover,.dcu-settings-link:hover"
           ],
           "tests": [],
-          "deviationIds": [],
+          "deviationIds": [
+            "D-001",
+            "D-002",
+            "D-003",
+            "D-009",
+            "D-014",
+            "D-015",
+            "D-021",
+            "D-029",
+            "D-032",
+            "D-033",
+            "D-035",
+            "D-038"
+          ],
           "coverage": "partial",
           "gaps": [
             "设置导航 hover 无专门交互测试"
@@ -103,7 +129,20 @@
             "tests/night-audit-batch-17.assert.mjs::设置导航 focus-visible",
             "tests/settings-page.spec.ts::Shift+Tab 在设置内部循环，隐藏的迟挂载 dialog 不拦截 Escape"
           ],
-          "deviationIds": [],
+          "deviationIds": [
+            "D-001",
+            "D-002",
+            "D-003",
+            "D-009",
+            "D-014",
+            "D-015",
+            "D-021",
+            "D-029",
+            "D-032",
+            "D-033",
+            "D-035",
+            "D-038"
+          ],
           "coverage": "full",
           "gaps": []
         },
@@ -132,7 +171,20 @@
           "tests": [
             "tests/settings-document.spec.ts::高级配置行展示说明，打开期间阻止重复请求"
           ],
-          "deviationIds": [],
+          "deviationIds": [
+            "D-001",
+            "D-002",
+            "D-003",
+            "D-009",
+            "D-014",
+            "D-015",
+            "D-021",
+            "D-029",
+            "D-032",
+            "D-033",
+            "D-035",
+            "D-038"
+          ],
           "coverage": "full",
           "gaps": []
         },
@@ -159,7 +211,20 @@
             "src/client/AboutSection.tsx::AboutSection"
           ],
           "tests": [],
-          "deviationIds": [],
+          "deviationIds": [
+            "D-001",
+            "D-002",
+            "D-003",
+            "D-009",
+            "D-014",
+            "D-015",
+            "D-021",
+            "D-029",
+            "D-032",
+            "D-033",
+            "D-035",
+            "D-038"
+          ],
           "coverage": "partial",
           "gaps": [
             "设置子区加载骨架无专门测试"
@@ -187,7 +252,20 @@
           "tests": [
             "tests/settings-page.spec.ts::搜索保留未知插件，空结果不会误选页面，条目分组覆盖新增项"
           ],
-          "deviationIds": [],
+          "deviationIds": [
+            "D-001",
+            "D-002",
+            "D-003",
+            "D-009",
+            "D-014",
+            "D-015",
+            "D-021",
+            "D-029",
+            "D-032",
+            "D-033",
+            "D-035",
+            "D-038"
+          ],
           "coverage": "full",
           "gaps": []
         },
@@ -217,7 +295,20 @@
             "tests/settings-document.spec.ts::元数据加载失败时即使没有配置文件信息也显示错误",
             "tests/settings-resilience.spec.ts::关于页已有数据刷新失败时保留内容并显示非阻断提示"
           ],
-          "deviationIds": [],
+          "deviationIds": [
+            "D-001",
+            "D-002",
+            "D-003",
+            "D-009",
+            "D-014",
+            "D-015",
+            "D-021",
+            "D-029",
+            "D-032",
+            "D-033",
+            "D-035",
+            "D-038"
+          ],
           "coverage": "full",
           "gaps": []
         },
@@ -249,7 +340,20 @@
             "tests/settings-page.spec.ts::关闭后普通入口回到常规，快捷入口仍能指定分区",
             "tests/night-audit-batch-13.assert.mjs::设置导航 aria-current"
           ],
-          "deviationIds": [],
+          "deviationIds": [
+            "D-001",
+            "D-002",
+            "D-003",
+            "D-009",
+            "D-014",
+            "D-015",
+            "D-021",
+            "D-029",
+            "D-032",
+            "D-033",
+            "D-035",
+            "D-038"
+          ],
           "coverage": "full",
           "gaps": []
         },
@@ -336,7 +440,18 @@
             "tests/session-tree.assert.ts::共用会话行必须是 treeitem 且可聚焦",
             "tests/session-tree-pending.integration.spec.ts::任务树从 SessionSummary 快照渲染等待回答状态"
           ],
-          "deviationIds": [],
+          "deviationIds": [
+            "D-001",
+            "D-002",
+            "D-004",
+            "D-005",
+            "D-010",
+            "D-011",
+            "D-023",
+            "D-029",
+            "D-033",
+            "D-039"
+          ],
           "coverage": "full",
           "gaps": []
         },
@@ -361,7 +476,18 @@
             "tests/session-tree.assert.ts::会话行 hover 隐藏时间",
             "tests/settings-integration.assert.ts::会话悬停显示快捷操作"
           ],
-          "deviationIds": [],
+          "deviationIds": [
+            "D-001",
+            "D-002",
+            "D-004",
+            "D-005",
+            "D-010",
+            "D-011",
+            "D-023",
+            "D-029",
+            "D-033",
+            "D-039"
+          ],
           "coverage": "full",
           "gaps": []
         },
@@ -392,7 +518,18 @@
             "tests/settings-integration.assert.ts::键盘聚焦会话行必须像悬停一样露出快捷操作",
             "tests/tree-keyboard.spec.ts::treeitem 键盘导航"
           ],
-          "deviationIds": [],
+          "deviationIds": [
+            "D-001",
+            "D-002",
+            "D-004",
+            "D-005",
+            "D-010",
+            "D-011",
+            "D-023",
+            "D-029",
+            "D-033",
+            "D-039"
+          ],
           "coverage": "full",
           "gaps": []
         },
@@ -417,7 +554,18 @@
             "src/client/session-tree.tsx::sessionMenu"
           ],
           "tests": [],
-          "deviationIds": [],
+          "deviationIds": [
+            "D-001",
+            "D-002",
+            "D-004",
+            "D-005",
+            "D-010",
+            "D-011",
+            "D-023",
+            "D-029",
+            "D-033",
+            "D-039"
+          ],
           "coverage": "partial",
           "gaps": [
             "侧栏禁用菜单项无专门测试"
@@ -451,7 +599,18 @@
             "tests/session-row-interaction.spec.ts::运行中会话显示 running",
             "tests/session-tree-pending.integration.spec.ts::任务树从 SessionSummary 快照渲染等待回答状态"
           ],
-          "deviationIds": [],
+          "deviationIds": [
+            "D-001",
+            "D-002",
+            "D-004",
+            "D-005",
+            "D-010",
+            "D-011",
+            "D-023",
+            "D-029",
+            "D-033",
+            "D-039"
+          ],
           "coverage": "full",
           "gaps": []
         },
@@ -476,7 +635,18 @@
             "tests/night7-gaps.assert.mjs::空态排版 14px/21px",
             "tests/session-tree-pending.integration.spec.ts::空置顶在 dragleave 清掉蓝线后仍能接收项目"
           ],
-          "deviationIds": [],
+          "deviationIds": [
+            "D-001",
+            "D-002",
+            "D-004",
+            "D-005",
+            "D-010",
+            "D-011",
+            "D-023",
+            "D-029",
+            "D-033",
+            "D-039"
+          ],
           "coverage": "full",
           "gaps": []
         },
@@ -501,7 +671,18 @@
           "tests": [
             "tests/session-tree-pending.integration.spec.ts::偏好读取 HTTP %s 保留本地分组并提示尚未同步"
           ],
-          "deviationIds": [],
+          "deviationIds": [
+            "D-001",
+            "D-002",
+            "D-004",
+            "D-005",
+            "D-010",
+            "D-011",
+            "D-023",
+            "D-029",
+            "D-033",
+            "D-039"
+          ],
           "coverage": "full",
           "gaps": []
         },
@@ -532,7 +713,18 @@
             "tests/session-tree.assert.ts::treeitem aria-selected",
             "tests/design-system.assert.ts::当前会话时间色"
           ],
-          "deviationIds": [],
+          "deviationIds": [
+            "D-001",
+            "D-002",
+            "D-004",
+            "D-005",
+            "D-010",
+            "D-011",
+            "D-023",
+            "D-029",
+            "D-033",
+            "D-039"
+          ],
           "coverage": "full",
           "gaps": [
             "项目当前态以 aria-expanded 表达，未伪造项目 aria-selected"
@@ -566,7 +758,18 @@
             "tests/workspace-browser.assert.ts::expandedForCurrentSession",
             "tests/session-tree-pending.integration.spec.ts::custom group menu renames without changing identity, membership, order or expansion"
           ],
-          "deviationIds": [],
+          "deviationIds": [
+            "D-001",
+            "D-002",
+            "D-004",
+            "D-005",
+            "D-010",
+            "D-011",
+            "D-023",
+            "D-029",
+            "D-033",
+            "D-039"
+          ],
           "coverage": "full",
           "gaps": []
         },
@@ -597,7 +800,18 @@
             "tests/workspace-browser.assert.ts::projectSessionWindow expanded=false",
             "tests/sidebar-drag.spec.ts::侧栏拖动收起"
           ],
-          "deviationIds": [],
+          "deviationIds": [
+            "D-001",
+            "D-002",
+            "D-004",
+            "D-005",
+            "D-010",
+            "D-011",
+            "D-023",
+            "D-029",
+            "D-033",
+            "D-039"
+          ],
           "coverage": "full",
           "gaps": []
         }
@@ -652,7 +866,15 @@
             "scripts/verify-composer-style.mjs::输入壳几何与发送键",
             "tests/conversation-visuals.assert.ts::输入卡片由编辑区和工具栏自然撑高"
           ],
-          "deviationIds": [],
+          "deviationIds": [
+            "D-001",
+            "D-002",
+            "D-016",
+            "D-029",
+            "D-033",
+            "D-037",
+            "D-041"
+          ],
           "coverage": "full",
           "gaps": []
         },
@@ -677,7 +899,15 @@
             "tests/night-audit-batch-19.assert.mjs::加号 hover/focus 底",
             "tests/design-system.assert.ts::composer visuals"
           ],
-          "deviationIds": [],
+          "deviationIds": [
+            "D-001",
+            "D-002",
+            "D-016",
+            "D-029",
+            "D-033",
+            "D-037",
+            "D-041"
+          ],
           "coverage": "full",
           "gaps": []
         },
@@ -708,7 +938,15 @@
             "tests/night-audit-batch-19.assert.mjs::加号 hover/focus 底",
             "tests/design-system.assert.ts::composer visuals"
           ],
-          "deviationIds": [],
+          "deviationIds": [
+            "D-001",
+            "D-002",
+            "D-016",
+            "D-029",
+            "D-033",
+            "D-037",
+            "D-041"
+          ],
           "coverage": "full",
           "gaps": []
         },
@@ -736,7 +974,15 @@
             "src/client/NewConversationSuggestions.tsx::NewConversationSuggestions"
           ],
           "tests": [],
-          "deviationIds": [],
+          "deviationIds": [
+            "D-001",
+            "D-002",
+            "D-016",
+            "D-029",
+            "D-033",
+            "D-037",
+            "D-041"
+          ],
           "coverage": "partial",
           "gaps": [
             "发送键 disabled 无专门交互测试"
@@ -767,7 +1013,15 @@
             "tests/input-history-dock.spec.ts::消息与命令历史、附件保护和卸载",
             "tests/new-conversation.spec.ts::任务建议只写空白草稿，保留原文、附件、提及和提交状态"
           ],
-          "deviationIds": [],
+          "deviationIds": [
+            "D-001",
+            "D-002",
+            "D-016",
+            "D-029",
+            "D-033",
+            "D-037",
+            "D-041"
+          ],
           "coverage": "full",
           "gaps": [
             "宿主 phase 尚未映射到 root aria-busy；测试覆盖 phase，不覆盖 DOM 状态"
@@ -798,7 +1052,15 @@
             "tests/new-conversation.spec.ts::任务建议只写空白草稿，保留原文、附件、提及和提交状态",
             "tests/input-history-keyboard.spec.ts::空草稿历史召回"
           ],
-          "deviationIds": [],
+          "deviationIds": [
+            "D-001",
+            "D-002",
+            "D-016",
+            "D-029",
+            "D-033",
+            "D-037",
+            "D-041"
+          ],
           "coverage": "full",
           "gaps": []
         },
@@ -825,7 +1087,15 @@
           "tests": [
             "tests/input-history-dock.spec.ts::消息与命令历史、附件保护和卸载"
           ],
-          "deviationIds": [],
+          "deviationIds": [
+            "D-001",
+            "D-002",
+            "D-016",
+            "D-029",
+            "D-033",
+            "D-037",
+            "D-041"
+          ],
           "coverage": "full",
           "gaps": [
             "claimed 状态无专用错误 DOM/aria 映射"
@@ -925,7 +1195,14 @@
           "tests": [
             "tests/user-bubble-collapse.spec.ts::短气泡不折叠、不注入按钮"
           ],
-          "deviationIds": [],
+          "deviationIds": [
+            "D-001",
+            "D-002",
+            "D-008",
+            "D-029",
+            "D-030",
+            "D-033"
+          ],
           "coverage": "full",
           "gaps": []
         },
@@ -946,7 +1223,14 @@
             "src/client/conversation-layout.ts::.dcu-bubble-toggle:hover"
           ],
           "tests": [],
-          "deviationIds": [],
+          "deviationIds": [
+            "D-001",
+            "D-002",
+            "D-008",
+            "D-029",
+            "D-030",
+            "D-033"
+          ],
           "coverage": "partial",
           "gaps": [
             "toggle hover 无专门交互测试"
@@ -975,7 +1259,14 @@
             "src/client/conversation-layout.ts::.dcu-bubble-toggle"
           ],
           "tests": [],
-          "deviationIds": [],
+          "deviationIds": [
+            "D-001",
+            "D-002",
+            "D-008",
+            "D-029",
+            "D-030",
+            "D-033"
+          ],
           "coverage": "partial",
           "gaps": [
             "缺 focus-visible 样式；无焦点态测试"
@@ -1077,7 +1368,14 @@
           "tests": [
             "tests/user-bubble-collapse.spec.ts::点击展开取 max(scrollHeight,120)，再点收起"
           ],
-          "deviationIds": [],
+          "deviationIds": [
+            "D-001",
+            "D-002",
+            "D-008",
+            "D-029",
+            "D-030",
+            "D-033"
+          ],
           "coverage": "full",
           "gaps": []
         },
@@ -1107,7 +1405,14 @@
           "tests": [
             "tests/user-bubble-collapse.spec.ts::长气泡折叠到 120px 并出现「展开」钮"
           ],
-          "deviationIds": [],
+          "deviationIds": [
+            "D-001",
+            "D-002",
+            "D-008",
+            "D-029",
+            "D-030",
+            "D-033"
+          ],
           "coverage": "full",
           "gaps": []
         }
@@ -1176,7 +1481,15 @@
             "tests/composer-trigger-menu.spec.ts::点击指令按钮后，不把 @ 建议菜单的内部列表当作工具弹窗",
             "scripts/verify-composer-tools.mjs::菜单壳几何"
           ],
-          "deviationIds": [],
+          "deviationIds": [
+            "D-001",
+            "D-002",
+            "D-024",
+            "D-029",
+            "D-033",
+            "D-036",
+            "D-038"
+          ],
           "coverage": "full",
           "gaps": []
         },
@@ -1198,7 +1511,15 @@
             "src/client/composer-tool-menus.ts::menuitem hover"
           ],
           "tests": [],
-          "deviationIds": [],
+          "deviationIds": [
+            "D-001",
+            "D-002",
+            "D-024",
+            "D-029",
+            "D-033",
+            "D-036",
+            "D-038"
+          ],
           "coverage": "partial",
           "gaps": [
             "菜单项 hover 无专门交互测试"
@@ -1228,7 +1549,15 @@
           "tests": [
             "tests/night-audit-batch-15.assert.mjs::tool-filter focus-visible"
           ],
-          "deviationIds": [],
+          "deviationIds": [
+            "D-001",
+            "D-002",
+            "D-024",
+            "D-029",
+            "D-033",
+            "D-036",
+            "D-038"
+          ],
           "coverage": "full",
           "gaps": []
         },
@@ -1255,7 +1584,15 @@
             "src/client/composer-tool-menus.ts::keydown first enabled"
           ],
           "tests": [],
-          "deviationIds": [],
+          "deviationIds": [
+            "D-001",
+            "D-002",
+            "D-024",
+            "D-029",
+            "D-033",
+            "D-036",
+            "D-038"
+          ],
           "coverage": "partial",
           "gaps": [
             "禁用菜单项无专门测试"
@@ -1297,7 +1634,15 @@
             "src/client/composer-tool-menus.ts::filter input"
           ],
           "tests": [],
-          "deviationIds": [],
+          "deviationIds": [
+            "D-001",
+            "D-002",
+            "D-024",
+            "D-029",
+            "D-033",
+            "D-036",
+            "D-038"
+          ],
           "coverage": "partial",
           "gaps": [
             "过滤空态无专门测试"
@@ -1343,7 +1688,15 @@
           "tests": [
             "scripts/verify-composer-tools.mjs::host_selected/aria-selected"
           ],
-          "deviationIds": [],
+          "deviationIds": [
+            "D-001",
+            "D-002",
+            "D-024",
+            "D-029",
+            "D-033",
+            "D-036",
+            "D-038"
+          ],
           "coverage": "full",
           "gaps": []
         },
@@ -1424,7 +1777,17 @@
             "tests/turn-navigator.spec.ts::旧版 useSession.chat 仍可渲染轮次导航",
             "tests/official-turn-navigator.spec.ts::实际官方导航不依赖宿主层级也能获得稳定标记"
           ],
-          "deviationIds": [],
+          "deviationIds": [
+            "D-001",
+            "D-002",
+            "D-012",
+            "D-025",
+            "D-027",
+            "D-029",
+            "D-031",
+            "D-033",
+            "D-042"
+          ],
           "coverage": "full",
           "gaps": []
         },
@@ -1448,7 +1811,17 @@
             "tests/conversation-visuals.assert.ts::data-hovering",
             "tests/night-audit-batch-7.assert.mjs::hover 递进"
           ],
-          "deviationIds": [],
+          "deviationIds": [
+            "D-001",
+            "D-002",
+            "D-012",
+            "D-025",
+            "D-027",
+            "D-029",
+            "D-031",
+            "D-033",
+            "D-042"
+          ],
           "coverage": "full",
           "gaps": []
         },
@@ -1477,7 +1850,17 @@
             "tests/night-audit-batch-7.assert.mjs::focusin/focusout",
             "tests/design-system.assert.ts::official turn navigator focus ring"
           ],
-          "deviationIds": [],
+          "deviationIds": [
+            "D-001",
+            "D-002",
+            "D-012",
+            "D-025",
+            "D-027",
+            "D-029",
+            "D-031",
+            "D-033",
+            "D-042"
+          ],
           "coverage": "full",
           "gaps": []
         },
@@ -1518,7 +1901,17 @@
           "tests": [
             "tests/night-audit-batch-7.assert.mjs::aria-busy"
           ],
-          "deviationIds": [],
+          "deviationIds": [
+            "D-001",
+            "D-002",
+            "D-012",
+            "D-025",
+            "D-027",
+            "D-029",
+            "D-031",
+            "D-033",
+            "D-042"
+          ],
           "coverage": "full",
           "gaps": []
         },
@@ -1539,7 +1932,17 @@
           "tests": [
             "tests/turn-navigator.spec.ts::alpha.5 尚未注入 useChat 时轮次导航安全返回空态"
           ],
-          "deviationIds": [],
+          "deviationIds": [
+            "D-001",
+            "D-002",
+            "D-012",
+            "D-025",
+            "D-027",
+            "D-029",
+            "D-031",
+            "D-033",
+            "D-042"
+          ],
           "coverage": "full",
           "gaps": [
             "自绘空态返回 null，无可见/可访问空提示"
@@ -1585,7 +1988,17 @@
             "tests/conversation-visuals.assert.ts::aria-current",
             "tests/night-audit-batch-7.assert.mjs::aria-current"
           ],
-          "deviationIds": [],
+          "deviationIds": [
+            "D-001",
+            "D-002",
+            "D-012",
+            "D-025",
+            "D-027",
+            "D-029",
+            "D-031",
+            "D-033",
+            "D-042"
+          ],
           "coverage": "full",
           "gaps": []
         },
