@@ -4,6 +4,21 @@
 
 Releases of **dsh-zcode-ui**. This package is a fork of [dsh-codex-ui](https://github.com/MichengAI/dsh-codex-ui)@1.1.34; the full upstream history up to that version lives in [docs/UPSTREAM-CHANGELOG.md](docs/UPSTREAM-CHANGELOG.md).
 
+## 2.3.12 - 2026-12-07
+
+**Stages 4-6 close out: live rules, role-level upgrade diff, anchor governance, and performance and accessibility lanes. Six batches of read-only test auditing turned up eight more silent failures.**
+
+- **Test-credibility audit (six batches, 19 files)**: five real product defects turned up. Arrow keys on a workspace group head opened its overflow menu; the channel session prefix was stale, so new channel sessions leaked into the task tree; toast isolation recognised the wrong host (`#zcode-toast-host` belongs to the ZCode reference app); the turn preview was pinned to one build's hash; and a "zero the gap on non-user turns" rule had never applied because its selector was outdated.
+- **`node:test` reaches the gate**: `npm run gate` used to run assertions and vitest only, so 46 files and 465 `node:test` cases - snapshot restore, isolated builds, sentinel lifecycle, migration interaction - never ran there. It is now a critical lane.
+- **Anchor governance**: 73 host CSS-module anchors gained `owner / fallback / retireWhen / reviewBy / classification` (hard-check 10, warning 55, reference 8). 54 host UI packages were extracted from the installed app archive, attributing 29 hash anchors to a specific package; bare block names stay clues rather than claimed ownership. Four hashes mislabelled as legacy fallbacks were retired - `IzP3Va_*` is the live build's prefix.
+- **Performance lane**: three versioned, sanitised fixtures (490 steps, 1040 steps at 50k nodes, nested subagents), three consecutive runs reporting spread, and zero plugin-attributed long tasks. Thresholds live in one exported constant; `virtual-skip` is not enabled.
+- **Accessibility**: `axe-core` joins as a devDependency only. Fixed the tree's ARIA ownership - **`role="presentation"` stops being ignored once it carries an `aria-label`** - so section shells became `group` with a level-calculation exemption; two hit targets grew to 24x24 (WCAG 2.5.8 AA). Live audit reports zero plugin serious/critical.
+- **Responsive matrix**: 3 viewports x 3 DPRs x 2 themes, checking horizontal overflow, zero-sized focusable elements and control sizes.
+- **Role-level upgrade diff**: wired into the gate as a non-critical lane, emitting added/changed/deprecated/unresolved with a noise ratio.
+- **Honest documentation**: the stage 2 and 3 checklists showed zero ticks while claiming completion; they now reflect the audit. Three items decided against when written are marked as intentional exceptions with their reopening conditions, and 42 deviation records now link back to component states (51 links).
+
+The gate grew from 540 to **596 checks, all passing**: 67 assertions, 485 vitest cases, 465 `node:test` cases, 23 layout checks, three performance scenarios, and one each of live accessibility and responsive matrix.
+
 ## 2.3.11 - 2026-12-02
 
 **ZCode 4.1.2 alignment is now backed by a versioned semantic baseline and live evidence.**
