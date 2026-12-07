@@ -16,7 +16,7 @@
 
 - [x] 原始层只存 ZCode 原始值。
 - [x] 语义层存 background/foreground/border/interactive/focus/state。
-- [ ] 组件层存 settings/sidebar/composer/bubble/menu/turnNavigator。
+- [x] 组件层存 settings/sidebar/composer/bubble/menu/turnNavigator。**已由 `docs/design-language/components.json` 承载**：6 个 P0 组件、60 个状态，每状态或带 7–14 个 `roleRefs`、或 `applicable: false` 并写明理由。model.json 的 `layer=component` 是 ZCode 角色分类，不是插件组件，两者不是一回事。
 - [x] CSS 变量由模型生成。
 - [ ] 组件样式不直接写原始色。
 - [ ] iframe 样式从同一模型生成。
@@ -94,7 +94,7 @@ npm run test:tools
 
 ## 验收标准
 
-- [ ] 确认死令牌为 0。
+- [x] 确认死令牌为 0。**2026-12-07 实测**：`--dcu-settings-nav-radius` 与 `--dcu-header-border` 已删除，全库零消费令牌 0 个（含 `--dsw-*`）。
 - [ ] 组件层无原始颜色字面量。
 - [x] 三种主题信号结果一致。
 - [x] install/dispose 10 次无 listener/observer/timer/属性残留。
