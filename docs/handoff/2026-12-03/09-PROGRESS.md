@@ -80,7 +80,15 @@
     信息，换构建就可能换包。账本用 `owner.basis: weak` 标成线索，`source` 仍是 unknown。
   - 仍未完成：30 条无法归属的里，多数是纯块名（`_section`、`_header` 在两个版本、多个包里都出现），
     这是真实的信息上限，不是工具缺陷。6.4 的退役动作可以用那 29 条哈希归属先做。
-- [ ] 6.3 运行时契约 — TODO
+- [x] 6.3 运行时契约 — **DONE（2026-12-07）**
+  - observer 观察 `data-dcu-sidebar-motion`：动画开始跳过、结束补跑（原实现只订阅 childList，
+    属性变更收不到，动画期间的变化要等下一次无关 DOM 变更才被发现）。
+  - 锚点恢复后清除 `reported` 状态：原来的去重集合只加不删，恢复后二次失效会被永久吞掉。
+  - 新增 `tests/host-anchor-sentinel.test.mjs`（9 例）覆盖判定、告警文案、去重与恢复、动画补跑、
+    生命周期；此前只有一条接线正则。
+  - `verify-host-anchor-contract.mjs` 输出真实覆盖分母（作用域 N/M、锚点 K/L）并逐条列出跳过原因。
+    活体实测：作用域 1/3、锚点 4/10（当前页面只有 `[data-composer-card]` 在场）。
+  - 顺带更正 `client-late-callbacks.test.mjs` 的观察器计数（1 → 2，且断言两个都摘掉）。
 - [ ] 6.4 适配器退役 — TODO（依赖 6.2 的 retireWhen 字段）
 - [ ] 6.5 性能 lane — TODO（`scripts/perf-*.mjs` 已有 19 个脚本，但无版本化夹具、无三次连跑波动范围、未接入 gate）
 - [ ] 6.6 可访问性与跨平台 — TODO（`verify-a11y-and-overflow.mjs` 只覆盖部分；无 390/900/1280 × DPR 矩阵；无 Windows/Linux 门禁）

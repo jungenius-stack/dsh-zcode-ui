@@ -191,12 +191,22 @@ export function observeHostAnchors(root: HTMLElement | null = typeof document ==
     // 动画期间锚点不可能改名或消失，跳过；动画结束后的下一批 mutation 会自然再跑。
     if (typeof document !== 'undefined' && document.querySelector('[data-dcu-sidebar-motion]') !== null) return
     const missing = findMissingHostAnchors(root)
-    if (missing.length === 0) return
     // 按组聚合，避免一次改名刷出 5 条几乎相同的警告。
     const byScope = new Map<string, MissingHostAnchor[]>()
     for (const item of missing) {
       const scope = item.split(' > ')[0]
       byScope.set(scope, [...(byScope.get(scope) ?? []), item])
+    }
+    /*
+     * 6.3「锚点恢复后清除告警状态」：这里必须把**已经不在缺失列表里**的作用域从 reported 删掉。
+     *
+     * 只加不删的后果不是重复刷屏（那是靠 reported 挡住的），而是更隐蔽的一种：锚点恢复后，
+     * 上游又改了一次名让同一个作用域再次缺失——这一组还被 reported 记着，**再也不会告警**。
+     * 用户的界面在那次二次改名后静默失效，哨兵一声不吭，而响一声正是它存在的唯一理由。
+     * 去重语义应当是「同一次失效只报一次」，不是「同一作用域一辈子只报一次」。
+     */
+    for (const scope of [...reported]) {
+      if (!byScope.has(scope)) reported.delete(scope)
     }
     for (const [scope, items] of byScope) {
       if (reported.has(scope)) continue
@@ -219,13 +229,37 @@ export function observeHostAnchors(root: HTMLElement | null = typeof document ==
     else timeout = window.setTimeout(check, 16)
   }
 
+  /*
+   * 6.3「observer 观察 motion 属性或动画落定显式触发」。
+   *
+   * 原来只订阅 `{ childList: true, subtree: true }`，漏了两条路径：
+   *   · 动画**开始**时若没有 childList 变更，观察器根本不触发，check() 也就不会跑；
+   *   · 动画**结束**时移除 motion 属性是一次 attribute 变更，订阅里没有它，落定后不会补跑。
+   * 于是「恰好发生在动画期间的锚点变化」要等到下一次无关的 DOM 变更才被发现。
+   *
+   * 现在订阅 motion 属性本身：挂上时 check() 会走动画跳过分支（不读布局），
+   * 移除时正好是落定，补跑一次。属性挂在 documentElement 上（见 sidebar-width.ts），
+   * 在 `root = body` 时它是 root 的父级，所以用一个独立观察器盯 documentElement 的这一个属性。
+   */
   const observer = new MutationObserver(schedule)
   observer.observe(root, { childList: true, subtree: true })
+  // 6.3：motion 属性挂在 documentElement 上（见 sidebar-width.ts）。它不在 `root`（通常是
+  // document.body）的子树里，所以必须单独观察这一个属性；否则动画结束时摘标记不会触发补跑。
+  const motionTarget = typeof document === 'undefined' ? null : document.documentElement
+  let motionObserver: MutationObserver | undefined
+  if (motionTarget !== null) {
+    const target: Node = motionTarget
+    motionObserver = new MutationObserver(records => {
+      if (records.some(record => record.attributeName === 'data-dcu-sidebar-motion')) schedule()
+    })
+    motionObserver.observe(target, { attributes: true, attributeFilter: ['data-dcu-sidebar-motion'] })
+  }
   check()
   return () => {
     if (!active) return
     active = false
     observer.disconnect()
+    motionObserver?.disconnect()
     if (frame !== undefined) cancelAnimationFrame(frame)
     if (timeout !== undefined) window.clearTimeout(timeout)
     frame = undefined
