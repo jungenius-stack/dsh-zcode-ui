@@ -198,19 +198,25 @@ assert.match(
 // ZCode 活页 .history-message > .group/user-row（CDP 9224 实测）：
 // 右对齐 / 气泡 border 1px 10% 前景 / radius 12·2·12·12（rounded-xl + rounded-tr-xs 尾巴角）/
 // padding 12px 16px（px-4 py-3）/ max-w 576 / 文字 14px 行高 21px（1.5 倍）。
+/*
+ * 6.4（2026-12-07）：这两条原来锁 `.IzP3Va_userStack` / `.IzP3Va_userRow`——即当前活体
+ * 的模块哈希前缀。它只覆盖 0.2.1-rc.2，最低支持版本（0.2.0-rc.2）的 `Sixlwa_` 一条都吃不到。
+ * 现改为锁「data-chat-flow-kind=user 限定作用域 + 块名片段」的写法：两个版本都覆盖，
+ * 且意图（用户轮右对齐 / 行内 4px）不变。
+ */
 assert.match(
   layout,
-  /\.IzP3Va_userStack\{align-items:flex-end\}/,
+  /\[data-chat-flow-kind="user"\] \[class\*="userStack"\]\{align-items:flex-end\}/,
   '用户轮容器必须右对齐（align-items:flex-end）：这是 user 行与 assistant 行的根本分界',
 )
 assert.match(
   layout,
-  /\.IzP3Va_userRow\{gap:4px\}/,
+  /\[data-chat-flow-kind="user"\] \[class\*="userRow"\]\{gap:4px\}/,
   '用户轮行内间距必须 4px（气泡与动作行之间，ZCode mt-1 口径）',
 )
 assert.match(
   layout,
-  /\.IzP3Va_userStack\{max-width:576px\}/,
+  /\[data-chat-flow-kind="user"\] \[class\*="userStack"\]\{max-width:576px\}/,
   '气泡限宽必须 576：ZCode max-w-xl 实测值',
 )
 assert.match(

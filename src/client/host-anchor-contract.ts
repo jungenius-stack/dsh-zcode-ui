@@ -107,11 +107,23 @@ export const UNCHECKED_HOST_ANCHORS: readonly { readonly anchor: string; readonl
   { anchor: 'ST7X_W_headerUtilities', why: '顶栏右侧工具区：只在会话视图渲染。失效后果：工具按钮尺寸与排序规则失效' },
   { anchor: 'ST7X_W_tab', why: '顶栏页签：只在会话视图渲染。失效后果：页签字号与滑块规则失效' },
   { anchor: 'gOeFyG_card', why: '用户消息卡片（MessageItem.module 完整哈希前缀）：只在用户消息存在时渲染。失效后果：用户气泡底色与圆角规则失效' },
-  { anchor: 'IzP3Va_userRow', why: '旧版用户消息行：只在旧版消息结构存在时渲染。失效后果：旧结构兜底样式失效；4.1.2 新结构由 data-chat-flow-kind=user 定位' },
-  { anchor: 'IzP3Va_userStack', why: '旧版用户消息堆栈：只在旧版消息结构存在时渲染。失效后果：旧结构间距兜底失效' },
+  /*
+   * 6.4 退役与新登记（2026-12-07）。
+   *
+   * 退役：`IzP3Va_userRow` / `IzP3Va_userStack` / `IzP3Va_attachmentRow` / `IzP3Va_retryRow`
+   * 曾作「旧版结构兜底」登记，实际方向搞反了——`IzP3Va_` 是当前活体（0.2.1-rc.2）的
+   * MessageItem 哈希前缀，仓库 node_modules 里的最低支持版本（0.2.0-rc.2）用 `Sixlwa_`，
+   * 那四条规则在 0.2.0-rc.2 上一条都命中不了。
+   *
+   * 取代：改用「块名片段」写法（`[class*="userRow"]` 等），不锁哈希前缀，两个版本都覆盖。
+   * 这类片段仍要登记——它依赖块名不变，只是不依赖哈希，失效风险比锁哈希低一档。
+   * 活体实测新旧选择器命中的元素集合完全一致（lost 0 / gained 0）。
+   */
+  { anchor: 'userRow', why: '用户轮行（[class*="userRow"] 块名片段，不锁哈希）：只在用户消息渲染。失效后果：用户轮行内间距 4px 失效（气泡与动作行之间变松）。替代物：待宿主提供 user 轮专用 slot' },
+  { anchor: 'userStack', why: '用户轮堆栈（[class*="userStack"] 块名片段，不锁哈希）：只在用户消息渲染。失效后果：用户轮右对齐与 576px 限宽同时失效（气泡左对齐、可撑满整行）' },
+  { anchor: 'attachmentRow', why: '附件行（[class*="attachmentRow"] 块名片段，不锁哈希）：只在消息含附件渲染。失效后果：附件图失去 1px 描边与 xl 圆角' },
+  { anchor: 'retryRow', why: '重试行（[class*="retryRow"] 块名片段，不锁哈希）：只在消息可重试渲染。失效后果：重试摘要文字回落宿主 50% 前景（偏亮）' },
   { anchor: 'bubble', why: '用户气泡类名片段（[class*="bubble"]，命中宿主 MessageItem 模块的哈希类名）。2026-12-07 实测：DSH 0.2.1-rc.2 的真实会话里气泡只有哈希类名、没有 data-v4-user-input-bubble 属性；插件此前 7 处 CSS 与折叠逻辑全依赖该属性，因而整体失效且无报错。现用 [data-chat-flow-kind="user"] 限定作用域后再取该类名片段。退役条件：宿主提供独立 data-slot（如 conversation.user.bubble）时删掉本分支。失效后果：气泡圆角/内边距/行高与折叠钮全部失效（静默）' },
-  { anchor: 'IzP3Va_attachmentRow', why: '旧版附件行：只在消息含附件时渲染。失效后果：附件间距兜底失效' },
-  { anchor: 'IzP3Va_retryRow', why: '旧版重试行：只在消息可重试时渲染。失效后果：重试按钮几何兜底失效' },
   { anchor: 'JXrxFq_frame', why: '代码预览框：只在预览状态渲染。失效后果：预览边框与圆角失效' },
   { anchor: 'JXrxFq_mark', why: '预览标记：只在预览状态渲染。失效后果：标记颜色失效' },
   { anchor: 'JXrxFq_marks', why: '预览标记容器：只在预览状态渲染。失效后果：标记布局失效' },

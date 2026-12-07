@@ -89,7 +89,18 @@
   - `verify-host-anchor-contract.mjs` 输出真实覆盖分母（作用域 N/M、锚点 K/L）并逐条列出跳过原因。
     活体实测：作用域 1/3、锚点 4/10（当前页面只有 `[data-composer-card]` 在场）。
   - 顺带更正 `client-late-callbacks.test.mjs` 的观察器计数（1 → 2，且断言两个都摘掉）。
-- [ ] 6.4 适配器退役 — TODO（依赖 6.2 的 retireWhen 字段）
+- [x] 6.4 适配器退役 — **DONE（部分，见遗留）**
+  - **先挖出两个更严重的问题**（详见 KNOWN-ISSUES 第 78 条）：
+    1. 「非用户轮间距清零」写的是 `column > flowItem`（直接子代），宿主在中间插了无名包裹 div，
+       实测命中 **0**，这条规则从未生效。改成后代后三个非用户轮 margin-top 从 16/16/12 → 0/0/0。
+    2. 注释把 `IzP3Va_*` 标成「旧版兜底」，实际它是**当前活体**的哈希；最低支持版 0.2.0-rc.2
+       用 `Sixlwa_`，那四条规则在下限版本上一条都命中不了。
+  - 退役 4 条 `IzP3Va_*`（userRow / userStack / attachmentRow / retryRow），改用块名片段
+    `[class*="userRow"]` 等 + `[data-chat-flow-kind="user"]` 作用域：两个版本都覆盖。
+    活体验证 lost 0 / gained 0，覆盖不缩小。
+  - 登记表腾退 4 条、新增 4 条（写明失效后果），`components.json` 的 hostAnchors 同步。
+  - **遗留**：「连续两个 ZCode 版本稳定后删旧实现」无法执行——本轮只有 DSH 的 0.2.0-rc.2 与
+    0.2.1-rc.2 两个样本，不存在第三个版本可对照。轮次导航的 `JXrxFq_*`（6 条）也没有稳定替代物。
 - [ ] 6.5 性能 lane — TODO（`scripts/perf-*.mjs` 已有 19 个脚本，但无版本化夹具、无三次连跑波动范围、未接入 gate）
 - [ ] 6.6 可访问性与跨平台 — TODO（`verify-a11y-and-overflow.mjs` 只覆盖部分；无 390/900/1280 × DPR 矩阵；无 Windows/Linux 门禁）
 

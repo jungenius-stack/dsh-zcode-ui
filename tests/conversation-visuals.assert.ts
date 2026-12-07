@@ -489,7 +489,8 @@ console.log('✓ 侧栏模板串：关键规则齐备、体积合理、无 JSX �
   assert.match(quote, /font-weight:500/, 'B8 引用必须 500（ZCode prose font-medium）')
   assert.match(quote, /padding:0 0 0 14px/, 'B8 引用左内距必须 14px（1em）')
   // B9 附件缩略图（正文插图真值已更正：阴影永远不加——反向守卫）
-  const img = blockOf('.IzP3Va_attachmentRow img{')
+  // 6.4：附件行改用块名片段（不再锁哈希前缀），两个宿主版本都覆盖。
+  const img = blockOf('[class*="attachmentRow"] img{')
   assert.match(img, /border:1px solid var\(--dsw-alias-border-l2/, 'B9 附件图必须 1px 边（rounded-xl + border-border）')
   assert.doesNotMatch(img, /box-shadow/, 'B9 附件图不得加阴影——shadow-2xl 是灯箱 video 误记，正文插图无阴影（2026-11-01 翻案）')
   console.log('✓ B5-B9：码卡/行内码/表格/引用/附件图 15 条防删失 + 阴影反向守卫')

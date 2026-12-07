@@ -17,7 +17,7 @@
 | 输入 | SHA-256 |
 | --- | --- |
 | docs/design-language/model.json | b9ab77e924d455db715ff5a72fe82bb9bd16587e5c06fc08508449fae5db1b69 |
-| docs/design-language/components.json | 6d76e14e1626debe22fd5ed39020458488f7521da9b3057b0fa7c32a1b362919 |
+| docs/design-language/components.json | e64a4471613a18a7e11bf8e2da65e2ad4c055e8beb2ad96e52442667e06a47a7 |
 | docs/design-language/deviations.json | 07ed24fe193d94d764e0b306a8bdeab018f38d62f0b206d8f9f14048a3766329 |
 | docs/baselines/zcode-4.1.2.json | 90d9bc003795b8abb7cb4c097d87765d22fd17838da666b05a0e35c184e2c0fe |
 
