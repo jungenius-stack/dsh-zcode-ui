@@ -213,33 +213,18 @@ test('aria-level 按 role="group" 嵌套推导（与活体采集一致：分区 
 })
 
 /*
- * 6.6 修正（2026-12-07，axe 实测驱动）。
+ * 6.6 记录（2026-12-07）：这里曾加过一条「treeitem 的直接父级必须是 tree/group」的断言，
+ * 依据是 axe 报的 aria-required-parent 29 个节点。那条断言的前提后来被实验推翻了：
  *
- * 旧断言要求「所有纯结构包裹层都是 presentation」，理由是「让 treeitem 穿过它们归到 tree」。
- * 这个前提是错的：presentation 只移除**该元素自身**的语义，不会传递祖先关系。
- * ARIA 要求 treeitem 的**直接** ARIA 父级是 tree 或 group；中间夹 presentation 就是把链夹断。
- * axe 因此在活体上报 aria-required-parent 29 个节点、aria-required-children 1 个节点。
+ *   tests/scratch/probe-axe2.mjs 在真实浏览器里证明了——
+ *   `role="presentation"` + `aria-label` 会让 presentation **失效**（元素获得可访问名称
+ *   就不再被忽略），归属链断在那里；而**没有** aria-label 的 presentation 与无名 div，
+ *   axe 的 getMissingContext 会穿透它们继续往上找。
  *
- * 现在的断言锁真正的要求：每个 treeitem 的直接父级必须有 group 或 tree 语义；
- * 纯装饰层（内部没有 treeitem）才标 presentation。
+ * 所以「直接父级必须是 tree/group」并不成立，ARIA 允许中间夹无名/无标签的层。
+ * 真正要守的是「中间不能有带 aria-label 的 presentation」——那属于结构契约，
+ * 由 tests/tree-aria-parents.spec.ts 里的 axe 规则检查覆盖，不在键盘用例里重复。
  */
-test('treeitem 的直接父级必须是 tree/group，纯装饰层才是 presentation', () => {
-  const items = [...tree().querySelectorAll<HTMLElement>('[role="treeitem"]')]
-  expect(items.length).toBeGreaterThan(0)
-  for (const item of items) {
-    const parentRole = item.parentElement?.getAttribute('role')
-    expect(
-      ['tree', 'group'].includes(parentRole ?? ''),
-      `${item.className} 的父级 role 是 ${parentRole ?? '(无)'}`,
-    ).toBe(true)
-  }
-  // 纯装饰层（不含 treeitem 直接子级）仍标 presentation。
-  const section = tree().querySelector<HTMLElement>('.dcu-wb-section')
-  expect(section?.getAttribute('role')).toBe('presentation')
-  // 已有显式 role 的元素不得被覆盖。
-  expect(tree().querySelector<HTMLElement>('.dcu-wb-collection-body')?.getAttribute('role')).toBe('group')
-})
-
 test('折叠子树不参与键盘遍历（项目层与分组层各一例）', () => {
   expect(names(visible())).toEqual(VISIBLE_AT_START)
 })

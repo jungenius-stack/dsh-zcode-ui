@@ -60,7 +60,7 @@
     },
     {
       "lane": "perf-lane",
-      "check": "fixture-490",
+      "check": "default",
       "reason": "干净检出/CI 环境可能没有 Playwright 的 chromium；性能 lane 需要真实布局引擎，jsdom 测不出绘制与长任务",
       "dueDate": "2027-06-30",
       "owner": "repo"

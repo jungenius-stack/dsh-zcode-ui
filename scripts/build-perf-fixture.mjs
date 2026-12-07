@@ -76,7 +76,7 @@ function synthesize(length, seedText) {
 }
 
 /** 把扁平消息流折成「轮 / 步」结构：一条 user 开一轮，后续 assistant/tool 归入该轮。 */
-function buildSteps(messages, steps, random) {
+function buildSteps(messages, steps, random, { subagentHeavy = false } = {}) {
   const assistants = messages.filter(item => item.r === 'assistant')
   const tools = messages.filter(item => item.r === 'tool')
   if (assistants.length === 0) throw new Error('快照里没有 assistant 消息，无法生成夹具')
@@ -92,10 +92,17 @@ function buildSteps(messages, steps, random) {
     const stepTools = []
     for (let i = 0; i < toolCount; i += 1) {
       const tool = tools[(step * 13 + i * 3) % tools.length]
+      /*
+       * 子代理场景：宿主用工具名识别子代理（`isSubagentDelegationTool`：
+       * name === 'subagent' 或 name.startsWith('subagent_')），不是独立的 DOM 类型。
+       * 所以「多子代理」= 大量 subagent_* 工具调用，这里按场景注入。
+       */
+      const isSubagent = subagentHeavy && step % 3 === 0 && i === 0
       stepTools.push({
         // `n` 在快照里是数值 id，不是工具名；这里统一成合成名，避免误以为是真实工具。
-        name: `tool-${(step + i) % 12}`,
+        name: isSubagent ? `subagent_${(step / 3) % 8}` : `tool-${(step + i) % 12}`,
         textLength: (tool.t ?? '').length,
+        ...(isSubagent ? { isSubagent: true } : {}),
       })
     }
     result.push({
@@ -127,11 +134,11 @@ function estimateNodes(steps) {
   return nodes
 }
 
-export function buildFixture({ steps = 490, seed = 20261207 } = {}) {
+export function buildFixture({ steps = 490, seed = 20261207, subagentHeavy = false } = {}) {
   const messages = JSON.parse(readFileSync(resolve(ROOT, SOURCE), 'utf8'))
   if (!Array.isArray(messages)) throw new Error(`${SOURCE} 不是数组`)
   const random = mulberry32(seed)
-  const built = buildSteps(messages, steps, random)
+  const built = buildSteps(messages, steps, random, { subagentHeavy })
   const nodes = estimateNodes(built)
 
   // 脱敏：把长度换成合成文本，只留结构骨架用于断言。
@@ -153,33 +160,54 @@ export function buildFixture({ steps = 490, seed = 20261207 } = {}) {
       sha256: createHash('sha256').update(readFileSync(resolve(ROOT, SOURCE))).digest('hex'),
     },
     seed,
+    scenario: subagentHeavy ? 'subagent-heavy' : 'default',
     stats: {
       steps: sanitized.length,
       estimatedNodes: nodes,
       codeBlockSteps: sanitized.filter(step => step.hasCodeBlock).length,
       toolCalls: sanitized.reduce((sum, step) => sum + step.toolCalls.length, 0),
+      subagentCalls: sanitized.reduce((sum, step) => sum + step.toolCalls.filter(tool => tool.isSubagent === true).length, 0),
     },
     steps: sanitized,
   }
   return body
 }
 
+/**
+ * 场景表（阶段 6.5 要求覆盖的六种运行形态里，需要独立夹具的那些）。
+ *
+ * 为什么分开而不是一份夹具放大：`5 万节点滚动`测的是「列表极长时的布局与滚动成本」，
+ * `多子代理`测的是「同一轮里嵌套大量工具卡」。两者的 DOM 形状不同，
+ * 用同一份数据放大只能证明线性外推，不能证明那两种形状真的没问题。
+ */
+export const VARIANTS = {
+  default: { path: 'scripts/fixtures/perf-session-490.json', steps: 490, subagentHeavy: false },
+  large: { path: 'scripts/fixtures/perf-session-1040.json', steps: 1040, subagentHeavy: false },
+  subagent: { path: 'scripts/fixtures/perf-session-490-subagent.json', steps: 490, subagentHeavy: true },
+}
+
 const isMain = process.argv[1] !== undefined && import.meta.url.endsWith(process.argv[1].replace(/^.*\//, '/'))
 if (isMain) {
   const check = process.argv.includes('--check')
-  const steps = Number(arg('--steps', '490'))
+  const variantName = arg('--variant', 'default')
+  const variant = VARIANTS[variantName]
+  if (variant === undefined) {
+    console.error(`✗ 未知 variant：${variantName}（可用：${Object.keys(VARIANTS).join(', ')}）`)
+    process.exit(2)
+  }
+  const steps = Number(arg('--steps', String(variant.steps)))
   let fixture
   try {
-    fixture = buildFixture({ steps })
+    fixture = buildFixture({ steps, subagentHeavy: variant.subagentHeavy })
   } catch (error) {
     console.error(`✗ 生成失败：${error.message}`)
     process.exit(2)
   }
-  const target = resolve(ROOT, FIXTURE_PATH)
+  const target = resolve(ROOT, variant.path)
 
   if (check) {
     if (!existsSync(target)) {
-      console.error(`✗ 夹具不存在：${FIXTURE_PATH}（跑 node scripts/build-perf-fixture.mjs）`)
+      console.error(`✗ 夹具不存在：${variant.path}（跑 node scripts/build-perf-fixture.mjs --variant ${variantName}）`)
       process.exit(1)
     }
     const committed = JSON.parse(readFileSync(target, 'utf8'))
@@ -189,13 +217,13 @@ if (isMain) {
       console.error(`  已提交 steps=${committed.stats?.steps} / 生成 steps=${fixture.stats.steps}`)
       process.exit(1)
     }
-    console.log(`✓ perf-fixture：${fixture.stats.steps} 步 / ${fixture.stats.estimatedNodes} 节点估算，与生成器一致`)
+    console.log(`✓ perf-fixture[${variantName}]：${fixture.stats.steps} 步 / ${fixture.stats.estimatedNodes} 节点估算，与生成器一致`)
     process.exit(0)
   }
 
   writeFileSync(target, `${JSON.stringify(fixture, null, 2)}\n`)
   const sizeKb = Math.round(Buffer.byteLength(JSON.stringify(fixture)) / 1024)
-  console.log(`✓ 已生成 ${FIXTURE_PATH}（${sizeKb} KB）`)
-  console.log(`  步数 ${fixture.stats.steps} / 节点估算 ${fixture.stats.estimatedNodes} / 含代码块 ${fixture.stats.codeBlockSteps} 步 / 工具调用 ${fixture.stats.toolCalls} 次`)
+  console.log(`✓ 已生成 ${variant.path}（${sizeKb} KB，场景 ${fixture.scenario}）`)
+  console.log(`  步数 ${fixture.stats.steps} / 节点估算 ${fixture.stats.estimatedNodes} / 含代码块 ${fixture.stats.codeBlockSteps} 步 / 工具调用 ${fixture.stats.toolCalls} 次 / 子代理 ${fixture.stats.subagentCalls ?? 0} 次`)
   console.log(`  源快照 sha256 ${fixture.source.sha256.slice(0, 16)}…`)
 }

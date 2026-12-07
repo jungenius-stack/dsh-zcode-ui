@@ -39,6 +39,7 @@ export const LANES = Object.freeze({
   'doc-governance': { label: '文档治理', critical: true },
   'role-diff': { label: '角色级升级 diff', critical: false },
   'anchor-governance': { label: '锚点治理账本', critical: true },
+  'test-tools': { label: 'node:test 工具链', critical: true },
   'perf-lane': { label: '性能 lane', critical: false },
   'a11y-live': { label: '可访问性审计', critical: false },
   'responsive-live': { label: '响应式矩阵', critical: false },

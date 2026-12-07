@@ -22,17 +22,37 @@ const rootPath = fileURLToPath(new URL('..', import.meta.url)).replace(/\/$/, ''
 // 注意：必须基于仓库根解析，不能基于 import.meta.url（那会落到 tests/scripts/…）。
 const scriptPath = `${rootPath}/scripts/build-perf-fixture.mjs`
 const fixtureFile = `${rootPath}/scripts/fixtures/perf-session-490.json`
+/** 三个场景的夹具（见 build-perf-fixture.mjs 的 VARIANTS）。 */
+const VARIANTS = [
+  { name: 'default', path: `${rootPath}/scripts/fixtures/perf-session-490.json`, minSteps: 400, minNodes: 15000 },
+  { name: 'large', path: `${rootPath}/scripts/fixtures/perf-session-1040.json`, minSteps: 1000, minNodes: 40000 },
+  { name: 'subagent', path: `${rootPath}/scripts/fixtures/perf-session-490-subagent.json`, minSteps: 400, minNodes: 15000 },
+]
 const sourceFile = `${rootPath}/scripts/fixtures/real-session-messages.json`
 // 用字符串路径而不是 URL：仓库路径含空格，URL 拼接容易出编码问题。
 const fixturePath = fixtureFile
 const fixture = JSON.parse(readFileSync(fixturePath, 'utf8'))
 
-test('夹具与生成器输出一致（生成器改了就必须重建）', () => {
-  const result = spawnSync(process.execPath, [scriptPath, '--check'], {
-    cwd: rootPath,
-    encoding: 'utf8',
-  })
-  assert.equal(result.status, 0, `夹具与生成器不一致：${result.stderr || result.stdout}`)
+test('三个场景的夹具都与生成器输出一致（生成器改了就必须重建）', () => {
+  for (const variant of VARIANTS) {
+    const result = spawnSync(process.execPath, [scriptPath, '--check', '--variant', variant.name], {
+      cwd: rootPath,
+      encoding: 'utf8',
+    })
+    assert.equal(result.status, 0, `${variant.name} 夹具与生成器不一致：${result.stderr || result.stdout}`)
+  }
+})
+
+test('每个场景的规模达到各自下限（large 必须到 5 万节点量级）', () => {
+  for (const variant of VARIANTS) {
+    const data = JSON.parse(readFileSync(variant.path, 'utf8'))
+    assert.ok(data.stats.steps >= variant.minSteps, `${variant.name} 步数 ${data.stats.steps} < ${variant.minSteps}`)
+    assert.ok(data.stats.estimatedNodes >= variant.minNodes, `${variant.name} 节点估计 ${data.stats.estimatedNodes} < ${variant.minNodes}`)
+  }
+  // subagent 场景必须真的含子代理调用，否则测的还是普通会话。
+  const subagent = JSON.parse(readFileSync(VARIANTS[2].path, 'utf8'))
+  assert.ok(subagent.stats.subagentCalls > 100, `子代理场景只含 ${subagent.stats.subagentCalls} 次 subagent_* 调用`)
+  assert.equal(subagent.scenario, 'subagent-heavy')
 })
 
 test('夹具规模达到长会话下限', () => {

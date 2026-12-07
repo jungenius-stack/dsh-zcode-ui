@@ -343,22 +343,71 @@ add(
 // 阶段 6.5：性能 lane。用版本化夹具跑三次，输出波动范围与阈值判定。
 // 需要 chromium：拿不到就报 SKIP（走允许清单，带到期日），绝不静默 PASS——
 // 「没测」和「测了通过」在性能这件事上必须分开，否则回归永远不会被看见。
-console.log('\n== 性能 lane ==')
-const perfLane = run(['scripts/perf-lane.mjs', '--json'], 'perf-lane')
-let perfSummary = ''
+/*
+ * 阶段 1.8「test:tools 纳入 gate」——此前 gate 只跑 assertions（*.assert.*）与 vitest（*.spec.ts），
+ * **完全不跑 node:test（*.test.mjs）**。那 46 个文件、225 个用例（tree-keyboard 快照恢复、
+ * clean-build 隔离构建、锚点哨兵生命周期、性能夹具确定性…）在 gate 里从未执行过，
+ * 只有单独 `npm run test:tools` 时才跑。这是本仓库最宽的一处门禁缺口。
+ */
+console.log('\n== node:test 工具链 ==')
+/*
+ * 读 package.json 时允许失败：gate 的自测夹具（tests/gate-selftest.test.mjs）会造一个
+ * 只有 scripts/ 与 node_modules/ 的最小仓库，没有 package.json。那种情况下
+ * 「没有 node:test 可跑」是正确结论，不该判红——但要显式记成 SKIP 而不是 PASS，
+ * 否则夹具里的门禁会假装这层覆盖存在。
+ */
+let toolsFiles = []
 try {
-  const parsed = JSON.parse(perfLane.output.slice(perfLane.output.indexOf('{')))
-  perfSummary = parsed.environment === undefined
-    ? ''
-    : `p95 ${Math.max(...parsed.runs.map(run => run.p95))}ms / 波动 ${(parsed.spread.ratio * 100).toFixed(1)}% / ${parsed.runs[0]?.nodes ?? 0} 节点`
-} catch { /* 输出不是 JSON：下面按失败处理 */ }
-if (perfLane.ok) {
-  add('perf-lane', 'fixture-490', STATUS.PASS, perfSummary || 'ok')
-} else if (/无法启动 chromium|Cannot find module 'playwright'|Executable doesn't exist/.test(perfLane.output)) {
-  // 环境没有浏览器：这是「没测」，不是「不适用」；状态用 SKIP，靠允许清单给出到期日。
-  add('perf-lane', 'fixture-490', STATUS.SKIP, `无 chromium，未执行（${lastLines(perfLane.output).slice(0, 120)}）`)
-} else {
-  add('perf-lane', 'fixture-490', STATUS.FAIL, lastLines(perfLane.output))
+  const toolsScript = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).scripts?.['test:tools'] ?? ''
+  toolsFiles = toolsScript.replace(/^node --test\s*/, '').split(/\s+/).filter(Boolean)
+} catch { /* 无 package.json：最小夹具仓库 */ }
+const toolsLane = toolsFiles.length === 0
+  ? { ok: true, skipped: true, output: '无 package.json 或没有 test:tools 脚本' }
+  /*
+   * 必须带 `--import tsx`：其中三个文件（client-late-callbacks / host-effect-transaction /
+   * session-migration-host）会 import `.tsx` 源码，裸 node 会报 ERR_UNKNOWN_FILE_EXTENSION。
+   * `npm run test:tools` 能过是因为 npm 环境里 tsx 已注册——gate 自己 spawn 时没有，
+   * 所以第一次接进 gate 时这三个文件整文件失败。
+   */
+  : run(['--import', 'tsx', '--test'].concat(toolsFiles), 'test-tools')
+add(
+  'test-tools',
+  'node-test',
+  toolsLane.skipped === true ? STATUS.SKIP : toolsLane.ok ? STATUS.PASS : STATUS.FAIL,
+  toolsLane.skipped === true
+    ? toolsLane.output
+    : toolsLane.ok
+      ? (toolsLane.output.split('\n').filter(line => /^# (tests|pass|fail)/.test(line)).map(line => line.replace(/^# /, '')).join(' / ') || 'ok')
+      : lastLines(toolsLane.output),
+)
+
+console.log('\n== 性能 lane ==')
+/*
+ * 三个场景各跑一遍（阶段 6.5 要求的运行形态）：
+ *   default  490 步 / 约 2.3 万节点——日常会话
+ *   large   1040 步 / 约 5 万节点——超长会话
+ *   subagent 490 步 / 嵌套子代理卡片——同轮多子代理
+ * 用一份夹具放大只能证明线性外推，所以三种形状必须分开测。
+ */
+for (const scenario of ['default', 'large', 'subagent']) {
+  const perfLane = run(['scripts/perf-lane.mjs', '--json', '--scenario', scenario], `perf-lane-${scenario}`)
+  let perfSummary = ''
+  try {
+    const parsed = JSON.parse(perfLane.output.slice(perfLane.output.indexOf('{')))
+    perfSummary = parsed.environment === undefined
+      ? ''
+      : `p95 ${Math.max(...parsed.runs.map(run => run.p95))}ms / 波动 ${(parsed.spread.ratio * 100).toFixed(1)}% / ${parsed.runs[0]?.nodes ?? 0} 节点`
+  } catch { /* 输出不是 JSON：下面按失败处理 */ }
+  if (perfLane.ok) {
+    add('perf-lane', scenario, STATUS.PASS, perfSummary || 'ok')
+    continue
+  }
+  if (/无法启动 chromium|Cannot find module 'playwright'|Executable doesn't exist/.test(perfLane.output)) {
+    // 环境没有浏览器：这是「没测」，不是「不适用」；状态用 SKIP，靠允许清单给出到期日。
+    add('perf-lane', scenario, STATUS.SKIP, `无 chromium，未执行（${lastLines(perfLane.output).slice(0, 100)}）`)
+    continue
+  }
+  add('perf-lane', scenario, STATUS.FAIL, lastLines(perfLane.output))
 }
 
 /*
