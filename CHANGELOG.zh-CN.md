@@ -4,6 +4,21 @@
 
 **dsh-zcode-ui** 的发布日志。本包 fork 自 [dsh-codex-ui](https://github.com/MichengAI/dsh-codex-ui)@1.1.34，上游在该版本之前的完整历史见 [docs/UPSTREAM-CHANGELOG.zh-CN.md](docs/UPSTREAM-CHANGELOG.zh-CN.md)。
 
+## 2.3.12 - 2026-12-07
+
+**阶段 4–6 收口：活体规则、角色级升级 diff、锚点治理、性能与可访问性 lane；六批只读测试审计另修出 8 处静默失效。**
+
+- **测试可信度审计（六批，19 个测试文件）**：挖出 5 处真实产品缺陷——工作区分组头上按方向键会弹出 ⋯ 菜单；频道会话前缀过期导致新会话混进任务树；toast 放行认错了宿主（`#zcode-toast-host` 是 ZCode 参考应用的容器）；轮次预览框写死单次构建的哈希；一条「非用户轮间距清零」的规则因选择器过时**从未生效**。
+- **门禁接入 `node:test`**：此前 `npm run gate` 只跑断言与 vitest，46 个文件 / 465 个 `node:test` 用例（快照恢复、隔离构建、哨兵生命周期、迁移交互）从未进门禁。现在是一条关键 lane。
+- **锚点治理**：73 个宿主 CSS-module 锚点补上 `owner / fallback / retireWhen / reviewBy / classification`，分类 hard-check 10 / warning 55 / reference 8；从活体应用包解出 54 个宿主 UI 包，把 29 个哈希锚点归到具体包，裸块名只作线索不冒充归属。退役 4 条误标为「旧版兜底」的哈希（`IzP3Va_*` 实为当前活体类名）。
+- **性能 lane**：三套版本化脱敏夹具（490 步 / 1040 步 5 万节点 / 多子代理嵌套），三次连跑给波动范围，插件归因长任务必须为 0；阈值集中在 `THRESHOLDS`，不启用 `virtual-skip`。
+- **可访问性**：接入 `axe-core`（仅 devDependency）。修复 tree 的 ARIA 归属——**带 `aria-label` 的 `role="presentation"` 不生效**，分区壳改为 `group`，并给层级推导加豁免；两个点击目标提到 24×24（WCAG 2.5.8 AA）。活体实测插件 serious/critical 归零。
+- **响应式矩阵**：3 视口 × 3 DPR × 2 主题共 18 格，查横向溢出、零尺寸可聚焦、控件尺寸。
+- **角色级升级 diff**：接入 gate 为非关键 lane，输出 added/changed/deprecated/unresolved 与噪声比。
+- **文档诚实化**：阶段 2/3 的清单此前 0 勾选却写着「已完成」，现已按核实结果回写；三项已裁决不做的条目标注为「有意例外」并写明重开条件；42 条偏离记录反向链到组件状态（51 条链接）。
+
+本轮 gate 从 540 项增至 **596 项，全部通过**；断言 67、vitest 485、`node:test` 465、布局 23、性能 3 场景、活体 a11y 与响应式各 1。
+
 ## 2.3.11 - 2026-12-02
 
 **ZCode 4.1.2 对齐现在有版本化语义基线和活体证据托底。**
