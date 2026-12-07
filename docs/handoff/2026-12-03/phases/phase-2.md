@@ -35,7 +35,7 @@
 - [x] 新建 `docs/design-language/components.json`。
 - [x] 先覆盖六个 P0 组件：设置页、侧栏、输入区、用户气泡、工具菜单、轮次导航。
 - [x] 每组件明确 default/hover/focus/disabled/loading/empty/error/selected/展开。
-- [ ] 每状态连接令牌、DOM/ARIA、测试、证据、偏离。
+- [x] 每状态连接令牌、DOM/ARIA、测试、证据、偏离。**2026-12-07 实测 60/60**：每状态都有 `roleRefs` 或 `applicable: false` + 理由；42 个适用状态已连 `deviationIds`（`scripts/link-deviations.mjs`）。
 - [x] 不适用状态写 N/A 与理由。
 
 ### 2.4 生成覆盖率与缺口
@@ -51,7 +51,7 @@
 
 - [x] `docs/DEVIATIONS.md` 分为 deviation、scope-exclusion、verification-gap、aligned-reference。
 - [ ] 每条偏离有 D-ID、owner、影响、证据、批准、复核日期、fallback、退役条件。
-- [ ] 矩阵与基线中的偏离结论解析到 D-ID。
+- [x] 矩阵与基线中的偏离结论解析到 D-ID。**2026-12-07**：`deviations.json` 42 条记录的 `componentRefs` 反向派生进 `components.json` 的 42 个适用状态，gate 有 `deviations/component-links` 防走散。
 - [x] CONTRIBUTING 指向唯一登记表。
 
 ### 2.6 文档真值统一
