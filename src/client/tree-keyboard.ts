@@ -80,21 +80,39 @@ export function visibleTreeItems(root: HTMLElement): HTMLElement[] {
 function normalizeWrappers(root: HTMLElement, book: DomSnapshotBook): void {
   for (const el of root.querySelectorAll<HTMLElement>('div:not([role])')) {
     book.captureAttribute(el, 'role')
-    const carriesTree = [...el.children].some(child => {
-      const role = child.getAttribute('role')
-      return role === 'treeitem' || role === 'group'
-    })
-    el.setAttribute('role', carriesTree ? 'group' : 'presentation')
+    // 只标 presentation：axe 的归属判断会穿透无名 div 与 presentation，
+    // 所以包裹层不需要（也不该）承担 group 语义。真正的断层在带 aria-label 的
+    // presentation 元素上——那个由调用方决定 role，见函数头注释。
+    el.setAttribute('role', 'presentation')
   }
 }
 
-/** `aria-level` = 该 treeitem 到树根之间隔了几层 `role="group"`，再加 1。 */
+/**
+ * `aria-level` = 该 treeitem 到树根之间隔了几层**层级容器**，再加 1。
+ *
+ * 为什么不是「数所有 role=group」：6.6 给分区壳 `<section class="dcu-wb-section">` 加了
+ * `role="group"`（它带 aria-label，而带名称的 presentation 不生效——见 normalizeWrappers
+ * 的注释与 tests/scratch/probe-axe2.mjs 的实验）。如果照旧数所有 group，
+ * 分区 treeitem 的层级会从 1 变 2，键盘的「回到父项」判定也会跟着错。
+ *
+ * 判据（结构性、可测）：一个 group 若是「分区壳」——直接子级里同时有 treeitem 的容器
+ * （section-head）和一个 group（section-body）——它表达的是**同一层**，不再+1。
+ * 其余 group 正常计数。
+ */
+function isSectionShell(element: Element): boolean {
+  if (!element.classList.contains('dcu-wb-section')) return false
+  const children = [...element.children]
+  const hasGroupChild = children.some(child => child.getAttribute('role') === 'group')
+  const hasTreeitemHolder = children.some(child => child.querySelector('[role="treeitem"]') !== null)
+  return hasGroupChild && hasTreeitemHolder
+}
+
 function assignLevels(root: HTMLElement, book: DomSnapshotBook): void {
   for (const item of root.querySelectorAll<HTMLElement>(TREEITEM)) {
     let level = 1
     let parent = item.parentElement
     while (parent !== null && parent !== root) {
-      if (parent.getAttribute('role') === 'group') level += 1
+      if (parent.getAttribute('role') === 'group' && !isSectionShell(parent)) level += 1
       parent = parent.parentElement
     }
     book.captureAttribute(item, 'aria-level')

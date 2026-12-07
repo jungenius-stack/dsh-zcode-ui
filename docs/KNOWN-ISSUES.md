@@ -153,7 +153,7 @@
 | --- | --- | --- |
 | 「`zcode-skin.ts` 拒绝哈希类名，但其他文件仍在用 → 自相矛盾」 | **降级为措辞问题** | 原话的作用域是「本皮肤层」（该文件的上下文），而皮肤层确实一处都没用。集成层无法回避哈希类名。已在 `zcode-skin.ts` 补边界说明、并在 docs/history/ZCODE-DESIGN-legacy.md §12 写清两层分工。**但其建议本身（装报警器）完全成立，已采纳** |
 | 「亮色下『拖动项目到此处置顶』的灰比 tertiary 更浅」 | **不成立** | 实机测得 `.dcu-wb-empty` 为 `rgb(104,104,104)` = `#686868`，正是 tertiary 本身，无额外 opacity。它比 secondary 浅是**设计分层**，不是缺陷。13px 抗锯齿在小字号下容易被看成更浅 |
-| 「`CodexWorkspaceBrowser.tsx` 有一个约 690 行的函数；`!important` 40 处」 | **承认，本轮不动** | 这两个数在登记时就已过期：2026-10-26 实测为 1141 行文件里的 741 行函数、`!important` 62 处（较 48 增加 14：侧栏开合动画期间的壁纸穿透兜底 1 处、轮次导航刻度定位覆盖 1 处、悬停浮层改 ZCode 口径后的 top/left/right 各 1 处、G11 自绘接管态压过隐藏态的 display 1 处、P2「优化」按钮内联圆角覆盖 1 处、历史未同步 3 处、2026-10-29 操作行图标色统一 1 处、2026-11-07 cost-meter 页脚横向滚动条覆盖 1 处、2026-11-11 轮次索引栏高度上界 1 处（max-height 要压过宿主 .JXrxFq_frame 的 min(…, 420px) 硬上限，普通声明压不住，CDP 实证）——该插件样式表注入顺序在皮肤之后，普通声明被压回 auto，CDP 实证；均见 CodexSidebar.tsx 行内注释与 tests/structure-budget.assert.mjs 的预算登记理由）。现在数字由 `scripts/baseline.mjs` 生成、`tests/structure-budget.assert.mjs` 做双向棘轮（涨了报红，降了也要求下调预算），不再依赖人工回头。741 行函数的重构风险远高于收益，`!important` 是皮肤层覆盖宿主所必需。登记为已知技术债，不做无谓改动 |
+| 「`CodexWorkspaceBrowser.tsx` 有一个约 690 行的函数；`!important` 40 处」 | **承认，本轮不动** | 这两个数在登记时就已过期：2026-12-07 实测为 1140 行文件里的 741 行函数、`!important` 62 处（较 48 增加 14：侧栏开合动画期间的壁纸穿透兜底 1 处、轮次导航刻度定位覆盖 1 处、悬停浮层改 ZCode 口径后的 top/left/right 各 1 处、G11 自绘接管态压过隐藏态的 display 1 处、P2「优化」按钮内联圆角覆盖 1 处、历史未同步 3 处、2026-10-29 操作行图标色统一 1 处、2026-11-07 cost-meter 页脚横向滚动条覆盖 1 处、2026-11-11 轮次索引栏高度上界 1 处（max-height 要压过宿主 .JXrxFq_frame 的 min(…, 420px) 硬上限，普通声明压不住，CDP 实证）——该插件样式表注入顺序在皮肤之后，普通声明被压回 auto，CDP 实证；均见 CodexSidebar.tsx 行内注释与 tests/structure-budget.assert.mjs 的预算登记理由）。现在数字由 `scripts/baseline.mjs` 生成、`tests/structure-budget.assert.mjs` 做双向棘轮（涨了报红，降了也要求下调预算），不再依赖人工回头。741 行函数的重构风险远高于收益，`!important` 是皮肤层覆盖宿主所必需。登记为已知技术债，不做无谓改动 |
 
 **评审中已过期/已被修复的两条**（记录以免重复讨论）：
 
@@ -6303,3 +6303,62 @@ tree > section[presentation] > body[group] > collections[presentation]
 - 响应式矩阵改的是 emulated 视口，不是真实窗口尺寸；`mobile: viewport.width < 500` 这个
   判定也可能与宿主的响应式断点不完全一致。
 - 80.1 的修复**还没部署**，活体上跑仍是旧尺寸——所以两条 lane 现在报 SKIP（部署位领先）。
+
+## 81. 2026-12-07 遗留项清理：gate 从未跑过 node:test，ARIA 诊断错了三轮
+
+用户要求「把六个阶段的历史遗留项全部做好」。先做机械核对，把「做完了没回勾」和「真的没做」分开
+（`scripts/audit-phase-checklist.mjs`，32 条关键项 100% 通过），再逐个处理真缺口。
+
+### 81.1 最宽的缺口：gate 不跑 node:test
+
+`npm run gate` 只跑 `assertions`（`*.assert.*`，67 项）与 `vitest`（`*.spec.ts`，483 项），
+**完全不跑 `node --test`（`*.test.mjs`，46 个文件 / 465 个用例）**。
+
+那 465 个用例覆盖的是最脆的部分：tree-keyboard 快照恢复、clean-build 隔离构建、
+锚点哨兵生命周期、性能夹具确定性、会话迁移宿主交互。它们只有单独跑 `npm run test:tools`
+时才执行——而「单独跑」这件事，在「gate 通过」的结论里是不存在的。
+
+接进 gate 后立刻暴露两个问题：
+
+| 问题 | 原因 | 修法 |
+|---|---|---|
+| gate 自测夹具整片红 | 夹具造的是最小仓库（只有 `scripts/` 与 `node_modules/`），没有 `package.json` | 无 `package.json` 时降级为 SKIP 并写明原因，不假装覆盖存在 |
+| 3 个文件整文件失败 | 它们 import `.tsx`（`client-late-callbacks` / `host-effect-transaction` / `session-migration-host`）；`npm run test:tools` 能过是因为 npm 环境里 tsx 已注册，gate 自己 spawn 时没有 | gate 调用加 `--import tsx` |
+
+### 81.2 ARIA 诊断错了三轮，最后靠最小实验定位
+
+症状：axe 在活体报 `aria-required-parent` 29 个节点 + `aria-required-children` 1 个。
+
+| 轮次 | 假设 | 结论 |
+|---|---|---|
+| 1 | `presentation` 会夹断祖先链，包裹层要改 group | **错**。axe 的 `getMissingContext` 用 `get_role(vNode, { noPresentational: true })`，会穿透 |
+| 2 | 判据该看「直接子级」还是「子树」 | **错**。两者都不是原因 |
+| 3 | 用最小实验（`probe-axe2`，真实 chromium）逐形态对照 | **真因：`role="presentation"` 一旦带 `aria-label` 就不再被忽略** |
+
+按 ARIA 规范，presentation/none 只在元素「没有可访问名称」时生效；元素获得名称后重新拥有语义。
+`<section class="dcu-wb-section" role="presentation" aria-label="置顶">` 正是这种形态——
+label 是给测试与 DOM 查询留的钩子，但它让 presentation 失效，归属链断在这里。
+
+修法：`section` 改 `role="group"`。代价是 label 进入无障碍树（读屏念「置顶 分组」），
+这符合它的真实语义。附带问题：`assignLevels` 数所有 group 会把分区 treeitem 从 1 级算成 2 级，
+键盘的父子判定跟着错——所以给分区壳加了豁免（`isSectionShell`）。
+
+### 81.3 测试改写：不再手写已被证伪的规则
+
+`tests/tree-aria-parents.spec.ts` 重写为**直接跑 axe**：归一化后的结构必须 0 违规。
+另加两条对照——把 section 退回 presentation 必须报错；无 label 的 presentation 必须被穿透。
+没有对照组的话，那条「0 违规」在 axe 没跑起来或规则被跳过时也会绿，正是 §72 记过的假绿形态。
+
+### 81.4 阶段清单核对结果
+
+| 阶段 | 机械核对 | 说明 |
+|---|---|---|
+| 1 | 15/15 完成 | 子代理逐条核 57 项：52 DONE，4 NOT_DONE 已在 81.1 修 |
+| 2 | 30 DONE / 8 NOT_DONE | 未做集中在「证据日期」「偏离 D-ID 解析」「文档从模型生成」 |
+| 3 | 28 DONE / 14 NOT_DONE / 2 未知 | 未做集中在「组件层令牌」「零字面量色」「死令牌」 |
+| 4 | 26 已勾 / 9 未勾 | 9 项是「10 个 P0 黄金页面」——用户已裁决改为活体规则口径，保持未勾是正确的 |
+| 5 | 27/27 | — |
+| 6 | 31 已勾 / 6 未勾 | 6 项全是环境限制（Windows/Linux、跨版本对比、跨屏拖动） |
+
+阶段 2/3 的 22 项 NOT_DONE 是真实的工程债（令牌分层未完成、组件层字面量色、死令牌零消费），
+不属于「回勾就能解决」的范畴，已按原样保留在清单里。

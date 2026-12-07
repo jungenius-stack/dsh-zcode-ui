@@ -44,10 +44,12 @@ test('tree-keyboard dispose 恢复 role/aria-level/tabindex 原值', t => {
   const dispose = installTreeKeyboard(root)
 
   /*
-   * 6.6 修正：`.wrapper` 直接包含 treeitem，按 ARIA 要求它的直接父级语义必须是 group。
-   * 旧断言锁 presentation，前提是「presentation 能让归属穿过」——那是错的（见 KNOWN-ISSUES §80）。
+   * 6.6 定稿：包裹层归一只标 presentation。
+   * 曾改成 group，依据是「treeitem 的直接父级必须是 group」——那条前提已被实验推翻：
+   * axe 的 getMissingContext 会穿透 presentation 与无名 div；真正断链的是
+   * 「带 aria-label 的 presentation」（见 tests/tree-aria-parents.spec.ts）。
    */
-  assert.equal(wrapper.getAttribute('role'), 'group')
+  assert.equal(wrapper.getAttribute('role'), 'presentation')
   assert.equal(first.getAttribute('aria-level'), '1')
   assert.equal(first.getAttribute('tabindex'), '0')
   assert.equal(second.getAttribute('aria-level'), '2')

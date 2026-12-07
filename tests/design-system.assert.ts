@@ -688,13 +688,16 @@ for (const key of ['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home', 'E
 assert.match(treeKeyboard, /item\.tabIndex = -1/, 'roving tabindex：非活动项必须置 -1')
 assert.match(treeKeyboard, /item\.setAttribute\('aria-level'/, 'treeitem 必须写 aria-level（ARIA 必填属性）')
 /*
- * 6.6 修正：旧断言只锁「存在 setAttribute('role','presentation')」。
- * 但 presentation 不传递祖先关系——ARIA 要求 treeitem 的**直接**父级是 tree 或 group。
- * axe 在活体报 aria-required-parent 29 个节点正是这个原因。
- * 现在锁两条并存：含 treeitem 的包裹层标 group，其余标 presentation。
+ * 6.6 记录（2026-12-07，三轮修正后定稿）：
+ * 这里曾有一条「包裹层必须区分 treeitem 容器（group）与纯装饰（presentation）」的断言，
+ * 依据是 axe 报的 aria-required-parent 29 个节点。那个依据是错的——axe 的 getMissingContext
+ * 会穿透 presentation 与无名 div 继续找语义祖先，包裹层标什么都不影响归属。
+ *
+ * 真因是「带 aria-label 的 role=presentation 不再被忽略」，修在 CodexWorkspaceBrowser 的
+ * section role 上（改为 group），行为契约由 tests/tree-aria-pennials.spec.ts 用 axe 直接验证。
+ * 这里只锁 normalizeWrappers 仍是「只标 presentation」——它不该再承担语义判定。
  */
-assert.match(treeKeyboard, /carriesTree \? 'group' : 'presentation'/, '包裹层归一化必须区分「有树语义子节点的层（group）」与「纯装饰（presentation）」')
-assert.match(treeKeyboard, /role === 'treeitem' \|\| role === 'group'/, '判据必须同时认 treeitem 与 group 子级，否则 group 的父级仍被 presentation 夹断')
+assert.match(treeKeyboard, /el\.setAttribute\('role', 'presentation'\)/, '包裹层归一化只标 presentation，不承担语义判定')
 // 只观察 childList：本模块自己要写 aria-level / role / tabindex，
 // 若观察 attributes 就会自触发（相同值的 setAttribute 同样触发属性观察器，本仓库踩过）。
 assert.match(treeKeyboard, /observer\.observe\(root, \{ childList: true, subtree: true \}\)/, '观察器必须只观察 childList，不得观察 attributes（会自触发成死循环）')

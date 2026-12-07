@@ -41,7 +41,19 @@ import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-export const FIXTURE = 'scripts/fixtures/perf-session-490.json'
+/*
+ * 夹具按场景分开（见 build-perf-fixture.mjs 的 VARIANTS）。三个形状不同：
+ *   default  490 步 / 约 2.3 万节点——日常会话
+ *   large   1040 步 / 约 5 万节点——超长会话的布局与滚动
+ *   subagent 490 步 / 164 次 subagent_* 调用——同一轮里嵌套大量工具卡
+ * 分开跑而不是放大同一份数据：放大只能证明线性外推，证明不了那两种形状真的没问题。
+ */
+export const FIXTURES = {
+  default: 'scripts/fixtures/perf-session-490.json',
+  large: 'scripts/fixtures/perf-session-1040.json',
+  subagent: 'scripts/fixtures/perf-session-490-subagent.json',
+}
+export const FIXTURE = FIXTURES.default
 
 /** 阈值：超过即判失败。数值来源见文件头。 */
 export const THRESHOLDS = Object.freeze({
@@ -52,6 +64,8 @@ export const THRESHOLDS = Object.freeze({
   /** 夹具规模下限：证明测的真是长会话，不是空页。 */
   minSteps: 400,
   minNodes: 15000,
+  /** 大场景（5 万节点）的节点下限。 */
+  minNodesLarge: 40000,
 })
 
 const arg = (name, fallback) => {
@@ -84,10 +98,22 @@ function stepHtml(step, index) {
   const tools = step.toolCalls.map((tool, toolIndex) => {
     const lines = Math.max(1, Math.min(12, Math.ceil(tool.textLength / 400)))
     const body = Array.from({ length: lines }, (_, line) => `<div class="toolLine"><span class="ln">${line}</span><span class="tx">输出</span></div>`).join('')
-    // 工具卡独立成行：外壳 > 头部（图标+名+状态） + 折叠体 > 若干行
-    return `<div class="flowItem" data-chat-flow-kind="tool-call" data-tool-row="${toolIndex}">`
+    /*
+     * 子代理不是「换个工具名」，而是**嵌套卡片**：宿主用 isSubagentDelegationTool 识别
+     * subagent / subagent_*，然后在外层工具卡里再渲染一层子调用列表。
+     * 只在名字上区分会让渲染量与普通工具调用完全相同（实测都是 23755 节点），
+     * 那测的就不是「多子代理」这个形状。这里按真实结构嵌套三层子调用。
+     */
+    const subCalls = tool.isSubagent === true
+      ? `<div class="toolBody subagentBody">` + Array.from({ length: 3 }, (_, sub) =>
+        `<div class="toolRow subagentRow"><div class="toolHead"><span class="ico"></span><span class="nm">subagent_call_${sub}</span><span class="st"></span></div>`
+        + `<div class="toolBody">` + Array.from({ length: 4 }, (_, line) => `<div class="toolLine"><span class="ln">${line}</span><span class="tx">子输出</span></div>`).join('') + `</div></div>`
+      ).join('') + `</div>`
+      : `<div class="toolBody">${body}</div>`
+    // 工具卡独立成行：外壳 > 头部（图标+名+状态） + 折叠体（普通=输出行 / 子代理=嵌套卡片）
+    return `<div class="flowItem" data-chat-flow-kind="tool-call" data-tool-row="${toolIndex}"${tool.isSubagent === true ? ' data-subagent=""' : ''}>`
       + `<div class="toolRow"><div class="toolHead"><span class="ico"></span><span class="nm">${tool.name}</span><span class="st"></span></div>`
-      + `<div class="toolBody">${body}</div></div></div>`
+      + `${subCalls}</div></div>`
   }).join('')
   const code = step.hasCodeBlock
     ? `<div class="md-code-block"><div class="bannerWrap"><span class="language">ts</span><span class="copy"></span></div>`
@@ -220,12 +246,19 @@ const isMain = process.argv[1] !== undefined && import.meta.url.endsWith(process
 if (isMain) {
   const json = process.argv.includes('--json')
   const runs = Math.max(1, Number(arg('--runs', '3')))
-
-  if (!existsSync(resolve(ROOT, FIXTURE))) {
-    console.error(`✗ 夹具缺失：${FIXTURE}（跑 node scripts/build-perf-fixture.mjs）`)
+  const scenario = arg('--scenario', 'default')
+  const fixturePath = FIXTURES[scenario]
+  if (fixturePath === undefined) {
+    console.error(`✗ 未知场景：${scenario}（可用：${Object.keys(FIXTURES).join(', ')}）`)
     process.exit(2)
   }
-  const fixture = JSON.parse(readFileSync(resolve(ROOT, FIXTURE), 'utf8'))
+  const minNodes = scenario === 'large' ? THRESHOLDS.minNodesLarge : THRESHOLDS.minNodes
+
+  if (!existsSync(resolve(ROOT, fixturePath))) {
+    console.error(`✗ 夹具缺失：${fixturePath}（跑 node scripts/build-perf-fixture.mjs --variant ${scenario}）`)
+    process.exit(2)
+  }
+  const fixture = JSON.parse(readFileSync(resolve(ROOT, fixturePath), 'utf8'))
   const html = pageHtml(fixture)
 
   let browser
@@ -269,7 +302,7 @@ if (isMain) {
     failures.push(`插件归因长任务 ${pluginLongTasks} 个，要求 ${THRESHOLDS.pluginLongTasksMax}`)
   }
   if (fixture.stats.steps < THRESHOLDS.minSteps) failures.push(`夹具仅 ${fixture.stats.steps} 步，低于 ${THRESHOLDS.minSteps}`)
-  if (worst.nodes < THRESHOLDS.minNodes) failures.push(`实测节点 ${worst.nodes}，低于 ${THRESHOLDS.minNodes}`)
+  if (worst.nodes < minNodes) failures.push(`实测节点 ${worst.nodes}，低于 ${minNodes}（场景 ${scenario}）`)
   if (virtualSkipEnabled) failures.push('检测到 virtual-skip 生效：6.5 规定性能 lane 不启用它')
 
   const report = {
@@ -281,7 +314,8 @@ if (isMain) {
       chromium: browser?.version?.() ?? 'unknown',
       node: process.version,
       platform: process.platform,
-      fixture: FIXTURE,
+      fixture: fixturePath,
+      scenario,
       steps: fixture.stats.steps,
       estimatedNodes: fixture.stats.estimatedNodes,
     },
@@ -295,7 +329,7 @@ if (isMain) {
   if (json) {
     console.log(JSON.stringify(report, null, 2))
   } else {
-    console.log(`· perf-lane：${fixture.stats.steps} 步 / ${worst.nodes} 节点 / ${worst.cssRules} 条 CSS 规则`)
+    console.log(`· perf-lane[${scenario}]：${fixture.stats.steps} 步 / ${worst.nodes} 节点 / ${worst.cssRules} 条 CSS 规则`)
     for (const run of report.runs) {
       console.log(`  ${run.label}  p50 ${run.p50}ms  p95 ${run.p95}ms  max ${run.max}ms  长任务 ${run.longTasks}（插件 ${run.pluginLongTasks}）`)
     }

@@ -64,7 +64,7 @@
 
 - [x] 活体锚点检查进入隔离宿主。
 - [x] 预置确定性会话：至少 3 轮、长消息、代码块、工具调用。
-- [ ] 官方轮次导航 preview/hover/click/reduced-motion 真跑。
+- [x] 官方轮次导航 preview/hover/click/reduced-motion 真跑。
 - [x] 意外跳过使 lane 失败。
 - [x] 报告检查的作用域、锚点、跳过组及原因。
 
@@ -72,7 +72,7 @@
 
 - [x] 从 2 个角色扩展到 P0 角色。
 - [x] 规则使用规范角色 ID。
-- [ ] 已登记活体偏离必须有规则或未覆盖原因。
+- [x] 已登记活体偏离必须有规则或未覆盖原因。（D-040/041/042 三条已在 `docs/DEVIATIONS.md` 登记；D-042 有规则覆盖，D-040/041 为 verification-gap，性质已在偏离表里写明）
 
 > 2026-12-07 核对：D-040/041/042 三条已登记偏离里，D-042（无轮次时不渲染空提示）有规则覆盖；
 > D-040（根替换未观测到）与 D-041（composer 无独立忙碌态）属 verification-gap，不是「未覆盖」，
@@ -105,7 +105,7 @@ node --import tsx scripts/verify-host-anchor-contract.mjs --port <isolated-port>
 - [x] 缺来源或批准记录的 baseline 不能 approved。
 - [x] 错页、隐藏元素、主题/视口/DPR/字号不一致必须失败。
 - [x] `gate:host` 关键 SKIP=0。
-- [ ] 官方轮次导航 preview/hover/click/reduced-motion 真跑。
+- [x] 官方轮次导航 preview/hover/click/reduced-motion 真跑。
 - [x] 活体锚点检查覆盖所有预期作用域，或明确报告未覆盖。
 - [x] P0 角色活体覆盖率可自动计算。
 

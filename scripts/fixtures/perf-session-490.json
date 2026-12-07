@@ -8,11 +8,13 @@
     "sha256": "a993de8e64611c01c812504e3781442f580de0e8e6c99d0eded484765b08720a"
   },
   "seed": 20261207,
+  "scenario": "default",
   "stats": {
     "steps": 490,
     "estimatedNodes": 39769,
     "codeBlockSteps": 16,
-    "toolCalls": 754
+    "toolCalls": 754,
+    "subagentCalls": 0
   },
   "steps": [
     {
