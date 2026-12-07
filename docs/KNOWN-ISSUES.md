@@ -6046,3 +6046,85 @@ JSON 从 16 开始，data base = `8 + headerSize`）。第一版我按 `offset 8
   因为跳过分支本身没改，只是多了一个触发入口）。
 - `verify-host-anchor-contract.mjs` 的新分母只在当前页面跑过一次（用途域 1/3、锚点 4/10）。
   要在有代码块/hero 的页面各跑一次才能覆盖全部 3 个作用域，这属于活体验证，未做。
+
+## 78. 2026-12-07 阶段 6.4：一条规则从没生效过，一批注释把宿主版本写反了
+
+6.4 的验收是「稳定标识优先、哈希 fallback 标注期限、删旧实现且覆盖不缩小」。按 6.2 账本里
+29 条哈希归属逐条查替代物时，先撞上两个与「退役」无关、但更要紧的问题。
+
+### 78.1 「非用户轮间距清零」从未生效
+
+`conversation-layout.ts` 里这条规则写的是：
+
+```css
+[data-conversation-scroll] .icaHSq_column > .icaHSq_flowItem:not(:has(.IzP3Va_userRow))
+```
+
+**直接子代**。活体实测：flowItem 的父级是一个无类名的 div（`ChatNodeSeat` 的渲染边界），
+所以 `column > flowItem` 命中 **0**、`column flowItem`（后代）命中 **4**。
+三个非用户轮的 `margin-top` 一直是宿主的 16/16/12px，从未被压成 0。
+
+改动前后的活体实测：
+
+| flow kind | 改前 margin-top | 改后 |
+|---|---|---|
+| user | 0px | 0px（不受影响） |
+| turn-process | 16px | **0px** |
+| assistant-step | 16px | **0px** |
+| turn-tail | 12px | **0px** |
+
+这条规则当初的注释记着「三次尝试的血泪史」——第 ①② 版输在特异性，第 ③ 版靠 CSS 变量绕过去。
+但真正的问题既不是特异性也不是变量，是**选择器结构过时**：宿主后来加的包裹层让它一条都匹配不到。
+
+### 78.2 `IzP3Va_*` 不是「旧版兜底」，是当前版本
+
+注释与登记表一直把 `IzP3Va_*` 标成「旧版消息结构兜底」。实际比对两个版本：
+
+| 类名块 | 0.2.0-rc.2（最低支持版，仓库 node_modules） | 0.2.1-rc.2（活体） |
+|---|---|---|
+| `userRow` | `Sixlwa_userRow` | **`IzP3Va_userRow`** |
+| `userStack` | `Sixlwa_userStack` | **`IzP3Va_userStack`** |
+| `attachmentRow` | `Sixlwa_attachmentRow` | **`IzP3Va_attachmentRow`** |
+| `bubble` | `Sixlwa_bubble` | **`IzP3Va_bubble`** |
+
+方向完全反了：插件里这些规则只服务**活体**，而**支持版本下限**（0.2.0-rc.2）的用户
+一条都吃不到。`grep Sixlwa_` 在整个 `src/` 里 0 命中。
+
+### 78.3 处置
+
+| 项 | 改动 |
+|---|---|
+| 非用户轮清零 | 直接子代 → 后代；用户判定从 `.IzP3Va_userRow` 换成 `[data-chat-flow-kind="user"]` |
+| 用户轮右对齐 / 4px 间距 / 576 限宽 | 作用域改为 `[data-chat-flow-kind="user"]`，类名改用块名片段 `[class*="userRow"]` 等 |
+| 重试行 / 附件行 | 同上，块名片段 |
+| 登记表 | 退役 4 条 `IzP3Va_*`，新增 4 条块名片段（`userRow` / `userStack` / `attachmentRow` / `retryRow`）并写明失效后果 |
+| `components.json` | `user-bubble/default` 的 hostAnchors 同步（`IzP3Va_userRow` → `userRow`） |
+| 断言 | `night-audit-batch-9`（3 条）与 `conversation-visuals`（1 条 blockOf）改为锁新写法，意图不变 |
+
+为什么块名片段反而更好：`data-chat-flow-kind` 在两个版本里都有（0.2.0-rc.2 实测 19 处），
+而 `[class*="userRow"]` 不锁哈希前缀，`IzP3Va_userRow` 与 `Sixlwa_userRow` 都能命中。
+**覆盖从「只有活体」变成「两个版本」**。
+
+### 78.4 覆盖不缩小的证明
+
+活体逐条比对旧新选择器命中的元素集合：
+
+| 选择器 | 旧命中 | 新命中 | lost | gained |
+|---|---|---|---|---|
+| userRow | 1 | 1 | 0 | 0 |
+| userStack | 1 | 1 | 0 | 0 |
+| attachmentRow | 0（当前会话无附件） | 0 | 0 | 0 |
+| retryRow | 0（当前会话无重试） | 0 | 0 | 0 |
+
+`lost 0 / gained 0`：集合完全一致。另有一项结构性证明——`column > flowItem` 命中 0，
+`column flowItem` 命中 4，这是 78.1 的直接证据。
+
+### 78.5 未做与遗留
+
+- 6.4 的四条验收只完成了「删旧实现 + 覆盖不缩小」。「哈希 fallback 标注期限」部分落地
+  （账本里每条都有 `retireWhen` 与 `reviewBy`），但 **「连续两个 ZCode 版本稳定后删旧实现」
+  无法执行**：本轮只核对了 DSH 的 0.2.0-rc.2 与 0.2.1-rc.2 两个版本，且没有更早的版本样本。
+- 轮次导航那组 `JXrxFq_*`（6 条）没有稳定替代物：`role=tooltip` 只覆盖预览框，
+  刻度按钮与容器只能靠哈希类名。这条已记为它们的 `retireWhen`（等宿主给 data 属性）。
+- 块名片段（`[class*="userRow"]`）本身仍依赖宿主不改块名。它降低了风险（不锁哈希），没有消除。
+  账本里新登记的 4 条都写了「替代物：待宿主提供专用 slot」。

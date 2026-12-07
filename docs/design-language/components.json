@@ -914,8 +914,8 @@
           ],
           "hostAnchors": [
             "gOeFyG_card",
-            "IzP3Va_userRow",
-            "IzP3Va_userStack"
+            "userRow",
+            "userStack"
           ],
           "aria": null,
           "evidence": [
