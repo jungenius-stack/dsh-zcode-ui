@@ -340,6 +340,27 @@ add(
     : lastLines(anchorGovernance.output),
 )
 
+// 阶段 6.5：性能 lane。用版本化夹具跑三次，输出波动范围与阈值判定。
+// 需要 chromium：拿不到就报 SKIP（走允许清单，带到期日），绝不静默 PASS——
+// 「没测」和「测了通过」在性能这件事上必须分开，否则回归永远不会被看见。
+console.log('\n== 性能 lane ==')
+const perfLane = run(['scripts/perf-lane.mjs', '--json'], 'perf-lane')
+let perfSummary = ''
+try {
+  const parsed = JSON.parse(perfLane.output.slice(perfLane.output.indexOf('{')))
+  perfSummary = parsed.environment === undefined
+    ? ''
+    : `p95 ${Math.max(...parsed.runs.map(run => run.p95))}ms / 波动 ${(parsed.spread.ratio * 100).toFixed(1)}% / ${parsed.runs[0]?.nodes ?? 0} 节点`
+} catch { /* 输出不是 JSON：下面按失败处理 */ }
+if (perfLane.ok) {
+  add('perf-lane', 'fixture-490', STATUS.PASS, perfSummary || 'ok')
+} else if (/无法启动 chromium|Cannot find module 'playwright'|Executable doesn't exist/.test(perfLane.output)) {
+  // 环境没有浏览器：这是「没测」，不是「不适用」；状态用 SKIP，靠允许清单给出到期日。
+  add('perf-lane', 'fixture-490', STATUS.SKIP, `无 chromium，未执行（${lastLines(perfLane.output).slice(0, 120)}）`)
+} else {
+  add('perf-lane', 'fixture-490', STATUS.FAIL, lastLines(perfLane.output))
+}
+
 let allowlist
 try {
   allowlist = loadAllowlist(root)

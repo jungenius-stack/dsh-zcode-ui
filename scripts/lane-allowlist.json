@@ -57,6 +57,13 @@
       "reason": "本机未安装 ZCode（CI / 其他机器）时角色级 diff 不适用；与 sentinel lane 同口径",
       "dueDate": "2027-03-31",
       "owner": "repo"
+    },
+    {
+      "lane": "perf-lane",
+      "check": "fixture-490",
+      "reason": "干净检出/CI 环境可能没有 Playwright 的 chromium；性能 lane 需要真实布局引擎，jsdom 测不出绘制与长任务",
+      "dueDate": "2027-06-30",
+      "owner": "repo"
     }
   ]
 }
