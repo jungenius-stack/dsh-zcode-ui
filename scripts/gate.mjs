@@ -349,6 +349,20 @@ add(
  * clean-build 隔离构建、锚点哨兵生命周期、性能夹具确定性…）在 gate 里从未执行过，
  * 只有单独 `npm run test:tools` 时才跑。这是本仓库最宽的一处门禁缺口。
  */
+/*
+ * 阶段 2「矩阵与基线中的偏离结论解析到 D-ID」：deviations.json 的 42 条记录各自声明了
+ * componentRefs（影响哪些组件），这里校验 components.json 的组件级 deviationIds 与之双向一致。
+ * 不做这一步时，从组件出发查不到「这个状态为什么和 ZCode 不一样」，只能反着翻 42 条记录。
+ */
+console.log('\n== 偏离 ↔ 组件链接 ==')
+const deviationLinks = run(['--import', 'tsx', 'scripts/link-deviations.mjs'], 'link-deviations')
+add(
+  'deviations',
+  'component-links',
+  deviationLinks.ok ? STATUS.PASS : STATUS.FAIL,
+  deviationLinks.ok ? (deviationLinks.output.trim().split('\n').pop() ?? 'ok') : lastLines(deviationLinks.output),
+)
+
 console.log('\n== node:test 工具链 ==')
 /*
  * 读 package.json 时允许失败：gate 的自测夹具（tests/gate-selftest.test.mjs）会造一个

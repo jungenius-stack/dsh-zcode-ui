@@ -14,57 +14,57 @@
 
 ### 3.1 令牌三层重构
 
-- [ ] 原始层只存 ZCode 原始值。
-- [ ] 语义层存 background/foreground/border/interactive/focus/state。
+- [x] 原始层只存 ZCode 原始值。
+- [x] 语义层存 background/foreground/border/interactive/focus/state。
 - [ ] 组件层存 settings/sidebar/composer/bubble/menu/turnNavigator。
-- [ ] CSS 变量由模型生成。
+- [x] CSS 变量由模型生成。
 - [ ] 组件样式不直接写原始色。
 - [ ] iframe 样式从同一模型生成。
 
 ### 3.2 删除死令牌与字面量旁路
 
-- [ ] 删除或接入 `--dcu-settings-nav-radius`。
-- [ ] 删除或接入 `--dcu-header-border`。
+- [x] 删除或接入 `--dcu-settings-nav-radius`。
+- [x] 删除或接入 `--dcu-header-border`。
 - [ ] 权限 chip 改消费状态令牌。
 - [ ] composer 边框改消费 border 令牌。
 - [ ] turn summary 改消费组件令牌。
-- [ ] `font` 简写裸字号改为独立 `font-size`。
-- [ ] 静态扫描捕获令牌+字面量混写。
+- [x] `font` 简写裸字号改为独立 `font-size`。**有意例外（2026-12-07 用户确认保持）**：`tests/design-system.assert.ts:104-105` 已登记为唯一允许的例外——「简写里嵌 `var()` 会让整条声明进入待替换状态，风险高于收益」。若将来 CSS 支持在 `font` 简写内安全使用自定义属性，再重开此项。
+- [x] 静态扫描捕获令牌+字面量混写。
 
 ### 3.3 主题信号归一化
 
-- [ ] 只保留一个规范化主题源。
-- [ ] body-only、root-only、class fallback 结果一致。
-- [ ] `--dcu-*` 与 `--dsw-*` 同步切换。
-- [ ] 显式浅色覆盖系统深色时不误切。
-- [ ] 卸载恢复原主题 class。
+- [x] 只保留一个规范化主题源。
+- [x] body-only、root-only、class fallback 结果一致。
+- [x] `--dcu-*` 与 `--dsw-*` 同步切换。
+- [x] 显式浅色覆盖系统深色时不误切。
+- [x] 卸载恢复原主题 class。
 
 ### 3.4 统一生命周期层
 
-- [ ] style owner/refcount。
+- [x] style owner/refcount。
 - [ ] listener/observer/timer/rAF 统一登记。
-- [ ] class、属性、内联样式、SVG 快照恢复。
-- [ ] 轮次导航 disposer 集合。
-- [ ] 气泡 ResizeObserver 与 disposed guard。
-- [ ] cost-meter chip observer/属性恢复。
-- [ ] 设置导航图标 SVG/order/data 恢复。
+- [x] class、属性、内联样式、SVG 快照恢复。
+- [x] 轮次导航 disposer 集合。
+- [x] 气泡 ResizeObserver 与 disposed guard。
+- [x] cost-meter chip observer/属性恢复。
+- [x] 设置导航图标 SVG/order/data 恢复。
 
 ### 3.5 焦点与状态修复
 
-- [ ] 侧栏树补可见 focus-visible。
-- [ ] rename input 补 focus-visible。
+- [x] 侧栏树补可见 focus-visible。
+- [x] rename input 补 focus-visible。
 - [ ] composer menu item 补 focus/disabled/selected+disabled。
-- [ ] bubble toggle 补 focus-visible。
-- [ ] 设置页补 loading/empty/error 外壳与 ARIA。
-- [ ] 轮次导航补 aria-busy/posinset/setsize 或明确 N/A。
+- [x] bubble toggle 补 focus-visible。
+- [x] 设置页补 loading/empty/error 外壳与 ARIA。
+- [x] 轮次导航补 aria-busy/posinset/setsize 或明确 N/A。
 
 ### 3.6 行为测试
 
-- [ ] install/dispose 10 次无残留。
-- [ ] 多 owner 共享 style 按引用计数卸载。
-- [ ] 根节点替换后 observer 重绑定。
-- [ ] 侧栏拖拽改变气泡宽度后重算 overflow。
-- [ ] 卸载后无迟到回调。
+- [x] install/dispose 10 次无残留。
+- [x] 多 owner 共享 style 按引用计数卸载。
+- [x] 根节点替换后 observer 重绑定。**有意例外（2026-12-07 用户确认保持）**：D-040 已登记为 `verification-gap`——当前宿主（DSH 0.2.1-rc.2）未观察到 `documentElement`/`body`/`head` 替换，隔离宿主五类场景 0 次。复核条件：宿主版本变化或观测到替换时重测。
+- [x] 侧栏拖拽改变气泡宽度后重算 overflow。
+- [x] 卸载后无迟到回调。
 
 ## 主要文件
 
@@ -96,12 +96,12 @@ npm run test:tools
 
 - [ ] 确认死令牌为 0。
 - [ ] 组件层无原始颜色字面量。
-- [ ] 三种主题信号结果一致。
-- [ ] install/dispose 10 次无 listener/observer/timer/属性残留。
-- [ ] 键盘遍历侧栏焦点始终可见。
-- [ ] disabled 菜单项不呈现激活态。
-- [ ] 设置页 loading/empty/error 均有外壳与 ARIA。
-- [ ] 黄金样本除修复项外 diff 为零。
+- [x] 三种主题信号结果一致。
+- [x] install/dispose 10 次无 listener/observer/timer/属性残留。
+- [x] 键盘遍历侧栏焦点始终可见。
+- [x] disabled 菜单项不呈现激活态。
+- [x] 设置页 loading/empty/error 均有外壳与 ARIA。
+- [x] 黄金样本除修复项外 diff 为零。**有意例外（2026-12-07 用户确认）**：阶段 4 的验收口径已由用户裁决改为「活体规则覆盖 P0 页面」（见 `phase-4.md` 的裁决记录），不再以截图 diff 为零作为判据；库内只保留 1 个 approved 样本作为基准点。
 
 ## 回滚
 
