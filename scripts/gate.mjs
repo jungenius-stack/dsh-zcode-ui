@@ -326,6 +326,20 @@ add(
   docGovernance.ok ? 'ok' : lastLines(docGovernance.output),
 )
 
+// 阶段 6.2：锚点治理账本。断言套件里的 tests/anchor-governance.assert.ts 已守字段合法性；
+// 这里再跑一次生成器本身，让「hard-check/warning/reference 分布 + owner 未知数」在 gate
+// 汇总里有一行读数——只看断言 PASS 看不出「账本正在退化成一片 unknown」这种趋势。
+console.log('\n== 锚点治理 ==')
+const anchorGovernance = run(['scripts/anchor-governance.mjs'], 'anchor-governance')
+add(
+  'anchor-governance',
+  'ledger',
+  anchorGovernance.ok ? STATUS.PASS : STATUS.FAIL,
+  anchorGovernance.ok
+    ? (anchorGovernance.output.split('\n').find(line => line.startsWith('  hard-check'))?.trim() ?? 'ok')
+    : lastLines(anchorGovernance.output),
+)
+
 let allowlist
 try {
   allowlist = loadAllowlist(root)

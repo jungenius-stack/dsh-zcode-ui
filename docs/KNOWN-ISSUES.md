@@ -5882,3 +5882,56 @@ GLM 报的第 8 条（`Unloaded` 零用例）属实，已由清理测试覆盖�
 - 压缩后零刻度的形态（G11）只在 jsdom 里模拟，活体未复现（需要深度压缩的长会话）。
 - `npm run gate:host` 本批未跑；它有 `DCU_SEED_ROUNDS=1` 覆盖「刻度数 = 夹具轮数」，
   可作部署后的活体复核手段。
+
+## 75. 2026-12-07 阶段 6.2：73 个宿主锚点此前只有「是什么」，没有「凭什么存在、何时该走」
+
+来源：阶段 6.2 的实施探针。`src/client/host-anchor-contract.ts` 登记了 73 个宿主 CSS-module 锚点，
+但每条只有 `anchor` + `why`。缺的是决策信息：失效时界面少什么、什么条件下该删、谁在用、属于哪个组件状态。
+
+后果不是「现在坏了」，而是**6 年内会坏**：新增锚点的人不需要做任何决策，退役也就没有输入。
+这一点在最近六批审计里已经被验证过两次——`#zcode-toast-host` 与 `v4-turn-navigator` 都是
+「锚点写进来了，但没人记录它属于谁、什么时候该走」，于是把 ZCode 的结构当成 DSH 的用了很久。
+
+### 75.1 处置
+
+| 文件 | 改动 |
+|---|---|
+| `docs/design-language/anchor-governance.json` | 新增。73 条账本，字段 `id / classification / owner / fallback / retireWhen / reviewBy / consumedBy / components / why` |
+| `scripts/anchor-governance.mjs` | 新增。从契约 + 源码 + components.json 重建账本；`--write` 生成，默认校验 |
+| `tests/anchor-governance.assert.ts` | 新增。集合一致、字段合法、reviewBy 未过期、fallback 提取比例下限、无空消费者 |
+| `scripts/gate.mjs` | 新增 `anchor-governance` lane，在汇总里显示分类分布 |
+| `src/client/host-anchor-contract.ts` | 补 11 条 `why` 的「失效后果」（从使用点源码读出来的，见下） |
+
+### 75.2 可信度分档（关键设计）
+
+73 条逐条手写等于编数据。账本给每个字段标来源：
+
+| 字段 | extracted（从源读） | inferred（规则推） | unknown（写明原因） |
+|---|---|---|---|
+| fallback | 71 | 2 | 0 |
+| retireWhen | 1 | 72 | 0 |
+| owner | **0** | — | **73** |
+
+`owner` 全未知是**真实状态**，不是没做完：node_modules 只有最低支持版本 `dsh-client-ui-chat@0.2.0-rc.2`
+（哈希前缀 `eGxaPq_`），活体 0.2.1-rc.2 用的是 `JXrxFq_`，那些哈希在已安装源码里根本不存在。
+纯块名（`_section`、`_header`）则会同时命中 4–6 个宿主包，挑一个「看起来最像」的比不知道更糟。
+所以记录为 unknown + 原因，等有 0.2.1-rc.2 的包时重跑 `--write`。
+
+### 75.3 分类依据（机械可验证，非拍脑袋）
+
+- **hard-check 10 条**：参与运行时自检（`HOST_ANCHOR_GROUPS`），缺失会打 console 警告。
+- **reference 12 条**：旧版结构兜底（`IzP3Va_*`）或第三方前缀（`dsh-po-`、`ppByMG_*`、`oB5zFG_`、`icaHSq_*`）——这批最该删，复核期也设得更早（2027-03-31 对 2027-06-30）。
+- **warning 51 条**：有安全降级或静默失效，但前置条件无法从 DOM 先验判定。
+
+### 75.4 双向验证
+
+- 新增一个只在契约里登记的锚点 → `✗ 锚点在契约里但没有治理条目：mutationProbe_hash`，断言文件同时红。
+- 登记一个源码里不引用的锚点 → `AssertionError: 有 1 个锚点在源码里找不到使用点：unusedProbe_hash`。
+
+两条都是「加锚点必须先想清楚」，这正是 6.2 的要求。
+
+### 75.5 未验证 / 遗留
+
+- `owner` 73/73 未知，6.4 的「连续两个版本稳定后删旧实现」暂时无法机械执行，需要先补 owner。
+- `retireWhen` 72/73 是推断值（统一写成「宿主提供稳定 data 属性/slot/公开服务时删除」），只有 `bubble` 一条是源码里写明的具体条件。这不是缺陷，是把「通用规则」和「专属条件」分开记录的结果。
+- reviewBy 设了统一日期（warning/hard-check 2027-06-30，reference 2027-03-31）。到期会红，逼着续期或退役——这个机制本身还没经历过一次到期。
