@@ -113,7 +113,17 @@
   - 新增 `tests/perf-fixture.test.mjs`（4 例）：夹具与生成器一致、规模下限、已脱敏、确定性。
   - **遗留**：「5 万节点轮次滚动」与「多子代理」两个场景没单独建；数字来自合成页而非真实宿主；
     22 个旧 `perf-*.mjs` 未标注是否已被取代。
-- [ ] 6.6 可访问性与跨平台 — TODO（`verify-a11y-and-overflow.mjs` 只覆盖部分；无 390/900/1280 × DPR 矩阵；无 Windows/Linux 门禁）
+- [ ] 6.6 可访问性与跨平台 — **部分完成（4 项做了，3 项做不了）**
+  - `scripts/verify-a11y-live.mjs`：真实页面审计（名称/角色/键盘可达/焦点顺序/目标尺寸/模态限制），
+    按 `dcu-` 前缀把插件与宿主的成分分开，只把插件的问题判红。
+  - `scripts/verify-responsive-matrix.mjs`：3 视口 × 3 DPR × 2 主题 = 18 格，查横向溢出 /
+    零尺寸可聚焦 / 控件尺寸；用 CDP Emulation，跑完恢复原值。
+  - 修了 2 个真实缺陷：`.dcu-brand` 22 → 24px、`.dcu-wb-more` 20×20 → 24×24（WCAG 2.5.8 AA）。
+  - 抓到自己 2 个审计 bug：roving tabindex 被误判成不可达；祖先 `display:none` 漏判导致 18 格全假红。
+  - lane 区分「未部署」与「真回归」：部署位指纹与仓库 lib 不一致时报 SKIP 并提示先 deploy
+    （踩坑：`verify-deploy-parity.mjs` 默认只报告不失败，必须加 `--require`）。
+  - **做不了的 3 项**：axe（需新增 `axe-core` 全局依赖，待用户批准）、Windows 滚动条、
+    Linux/Windows 干净克隆门禁（本机只有 macOS；远端 CI 仍 BLOCKED）。
 
 **验收证据**：
 

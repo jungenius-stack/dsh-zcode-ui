@@ -103,6 +103,8 @@
     "test:host": "node scripts/verify-settings-exit.mjs",
     "test:live-anchors": "node --import tsx scripts/verify-host-anchor-contract.mjs --port 9223",
     "perf": "node scripts/perf-lane.mjs",
+    "a11y:live": "node --import tsx scripts/verify-a11y-live.mjs --port 9223",
+    "responsive:live": "node --import tsx scripts/verify-responsive-matrix.mjs --port 9223",
     "perf:fixture": "node scripts/build-perf-fixture.mjs",
     "perf:fixture:check": "node scripts/build-perf-fixture.mjs --check",
     "anchors:extract-host": "node scripts/extract-host-packages.mjs",

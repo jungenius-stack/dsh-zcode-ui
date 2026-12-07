@@ -361,6 +361,46 @@ if (perfLane.ok) {
   add('perf-lane', 'fixture-490', STATUS.FAIL, lastLines(perfLane.output))
 }
 
+/*
+ * 阶段 6.6：可访问性与响应式矩阵。
+ *
+ * 这两项都**依赖活宿主**（9223 上跑着的 DSH）。没开就报 SKIP 走允许清单——
+ * 「没测」和「测了通过」必须分开，尤其 a11y：一个静默的 PASS 会让无障碍回归永远不被发现。
+ *
+ * 只把**插件自己的**控件问题判成失败（脚本内部按 dcu- 前缀分栏）；宿主/第三方的问题
+ * 如实打印但不阻断，因为本插件改不了它们。
+ */
+console.log('\n== 可访问性 / 响应式 ==')
+for (const [lane, script, label] of [
+  ['a11y-live', 'scripts/verify-a11y-live.mjs', 'live-audit'],
+  ['responsive-live', 'scripts/verify-responsive-matrix.mjs', 'viewport-matrix'],
+]) {
+  const result = run(['--import', 'tsx', script, '--port', '9223'], lane)
+  if (result.ok) {
+    add(lane, label, STATUS.PASS, lastLines(result.output).split('\n').filter(Boolean)[0] ?? 'ok')
+    continue
+  }
+  if (/EADDRNOTAVAIL|ECONNREFUSED|没有可用的调试端口|connect/i.test(result.output)) {
+    add(lane, label, STATUS.SKIP, `活宿主不可用（9223 未开），未执行：${lastLines(result.output).slice(0, 100)}`)
+    continue
+  }
+  /*
+   * 活体测的是**部署位**的构建，不是仓库源码。源码里的修复没部署时，这里必然红——
+   * 那条红说明的是「工作树领先于部署」，不是「回归」。
+   *
+   * 两者必须分开，否则会出现两种坏结果：要么每次改完源码 gate 就红（逼人忽略这条 lane），
+   * 要么把这类红也记成 PASS（真正回归时看不出来）。做法：比对部署位指纹与仓库 lib 指纹，
+   * 不一致就报 SKIP 并写明「工作树领先于部署，先 npm run deploy」。
+   */
+  // --require：默认模式只报告不失败（exit 0），拿它做分支判断会永远走「一致」那一支。
+  const parity = run(['scripts/verify-deploy-parity.mjs', '--require'], 'deploy-parity')
+  if (!parity.ok) {
+    add(lane, label, STATUS.SKIP, `部署位与仓库 lib 不一致（工作树领先），活体测的是旧构建；先 npm run build && npm run sync:repo && npm run deploy。${lastLines(result.output).slice(0, 90)}`)
+    continue
+  }
+  add(lane, label, STATUS.FAIL, lastLines(result.output))
+}
+
 let allowlist
 try {
   allowlist = loadAllowlist(root)
