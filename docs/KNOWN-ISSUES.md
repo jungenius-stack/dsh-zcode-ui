@@ -23,7 +23,7 @@
 运行 `node tests/run-assertions.mjs` 的基线结果：
 
 ```
-69 个脚本；通过 / 不适用 / 失败数与不适用清单以实跑为准
+70 个脚本；通过 / 不适用 / 失败数与不适用清单以实跑为准
   采集方式：node --import tsx scripts/baseline.mjs --run（结果写进 docs/BASELINE.md）
   固定清单（有意跳过）：codex-suite-installer.assert.mjs、codex-suite.assert.ts、release-pipeline.assert.mjs
   2026-10-31 实跑（v2.2.0）：62 通过 / 3 跳过 / 0 失败；本轮新增工具卡守卫 6 条（见 CHANGELOG 2.2.0）
@@ -5935,3 +5935,49 @@ GLM 报的第 8 条（`Unloaded` 零用例）属实，已由清理测试覆盖�
 - `owner` 73/73 未知，6.4 的「连续两个版本稳定后删旧实现」暂时无法机械执行，需要先补 owner。
 - `retireWhen` 72/73 是推断值（统一写成「宿主提供稳定 data 属性/slot/公开服务时删除」），只有 `bubble` 一条是源码里写明的具体条件。这不是缺陷，是把「通用规则」和「专属条件」分开记录的结果。
 - reviewBy 设了统一日期（warning/hard-check 2027-06-30，reference 2027-03-31）。到期会红，逼着续期或退役——这个机制本身还没经历过一次到期。
+
+## 76. 2026-12-07 锚点 owner 从 0 补到 29：靠解活体应用包，不靠动仓库依赖
+
+第 75 条的遗留是「owner 73/73 未知，6.4 退役动不了」。原因是仓库 `node_modules` 只有最低支持版本
+`dsh-client-ui-chat@0.2.0-rc.2`（哈希 `eGxaPq_`），活体跑 `0.2.1-rc.2`（哈希 `JXrxFq_`）——那些哈希
+在已安装源码里根本不存在。
+
+### 76.1 做法与边界
+
+`scripts/extract-host-packages.mjs` 从本机 DSH 的 `app.asar` 解出 54 个宿主 UI 包到**临时目录**，
+再用 `--host-root` 喂给 `anchor-governance.mjs`。
+
+**没有动仓库依赖**：`package.json`、lockfile、`node_modules` 一个字节没改。AGENTS.md 把
+`@deepseek-ai/*` 列为不可变源、版本范围不得改，所以这里走的是「读已装应用包的文本」而不是「装新版本」。
+
+解包用的偏移公式与 `scripts/verify-asar-freshness.mjs` 一致（header JSON 长度在 offset 12，
+JSON 从 16 开始，data base = `8 + headerSize`）。第一版我按 `offset 8` 读长度，错了 4 字节，
+解出来的 `package.json` 全是垃圾而 `client.js` 看着没事——所以脚本里对两侧都做了结构校验。
+
+### 76.2 结果与三档
+
+| 归属状态 | 条数 | 依据 |
+|---|---|---|
+| 哈希归属（可信） | **29** | 带模块哈希前缀（`JXrxFq_preview`、`_6Qf49G_sidebarCol`），且在活体包里唯一命中 |
+| 裸块名线索 | 14 | 只是「这个英文词恰好只在一个包里出现」——块名不携带所属模块信息，换构建可能换包 |
+| 无法归属 | 30 | 纯块名在多个包、两个版本里都出现（`_section`、`_header`），是真实的信息上限 |
+
+裸块名那 14 条记 `owner.basis: 'weak'`、`source` 仍是 `unknown`，理由写进条目。这条区分是故意的：
+把 `titleCluster → conversation` 写成「已知」会让 6.4 在错误的包上做退役。
+
+### 76.3 一键入口
+
+`npm run anchors:rebuild`：解活体包 → 算归属 → 重建账本 → 校验。解不出活体包时**降级并告警**
+（只用 node_modules），`--strict` 下则失败，供发布前使用。
+
+### 76.4 一个假绿，已修
+
+第一版断言写的是 `if (metrics.owner.extracted > 0) { …检查 JXrxFq_* 必须归属… }`。
+降级重建时 `extracted` 一起变成 0，条件直接跳过检查——账本悄悄退回「全部 unknown」也没人拦。
+改成反向锁：只要账本里有 `JXrxFq_*`，归属结果就必须是 `live-asar`，否则红。
+实测降级重建会报 `JXrxFq_* 必须全部归属成功（0/7）`。
+
+### 76.5 未完成
+
+- 30 条无法归属的锚点需要上游提供稳定标识（data 属性 / slot）才能根治，这属于 6.4 与宿主侧的事。
+- 6.4 可以先做 29 条哈希归属那批：它们能明确回答「这个锚点该由哪个包的上游改动触发复核」。

@@ -71,7 +71,15 @@
     （node_modules 只有 0.2.0-rc.2 的 `eGxaPq_`，活体 0.2.1-rc.2 的哈希无法归属——记 unknown 并写原因，不猜）。
   - 新增 `tests/anchor-governance.assert.ts` + gate 的 `anchor-governance` lane。
   - 双向验证：新增未治理锚点 → 红（`锚点在契约里但没有治理条目`）；登记但源码无引用 → 红（`找不到使用点`）。
-  - 未完成：`owner` 全部未知，需在装有 0.2.1-rc.2 包的环境重跑 `--write`；6.4 的退役动作依赖它。
+  - **owner 已补（同日后续）**：新增 `scripts/extract-host-packages.mjs`，从本机 DSH 的 `app.asar`
+    解出活体 0.2.1-rc.2 的 54 个宿主 UI 包到临时目录（**不动仓库 node_modules / package.json**），
+    再用 `--host-root` 喂给生成器。结果：**哈希归属 29 条 / 裸块名线索 14 条 / 无法归属 30 条**。
+    一键入口 `npm run anchors:rebuild`（解活体包 → 算归属 → 重建 → 校验；解不出来时降级并告警，
+    `--strict` 下失败）。
+  - 裸块名（`titleCluster`、`themeCube`）即使只在某一个活体包里出现也不算归属：块名不携带所属模块
+    信息，换构建就可能换包。账本用 `owner.basis: weak` 标成线索，`source` 仍是 unknown。
+  - 仍未完成：30 条无法归属的里，多数是纯块名（`_section`、`_header` 在两个版本、多个包里都出现），
+    这是真实的信息上限，不是工具缺陷。6.4 的退役动作可以用那 29 条哈希归属先做。
 - [ ] 6.3 运行时契约 — TODO
 - [ ] 6.4 适配器退役 — TODO（依赖 6.2 的 retireWhen 字段）
 - [ ] 6.5 性能 lane — TODO（`scripts/perf-*.mjs` 已有 19 个脚本，但无版本化夹具、无三次连跑波动范围、未接入 gate）
