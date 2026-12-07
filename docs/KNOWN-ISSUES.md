@@ -6398,3 +6398,24 @@ label 是给测试与 DOM 查询留的钩子，但它让 presentation 失效，�
 **结论**：22 项里 3 项已裁决不做、2 项已做（本轮回勾）、7 项真该做但属独立工作包（保持未勾）。
 「全部做好」在字面上做不到——其中一部分是**当时刻意不做的决定**，重做等于推翻已有裁决。
 按 CHARTER 的「用户明确指令 > 本文档」原则，这些需要用户逐项裁决，不能由执行者代为翻案。
+
+### 81.6 C 类第一项：偏离反向链接（组件层本来就完整）
+
+用户选了「组件层令牌扩展」作为 C 类的第一项。查下来它是**做了没回勾**：
+`components.json` 已有 6 个 P0 组件、60 个状态，每个状态要么带 7–14 个 `roleRefs`，
+要么 `applicable: false` 并写明具体理由（18 条全部有原因，不是空占位）。所以这条不是缺口。
+
+真正缺的是同一句里的另一半：**偏离没连**。`deviations.json` 的 42 条记录都声明了
+`componentRefs`（它影响哪些组件），但 `components.json` 的 `deviationIds` 60/60 全空——
+正向有、反向没有，从组件出发查不到「这个状态为什么和 ZCode 不一样」。
+
+新脚本 `scripts/link-deviations.mjs` 按 `componentRefs` 反向派生，建立 **51 条链接**：
+settings-page 12 / sidebar 10 / turn-navigator 9 / composer 7 / tool-menu 7 / user-bubble 6。
+
+**写错一级，被 schema 拦下。** 第一版写在组件对象上（`component.deviationIds`），
+`components.schema.json` 直接拒绝——`$defs.component` 是 `additionalProperties: false`，
+而 `deviationIds` 属于 `$defs.state`。改到状态级后又撞上第二条约束：
+`applicable: false` 的状态必须 `roleRefs` 为空、`coverage: none`，往里塞偏离会造出
+「不存在的状态也有偏离」的假精度。最终只写 `applicable: true` 的状态。
+
+gate 新增 `deviations/component-links` 一条，防两边再次走散。
