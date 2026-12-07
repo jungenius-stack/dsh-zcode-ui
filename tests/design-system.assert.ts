@@ -687,7 +687,14 @@ for (const key of ['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home', 'E
 }
 assert.match(treeKeyboard, /item\.tabIndex = -1/, 'roving tabindex：非活动项必须置 -1')
 assert.match(treeKeyboard, /item\.setAttribute\('aria-level'/, 'treeitem 必须写 aria-level（ARIA 必填属性）')
-assert.match(treeKeyboard, /setAttribute\('role', 'presentation'\)/, '纯结构包裹层必须标为 presentation，否则 treeitem 的归属被打断')
+/*
+ * 6.6 修正：旧断言只锁「存在 setAttribute('role','presentation')」。
+ * 但 presentation 不传递祖先关系——ARIA 要求 treeitem 的**直接**父级是 tree 或 group。
+ * axe 在活体报 aria-required-parent 29 个节点正是这个原因。
+ * 现在锁两条并存：含 treeitem 的包裹层标 group，其余标 presentation。
+ */
+assert.match(treeKeyboard, /carriesTree \? 'group' : 'presentation'/, '包裹层归一化必须区分「有树语义子节点的层（group）」与「纯装饰（presentation）」')
+assert.match(treeKeyboard, /role === 'treeitem' \|\| role === 'group'/, '判据必须同时认 treeitem 与 group 子级，否则 group 的父级仍被 presentation 夹断')
 // 只观察 childList：本模块自己要写 aria-level / role / tabindex，
 // 若观察 attributes 就会自触发（相同值的 setAttribute 同样触发属性观察器，本仓库踩过）。
 assert.match(treeKeyboard, /observer\.observe\(root, \{ childList: true, subtree: true \}\)/, '观察器必须只观察 childList，不得观察 attributes（会自触发成死循环）')

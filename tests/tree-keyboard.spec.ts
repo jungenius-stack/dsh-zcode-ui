@@ -212,14 +212,32 @@ test('aria-level 按 role="group" 嵌套推导（与活体采集一致：分区 
   expect(item('最近 1').getAttribute('aria-level')).toBe('2')
 })
 
-test('纯结构包裹层被标为 presentation，treeitem 归属不再被夹断', () => {
-  // ARIA 要求 treeitem 由 tree 或 group 直接拥有；中间的裸 div 会让树结构散架。
-  for (const cls of ['dcu-wb-section-head', 'dcu-wb-collections', 'dcu-wb-group-member', 'dcu-wb-project']) {
-    expect(tree().querySelector<HTMLElement>(`.${cls}`)?.getAttribute('role'), cls).toBe('presentation')
+/*
+ * 6.6 修正（2026-12-07，axe 实测驱动）。
+ *
+ * 旧断言要求「所有纯结构包裹层都是 presentation」，理由是「让 treeitem 穿过它们归到 tree」。
+ * 这个前提是错的：presentation 只移除**该元素自身**的语义，不会传递祖先关系。
+ * ARIA 要求 treeitem 的**直接** ARIA 父级是 tree 或 group；中间夹 presentation 就是把链夹断。
+ * axe 因此在活体上报 aria-required-parent 29 个节点、aria-required-children 1 个节点。
+ *
+ * 现在的断言锁真正的要求：每个 treeitem 的直接父级必须有 group 或 tree 语义；
+ * 纯装饰层（内部没有 treeitem）才标 presentation。
+ */
+test('treeitem 的直接父级必须是 tree/group，纯装饰层才是 presentation', () => {
+  const items = [...tree().querySelectorAll<HTMLElement>('[role="treeitem"]')]
+  expect(items.length).toBeGreaterThan(0)
+  for (const item of items) {
+    const parentRole = item.parentElement?.getAttribute('role')
+    expect(
+      ['tree', 'group'].includes(parentRole ?? ''),
+      `${item.className} 的父级 role 是 ${parentRole ?? '(无)'}`,
+    ).toBe(true)
   }
+  // 纯装饰层（不含 treeitem 直接子级）仍标 presentation。
+  const section = tree().querySelector<HTMLElement>('.dcu-wb-section')
+  expect(section?.getAttribute('role')).toBe('presentation')
   // 已有显式 role 的元素不得被覆盖。
   expect(tree().querySelector<HTMLElement>('.dcu-wb-collection-body')?.getAttribute('role')).toBe('group')
-  expect(tree().querySelector<HTMLElement>('.dcu-wb-section')?.getAttribute('role')).toBe('presentation')
 })
 
 test('折叠子树不参与键盘遍历（项目层与分组层各一例）', () => {

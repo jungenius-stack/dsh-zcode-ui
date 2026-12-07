@@ -43,7 +43,11 @@ test('tree-keyboard dispose 恢复 role/aria-level/tabindex 原值', t => {
   const second = root.querySelector('#second')
   const dispose = installTreeKeyboard(root)
 
-  assert.equal(wrapper.getAttribute('role'), 'presentation')
+  /*
+   * 6.6 修正：`.wrapper` 直接包含 treeitem，按 ARIA 要求它的直接父级语义必须是 group。
+   * 旧断言锁 presentation，前提是「presentation 能让归属穿过」——那是错的（见 KNOWN-ISSUES §80）。
+   */
+  assert.equal(wrapper.getAttribute('role'), 'group')
   assert.equal(first.getAttribute('aria-level'), '1')
   assert.equal(first.getAttribute('tabindex'), '0')
   assert.equal(second.getAttribute('aria-level'), '2')
