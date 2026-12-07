@@ -178,16 +178,25 @@ test('host-anchor-contract：10 次 install/dispose 无 observer/rAF/timeout 残
   const warnings = []
   t.mock.method(console, 'warn', (...args) => { warnings.push(args) })
   const identities = []
+  /*
+   * 阶段 6.3 起这里注册 **2 个**观察器：一个盯 root 的 childList，另一个专门盯
+   * documentElement 上的 data-dcu-sidebar-motion（动画落定要补跑一次，见 host-anchor-contract.ts）。
+   * 断言从「新增 1 个」改成「新增 2 个」，两个都必须互不相同、且 stop 后都被摘掉——
+   * 只数总数会放过「新的那个忘了 disconnect」。
+   */
+  const OBSERVERS_PER_INSTALL = 2
   for (let index = 0; index < 10; index += 1) {
     const before = h.active.mutationObservers.length
     const stop = observeHostAnchors(h.document.body)
-    assert.equal(h.active.mutationObservers.length, before + 1)
-    const observer = h.active.mutationObservers[before]
-    assert.ok(observer)
-    assert.equal(identities.includes(observer), false)
-    identities.push(observer)
+    assert.equal(h.active.mutationObservers.length, before + OBSERVERS_PER_INSTALL)
+    for (let offset = 0; offset < OBSERVERS_PER_INSTALL; offset += 1) {
+      const observer = h.active.mutationObservers[before + offset]
+      assert.ok(observer, `第 ${offset + 1} 个观察器应已注册`)
+      assert.equal(identities.includes(observer), false, '每次 install 必须新建观察器，不能复用上一次的')
+      identities.push(observer)
+    }
     stop()
-    assert.equal(h.active.mutationObservers.length, before)
+    assert.equal(h.active.mutationObservers.length, before, 'stop 必须把两个观察器都摘掉')
     assert.equal(h.active.animationFrames.length, 0)
     assert.equal(h.active.timeouts.length, 0)
   }
