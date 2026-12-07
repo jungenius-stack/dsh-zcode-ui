@@ -64,6 +64,20 @@
       "reason": "干净检出/CI 环境可能没有 Playwright 的 chromium；性能 lane 需要真实布局引擎，jsdom 测不出绘制与长任务",
       "dueDate": "2027-06-30",
       "owner": "repo"
+    },
+    {
+      "lane": "a11y-live",
+      "check": "live-audit",
+      "reason": "需要活宿主（9223）读取真实 DOM；干净检出/CI 无 DSH 运行",
+      "dueDate": "2027-06-30",
+      "owner": "repo"
+    },
+    {
+      "lane": "responsive-live",
+      "check": "viewport-matrix",
+      "reason": "需要活宿主（9223）用 CDP Emulation 改视口/DPR；干净检出/CI 无 DSH 运行",
+      "dueDate": "2027-06-30",
+      "owner": "repo"
     }
   ]
 }
