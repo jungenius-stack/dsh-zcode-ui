@@ -6237,11 +6237,53 @@ a11y 与响应式两条 lane 测的是**部署位**的构建，不是仓库源�
 踩到的坑：`verify-deploy-parity.mjs` 默认模式**只报告不失败**（exit 0），拿它做分支判断
 会永远走「一致」那一支。必须加 `--require`。
 
+### 80.3b axe-core 接入与 tree ARIA 链修正（同日第二轮）
+
+用户批准后装了 `axe-core@4.14.1`（**仅 devDependency**，运行时 `dependencies` 仍只有 `lucide-react`）。
+
+接入方式：把 `axe.min.js` 通过 `Runtime.evaluate` 注入页面跑一次，用
+`runOnly: { type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa','best-practice'] }`。
+**归属判定看元素自身**（className 含 `dcu-` 段或带 `data-dcu*` 属性），不看祖先——
+第一版看祖先，把宿主渲染的 `.cm-foot`（挂在插件插槽容器里）和 `.ZogL4G_trigger` 误判成插件的。
+收紧后活体 10 条违规里 5 条是宿主的，不参与判定。
+
+**axe 抓到的真缺陷（2 条 critical，同一根因）：**
+
+```
+aria-required-parent     29 个节点
+aria-required-children    1 个节点
+```
+
+根因是 `tree-keyboard.ts` 的 `normalizeWrappers`：它把所有无 role 的 div 一律设 `role="presentation"`，
+注释里的假设是「这样 treeitem 能穿过包裹层直连 tree」。**这个假设是错的**——
+`presentation` 只移除**该元素自身**的语义，不会传递祖先关系。ARIA 要求 `treeitem` 与 `group` 的
+**直接**父级是 `tree` 或 `group`。
+
+活体真实链路（修复前）显示三种夹断同时存在：
+
+```
+tree > section[presentation] > body[group] > collections[presentation]
+     > collection[presentation] > treeitem
+```
+
+修了两轮才对：
+
+| 轮次 | 判据 | 结果 |
+|---|---|---|
+| 第一轮 | 直接子级含 `treeitem` → group | treeitem 的父级修好了，但 `group` 的父级仍是 presentation，axe 仍报 29 个节点 |
+| 第二轮 | 直接子级含 `treeitem` **或** `group` → group | 覆盖 `collections` / `group-member` 这些中间层 |
+
+另有一个顺序问题：`normalizeWrappers` 必须在 `assignLevels` **之后**跑。
+先归一化会把补出来的 `group` 也算进 `aria-level` 的层数，分区 treeitem 的层级从 1 变 2。
+
+连带更新了 3 处锁旧语义的断言（`tree-keyboard.spec.ts`、`tree-keyboard-snapshot.test.mjs`、
+`design-system.assert.ts`）——它们都把「必须是 presentation」写成了契约，而那条契约的前提是错的。
+
 ### 80.4 三条做不了（不做，也不假装做了）
 
 | 验收项 | 状态 | 原因 |
 |---|---|---|
-| axe serious/critical 为 0 | **未做** | 仓库无 `axe-core`；引入属于「新增全局依赖」，AGENTS.md 要求用户批准。自写脚本是 axe 的子集，报告里已标注不等价 |
+| axe serious/critical 为 0 | **已接入**（用户批准装 `axe-core@4.14.1`，仅 devDependency）。判据只算插件元素上的命中；活体待重启验证 |
 | Windows 经典/覆盖滚动条 | **未做** | 本机只有 macOS |
 | Linux/macOS/Windows 干净克隆门禁 | **只做了 macOS** | 同上；远端 CI 至今 BLOCKED（缺 workflow scope） |
 | 跨屏拖动后滚动条模式重测 | **未做** | 依赖 Windows 环境 |

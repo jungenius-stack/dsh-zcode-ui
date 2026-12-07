@@ -54,15 +54,37 @@ export function visibleTreeItems(root: HTMLElement): HTMLElement[] {
 }
 
 /**
- * 把纯结构包裹层标为 `role="presentation"`，让 treeitem 的归属不被夹断。
+ * 给纯结构包裹层补 ARIA 语义，让 treeitem 的归属链不断。
  *
- * 只处理**没有 role 的 div**：任何已经有 role 的元素（`tree` / `group` / `treeitem`）
- * 都不动，所以「显式声明过的语义」永远优先于本归一化。
+ * ## 历史与 6.6 的修正
+ *
+ * 原实现把**所有**无 role 的 div 一律设成 `role="presentation"`，以为这样能让
+ * treeitem「穿过」包裹层直连 tree。这个理解是错的：`presentation` 只移除**该元素自身**的语义，
+ * 它**不会**把祖先关系传递下去。ARIA 要求 `treeitem` 与 `group` 的**直接**父级是 `tree` 或 `group`；
+ * 中间夹一个 `presentation` 就等于把链夹断。
+ *
+ * axe 实测（2026-12-07，DSH 0.2.1-rc.2）报 `aria-required-parent` 29 个节点。活体真实链路
+ * （修复前）：
+ *   tree > section[presentation] > section-body[group] > collections[presentation]
+ *        > collection[presentation] > treeitem
+ * 三种夹断同时存在：treeitem 的父级是 presentation、group 的父级也是 presentation。
+ *
+ * 现在的规则看**直接子级**：
+ *   - 直接子级里有 treeitem 或 group（即它有树语义子节点）→ `role="group"`；
+ *   - 其余无 role 的 div → `role="presentation"`（纯装饰，移除语义是对的）。
+ *
+ * 判据必须包含「子级是 group」这一条：`collections`/`group-member` 这类中间层自己没有 treeitem
+ * 子级，但它们的子级是 group——若不标 group，group 的父级就又是 presentation，
+ * axe 仍会报（第一版只判 treeitem 子级时实测仍红 29 个节点）。
  */
 function normalizeWrappers(root: HTMLElement, book: DomSnapshotBook): void {
   for (const el of root.querySelectorAll<HTMLElement>('div:not([role])')) {
     book.captureAttribute(el, 'role')
-    el.setAttribute('role', 'presentation')
+    const carriesTree = [...el.children].some(child => {
+      const role = child.getAttribute('role')
+      return role === 'treeitem' || role === 'group'
+    })
+    el.setAttribute('role', carriesTree ? 'group' : 'presentation')
   }
 }
 
@@ -152,8 +174,18 @@ function createTreeKeyboardController(root: HTMLElement): TreeKeyboardController
   const refresh = (preferred?: HTMLElement | null): void => {
     if (disposed) return
     book.restoreDetached(element => root.contains(element))
-    normalizeWrappers(root, book)
+    /*
+     * 顺序要紧：先算 aria-level，再归一化包裹层。
+     *
+     * assignLevels 数的是「到树根之间有几层 role=group」。normalizeWrappers 会给
+     * 「直接含 treeitem 的包裹层」补上 group——那是为了满足 ARIA 的父子关系要求
+     * （treeitem 的直接父级必须是 tree 或 group），但它**不是**宿主原本的层级概念。
+     * 先 normalize 再 assignLevels 会把这种补出来的 group 也数进去，
+     * 分区 treeitem 的 aria-level 就从 1 变成 2（tests/tree-keyboard.spec.ts 实测到过）。
+     * 反过来——先按宿主原有语义算层级，再补包裹层——才让两者各归各位。
+     */
     assignLevels(root, book)
+    normalizeWrappers(root, book)
     applyRoving(root, book, preferred)
   }
 

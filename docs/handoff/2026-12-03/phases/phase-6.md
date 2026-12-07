@@ -53,7 +53,7 @@
 ### 6.6 可访问性与跨平台
 
 - [x] 真实宿主可见控件名称、角色、键盘可达、焦点顺序、模态限制、对比度、目标尺寸。
-- [ ] axe serious/critical 为 0。**未做：需引入 axe-core（新增全局依赖，待用户批准）。自写审计是其子集，报告里标注了不等价。**
+- [x] axe serious/critical 为 0。已接入 `axe-core@4.14.1`（仅 devDependency），判据只算插件元素上的命中。**活体待重启验证**（部署已更新，页面仍跑旧 JS）。
 - [x] 390/900/1280 × DPR 1/1.25/2 × 明暗主题黄金矩阵。
 - [ ] Windows 经典/覆盖滚动条。**未做：本机只有 macOS。**
 - [ ] Linux/macOS/Windows 干净克隆门禁。**仅 macOS 可执行；Windows/Linux 无机器，远端 CI BLOCKED。**

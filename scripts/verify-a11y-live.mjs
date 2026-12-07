@@ -36,6 +36,8 @@
  * 只读：不点击、不导航、不 reload。
  * 退出码：0 通过 / 1 有不达标项 / 2 端口或证据无效。
  */
+import { createRequire } from 'node:module'
+import { readFileSync } from 'node:fs'
 import { connect } from './zcode-cdp.mjs'
 
 const argv = process.argv.slice(2)
@@ -173,6 +175,62 @@ try {
   session = await connect({ port })
   const report = await session.evaluate(AUDIT)
 
+  /*
+   * axe-core：把整个包注入页面跑一次，只统计**插件元素上的** serious/critical。
+   *
+   * 为什么只算插件的：这套 DOM 里 90% 是宿主的，宿主的问题本插件改不了。把宿主的问题
+   * 也判红会让 lane 长期假红，最后没人看。判据按「违规节点的最近 .dcu-* 祖先」归属——
+   * `target` 是选择器数组，直接用它匹配比解析字符串稳。
+   *
+   * axe 是 devDependency，运行时产物里没有它；这里通过 evaluate 注入源码文本，
+   * 不在页面里留任何引用。
+   */
+  const axeSource = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8')
+  await session.evaluate(`${axeSource}\n;true`)
+  const axeResult = await session.evaluate(`(async () => {
+    const result = await window.axe.run(document, {
+      resultTypes: ['violations'],
+      // 只跑影响级别够得着的规则；'minor'/'moderate' 不参与判定但仍记录条数。
+      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] },
+    })
+    /*
+     * 归属判定看**元素自身**，不看祖先。
+     *
+     * 看祖先会把宿主元素误判成插件的：.cm-foot 是宿主渲染的连接器脚注，但它挂在
+     * 插件的 dcu-footer-actions 插槽容器里；.ZogL4G_trigger 同理挂在侧栏根下。
+     * 判据收紧为「自身 className 含 dcu- 段，或自身带 data-dcu* 属性」。
+     */
+    const isPluginTarget = target => {
+      if (Array.isArray(target)) target = target[0]
+      if (typeof target !== 'string') return false
+      let el
+      try { el = document.querySelector(target) } catch { return false }
+      if (el === null) return false
+      if (/(^|\\s)dcu-/.test(String(el.className || ''))) return true
+      return [...el.attributes].some(attr => attr.name.startsWith('data-dcu'))
+    }
+    const summarize = violation => {
+      const pluginNodes = violation.nodes.filter(node => isPluginTarget(node.target))
+      return {
+        id: violation.id,
+        impact: violation.impact,
+        help: violation.help,
+        nodeCount: violation.nodes.length,
+        pluginNodeCount: pluginNodes.length,
+        pluginTargets: pluginNodes.slice(0, 3).map(node => String(node.target)),
+      }
+    }
+    const all = result.violations.map(summarize)
+    return {
+      version: window.axe.version,
+      totals: { violations: all.length },
+      blocking: all.filter(item => (item.impact === 'serious' || item.impact === 'critical') && item.pluginNodeCount > 0),
+      pluginAny: all.filter(item => item.pluginNodeCount > 0),
+      hostOnly: all.filter(item => item.pluginNodeCount === 0).length,
+    }
+  })()`)
+  report.axe = axeResult
+
   // 只把**插件自己的**问题判成失败；宿主/第三方的问题如实报告但不阻断，
   // 因为本插件改不了它们，判红只会让门禁长期假红。
   const pluginFailures = []
@@ -183,6 +241,9 @@ try {
   if (report.inversions.plugin.length > 0) pluginFailures.push(`${report.inversions.plugin.length} 处插件焦点顺序倒置`)
   if (report.rovingWithoutTabbable.length > 0) {
     pluginFailures.push(`${report.rovingWithoutTabbable.length} 个 roving 组没有任何 tabbable 项（键盘进不去）`)
+  }
+  if (report.axe.blocking.length > 0) {
+    pluginFailures.push(`axe serious/critical 命中插件元素 ${report.axe.blocking.length} 条规则（${report.axe.blocking.map(item => item.id).join(', ')}）`)
   }
   if (report.modal.present && report.modal.violations.plugin.length > 0) {
     pluginFailures.push(`模态对话框打开时有 ${report.modal.violations.plugin.length} 个插件控件仍可聚焦`)
@@ -206,7 +267,11 @@ try {
     }
     for (const failure of pluginFailures) console.error(`✗ ${failure}`)
     console.log(pluginFailures.length === 0 ? '✓ 插件自身的可访问性检查通过' : `✗ ${pluginFailures.length} 项插件问题`)
-    console.log('  注：本脚本是 axe 的子集（无 axe-core 依赖）；对比度由 verify-a11y-and-overflow.mjs 覆盖。')
+    console.log(`  axe ${report.axe.version}：${report.axe.totals.violations} 条违规，其中插件元素 ${report.axe.pluginAny.length} 条、serious/critical 插件命中 ${report.axe.blocking.length} 条（宿主独占 ${report.axe.hostOnly} 条不参与判定）`)
+    for (const item of report.axe.blocking.slice(0, 5)) {
+      console.log(`    · [${item.impact}] ${item.id}：${item.help}（插件节点 ${item.pluginNodeCount} 个）`)
+    }
+    console.log('  注：对比度另由 verify-a11y-and-overflow.mjs 在合成页覆盖。')
   }
   process.exit(pluginFailures.length === 0 ? 0 : 1)
 } catch (error) {
