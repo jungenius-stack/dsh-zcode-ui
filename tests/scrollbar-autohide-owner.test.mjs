@@ -293,3 +293,48 @@ test('scrollbar-autohide：10 次 install/dispose 无残留', t => {
   const h = harness(t)
   h.cycle(() => installScrollbarAutohide(), 10)
 })
+
+// ── 3.4-4a-1b（2026-12-08）：静息可见契约的运行时侧回归 ─────────────────────────
+// 背景见 tests/scrollbar-idle-visible.assert.ts：静息态由 transparent 改为「常显 10%」
+// （ZCode 4.2.0 口径）。那支断言锁 CSS 源码，这里锁**运行时行为**——
+// 状态机在滚动→停歇的整个周期里只允许在 active/hover/dragging 三档间切换，
+// 绝不许把一个「让滚动条消失」的属性留在元素上。
+test('scrollbar-autohide：滚动→停歇完整周期内 active 必然清除', async t => {
+  const h = harness(t)
+  const dispose = installScrollbarAutohide()
+  const container = scrollContainer(h)
+
+  assert.equal(container.hasAttribute('data-dcu-scrollbar-active'), true)
+  assert.equal(h.active.timeouts.filter(record => record.delay === 1000).length, 1)
+
+  // 跑完那枚 1s idle 计时器：deactivate 必须把属性摘掉，css 才回落到常显档。
+  h.advanceTimers(1000)
+  assert.equal(
+    container.hasAttribute('data-dcu-scrollbar-active'),
+    false,
+    '停歇 1s 后 active 必须消失——否则滚动条永远停在提亮档，与「静息常显 10%」的契约不符',
+  )
+  // 关键：1s 之后不许残留任何让它消失的标记；三档全无 = 走静息常显。
+  for (const attr of ['data-dcu-scrollbar-hover', 'data-dcu-scrollbar-dragging']) {
+    assert.equal(container.hasAttribute(attr), false, `停歇后不得残留 ${attr}`)
+  }
+  dispose()
+  h.assertNoLeaks()
+})
+
+test('scrollbar-autohide：常显语义下连续滚动只在 active 档内往复，不产生透明档', async t => {
+  const h = harness(t)
+  const dispose = installScrollbarAutohide()
+  const container = scrollContainer(h)
+
+  // 连续三次滚动：每次都重置 1s 计时器，属性始终 active。
+  for (let i = 0; i < 3; i += 1) {
+    container.dispatchEvent(new h.window.Event('scroll'))
+    assert.equal(container.hasAttribute('data-dcu-scrollbar-active'), true)
+    assert.equal(h.active.timeouts.filter(record => record.delay === 1000).length, 1, '每次滚动只允许一枚待触发的 idle 计时器（旧计时器必须被清）')
+  }
+  h.advanceTimers(1000)
+  assert.equal(container.hasAttribute('data-dcu-scrollbar-active'), false)
+  dispose()
+  h.assertNoLeaks()
+})

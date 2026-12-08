@@ -5,8 +5,8 @@
 
 ## 汇总
 
-- 类别：deviation 13 / scope-exclusion 8 / verification-gap 10 / aligned-reference 11
-- 状态：active 23 / monitoring 8 / resolved 11
+- 类别：deviation 13 / scope-exclusion 8 / verification-gap 10 / aligned-reference 12
+- 状态：active 23 / monitoring 8 / resolved 12
 
 ## 有意偏离（deviation）
 
@@ -654,4 +654,20 @@
 - 证据：`docs/design-language/deviations-draft.md::T-UNC-001`、`docs/COVERAGE-MATRIX.md:112`、`src/client/tree-keyboard.ts:1-26`
 - owner：`repo`
 - 退役条件：ZCode 4.1.2 基线变化或当前实现漂移时重新打开。
+- 状态：`resolved`
+
+### D-043 会话滚动条静息常显（推翻 night2 的自动隐藏口径）
+
+- 类别：`aligned-reference`
+- 角色：—
+- 组件：—
+- ZCode 期望：ZCode 4.2.0 应用本体 app.asar 全局规则 *{scrollbar-width:thin;scrollbar-color:var(--color-border) transparent}，--color-border = color-mix(in oklab, var(--color-neutral-950) 10%, transparent)：会话区滚动条全程常显 10%，无自动隐藏、无熄灭计时。
+- 插件实际：zcode-theme.ts 滚动条段静息档 --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l1)（亮 rgba(10,10,10,.1) / 暗 rgba(255,255,255,.1)）常显；滚动中/悬停提亮到 --dsw-alias-scrollbar-hover-l1（30%），拖拽 45%。活体实测：静息 rgba(10,10,10,0.1) → 滚动中 rgba(64,64,64,0.3) → 停 1.3s 回落 rgba(10,10,10,0.1)。
+- 理由：night2 surface-6 M5 的「静息 transparent → 1s 熄灭」取自 ZCode 3.x 工作区根实现（JS 侧另有一套自绘滚动条），不是 4.1.2/4.2.0 会话区口径；原口径下滚动条静息完全不可见，用户报「滚动时看不到自己在长对话里的位置」。用户 2026-12-08 选择「滚动时显形即可」，故按 4.2.0 常显口径修正——这是推翻旧偏离、回到 ZCode 本体的对齐。
+- 影响：会话区右缘常驻一条 10% 灰条（宽 5px + 3px 透明边）。比原先「静息全透明」更显眼，但这是 ZCode 4.2.0 的实际形态。状态机（active/hover/dragging 三档 + 总闸 html[data-dcu-scrollbar-autohide]）完全保留，模块不在场时仍回落宿主默认。
+- 证据：`docs/KNOWN-ISSUES.md::§82.1 证据 2（ZCode 4.2.0 app.asar 全局 scrollbar 规则与 --color-border 原文）`、`src/client/zcode-theme.ts::静息常显`、`src/client/scrollbar-autohide.ts::data-dcu-scrollbar-active`、`tests/scrollbar-idle-visible.assert.ts::静息档不得为透明`、`tests/scrollbar-autohide-owner.test.mjs::滚动→停歇完整周期内 active 必然清除`
+- owner：`repo`
+- 批准：J管 / 2026-12-08
+- 复核日期：2026-12-31
+- 退役条件：ZCode 会话区改回自动隐藏，或 4.x 后续版本把 * 规则从会话区排除。
 - 状态：`resolved`

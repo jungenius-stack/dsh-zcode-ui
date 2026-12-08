@@ -24,7 +24,14 @@ const BUDGET = {
      ① night16 G12 勘误（旧注释 46/56 为化石绝对值，活体实测 34→44）；
      ② flat/top 8px 行首变体「运行时未触发非死代码」登记（三断言+布局检查在用，不删）。
      纯注释行，零逻辑变更；注释即账——防止第四次被化石账本误导。 */
-  largestClientFileLines: 1140,
+  /* 2026-12-08 +10（1140 → 1150）：CodexWorkspaceBrowser.tsx 的「显示更多」行补
+     role="treeitem" + 登记注释。原因：axe 活体报 critical aria-required-children
+     （group 里出现无 role 的 button，经 presentation 包裹层穿透成 group 直接子级）。
+     CDP 对照实验：加 treeitem 后 aria-required-children / aria-required-parent /
+     aria-allowed-role 三条规则全部归零（活体 3 处命中 → 0）。
+     注释记录实验结论与「aria-level 交给 assignLevels，不手写」的理由，
+     防止下一个人把它当普通按钮改回去。纯注释 + 一个属性，零逻辑分支。 */
+  largestClientFileLines: 1150,
   /* 2026-10-26 +2（48 → 50）：
      CodexSidebar.tsx 的 `html[data-dcu-codex-sidebar-initialized] [data-...]{background-color:...!important}`
      用于切断侧栏开合动画期间的壁纸穿透链。实测去掉后 computed 立刻回到 rgba(0,0,0,0)，

@@ -34,17 +34,17 @@ function first(predicate) {
   return index
 }
 
-test('合法登记通过，42 条与分类/状态计数正确', () => {
+test('合法登记通过，43 条与分类/状态计数正确', () => {
   const result = verify()
   assert.equal(result.ok, true, result.errors.join('\n'))
-  assert.equal(result.stats.records, 42)
+  assert.equal(result.stats.records, 43)
   assert.deepEqual(result.stats.categories, {
     deviation: 13,
     'scope-exclusion': 8,
     'verification-gap': 10,
-    'aligned-reference': 11,
+    'aligned-reference': 12,
   })
-  assert.deepEqual(result.stats.statuses, { active: 23, monitoring: 8, resolved: 11 })
+  assert.deepEqual(result.stats.statuses, { active: 23, monitoring: 8, resolved: 12 })
 })
 
 test('ID 重复 → 红', () => {
