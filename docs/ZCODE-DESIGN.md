@@ -18,7 +18,7 @@
 | --- | --- |
 | docs/design-language/model.json | b9ab77e924d455db715ff5a72fe82bb9bd16587e5c06fc08508449fae5db1b69 |
 | docs/design-language/components.json | d72ca365f07c6492a085e1bb0ab96e33b26f82d246beade8762d798c6b61d178 |
-| docs/design-language/deviations.json | 07ed24fe193d94d764e0b306a8bdeab018f38d62f0b206d8f9f14048a3766329 |
+| docs/design-language/deviations.json | de2aa1713c0589fea4efba2fb92c81685e629d717a104e159a8783e16c823797 |
 | docs/baselines/zcode-4.1.2.json | 90d9bc003795b8abb7cb4c097d87765d22fd17838da666b05a0e35c184e2c0fe |
 
 ## 3. 三层模型

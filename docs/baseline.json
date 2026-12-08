@@ -16,7 +16,7 @@
   },
   "structure": {
     "largestClientFile": "src/client/CodexWorkspaceBrowser.tsx",
-    "largestClientFileLines": 1140,
+    "largestClientFileLines": 1150,
     "importantOccurrences": 62,
     "todoMarkers": 0
   },

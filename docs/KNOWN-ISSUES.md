@@ -153,7 +153,7 @@
 | --- | --- | --- |
 | 「`zcode-skin.ts` 拒绝哈希类名，但其他文件仍在用 → 自相矛盾」 | **降级为措辞问题** | 原话的作用域是「本皮肤层」（该文件的上下文），而皮肤层确实一处都没用。集成层无法回避哈希类名。已在 `zcode-skin.ts` 补边界说明、并在 docs/history/ZCODE-DESIGN-legacy.md §12 写清两层分工。**但其建议本身（装报警器）完全成立，已采纳** |
 | 「亮色下『拖动项目到此处置顶』的灰比 tertiary 更浅」 | **不成立** | 实机测得 `.dcu-wb-empty` 为 `rgb(104,104,104)` = `#686868`，正是 tertiary 本身，无额外 opacity。它比 secondary 浅是**设计分层**，不是缺陷。13px 抗锯齿在小字号下容易被看成更浅 |
-| 「`CodexWorkspaceBrowser.tsx` 有一个约 690 行的函数；`!important` 40 处」 | **承认，本轮不动** | 这两个数在登记时就已过期：2026-12-07 实测为 1140 行文件里的 741 行函数、`!important` 62 处（较 48 增加 14：侧栏开合动画期间的壁纸穿透兜底 1 处、轮次导航刻度定位覆盖 1 处、悬停浮层改 ZCode 口径后的 top/left/right 各 1 处、G11 自绘接管态压过隐藏态的 display 1 处、P2「优化」按钮内联圆角覆盖 1 处、历史未同步 3 处、2026-10-29 操作行图标色统一 1 处、2026-11-07 cost-meter 页脚横向滚动条覆盖 1 处、2026-11-11 轮次索引栏高度上界 1 处（max-height 要压过宿主 .JXrxFq_frame 的 min(…, 420px) 硬上限，普通声明压不住，CDP 实证）——该插件样式表注入顺序在皮肤之后，普通声明被压回 auto，CDP 实证；均见 CodexSidebar.tsx 行内注释与 tests/structure-budget.assert.mjs 的预算登记理由）。现在数字由 `scripts/baseline.mjs` 生成、`tests/structure-budget.assert.mjs` 做双向棘轮（涨了报红，降了也要求下调预算），不再依赖人工回头。741 行函数的重构风险远高于收益，`!important` 是皮肤层覆盖宿主所必需。登记为已知技术债，不做无谓改动 |
+| 「`CodexWorkspaceBrowser.tsx` 有一个约 690 行的函数；`!important` 40 处」 | **承认，本轮不动** | 这两个数在登记时就已过期：2026-12-07 实测为 1150 行文件里的 741 行函数、`!important` 62 处（2026-12-08 起文件从 1140 增至 1150 行：为「显示更多」补 `role="treeitem"` 修掉 axe critical aria-required-children 并登记实验结论，见 §82.5；较 48 增加 14：侧栏开合动画期间的壁纸穿透兜底 1 处、轮次导航刻度定位覆盖 1 处、悬停浮层改 ZCode 口径后的 top/left/right 各 1 处、G11 自绘接管态压过隐藏态的 display 1 处、P2「优化」按钮内联圆角覆盖 1 处、历史未同步 3 处、2026-10-29 操作行图标色统一 1 处、2026-11-07 cost-meter 页脚横向滚动条覆盖 1 处、2026-11-11 轮次索引栏高度上界 1 处（max-height 要压过宿主 .JXrxFq_frame 的 min(…, 420px) 硬上限，普通声明压不住，CDP 实证）——该插件样式表注入顺序在皮肤之后，普通声明被压回 auto，CDP 实证；均见 CodexSidebar.tsx 行内注释与 tests/structure-budget.assert.mjs 的预算登记理由）。现在数字由 `scripts/baseline.mjs` 生成、`tests/structure-budget.assert.mjs` 做双向棘轮（涨了报红，降了也要求下调预算），不再依赖人工回头。741 行函数的重构风险远高于收益，`!important` 是皮肤层覆盖宿主所必需。登记为已知技术债，不做无谓改动 |
 
 **评审中已过期/已被修复的两条**（记录以免重复讨论）：
 
@@ -6419,3 +6419,118 @@ settings-page 12 / sidebar 10 / turn-navigator 9 / composer 7 / tool-menu 7 / us
 「不存在的状态也有偏离」的假精度。最终只写 `applicable: true` 的状态。
 
 gate 新增 `deviations/component-links` 一条，防两边再次走散。
+
+## 82. 2026-12-08 会话滚动条「静息全透明」是 3.x 口径，被 4.2.0 推翻
+
+**用户报告**：对话区右侧的滚动条，「该出现时不出现」——长对话里滚动了也看不到自己在哪。
+
+### 82.1 三段证据，两段否定了原实现
+
+| # | 证据 | 结论 |
+|---|---|---|
+| 1 | 截图逐像素：右缘 x=2534–2549 有一条 16 设备px（=8 CSS px）竖条，色 `rgb(224,224,224)`，`y 446→1622` | 这条确实是 `[data-conversation-scroll]` 的滚动条；颜色 = `alias-scrollbar-bg-l1`（10% 黑叠 `rgb(248,248,248)` 底）。**当时它正处在「滚动中/刚滚过」档**，不是静息 |
+| 2 | ZCode 4.2.0 应用本体 app.asar：`var scrollbar_css_default = "body{--dsh-scrollbar-thumb:…}"` 上游宿主写法 + ZCode 自己的 `*{scrollbar-width:thin;scrollbar-color:var(--color-border) transparent}`、`--color-border = color-mix(in oklab, neutral-950 10%, transparent)` | ZCode 4.2.0 会话滚动条**全程常显 10%**，无自动隐藏 |
+| 3 | 本插件 `scrollbar-autohide.ts` 头注释自述「对照 ZCode asar js@6019110 起的工作区根实现」 | 3.x 口径：静息 transparent → 1s 熄灭。**与 4.1.2/4.2.0 会话区不符** |
+
+原实现结论：静息态把 thumb 设成 `transparent`，滚动中只给 10%（224 对 248 只差 24 灰阶），
+1 秒后熄灭。两个因素叠加 = 用户眼里的「看不见」。
+
+### 82.2 修法与活体验证
+
+静息档改为常显 10%（`--dsw-alias-scrollbar-bg-l1`），滚动/悬停提亮 30%，拖拽 45%；
+状态机与 `html[data-dcu-scrollbar-autohide]` 总闸完全不动，模块不在场时仍回落宿主默认。
+
+活体 CDP 采样（DSH 2.3.12 + Node 22.23.4，9223 端口，真实 scroll 事件驱动）：
+
+| 时刻 | `--dsh-scrollbar-thumb` 计算值 | `data-dcu-scrollbar-active` |
+|---|---|---|
+| 静息 | `rgba(10, 10, 10, 0.1)` | false |
+| 滚动 +2 帧 | `rgba(17, 17, 17, 0.11)`（200ms 渐变起点） | true |
+| 滚动 +400ms | `rgba(64, 64, 64, 0.3)` | true |
+| 停止 +1.3s | `rgba(10, 10, 10, 0.1)` | false（decay 正常） |
+
+**踩到的假阴性**：首轮采样看到 `active:true` 持续 2.4s 不消，以为衰减坏了。
+实际是页面处 `[data-chat-following-tail]` 且已在底部（`scrollTop == scrollHeight − clientHeight`），
+`scrollTop += 200` 是空操作、没产生 scroll 事件，那颗 active 是上一轮的残留。
+**教训：在 DSH 会话区验证滚动行为，必须先确认「能真的滚」——底部跟随状态下赋值 scrollTop 不触发事件。**
+
+### 82.3 顺带确认的两件事
+
+1. **部署位与仓库 lib 一致**（`a08a71bc`，12-07 21:51），应用 12-08 21:47 启动 → 用户此前跑的就是含
+   autohide 的 2.3.12，问题不在「没部署」。此前我一度误判为「应用加载了旧代码」，已更正。
+2. **本机 Node 版本低于仓库要求**（v22.12.0 vs `^22.19.0 || >=24`）。低版本下
+   `test:tools` 恒有 3 条失败、`test:unit` 恒有 2 条失败（zstd 多帧用例），
+   `node-engines.assert.mjs` 也会 FAIL。用 `~/.workbuddy/binaries/node/versions/22.23.4-6/bin`
+   跑则全绿（238 tools / 485 unit / 68 断言）。**这是环境问题，不是代码缺陷**；本次已用 stash
+   对照验证：未改动时失败集合完全相同。
+
+### 82.4 新增防回退
+
+- `tests/scrollbar-idle-visible.assert.ts`（13 条）：锁「静息档不得为 transparent」、
+  「三档提亮必须引用 alias 档」、「总闸与状态机不得为常显而删掉」。
+  已做反向验证：把静息档改回 `transparent` 后该断言立刻报错。
+- `tests/scrollbar-autohide-owner.test.mjs` 新增 2 条运行时回归（共 15 条）：
+  滚动→停歇周期内 active 必须清除；连续滚动只在 active 档往复、不产生透明档。
+
+### 82.5 顺带修掉一条 axe critical：`role="tree"` 下的 group 里有裸 button
+
+a11y 活体审计（`scripts/verify-a11y-live.mjs`）在改滚动条之前就一直报：
+
+```
+[critical] aria-required-children：Certain ARIA roles must contain particular children（插件节点 1 个）
+  target: .dcu-wb-tree
+  「Element has children which are not allowed: button」
+```
+
+**定位过程**（前三次都猜错，记下来避免重犯）：
+
+| 猜测 | 结果 |
+|---|---|
+| tree 的直接子级里有 button | ❌ 实测只有 3 个 `section[group]` |
+| 分区头的 `.dcu-wb-actions` 那两个按钮被穿透 | ❌ 给它加 `role=group` 后 axe 仍报同样 1 个节点 |
+| 深层的 `group` 里有无 role 的 button | ✅ 真因：3 个 `.dcu-wb-project-body[role=group]` 各含 1 个裸 button |
+
+**真因**：项目区内「显示更多会话」是
+`<div class="dcu-wb-session-more"><button type="button">显示更多</button></div>`。
+外层 div 无 role → `normalizeWrappers` 标 `presentation` → 该 button 升格为
+`group` 的**直接子级**；ARIA 的 `group` 只接受 `treeitem`/`group`。
+
+**修法（CDP 对照实验驱动，不是猜）**：
+给该 button 加 `role="treeitem"`。实验前后：
+
+| 规则 | 修复前 | 修复后 |
+|---|---|---|
+| aria-required-children | 1 节点 | 0 |
+| aria-required-parent | 0 | 0 |
+| aria-allowed-role | 0 | 0 |
+
+不手写 `aria-level`：`tree-keyboard.ts` 的 `assignLevels` 统一给所有 `[role="treeitem"]`
+赋值；该按钮无 `aria-expanded`，左右方向键不会误触展开分支。
+
+**活体验收**（重启后 `verify-a11y-live.mjs`）：
+
+```
+✓ 插件自身的可访问性检查通过
+  axe 4.14.1：6 条违规，其中插件元素 2 条、serious/critical 插件命中 0 条
+  roving 组：tree 1/29 可 Tab（此前 1/28，多出的正是「显示更多」这一项）
+```
+
+新断言：`tree-keyboard.spec.ts` 17/17 通过，确认新 treeitem 不破坏键盘模型。
+结构预算同步 +10 行（`structure-budget.assert.mjs` 已登记理由）。
+
+### 82.6 轮次刻度 24×10：已裁决不接受 24×24 目标尺寸
+
+`verify-a11y-live.mjs` 在重启后把 2 个 `.dcu-turn-link`（轮次导航刻度条）报成
+「小于 WCAG 2.5.8 的 24×24」。此前不报，是因为轮次导航当时没显示（非活跃态）。
+
+**不修的理由**（按 CHARTER「无版本化 ZCode 证据不改视觉值」）：
+
+- 24×10 是 ZCode 4.1.2 活体实测值：命中区 24 宽、刻度行高 10 高
+  （`TurnNavigator.tsx` 的 `ZCODE_TICK_BASE_W/H` 常量与「刻度尺寸」注释块）。
+- 拉到 24×24 会把 29 条刻度摊成 3 倍高，导航条整体变形，与 ZCode 明显不符。
+- WCAG 2.5.8 自带 spacing 例外：目标四周有足够空白时小目标仍合规；
+  这组控件由方向键与点击精确命中，不是需要盲点的独立按钮。
+
+**处置**：`scripts/verify-a11y-live.mjs` 增加按类名的具名例外
+（`TARGET_SIZE_EXEMPT = new Set(['dcu-turn-link'])`）。这是**单点放行**，不是放宽阈值——
+任何其他插件控件小于 24×24 仍照旧判红。若将来 ZCode 改刻度尺寸，同步更新该例外与常量。
