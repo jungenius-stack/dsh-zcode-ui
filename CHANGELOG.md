@@ -4,6 +4,15 @@
 
 Releases of **dsh-zcode-ui**. This package is a fork of [dsh-codex-ui](https://github.com/MichengAI/dsh-codex-ui)@1.1.34; the full upstream history up to that version lives in [docs/UPSTREAM-CHANGELOG.md](docs/UPSTREAM-CHANGELOG.md).
 
+## 2.3.14 - 2026-12-10
+
+**Screenshots only — no runtime change.**
+
+- **Two README screenshots were leaking real account data.** They showed the account name, the balance, five real project names, several real session titles, the per-turn cost and the token counters. All six were also six to eight weeks old and no longer matched the shipped interface.
+- **Every screenshot is re-shot against a throwaway host** (temporary `DSH_HOME`, temporary workspace, tarball built from this repo). The capture script also refuses to shoot if the page contains any known real value, so a future isolation mistake fails loudly instead of shipping.
+- Isolation needed `DSH_PROFILE_DIR` as well as `DSH_HOME`: the plugin resolves its preferences path from `homedir()`, so a throwaway host still rendered the real project list until that variable was pinned.
+- The demo conversation is synthetic and about this plugin's own sidebar, not the fixture padded with "this paragraph is long so the session scrolls" filler used by the host gate.
+
 ## 2.3.13 - 2026-12-10
 
 **Documentation and packaging only — no runtime change.**
