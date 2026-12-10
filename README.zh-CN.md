@@ -46,7 +46,7 @@
 ---
 
 > [!NOTE]
-> **自 2.0.0 起为稳定版（当前源码版本 2.3.12）。** ZCode 派生值有版本化证据；插件自有值登记为偏离。仓库由 71 个契约断言、60 个单元/集成测试文件与 23 个真机布局脚本守护——`npm run gate` 一条命令全跑，`pre-push` 钩子在任何东西进入 GitHub 之前执行同一道门禁。已知限制依旧如实列在 [`docs/KNOWN-ISSUES.md`](docs/KNOWN-ISSUES.md) 里。
+> **自 2.0.0 起为稳定版（当前源码版本 2.3.13）。** ZCode 派生值有版本化证据；插件自有值登记为偏离。仓库由 71 个契约断言、60 个单元/集成测试文件与 23 个真机布局脚本守护——`npm run gate` 一条命令全跑，`pre-push` 钩子在任何东西进入 GitHub 之前执行同一道门禁。已知限制依旧如实列在 [`docs/KNOWN-ISSUES.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/KNOWN-ISSUES.md) 里。
 > **非常欢迎纠错和改进建议**——请直接开一个 [issue](https://github.com/jungenius-stack/dsh-zcode-ui/issues)。最有用的反馈很简短：你期望看到什么、实际发生了什么，如果是视觉问题就附一张截图。
 
 DSH ZCode UI 把 DSH Web 的界面重新绘制成 ZCode（智谱 Zai）的视觉语言：侧栏、工作区会话树、头部搜索、输入框全部采用 ZCode 的几何、配色与图标，明暗两套主题都是。
@@ -57,7 +57,7 @@ DSH ZCode UI 把 DSH Web 的界面重新绘制成 ZCode（智谱 Zai）的视觉
 
 ## 成熟度
 
-2.0.0 是六周设计继承工作的收官版本。ZCode 派生值——包括 848 / 1104px 正文列、32px 行高、弹窗语法、动效令牌与启动画面——都绑定到批准的 4.1.2 基线及其版本化证据；插件自有值显式登记在 [`docs/DEVIATIONS.md`](docs/DEVIATIONS.md)。当前生成规范见 [`docs/ZCODE-DESIGN.md`](docs/ZCODE-DESIGN.md)，历史审计轨迹保留在 [`docs/history/`](docs/history/)。
+2.0.0 是六周设计继承工作的收官版本。ZCode 派生值——包括 848 / 1104px 正文列、32px 行高、弹窗语法、动效令牌与启动画面——都绑定到批准的 4.1.2 基线及其版本化证据；插件自有值显式登记在 [`docs/DEVIATIONS.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/DEVIATIONS.md)。当前生成规范见 [`docs/ZCODE-DESIGN.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/ZCODE-DESIGN.md)，历史审计轨迹保留在 [`docs/history/`](https://github.com/jungenius-stack/dsh-zcode-ui/tree/main/docs/history)。
 
 ## 你会得到什么
 
@@ -136,14 +136,22 @@ DSH ZCode UI 把 DSH Web 的界面重新绘制成 ZCode（智谱 Zai）的视觉
 
 ## 安装
 
-支持渠道是 GitHub 直装——`dsh plugin` 会把参数原样转发给 `pnpm`，
+两个渠道都支持。GitHub 直装会在打 tag 的那一刻跟上源码——`dsh plugin` 会把参数原样转发给 `pnpm`，
 而 pnpm 原生支持 `github:<owner>/<repo>` 这种写法：
 
 ```text
 dsh plugin --profile web add github:jungenius-stack/dsh-zcode-ui
 ```
 
-npm 仓库里只有截至 `2.3.10` 的历史构建；按包名安装不是支持渠道，版本可能落后于源码。
+按 npm 包名安装同样可用，也是插件目录与市场列表读取的渠道：
+
+```text
+dsh plugin --profile web add dsh-zcode-ui
+```
+
+两者由同一个打了 tag 的提交发布，内容不会分叉；发布传播期间 npm 可能短暂落后于源码。
+本页刻意不写死版本号——当前版本看
+[`CHANGELOG.zh-CN.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/CHANGELOG.zh-CN.md) 或 npm 页面。
 
 `lib/` 已随仓库提交，且本包没有 `prepare` 脚本，所以安装过程不会触发任何编译。
 
@@ -215,7 +223,7 @@ localStorage.removeItem('dcu-virtual-skip')      // 关掉（回到默认）
 且只有 19 个直接子元素，**两道闸门同时关死，即使打开也大概率不激活**。
 而按真实结构精确施加时，实测收益也只有 **1.13×**（13.8ms → 12.2ms）。
 所以它是默认关闭的：不是省性能，是不想让你以为它在工作。完整数据见
-[`docs/KNOWN-ISSUES.md`](docs/KNOWN-ISSUES.md) 的 §48（方案）、§50（真实结构）、§51.5（实测收益）。
+[`docs/KNOWN-ISSUES.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/KNOWN-ISSUES.md) 的 §48（方案）、§50（真实结构）、§51.5（实测收益）。
 
 长会话卡顿的主因不在本插件：宿主对消息是**全量渲染、没有虚拟化**（`entries.map`），
 真实会话里 23231 个节点 × 6072 条 CSS 规则，样式匹配占交互成本的 98.9%，
@@ -232,7 +240,7 @@ localStorage.removeItem('dcu-virtual-skip')      // 关掉（回到默认）
 有两项**继承来的**功能确实会碰文件，但只在你主动使用时：依赖面板会运行 `pnpm` 并可重写 `node_modules`，「移动会话到工作区」会重写该会话的工件文件。详见[能力范围与权限](#能力范围与权限)。
 
 **能和别的 DSH 插件一起用吗？**
-可以，与 profile 里的其他插件共存。需要说明的是：实机反馈的 4 个界面问题实际属于计费插件与 context-pilot，不归本插件——详见 [`docs/KNOWN-ISSUES.md`](docs/KNOWN-ISSUES.md)。
+可以，与 profile 里的其他插件共存。需要说明的是：实机反馈的 4 个界面问题实际属于计费插件与 context-pilot，不归本插件——详见 [`docs/KNOWN-ISSUES.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/KNOWN-ISSUES.md)。
 
 **为什么有 3 个断言是跳过的？**
 它们校验的是上游 monorepo 的发布契约（`packages/`、`.github/workflows/`），而本仓库是单包 fork，被测对象不存在。文件被保留并加显式 `SKIP` 块，而不是删除——见[已知限制](#已知限制)。
@@ -242,13 +250,13 @@ localStorage.removeItem('dcu-virtual-skip')      // 关掉（回到默认）
 
 ## 验证
 
-四层，都能在本地跑。`npm run gate` 把它们串成一条，`pre-push` 钩子会自动执行；耗时与用例数见 [`docs/BASELINE.md`](docs/BASELINE.md) 的实跑快照（本机正常负载下是分钟级，别按"几十秒"安排）：
+四层，都能在本地跑。`npm run gate` 把它们串成一条，`pre-push` 钩子会自动执行；耗时与用例数见 [`docs/BASELINE.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/BASELINE.md) 的实跑快照（本机正常负载下是分钟级，别按"几十秒"安排）：
 
 | 层级 | 命令 | 覆盖范围 |
 | --- | --- | --- |
 | 类型 | `npm run typecheck` | `tsc --noEmit`，覆盖 `src` 与 `tests` |
-| 单元 / 集成 | `npm run test:unit` | 60 个文件（用例数见 [`docs/BASELINE.md`](docs/BASELINE.md)） |
-| 契约断言 | `node tests/run-assertions.mjs` | 71 个脚本（通过 / 跳过见 [`docs/BASELINE.md`](docs/BASELINE.md)） |
+| 单元 / 集成 | `npm run test:unit` | 60 个文件（用例数见 [`docs/BASELINE.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/BASELINE.md)） |
+| 契约断言 | `node tests/run-assertions.mjs` | 71 个脚本（通过 / 跳过见 [`docs/BASELINE.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/BASELINE.md)） |
 | 真机布局 | `npm run test:layout` | 23 个 Chromium 脚本，量真实几何、交互、对比度与溢出 |
 
 `npm run gate:host` 是重型档：把插件打包、装进一个隔离的 `DSH_HOME`、起真实的 `dsh web`，再跑四个活宿主脚本（约 1–2 分钟）。改动插槽、注入或安装流程时用它。
@@ -257,13 +265,13 @@ localStorage.removeItem('dcu-virtual-skip')      // 关掉（回到默认）
 
 ## 已知限制
 
-都在 [`docs/KNOWN-ISSUES.md`](docs/KNOWN-ISSUES.md) 里如实记录——那份文件是唯一真源，以下每一条在其中都有完整展开：
+都在 [`docs/KNOWN-ISSUES.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/KNOWN-ISSUES.md) 里如实记录——那份文件是唯一真源，以下每一条在其中都有完整展开：
 
 - **有 3 个断言是有意跳过的。** 它们校验的是上游 monorepo 的发布契约（`packages/`、`.github/workflows/`），而本仓库是单包 fork，被测对象根本不存在。文件被保留并加显式 `SKIP` 块，而不是删除——删除会让「测试不见了」和「问题解决了」难以区分。
 - **兼容性边界：构建在 0.2.0-rc.2，日常运行在 0.2.1-rc.2。** `engines.dsh` 与 11 个 peer 的下界都是 `>=0.2.0-rc.2`（因为 `devDependencies` 钉在那里，本仓从未在更早的宿主上编译过）。上界保持 `<0.3.0-0` 是有意的：作者本人每天在 0.2.1-rc.2 上用它，收窄会把你挡在版本门禁外；但 0.2.1 确实没有进入构建与门禁——这个差别写在这里，而不是藏在一个看起来很宽的范围里。
 - **实机反馈的 7 个界面问题里，有 4 个不归本插件。** 它们被查到属于计费插件与 context-pilot（费用重复显示、状态栏拥挤），以及宿主内置控件；已记录在案，没有静默忽略。
 - **上游两个 issue（[#40](https://github.com/MichengAI/dsh-codex-ui/issues/40)、[#41](https://github.com/MichengAI/dsh-codex-ui/issues/41)）经探测未复现**（macOS、四种窗口尺寸）。两句都已不再是「未结」：上游于 2026-10-13 以 `state_reason=completed` 关闭（2026-10-18 复核）。非 macOS 平台、真实系统缩放、全屏/分屏仍未验证。
-- **CI workflow 已入库，但远端实际运行处于 BLOCKED。** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) 已在仓库内，push/PR 上执行：`pnpm install --frozen-lockfile`、`node scripts/gate.mjs`（含干净构建 lane）、`pnpm run test:tools`，以及 `node scripts/verify-clean-build.mjs --dist dist`。它**尚未**在 GitHub 上真正跑过：当前分支未推送，且推送凭据当前只有 `repo` scope（没有 `workflow` scope 时 GitHub 拒绝更新 workflow 文件）。在带 `workflow` scope 的推送成功前，CI 状态应记为 **BLOCKED**，不得写成通过。在那之前，门禁只在本地的 `pre-push` 上跑。本机 `node_modules` 处于手工修补状态（为绕开 `tsdown` 的依赖缺口），重新 `npm install` 后可能需要重新打补丁。
+- **CI workflow 已入库，但远端实际运行处于 BLOCKED。** [`.github/workflows/ci.yml`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/.github/workflows/ci.yml) 已在仓库内，push/PR 上执行：`pnpm install --frozen-lockfile`、`node scripts/gate.mjs`（含干净构建 lane）、`pnpm run test:tools`，以及 `node scripts/verify-clean-build.mjs --dist dist`。它**尚未**在 GitHub 上真正跑过：当前分支未推送，且推送凭据当前只有 `repo` scope（没有 `workflow` scope 时 GitHub 拒绝更新 workflow 文件）。在带 `workflow` scope 的推送成功前，CI 状态应记为 **BLOCKED**，不得写成通过。在那之前，门禁只在本地的 `pre-push` 上跑。本机 `node_modules` 处于手工修补状态（为绕开 `tsdown` 的依赖缺口），重新 `npm install` 后可能需要重新打补丁。
 
 ## 参考资料与致谢
 
@@ -272,21 +280,21 @@ localStorage.removeItem('dcu-virtual-skip')      // 关掉（回到默认）
 | 项目 | 在这里的角色 |
 | --- | --- |
 | [MichengAI/dsh-codex-ui](https://github.com/MichengAI/dsh-codex-ui)（Apache-2.0） | fork 的父项目——侧栏、工作区会话树、搜索、轮次导航、设置骨架、测试工具链与数据层思路都来自它。本 fork 基于它的 `1.1.34`，再加上 ZCode 皮肤与上述修复。 |
-| [zai-org/ZCode](https://github.com/zai-org/ZCode)（Apache-2.0） | 设计来源——色板、几何、图标选型与动效值均取自它。当前静态角色基线为 [ZCode 4.1.2](docs/baselines/zcode-4.1.2.json)，来自全量 asar 采集与 `analysis/*-r2.md` 报告；仅限活体的结论另行标注。 |
+| [zai-org/ZCode](https://github.com/zai-org/ZCode)（Apache-2.0） | 设计来源——色板、几何、图标选型与动效值均取自它。当前静态角色基线为 [ZCode 4.1.2](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/baselines/zcode-4.1.2.json)，来自全量 asar 采集与 `analysis/*-r2.md` 报告；仅限活体的结论另行标注。 |
 | [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) | 本插件所挂载的宿主程序。 |
 | [Lucide](https://lucide.dev/) | 侧栏使用的图标库。 |
 
 仓库内值得一读的存档：
 
-- [`AGENTS.md`](AGENTS.md) —— 每个 Agent 会话必须先读的入口规则。
-- [`docs/CHARTER.md`](docs/CHARTER.md) —— 以后所有优化、测试、发布与部署的最高总纲。
-- [`docs/ZCODE-DESIGN.md`](docs/ZCODE-DESIGN.md) —— 当前生成的设计规范。
-- [`docs/design-language/generated/coverage.md`](docs/design-language/generated/coverage.md) —— 角色与组件覆盖表。
-- [`docs/design-language/generated/gaps.md`](docs/design-language/generated/gaps.md) —— 证据、测试与覆盖缺口。
-- [`docs/DEVIATIONS.md`](docs/DEVIATIONS.md) —— 有意偏离、范围排除、证据缺口与已对齐参考。
-- [`docs/KNOWN-ISSUES.md`](docs/KNOWN-ISSUES.md) —— 已知问题、跳过的断言、环境遗留、发布前检查清单。
-- [`docs/UPSTREAM-CHANGELOG.md`](docs/UPSTREAM-CHANGELOG.md) —— fork 点之前的上游更新日志。
-- [`CONTRIBUTING.md`](CONTRIBUTING.md) —— 怎么构建、怎么验证、怎么提交。
+- [`AGENTS.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/AGENTS.md) —— 每个 Agent 会话必须先读的入口规则。
+- [`docs/CHARTER.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/CHARTER.md) —— 以后所有优化、测试、发布与部署的最高总纲。
+- [`docs/ZCODE-DESIGN.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/ZCODE-DESIGN.md) —— 当前生成的设计规范。
+- [`docs/design-language/generated/coverage.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/design-language/generated/coverage.md) —— 角色与组件覆盖表。
+- [`docs/design-language/generated/gaps.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/design-language/generated/gaps.md) —— 证据、测试与覆盖缺口。
+- [`docs/DEVIATIONS.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/DEVIATIONS.md) —— 有意偏离、范围排除、证据缺口与已对齐参考。
+- [`docs/KNOWN-ISSUES.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/KNOWN-ISSUES.md) —— 已知问题、跳过的断言、环境遗留、发布前检查清单。
+- [`docs/UPSTREAM-CHANGELOG.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/UPSTREAM-CHANGELOG.md) —— fork 点之前的上游更新日志。
+- [`CONTRIBUTING.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/CONTRIBUTING.md) —— 怎么构建、怎么验证、怎么提交。
 
 ## 反馈与贡献
 
@@ -294,8 +302,8 @@ localStorage.removeItem('dcu-virtual-skip')      // 关掉（回到默认）
 
 - **哪里不对、哪里难看？** 开一个 [issue](https://github.com/jungenius-stack/dsh-zcode-ui/issues)：说明你期望什么、实际发生了什么，视觉问题请附截图——侧栏与输入框的截图最有用。
 - **有想法或改进建议？** 同样开 issue 就行，没有别的流程。
-- **想直接提交改动？** 见 [CONTRIBUTING.md](CONTRIBUTING.md)——提交前 `npm run gate` 必须全绿。
-- **报之前先扫一眼** [`docs/KNOWN-ISSUES.md`](docs/KNOWN-ISSUES.md)：已知限制都写在里面了，包括哪些问题**不归本插件**。
+- **想直接提交改动？** 见 [CONTRIBUTING.md](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/CONTRIBUTING.md)——提交前 `npm run gate` 必须全绿。
+- **报之前先扫一眼** [`docs/KNOWN-ISSUES.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/KNOWN-ISSUES.md)：已知限制都写在里面了，包括哪些问题**不归本插件**。
 
 ## 开发
 

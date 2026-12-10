@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 import {
   GOVERNED_FILES,
+  LINK_FILES,
   extractCiStatus,
   verifyDocGovernanceData,
 } from '../scripts/verify-doc-governance.mjs'
@@ -28,7 +29,30 @@ test('1. 合法文档 → PASS', () => {
   const result = verify()
   assert.equal(result.ok, true, result.errors.join('\n'))
   assert.equal(result.stats.files, 8)
-  assert.ok(result.stats.links >= 80)
+  /*
+   * 原来这里断言 `links >= 80`。2026-12-10 改成「每个被治理文件至少有一个本地链接」。
+   *
+   * 为什么改：那条数字断言的真实意图是「校验器没扫到空文件就报绿」——一个防盗的
+   * 假绿检查。但把它写成总数下限，就把「链接多」当成了「链接对」，于是任何一次
+   * 合法的链接形式变更都会把它弄红。2.3.13 把 README 里 22 处指向 npm 包外文件的
+   * 相对链接改成绝对 GitHub URL（那些路径不在 files 白名单里，在 npmjs.com 上是
+   * 死链），本地链接从 80+ 降到 41，全部有效，却因为数量不足而失败——
+   * 防假绿的断言自己变成了假红。
+   *
+   * 现在守的是意图本身：每个文件都得有本地链接被真的校验到，且校验结果是零失效
+   * （后者由 result.ok 保证）。
+   */
+  // 至少有一批文件真的贡献了链接（防止校验器整个空转），且总数与逐文件之和对得上。
+  // 不要求每个文件都非零：ZCODE-DESIGN.md 与 DEVIATIONS.md 本来就不含本地链接，
+  // 把它们算成失败等于用「有没有链接」当作「文档好不好」的代理指标。
+  const perFile = result.stats.linksPerFile
+  const withLinks = Object.values(perFile).filter(n => n > 0).length
+  assert.ok(withLinks >= 5, `只有 ${withLinks} 个文件贡献了本地链接，校验器可能没扫到`)
+  assert.equal(
+    Object.values(perFile).reduce((a, b) => a + b, 0),
+    result.stats.links,
+    '逐文件计数之和与总数对不上——统计口径已失效',
+  )
   assert.equal(result.stats.ciStatuses['README.md'], 'BLOCKED')
 })
 

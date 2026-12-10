@@ -4,6 +4,14 @@
 
 **dsh-zcode-ui** 的发布日志。本包 fork 自 [dsh-codex-ui](https://github.com/MichengAI/dsh-codex-ui)@1.1.34，上游在该版本之前的完整历史见 [docs/UPSTREAM-CHANGELOG.zh-CN.md](docs/UPSTREAM-CHANGELOG.zh-CN.md)。
 
+## 2.3.13 - 2026-12-10
+
+**只改文档与打包元数据，运行时代码零变化。**
+
+- **安装章节对 npm 的说法是错的**。原来写「npm 仓库里只有截至 `2.3.10` 的历史构建，按包名安装不是支持渠道」——这个数字在 2.3.12 发布时就已经过期，更要紧的是它把读者从插件目录与市场列表真正读取的那个渠道上劝走。现在两个渠道都写明支持，且页面不再写死一个会腐烂的版本号。
+- **README 里有十一个链接在 npm 上是死链**。npm 只发布 `files` 白名单里的路径，所以指向 `AGENTS.md`、`CONTRIBUTING.md` 与九个 `docs/` 路径的相对链接在包页面上解析不到任何东西（那一整节仓库文档索引在 npm 上完全不可用）。现已改为绝对 GitHub URL；剩下三个相对链接（`CHANGELOG`、`LICENSE`、另一个 README）确实在包里，保持不动。
+- 仓库 homepage 字段与 npm topics 已与包元数据对齐。
+
 ## 2.3.12 - 2026-12-07
 
 **阶段 4–6 收口：活体规则、角色级升级 diff、锚点治理、性能与可访问性 lane；六批只读测试审计另修出 8 处静默失效。另修掉操作行的高频闪现，真因是宿主 tooltip 参与了 flex 布局。**
