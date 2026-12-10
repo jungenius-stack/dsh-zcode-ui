@@ -286,7 +286,7 @@ DSH 侧截图显示顶栏右侧有一个彩色方块按钮，原判断「像是�
 - **`packageManager` 与实际环境不一致**：`package.json` 声明 `pnpm@11.28.5`，
   该版本要求 Node >= 22.13；而 ZCode 内置 Node 为 22.12，无法直接运行它。
   本机可改用任意 Node 22.22.x（如 22.22.2-6，已验证可用），具体路径随各人环境而定。
-- **CI 配置在仓库里，但远端仍 BLOCKED**：[`.github/workflows/ci.yml`](../.github/workflows/ci.yml) 已创建，push/PR 会执行安装、`node scripts/gate.mjs`、`npm run test:tools` 与干净构建校验。当前分支未推送，且推送凭据只有 `repo` scope、缺 `workflow` scope，GitHub 拒绝创建/更新 workflow 文件；在带 `workflow` scope 的推送成功前，不得写成“CI 已通过”。
+- **CI 配置在仓库里，但远端仍 BLOCKED**：[`.github/workflows/ci.yml`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/137a580/.github/workflows/ci.yml) 已创建，push/PR 会执行安装、`node scripts/gate.mjs`、`npm run test:tools` 与干净构建校验。当前分支未推送，且推送凭据只有 `repo` scope、缺 `workflow` scope，GitHub 拒绝创建/更新 workflow 文件；在带 `workflow` scope 的推送成功前，不得写成“CI 已通过”。
    `npm test` 包含 `npm run typecheck && vitest run && tsdown && node tests/run-assertions.mjs`，
    其中脚本统一用 `npm run` / `node`；`pnpm` 仅用于安装依赖。
 - **构建与测试必须用正确的 Node（2026-10-12 更正：此前"缺原生绑定"是误判）**：
