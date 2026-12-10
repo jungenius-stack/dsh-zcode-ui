@@ -58,7 +58,6 @@ import { observeComposerToolMenus } from './composer-tool-menus.ts'
 import { installComposerVisuals } from './composer-visuals.ts'
 import { installScrollbarAutohide } from './scrollbar-autohide.ts'
 import { installConversationLayout } from './conversation-layout.ts'
-import { installActionHoverHold } from './action-hover-hold.ts'
 import { installUserBubbleCollapse } from './user-bubble-collapse.ts'
 import { hasConnectWorkspace, hasOpenWorkspace, hasStartSession, recentWorkspaceId, workspaceBaselinesReady } from './workspace-compat.ts'
 import { HostActionError, type HostAction, UserFacingError } from './user-error.ts'
@@ -215,9 +214,6 @@ export function apply(ctx: ClientContext): void {
   ctx.effect(() => observeOfficialTurnNavigators(), 'zcode-ui-for-dsh: official turn navigator')
   // 会话区骨架三件（C1 列宽 / C2 轮组间距 / C3 行高），对齐 ZCode 03c 矩阵
   ctx.effect(() => installConversationLayout(), 'zcode-ui-for-dsh: conversation layout')
-  // 用户轮操作行的悬停保持：宿主把最后一颗按钮贴死容器边界（右/下边距实测 0px），
-  // 光标停在边界上时行 :hover 反复丢失 → 整排按钮高频闪烁。本模块只加属性，不动几何。
-  ctx.effect(() => installActionHoverHold(), 'zcode-ui-for-dsh: action hover hold')
   // 用户气泡长文本折叠（ZCode：120px + 展开钮 + 底部渐隐）
   ctx.effect(() => installUserBubbleCollapse(), 'zcode-ui-for-dsh: user bubble collapse')
   // ZCode 索引的 hover 递进（按距离逐条缩放），宿主原生只做当前条。

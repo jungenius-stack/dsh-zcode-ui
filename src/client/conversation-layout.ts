@@ -162,6 +162,28 @@ html[data-dcu-classic-scrollbar] [data-conversation-scroll]:not(:has([data-conve
 [data-conversation-scroll] .icaHSq_column .icaHSq_flowItem:focus-within .d1vkyW_actions{
   opacity:1;
 }
+/* ── 操作行「高频闪现」的真因修复（2026-12-09 活体实测 9223，推翻交接包结论）──
+   宿主把行内按钮的 tooltip 渲染成**这一排的子元素**，且用 「position:relative」
+   ——也就是「已经算好了浮层坐标（内联 left/top = 按钮中心 x / 按钮下沿 +8），
+   却仍然占着 flex 布局的那一格」。后果是一条自激振荡：
+
+     光标压上按钮 → tooltip 插入 → 这排（右对齐）被它的 140px 撑宽 261→405px
+     → 按钮整体被推左 144px、离开光标 → tooltip 消失、行缩回 → 按钮回到光标下
+     → tooltip 再插入 …… 实测 1.25 秒内 25 次 pointerenter / 52 次 pointerleave，
+     约 12Hz，肉眼就是「高频闪现」。
+
+   所以闪烁与「贴边 1px 抖动」无关：位移是 140px 级，不是 1px 级；而且行自身的
+   :hover 全程为真（撑宽后的行仍然盖着光标），所以「给整排加 opacity 保持」和
+   「给按钮外扩 8px 命中区」两版补丁都不可能命中它（已实测无效，已撤回）。
+
+   修法：把 tooltip 放回它本来就该在的定位体系（fixed + 它自带的 client 坐标）。
+   实测注入后：行宽恒定 261、enter/leave 归零、tooltip 仍显示在按钮正下方。
+   「!important」 是本文件第二处（第一处见下方按钮颜色）：宿主的 position:relative
+   写在内联 style 上，没有更轻的合法手段能压过内联声明。记账：结构债 +1。 */
+[data-conversation-scroll] .icaHSq_column .ppByMG_actions [role="tooltip"],
+[data-conversation-scroll] .icaHSq_column .d1vkyW_actions [role="tooltip"]{
+  position:fixed!important;
+}
 /* ⚠ 2026-10-29 摆正：不能给整行**所有**按钮硬设 24px 宽 —— 这一排里混着
    「纯图标按钮」和「图标+文字按钮」（例如带「记忆」二字的快照钮，内容宽 43px）。
    硬设 24px 会把文字挤出去、压到右侧的删除钮上（用户实测截图：记忆 与 垃圾桶重叠）。
