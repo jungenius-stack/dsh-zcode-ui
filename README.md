@@ -47,7 +47,7 @@ this skin feels less like a theme and more like the interface DeepSeek Harness w
 ---
 
 > [!NOTE]
-> **Stable since 2.0.0 — current source version 2.3.13.** ZCode-derived values are backed by versioned evidence; plugin-owned values are registered as deviations. The repository is guarded by 71 contract assertions, 60 unit/integration test files and 23 real-browser layout checks — `npm run gate` runs them all, and the `pre-push` hook runs the same gate before anything lands on GitHub. Known limitations are still listed openly in [`docs/KNOWN-ISSUES.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/KNOWN-ISSUES.md).
+> **Stable since 2.0.0 — current source version 2.3.14.** ZCode-derived values are backed by versioned evidence; plugin-owned values are registered as deviations. The repository is guarded by 71 contract assertions, 60 unit/integration test files and 23 real-browser layout checks — `npm run gate` runs them all, and the `pre-push` hook runs the same gate before anything lands on GitHub. Known limitations are still listed openly in [`docs/KNOWN-ISSUES.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/KNOWN-ISSUES.md).
 > Corrections and improvement suggestions are genuinely welcome — please open an [issue](https://github.com/jungenius-stack/dsh-zcode-ui/issues). The most useful report is short: what you expected, what happened, and a screenshot if the problem is visual.
 
 DSH ZCode UI repaints the DSH Web interface in ZCode's (Zhipu / Zai) visual language: the sidebar, the workspace session tree, the header search, and the composer all adopt ZCode geometry, palette, and iconography — in both light and dark themes.
