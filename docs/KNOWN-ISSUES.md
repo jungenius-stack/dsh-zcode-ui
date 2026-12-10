@@ -23,7 +23,7 @@
 运行 `node tests/run-assertions.mjs` 的基线结果：
 
 ```
-70 个脚本；通过 / 不适用 / 失败数与不适用清单以实跑为准
+71 个脚本；通过 / 不适用 / 失败数与不适用清单以实跑为准
   采集方式：node --import tsx scripts/baseline.mjs --run（结果写进 docs/BASELINE.md）
   固定清单（有意跳过）：codex-suite-installer.assert.mjs、codex-suite.assert.ts、release-pipeline.assert.mjs
   2026-10-31 实跑（v2.2.0）：62 通过 / 3 跳过 / 0 失败；本轮新增工具卡守卫 6 条（见 CHANGELOG 2.2.0）
@@ -153,7 +153,7 @@
 | --- | --- | --- |
 | 「`zcode-skin.ts` 拒绝哈希类名，但其他文件仍在用 → 自相矛盾」 | **降级为措辞问题** | 原话的作用域是「本皮肤层」（该文件的上下文），而皮肤层确实一处都没用。集成层无法回避哈希类名。已在 `zcode-skin.ts` 补边界说明、并在 docs/history/ZCODE-DESIGN-legacy.md §12 写清两层分工。**但其建议本身（装报警器）完全成立，已采纳** |
 | 「亮色下『拖动项目到此处置顶』的灰比 tertiary 更浅」 | **不成立** | 实机测得 `.dcu-wb-empty` 为 `rgb(104,104,104)` = `#686868`，正是 tertiary 本身，无额外 opacity。它比 secondary 浅是**设计分层**，不是缺陷。13px 抗锯齿在小字号下容易被看成更浅 |
-| 「`CodexWorkspaceBrowser.tsx` 有一个约 690 行的函数；`!important` 40 处」 | **承认，本轮不动** | 这两个数在登记时就已过期：2026-12-07 实测为 1150 行文件里的 741 行函数、`!important` 62 处（2026-12-08 起文件从 1140 增至 1150 行：为「显示更多」补 `role="treeitem"` 修掉 axe critical aria-required-children 并登记实验结论，见 §82.5；较 48 增加 14：侧栏开合动画期间的壁纸穿透兜底 1 处、轮次导航刻度定位覆盖 1 处、悬停浮层改 ZCode 口径后的 top/left/right 各 1 处、G11 自绘接管态压过隐藏态的 display 1 处、P2「优化」按钮内联圆角覆盖 1 处、历史未同步 3 处、2026-10-29 操作行图标色统一 1 处、2026-11-07 cost-meter 页脚横向滚动条覆盖 1 处、2026-11-11 轮次索引栏高度上界 1 处（max-height 要压过宿主 .JXrxFq_frame 的 min(…, 420px) 硬上限，普通声明压不住，CDP 实证）——该插件样式表注入顺序在皮肤之后，普通声明被压回 auto，CDP 实证；均见 CodexSidebar.tsx 行内注释与 tests/structure-budget.assert.mjs 的预算登记理由）。现在数字由 `scripts/baseline.mjs` 生成、`tests/structure-budget.assert.mjs` 做双向棘轮（涨了报红，降了也要求下调预算），不再依赖人工回头。741 行函数的重构风险远高于收益，`!important` 是皮肤层覆盖宿主所必需。登记为已知技术债，不做无谓改动 |
+| 「`CodexWorkspaceBrowser.tsx` 有一个约 690 行的函数；`!important` 40 处」 | **承认，本轮不动** | 这两个数在登记时就已过期：2026-12-07 实测为 1150 行文件里的 741 行函数、`!important` 64 处（2026-12-08 起文件从 1140 增至 1150 行：为「显示更多」补 `role="treeitem"` 修掉 axe critical aria-required-children 并登记实验结论，见 §82.5；较 48 增加 14：侧栏开合动画期间的壁纸穿透兜底 1 处、轮次导航刻度定位覆盖 1 处、悬停浮层改 ZCode 口径后的 top/left/right 各 1 处、G11 自绘接管态压过隐藏态的 display 1 处、P2「优化」按钮内联圆角覆盖 1 处、历史未同步 3 处、2026-10-29 操作行图标色统一 1 处、2026-11-07 cost-meter 页脚横向滚动条覆盖 1 处、2026-11-11 轮次索引栏高度上界 1 处（max-height 要压过宿主 .JXrxFq_frame 的 min(…, 420px) 硬上限，普通声明压不住，CDP 实证）——该插件样式表注入顺序在皮肤之后，普通声明被压回 auto，CDP 实证；均见 CodexSidebar.tsx 行内注释与 tests/structure-budget.assert.mjs 的预算登记理由）。现在数字由 `scripts/baseline.mjs` 生成、`tests/structure-budget.assert.mjs` 做双向棘轮（涨了报红，降了也要求下调预算），不再依赖人工回头。741 行函数的重构风险远高于收益，`!important` 是皮肤层覆盖宿主所必需。登记为已知技术债，不做无谓改动 |
 
 **评审中已过期/已被修复的两条**（记录以免重复讨论）：
 

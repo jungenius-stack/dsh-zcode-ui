@@ -127,8 +127,25 @@ try {
             mobile: viewport.width < 500,
           })
           await session.evaluate(`document.body.toggleAttribute('data-ds-dark-theme', ${theme === 'dark'}); true`)
-          // 让布局与样式重算落地再测，否则读到的是上一格的尺寸。
-          await session.evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
+          /*
+           * 让布局与样式重算落地再测，否则读到的是上一格的尺寸。
+           *
+           * 2026-12-10：原来只等双 rAF。窗口不可见时（最小化、或在别的桌面/
+           * Space，document.visibilityState === 'hidden'）浏览器会**完全暂停 rAF**，
+           * 这个 Promise 永远不 resolve，整条 lane 以「Runtime.evaluate 超时」失败。
+           * 发布门禁不该依赖「窗口必须在前台」——那样它在本机常年假红，
+           * 而假红的门禁比没有门禁更糟（§72 记过的同一形态）。
+           * 改成「双 rAF 与 setTimeout 谁先到算谁」：前台时仍走 rAF（精确等一帧），
+           * 后台时 120ms 兜底（hidden 页面 setTimeout 会被节流到 ~1s，仍在 CDP 超时内）。
+           */
+          await session.evaluate(`
+            new Promise(resolve => {
+              let done = false
+              const finish = () => { if (!done) { done = true; resolve(true) } }
+              requestAnimationFrame(() => requestAnimationFrame(finish))
+              setTimeout(finish, 120)
+            })
+          `)
 
           const probe = await session.evaluate(PROBE)
           const cell = { viewport: viewport.label, width: viewport.width, dpr, theme, ...probe }

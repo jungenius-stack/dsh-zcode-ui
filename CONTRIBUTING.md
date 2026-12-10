@@ -25,7 +25,7 @@
 | 类型 | `npm run typecheck` | `tsc --noEmit`，覆盖 `src` 与 `tests` |
 | 单元/集成 | `npm run test:unit`（或 `node node_modules/vitest/vitest.mjs run`） | 60 文件（用例数见 [`docs/BASELINE.md`](docs/BASELINE.md)） |
 | 工具自测 | `npm run test:tools` | 生成器、校验器、门禁与文档回归 |
-| 断言套件 | `node tests/run-assertions.mjs` | 源码级契约断言，70 个脚本（通过 / 跳过见 [`docs/BASELINE.md`](docs/BASELINE.md)） |
+| 断言套件 | `node tests/run-assertions.mjs` | 源码级契约断言，71 个脚本（通过 / 跳过见 [`docs/BASELINE.md`](docs/BASELINE.md)） |
 | 真机布局 | `npm run test:layout` | 23 个 Chromium 脚本，量真实几何与交互 |
 | **快速门禁（推荐）** | `npm run gate` | 上面各层串成一条；耗时见 [`docs/BASELINE.md`](docs/BASELINE.md) 实跑快照 |
 
