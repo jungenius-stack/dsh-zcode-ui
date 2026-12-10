@@ -8,8 +8,8 @@
 
 | 指标 | 值 | 口径 |
 | --- | --- | --- |
-| 断言脚本 | 70 | `tests/*.assert.{ts,mjs}` |
-| ├ TypeScript | 43 | `tests/*.assert.ts` |
+| 断言脚本 | 71 | `tests/*.assert.{ts,mjs}` |
+| ├ TypeScript | 44 | `tests/*.assert.ts` |
 | └ ES Module | 27 | `tests/*.assert.mjs` |
 | vitest 文件 | 60 | `tests/*.spec.ts` |
 | 真机布局脚本 | 23 | `scripts/gate.mjs` 的 LAYOUT（与 package.json test:layout 交叉校验） |
@@ -24,7 +24,7 @@
 | 指标 | 值 | 棘轮 |
 | --- | --- | --- |
 | `src/client/CodexWorkspaceBrowser.tsx` | 1150 行 | 只降不升（`tests/structure-budget.assert.mjs`） |
-| `!important` 出现次数 | 62 | 只降不升 |
+| `!important` 出现次数 | 64 | 只降不升 |
 | `TODO/FIXME/HACK` 标记 | 0 | 保持为 0 |
 
 ## 批准基线（人工批准，非本机观测）

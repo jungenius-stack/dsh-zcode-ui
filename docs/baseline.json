@@ -1,7 +1,7 @@
 {
   "counts": {
-    "assertScripts": 70,
-    "assertScriptsTs": 43,
+    "assertScripts": 71,
+    "assertScriptsTs": 44,
     "assertScriptsMjs": 27,
     "specFiles": 60,
     "layoutScripts": 23,
@@ -17,7 +17,7 @@
   "structure": {
     "largestClientFile": "src/client/CodexWorkspaceBrowser.tsx",
     "largestClientFileLines": 1150,
-    "importantOccurrences": 62,
+    "importantOccurrences": 64,
     "todoMarkers": 0
   },
   "approved": {

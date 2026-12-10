@@ -84,7 +84,18 @@ const BUDGET = {
     选择器但位置靠后且带 contain:layout，实测普通声明压不住（CDP computed 仍是 420px）。
     盒子被截到 420px 而 overflow:visible 时，内容溢到盒外、居中按被截高度算，
     这正是用户报「各会话位置不一样」的根因。只覆盖 max-height 一条即可解掉。 */
-  importantOccurrences: 62,
+
+    /* 2026-12-10 +2（62 → 64）：操作行高频闪现的真因修复（conversation-layout.ts）。
+    宿主把行内按钮的 tooltip 渲染成操作行的**子元素**，并用内联 `position:relative`
+    参与 flex 布局（写在内联 style 上，普通声明压不过内联）。后果是插入 tooltip 时
+    把右对齐的整排撑宽 140px、按钮被推离光标、tooltip 再消失，形成 ~12Hz 自激振荡
+    （活体实测：1.25 秒内 25 次 pointerenter / 52 次 pointerleave）。
+    改成 `position:fixed` 后回到它本该在的定位体系（自带的 left/top 本就是 client 坐标）。
+    两条规则各自对应一个操作行类名（ppByMG_actions / d1vkyW_actions），所以 +2 不是重复记账。
+    活体实测：行宽恒定 204、删除钮右缘恒定 1188（零位移）、90 帧 opacity 最低 1.00，
+    tooltip 仍在按钮正下方（dxFromBtn 0 / dyFromBtn 36）。
+    这是本文件第二处颜色之外的强制覆盖，理由同第一处：宿主内联声明没有更轻的合法手段。 */
+  importantOccurrences: 64,
   todoMarkers: 0,
 }
 
