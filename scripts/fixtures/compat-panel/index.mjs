@@ -6,7 +6,19 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
-const ROUNDS_PATH = fileURLToPath(new URL('../rounds-session.json', import.meta.url))
+/*
+ * 轮次夹具路径可用 DCU_ROUNDS_FIXTURE 覆盖（文件名的 basename，如 readme-screenshots.json）。
+ *
+ * 为什么要这个开关：`rounds-session.json` 的文案是为了「撑出滚动、验证轮次跳转」写的，
+ * 里面有大段「补充说明：这一段的长度是为了……」。拿它当 README 截图的内容，
+ * 读者第一眼看到的就是测试填充。截图专用夹具因此单独放一份，文案写成自然对话，
+ * 仍走同一套播种路径——不复制播种逻辑，只换数据。
+ *
+ * 默认值不变（不带这个变量时行为与之前完全一致），所以现有 gate:host 与断言不受影响。
+ */
+const ROUNDS_PATH = fileURLToPath(
+  new URL(`../${process.env.DCU_ROUNDS_FIXTURE ?? 'rounds-session.json'}`, import.meta.url),
+)
 
 /** 读轮次夹具；读不到就明确失败，不静默空跑（否则验收会误判成"宿主不渲染导航"）。 */
 function loadRounds() {
