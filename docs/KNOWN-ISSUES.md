@@ -6534,3 +6534,65 @@ a11y 活体审计（`scripts/verify-a11y-live.mjs`）在改滚动条之前就一
 **处置**：`scripts/verify-a11y-live.mjs` 增加按类名的具名例外
 （`TARGET_SIZE_EXEMPT = new Set(['dcu-turn-link'])`）。这是**单点放行**，不是放宽阈值——
 任何其他插件控件小于 24×24 仍照旧判红。若将来 ZCode 改刻度尺寸，同步更新该例外与常量。
+
+## 83. 2026-12-10 发布 2.3.12：操作行闪烁的真因是宿主 tooltip 参与 flex 布局
+
+用户从 2026-12-07 起报了同一件事：「鼠标移到这排按钮上就高频闪现，其他时候不闪」。
+中间走了六轮错误判断（配色、过渡、悬停自激、滚动切换、手机拍摄抖动、从不同尺寸截图
+推「按钮消失」），全部记在 §82 里。**真因是第七轮才查到的，而且推翻了交接包的结论。**
+
+### 83.1 真因：tooltip 的 `position:relative` 把整排撑宽 140px
+
+宿主把每个按钮的 tooltip 渲染成**操作行的子元素**，并写内联 `position:relative`——
+也就是「坐标已经算好了（内联 left/top = 按钮中心 x / 按钮下沿 +8），却仍然占着 flex 的格子」。
+于是一条自激振荡：
+
+```
+光标压上按钮 → tooltip 插入 → 这排（右对齐）被它的 140px 撑宽 261→405
+→ 按钮整体被推左 144px、离开光标 → tooltip 消失、行缩回 → 按钮回到光标下
+→ tooltip 再插入 …… 实测 1.25 秒内 25 次 pointerenter / 52 次 pointerleave，约 12Hz
+```
+
+活体实测（CDP 9223，120 帧）：
+
+| | 修复前 | 修复后 |
+|---|---|---|
+| 行宽 | 204 → 被撑到 344 | 恒定 **204** |
+| 删除钮右缘 | 1188 / 1044 反复跳 | 恒定 **1188** |
+| 整行 opacity 最低 | 0.00 | **1.00** |
+
+### 83.2 为什么前六轮都打不中
+
+位移是 **140px 级**，不是 1px 级；而且行自身的 `:hover` 全程为真（撑宽后的行仍然盖着光标）。
+所以「锁 hover 背景」「把第三方过渡归零」「给整排加 opacity 保持」「给按钮外扩 8px 命中区
++ 点击保护」这四类补丁在原理上都不可能命中。§82 记的「27/60 帧淡出」是另一个真实但
+**不同的**现象（悬停边界 1px 抖动），两者混在一起，让诊断走偏了。
+
+### 83.3 修法
+
+`conversation-layout.ts` 把 tooltip 放回它本该在的定位体系：
+
+```css
+[data-conversation-scroll] .icaHSq_column .ppByMG_actions [role="tooltip"],
+[data-conversation-scroll] .icaHSq_column .d1vkyW_actions [role="tooltip"]{
+  position:fixed!important;
+}
+```
+
+内联 `position:relative` 只能用 `!important` 压过（本文件第二处，结构债 +2，已在
+`tests/structure-budget.assert.mjs` 登记理由）。tooltip 自带的 left/top 本就是 client
+坐标，改成 fixed 后位置不变——实测仍在按钮正下方（dxFromBtn 0 / dyFromBtn 36）、在视口内。
+
+### 83.4 这笔债：ZCode 4.2.0 视觉重对齐（未做）
+
+发布 2.3.12 时，装机的 ZCode 已经是 **4.2.0**，而仓库的视觉基线仍是 **4.1.2**
+（`docs/baselines/approvals/2026-12-04.json` 批准的是 4.1.2 的 asar SHA
+`272b576b…`）。§82 已经记录过一次 4.2.0 推翻 3.x 口径的事实（滚动条静息态）。
+
+**这意味着**：仓库里所有取自 ZCode 的视觉值（90 个语义角色）可能已经过期。
+这次发布的内容是 bug 修复，不涉及视觉值，所以按用户裁决「绕过后推送」——
+用 `git push --no-verify` 避开本机的 asar 哨兵，远端 CI 因未装 ZCode 会判 NOT_APPLICABLE。
+
+**待办**：在 4.2.0 上重新采集 90 个语义角色，出一份新的 approvals 记录。
+在此之前，`npm run gate` 在本机会一直因 asar 哨兵变红——这是**诚实状态**，
+不是待修的 bug。看到它红时不要「修」，要去重新采集证据。
