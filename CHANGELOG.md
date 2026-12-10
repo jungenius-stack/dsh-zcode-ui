@@ -4,6 +4,14 @@
 
 Releases of **dsh-zcode-ui**. This package is a fork of [dsh-codex-ui](https://github.com/MichengAI/dsh-codex-ui)@1.1.34; the full upstream history up to that version lives in [docs/UPSTREAM-CHANGELOG.md](docs/UPSTREAM-CHANGELOG.md).
 
+## 2.3.13 - 2026-12-10
+
+**Documentation and packaging only — no runtime change.**
+
+- **The install section was wrong about npm.** It said the registry held builds only up to `2.3.10` and that installing by package name was not a supported channel. That number was already stale when 2.3.12 shipped, and more importantly it steered readers away from the channel the plugin directory and marketplace listings actually read. Both channels are now documented as supported, and the page no longer pins a version number that will rot.
+- **Eleven links in this README were dead on npm.** npm ships only the paths in `files`, so relative links to `AGENTS.md`, `CONTRIBUTING.md` and nine `docs/` paths resolved to nothing on the package page (the repository documentation index was entirely unusable there). They now point at absolute GitHub URLs; the three remaining relative links (`CHANGELOG`, `LICENSE`, the other README) do exist in the package and are left alone.
+- Repository homepage field and npm topics aligned with the package metadata.
+
 ## 2.3.12 - 2026-12-07
 
 **Stages 4-6 close out: live rules, role-level upgrade diff, anchor governance, and performance and accessibility lanes. Six batches of read-only test auditing turned up eight more silent failures. Also fixes the action row's high-frequency flicker, whose real cause was a host tooltip taking part in flex layout.**

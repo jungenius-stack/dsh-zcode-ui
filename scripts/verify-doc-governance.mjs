@@ -22,7 +22,7 @@ export const GOVERNED_FILES = [
   'docs/ZCODE-DESIGN.md',
   'docs/DEVIATIONS.md',
 ]
-const LINK_FILES = GOVERNED_FILES
+export const LINK_FILES = GOVERNED_FILES
 const STALE_STRINGS = ['784px', '当前 2.2.1', '三个活宿主脚本', '17 个布局脚本']
 const RETIREMENT_POINTERS = [
   'docs/design-language/generated/coverage.md',
@@ -64,7 +64,7 @@ function resolveLink(repo, file, target) {
 /** 纯数据校验；linkExists(file, target) 由调用方注入。 */
 export function verifyDocGovernanceData({ texts, packageJson, zcodeDesignCheck, linkExists }) {
   const errors = []
-  const stats = { files: Object.keys(texts).length, links: 0, ciStatuses: {}, version: packageJson.version, peer: packageJson.peerDependencies?.['@deepseek-ai/dsh-client-connection'] }
+  const stats = { files: Object.keys(texts).length, links: 0, linksPerFile: {}, ciStatuses: {}, version: packageJson.version, peer: packageJson.peerDependencies?.['@deepseek-ai/dsh-client-connection'] }
 
   if (!zcodeDesignCheck?.ok) {
     for (const error of zcodeDesignCheck?.errors ?? ['ZCODE-DESIGN 新鲜度校验失败']) errors.push(`ZCODE-DESIGN：${error}`)
@@ -115,6 +115,7 @@ export function verifyDocGovernanceData({ texts, packageJson, zcodeDesignCheck, 
   for (const file of LINK_FILES) {
     for (const target of extractLocalLinks(texts[file] ?? '')) {
       stats.links += 1
+      stats.linksPerFile[file] = (stats.linksPerFile[file] ?? 0) + 1
       if (!linkExists(file, target)) errors.push(`${file} 本地链接失效：${target}`)
     }
   }

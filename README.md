@@ -47,7 +47,7 @@ this skin feels less like a theme and more like the interface DeepSeek Harness w
 ---
 
 > [!NOTE]
-> **Stable since 2.0.0 — current source version 2.3.12.** ZCode-derived values are backed by versioned evidence; plugin-owned values are registered as deviations. The repository is guarded by 71 contract assertions, 60 unit/integration test files and 23 real-browser layout checks — `npm run gate` runs them all, and the `pre-push` hook runs the same gate before anything lands on GitHub. Known limitations are still listed openly in [`docs/KNOWN-ISSUES.md`](docs/KNOWN-ISSUES.md).
+> **Stable since 2.0.0 — current source version 2.3.13.** ZCode-derived values are backed by versioned evidence; plugin-owned values are registered as deviations. The repository is guarded by 71 contract assertions, 60 unit/integration test files and 23 real-browser layout checks — `npm run gate` runs them all, and the `pre-push` hook runs the same gate before anything lands on GitHub. Known limitations are still listed openly in [`docs/KNOWN-ISSUES.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/KNOWN-ISSUES.md).
 > Corrections and improvement suggestions are genuinely welcome — please open an [issue](https://github.com/jungenius-stack/dsh-zcode-ui/issues). The most useful report is short: what you expected, what happened, and a screenshot if the problem is visual.
 
 DSH ZCode UI repaints the DSH Web interface in ZCode's (Zhipu / Zai) visual language: the sidebar, the workspace session tree, the header search, and the composer all adopt ZCode geometry, palette, and iconography — in both light and dark themes.
@@ -58,7 +58,7 @@ One thing worth stating plainly, because the paragraph above used to overstate i
 
 ## Maturity
 
-Version 2.0.0 is the culmination of a six-week design-inheritance effort. ZCode-derived values — including the 848 / 1104px text columns, 32px rows, dialog grammar, motion tokens and startup splash — are tied to the approved 4.1.2 baseline and its versioned evidence. Plugin-owned values are explicitly registered in [`docs/DEVIATIONS.md`](docs/DEVIATIONS.md). The current generated specification lives in [`docs/ZCODE-DESIGN.md`](docs/ZCODE-DESIGN.md); the historical audit trail remains in [`docs/history/`](docs/history/).
+Version 2.0.0 is the culmination of a six-week design-inheritance effort. ZCode-derived values — including the 848 / 1104px text columns, 32px rows, dialog grammar, motion tokens and startup splash — are tied to the approved 4.1.2 baseline and its versioned evidence. Plugin-owned values are explicitly registered in [`docs/DEVIATIONS.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/DEVIATIONS.md). The current generated specification lives in [`docs/ZCODE-DESIGN.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/ZCODE-DESIGN.md); the historical audit trail remains in [`docs/history/`](https://github.com/jungenius-stack/dsh-zcode-ui/tree/main/docs/history).
 
 ## What you get
 
@@ -137,15 +137,24 @@ Everything in the lower four rows is **inherited from [`dsh-codex-ui`](https://g
 
 ## Install
 
-GitHub direct install is the supported channel — `dsh plugin` forwards its arguments to `pnpm`, which resolves
-`github:<owner>/<repo>` natively:
+Two channels, both supported. GitHub direct install tracks the source the moment a tag lands — `dsh plugin`
+forwards its arguments to `pnpm`, which resolves `github:<owner>/<repo>` natively:
 
 ```text
 dsh plugin --profile web add github:jungenius-stack/dsh-zcode-ui
 ```
 
-The npm registry holds historical builds up to `2.3.10`; installing by package name is not the supported
-channel and may lag the source version.
+Installing by npm package name works the same way, and is the channel the plugin directory and marketplace
+listings read:
+
+```text
+dsh plugin --profile web add dsh-zcode-ui
+```
+
+Both are published from the same tagged commit, so their contents do not diverge; npm can trail the source
+briefly while a release propagates. This page deliberately does not pin a version number — see
+[`CHANGELOG.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/CHANGELOG.md) or the npm page for what
+is current.
 
 `lib/` is committed and the package defines no `prepare` script, so nothing is compiled during install.
 
@@ -212,7 +221,7 @@ localStorage.removeItem('dcu-virtual-skip')      // back to default
 
 When on, it applies CSS `content-visibility` to the message area of long conversations. It inserts no DOM nodes and does not touch the React tree.
 
-**Its current state, stated plainly so you don't waste a test on it**: measured against the real conversation structure, its probe (descends at most 4 levels, requires ≥ 300 child elements) does not match what the host actually builds — the real message layer sits at depth 7 with only 19 direct children, so **both gates are shut and it most likely will not activate even when on**. Applied correctly against the real structure, the measured gain is only **1.13×** (13.8ms → 12.2ms). Hence off by default: not to save cycles, but so you are not misled into thinking it works. Full data in [`docs/KNOWN-ISSUES.md`](docs/KNOWN-ISSUES.md) §48 (approach), §50 (real structure), §51.5 (measured gain).
+**Its current state, stated plainly so you don't waste a test on it**: measured against the real conversation structure, its probe (descends at most 4 levels, requires ≥ 300 child elements) does not match what the host actually builds — the real message layer sits at depth 7 with only 19 direct children, so **both gates are shut and it most likely will not activate even when on**. Applied correctly against the real structure, the measured gain is only **1.13×** (13.8ms → 12.2ms). Hence off by default: not to save cycles, but so you are not misled into thinking it works. Full data in [`docs/KNOWN-ISSUES.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/KNOWN-ISSUES.md) §48 (approach), §50 (real structure), §51.5 (measured gain).
 
 The main cause of long-session lag is not this plugin: the host **renders every message with no virtualisation** (`entries.map`). A real session carries 23,231 nodes against 6,072 CSS rules; style matching accounts for 98.9% of interaction cost, of which this plugin is 27% (3.6ms) and the plugin-side optimisation ceiling is 8% (§51.4). Fixing it properly requires message-level virtualisation in the host.
 
@@ -227,7 +236,7 @@ Not by itself. The skin only recolours the interface through DSH's `--dsw-*` tok
 Two inherited features *do* touch files, but only when you explicitly use them: the dependency panel runs `pnpm` and can rewrite `node_modules`, and "move session to workspace" rewrites that session's artifacts. See [Scope and permissions](#scope-and-permissions).
 
 **Can I use it next to other DSH plugins?**
-Yes. It coexists with the other plugins in your profile. Note that four interface issues reported from real use turned out to belong to the cost-meter and context-pilot plugins rather than this one — they are documented in [`docs/KNOWN-ISSUES.md`](docs/KNOWN-ISSUES.md).
+Yes. It coexists with the other plugins in your profile. Note that four interface issues reported from real use turned out to belong to the cost-meter and context-pilot plugins rather than this one — they are documented in [`docs/KNOWN-ISSUES.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/KNOWN-ISSUES.md).
 
 **Why do three assertions not run?**
 They validate the upstream monorepo's release contracts (`packages/`, `.github/workflows/`), which do not exist in this single-package fork. The files are kept with an explicit `SKIP` block instead of being deleted, and the assertion runner reports them as `NOT_APPLICABLE` — see [Known limitations](#known-limitations).
@@ -237,13 +246,13 @@ No. It is a personal project with no endorsement from anyone (see the notice at 
 
 ## Verification
 
-Four layers, all runnable locally. `npm run gate` chains them and the `pre-push` hook runs it automatically; see the run snapshot in [`docs/BASELINE.md`](docs/BASELINE.md) for duration and test counts (minutes, not seconds, on a normal machine):
+Four layers, all runnable locally. `npm run gate` chains them and the `pre-push` hook runs it automatically; see the run snapshot in [`docs/BASELINE.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/BASELINE.md) for duration and test counts (minutes, not seconds, on a normal machine):
 
 | Layer | Command | What it covers |
 | --- | --- | --- |
 | Types | `npm run typecheck` | `tsc --noEmit` over `src` and `tests` |
-| Unit / integration | `npm run test:unit` | 60 files (test count: see [`docs/BASELINE.md`](docs/BASELINE.md)) |
-| Contract assertions | `node tests/run-assertions.mjs` | 71 scripts (pass/skip: see [`docs/BASELINE.md`](docs/BASELINE.md)) |
+| Unit / integration | `npm run test:unit` | 60 files (test count: see [`docs/BASELINE.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/BASELINE.md)) |
+| Contract assertions | `node tests/run-assertions.mjs` | 71 scripts (pass/skip: see [`docs/BASELINE.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/BASELINE.md)) |
 | Real-browser layout | `npm run test:layout` | 23 Chromium scripts measuring real geometry, interaction, contrast and overflow |
 
 `npm run gate:host` is the heavy tier: it packs the plugin, installs it into an isolated `DSH_HOME`, starts a real `dsh web`, and runs four live-host scripts (about 1–2 minutes). Use it when you touch slots, injection, or the install flow.
@@ -252,13 +261,13 @@ The layout scripts need Playwright's Chromium once: `./node_modules/.bin/playwri
 
 ## Known limitations
 
-Recorded honestly in [`docs/KNOWN-ISSUES.md`](docs/KNOWN-ISSUES.md) — the file is the source of truth, and everything below is expanded there:
+Recorded honestly in [`docs/KNOWN-ISSUES.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/KNOWN-ISSUES.md) — the file is the source of truth, and everything below is expanded there:
 
 - **Three assertions are `NOT_APPLICABLE` on purpose.** They validate the upstream monorepo's release contracts (`packages/`, `.github/workflows/`), which do not exist in this single-package fork. The files are kept with an explicit `SKIP` block rather than deleted, so "test missing" and "problem solved" stay distinguishable; the runner labels them `NOT_APPLICABLE` instead of counting them as passes.
 - **Compatibility boundary: built on 0.2.0-rc.2, run daily on 0.2.1-rc.2.** `engines.dsh` and the 11 peers all start at `>=0.2.0-rc.2`, because `devDependencies` are pinned there and this repo has never compiled against an earlier host. The upper bound stays `<0.3.0-0` on purpose: the author uses the plugin on 0.2.1-rc.2 every day, and narrowing it would lock real users out through the DSH version gate — but 0.2.1 has not entered the build or the gate. That difference is stated here rather than hidden inside a range that looks generous.
 - **Four of the seven interface issues reported from real use are not this plugin's.** They were traced to the cost-meter and context-pilot plugins (duplicate cost display, cramped status bar) and to a host-built-in control; they are documented, not silently ignored.
 - **Two upstream issues ([#40](https://github.com/MichengAI/dsh-codex-ui/issues/40), [#41](https://github.com/MichengAI/dsh-codex-ui/issues/41)) were probed and did not reproduce** at four window sizes on macOS. Neither is still open: upstream closed both as `completed` on 2026-10-13 (re-checked 2026-10-18). Non-macOS platforms, real display scaling, and full-screen/split-screen remain untested.
-- **The CI workflow is committed; remote activation is BLOCKED.** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) is now in the repository and runs on push/PR: `pnpm install --frozen-lockfile`, `node scripts/gate.mjs` (including the clean-build lane), `pnpm run test:tools`, and `node scripts/verify-clean-build.mjs --dist dist`. It has **not** run on GitHub yet: this branch has not been pushed, and the push credential currently carries only the `repo` scope (GitHub refuses workflow updates without `workflow` scope). Treat CI status as **BLOCKED**, not green, until a push with the `workflow` scope succeeds. Until then the gate runs only in the local `pre-push` hook. The local `node_modules` is hand-patched to work around a `tsdown` dependency gap; a clean `npm install` may need that reapplied.
+- **The CI workflow is committed; remote activation is BLOCKED.** [`.github/workflows/ci.yml`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/.github/workflows/ci.yml) is now in the repository and runs on push/PR: `pnpm install --frozen-lockfile`, `node scripts/gate.mjs` (including the clean-build lane), `pnpm run test:tools`, and `node scripts/verify-clean-build.mjs --dist dist`. It has **not** run on GitHub yet: this branch has not been pushed, and the push credential currently carries only the `repo` scope (GitHub refuses workflow updates without `workflow` scope). Treat CI status as **BLOCKED**, not green, until a push with the `workflow` scope succeeds. Until then the gate runs only in the local `pre-push` hook. The local `node_modules` is hand-patched to work around a `tsdown` dependency gap; a clean `npm install` may need that reapplied.
 
 ## References and acknowledgements
 
@@ -267,21 +276,21 @@ This plugin would not exist without these projects:
 | Project | Role here |
 | --- | --- |
 | [MichengAI/dsh-codex-ui](https://github.com/MichengAI/dsh-codex-ui) (Apache-2.0) | Fork parent — the sidebar, workspace session tree, search, turn navigation, settings skeleton, test tooling, and data-layer approach all come from here. This fork is `1.1.34` of it, plus the ZCode skin and the fixes listed above. |
-| [zai-org/ZCode](https://github.com/zai-org/ZCode) (Apache-2.0) | Design source — palette, geometry, icon choices, and motion values were extracted from it. The current static role baseline is [ZCode 4.1.2](docs/baselines/zcode-4.1.2.json), extracted from the full asar harvest and `analysis/*-r2.md` reports; live-only claims remain separately labelled. |
+| [zai-org/ZCode](https://github.com/zai-org/ZCode) (Apache-2.0) | Design source — palette, geometry, icon choices, and motion values were extracted from it. The current static role baseline is [ZCode 4.1.2](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/baselines/zcode-4.1.2.json), extracted from the full asar harvest and `analysis/*-r2.md` reports; live-only claims remain separately labelled. |
 | [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) | The host application this plugin plugs into. |
 | [Lucide](https://lucide.dev/) | Icon set used for the sidebar. |
 
 In-repo archives worth reading:
 
-- [`AGENTS.md`](AGENTS.md) — mandatory entry instructions for every agent session.
-- [`docs/CHARTER.md`](docs/CHARTER.md) — the highest project charter for all future optimization, testing, release, and deployment work.
-- [`docs/ZCODE-DESIGN.md`](docs/ZCODE-DESIGN.md) — the current generated design specification.
-- [`docs/design-language/generated/coverage.md`](docs/design-language/generated/coverage.md) — role and component coverage.
-- [`docs/design-language/generated/gaps.md`](docs/design-language/generated/gaps.md) — evidence, test and coverage gaps.
-- [`docs/DEVIATIONS.md`](docs/DEVIATIONS.md) — deviations, scope exclusions, verification gaps and aligned references.
-- [`docs/KNOWN-ISSUES.md`](docs/KNOWN-ISSUES.md) — known issues, skipped assertions, environment leftovers, release checklist.
-- [`docs/UPSTREAM-CHANGELOG.md`](docs/UPSTREAM-CHANGELOG.md) — the upstream changelog up to the fork point.
-- [`CONTRIBUTING.md`](CONTRIBUTING.md) — how to build, verify, and submit changes.
+- [`AGENTS.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/AGENTS.md) — mandatory entry instructions for every agent session.
+- [`docs/CHARTER.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/CHARTER.md) — the highest project charter for all future optimization, testing, release, and deployment work.
+- [`docs/ZCODE-DESIGN.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/ZCODE-DESIGN.md) — the current generated design specification.
+- [`docs/design-language/generated/coverage.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/design-language/generated/coverage.md) — role and component coverage.
+- [`docs/design-language/generated/gaps.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/design-language/generated/gaps.md) — evidence, test and coverage gaps.
+- [`docs/DEVIATIONS.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/DEVIATIONS.md) — deviations, scope exclusions, verification gaps and aligned references.
+- [`docs/KNOWN-ISSUES.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/KNOWN-ISSUES.md) — known issues, skipped assertions, environment leftovers, release checklist.
+- [`docs/UPSTREAM-CHANGELOG.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/UPSTREAM-CHANGELOG.md) — the upstream changelog up to the fork point.
+- [`CONTRIBUTING.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/CONTRIBUTING.md) — how to build, verify, and submit changes.
 
 ## Feedback and contributing
 
@@ -289,8 +298,8 @@ This is a **beta** maintained by one person, so feedback is the main way it impr
 
 - **Something wrong or ugly?** Open an [issue](https://github.com/jungenius-stack/dsh-zcode-ui/issues) — say what you expected, what happened instead, and attach a screenshot if it is visual. Screenshots of the sidebar and the composer are the most useful.
 - **Idea or improvement?** Same place. Issues are fine for suggestions; there is no separate process.
-- **Want to send a change?** See [CONTRIBUTING.md](CONTRIBUTING.md) — `npm run gate` must pass before a pull request is worth opening.
-- **Before reporting**, please skim [`docs/KNOWN-ISSUES.md`](docs/KNOWN-ISSUES.md): the known limitations are already written down there, including which issues are *not* this plugin's.
+- **Want to send a change?** See [CONTRIBUTING.md](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/CONTRIBUTING.md) — `npm run gate` must pass before a pull request is worth opening.
+- **Before reporting**, please skim [`docs/KNOWN-ISSUES.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/KNOWN-ISSUES.md): the known limitations are already written down there, including which issues are *not* this plugin's.
 
 ## Development
 
