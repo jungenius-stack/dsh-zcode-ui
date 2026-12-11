@@ -4,6 +4,15 @@
 
 Releases of **dsh-zcode-ui**. This package is a fork of [dsh-codex-ui](https://github.com/MichengAI/dsh-codex-ui)@1.1.34; the full upstream history up to that version lives in [docs/UPSTREAM-CHANGELOG.md](docs/UPSTREAM-CHANGELOG.md).
 
+## 2.3.16 - 2026-12-11
+
+**The workspace row above the composer was narrower than the composer itself, so the bottom of the home view looked like two stacked boxes of different widths.**
+
+- Measured in an isolated host at 1440x960: the workspace row was 648px wide starting at x=527, the composer card 864px starting at x=419 - 216px narrower and 108px off-centre, overlapping the card by 10px.
+- Cause: the two boxes were sized from different sources. The composer card's width comes from this repo (`conversation-layout.ts`: `min(848 + 16, 100%)`), while the workspace row read the host's `--dsh-composer-card-max-width` (which evaluates to 672px) and subtracted 56 more. The host variable still describes the host's own card, which this skin no longer uses.
+- The row now derives from the same constants as the card, including the wide breakpoint at 1188px (1104 + 16).
+- `KNOWN-ISSUES` section 5715 had already recorded that the hero workspace row was never checked against a live host; this is that check.
+
 ## 2.3.15 - 2026-12-11
 
 **Hero screenshots only — no runtime change.**

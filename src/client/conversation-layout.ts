@@ -25,15 +25,15 @@ import { installOwnedStyle } from './owned-style.ts'
  * 原先 03c 规格里的 924 量的是滚动容器而不是文字列，导致 DSH 每行 64 个汉字，
  * 比 ZCode（55 个）宽 15%——长行是「像文档、不像对话」的主因。
  */
-const ZCODE_CONTENT_WIDTH = 848
+export const ZCODE_CONTENT_WIDTH = 848
 /** 宽屏档：ZCode 在可用宽度 ≥1280 时把列上限从 896 提到 1152（含 24px 侧内衬 → 文字 1104）。 */
-const ZCODE_CONTENT_WIDTH_WIDE = 1104
+export const ZCODE_CONTENT_WIDTH_WIDE = 1104
 /** 切宽阈值：按「与 ZCode 同视口切换」校准。
     ZCode 的容器查询在**它自己的**容器内容宽 1280 处切换（实测 1278→896 / 1280→1152），
     而它的容器宽 = 视口 − 274，即视口 1554px 处切宽。
     DSH 的会话滚动区内容宽 = 视口 − 366（侧栏 264 + 滚动区左右内衬 100），
     要让它同样在视口 1554 切宽 → 阈值取 1554 − 366 ≈ 1188。 */
-const ZCODE_CONTENT_WIDE_MIN = 1188
+export const ZCODE_CONTENT_WIDE_MIN = 1188
 /** ZCode 轮组间距（轮组制，不是逐条）。 */
 const ZCODE_TURN_GAP = 20
 /** ZCode 正文行高（14px 字号下 1.75 倍）。 */
