@@ -34,10 +34,20 @@ function loadRounds() {
   } catch (error) {
     throw new Error(`[compat-panel] 轮次夹具不是合法 JSON：${error.message}`)
   }
-  if (!Array.isArray(parsed.rounds) || parsed.rounds.length === 0) {
-    throw new Error('[compat-panel] 轮次夹具必须含非空 rounds 数组')
+  /*
+   * 两种夹具形态：
+   *   · `{ rounds: [...] }`——gate:host 用的那份（rounds-session.json）；
+   *   · `{ groups: { ui: [...], web: [...] }, rounds: [...] }`——README 截图用的，
+   *     按工作区挑话题（readme-screenshots.json）。
+   * 校验只针对确实存在的数组，两种形态都必须过同一套字段检查。
+   */
+  const lists = Array.isArray(parsed.rounds)
+    ? [parsed.rounds]
+    : Object.values(parsed.groups ?? {}).filter(Array.isArray)
+  if (lists.length === 0 || lists.every(list => list.length === 0)) {
+    throw new Error('[compat-panel] 轮次夹具既没有非空 rounds，也没有非空 groups')
   }
-  for (const [index, round] of parsed.rounds.entries()) {
+  for (const list of lists) for (const [index, round] of list.entries()) {
     if (typeof round?.user !== 'string' || round.user === '') {
       throw new Error(`[compat-panel] rounds[${index}] 缺少 user 文案`)
     }
@@ -48,7 +58,36 @@ function loadRounds() {
       throw new Error(`[compat-panel] rounds[${index}] 缺少 assistant 文案`)
     }
   }
+  /*
+   * 兼容两种形态：老的 `{ rounds: [...] }` 与截图用的 `{ groups: { ui: [...] }, rounds: [...] }`。
+   *
+   * 判据必须只看 groups 在不在，不能要求「有 groups 就必须没有 rounds」——
+   * 截图夹具两个键都有（groups 是分工作区的话题，rounds 是兜底）。
+   * 2026-12-11 踩过：写成 `groups !== undefined && rounds === undefined`，
+   * 于是永远走 return parsed.rounds，groups 一次都没被用过，侧栏十几条标题全一样。
+   */
+  if (parsed.groups !== undefined) return parsed
   return parsed.rounds
+}
+
+/** 从 cwd 里取工作区分组名（<root>/<group>/visual 的中间那段）。 */
+function groupOf(cwd) {
+  const parts = (cwd ?? '').replaceAll('\\', '/').split('/').filter(Boolean)
+  const visualAt = parts.lastIndexOf('visual')
+  return visualAt > 0 ? parts[visualAt - 1] : undefined
+}
+
+/** 按分组取轮次；取不到就用 fallback（保证不会因为夹具缺组而静默空跑）。 */
+function roundsFor(cwd) {
+  const loaded = loadRounds()
+  if (Array.isArray(loaded)) return loaded
+  const group = groupOf(cwd)
+  const picked = group === undefined ? undefined : loaded.groups?.[group]
+  const rounds = picked ?? loaded.rounds
+  if (!Array.isArray(rounds) || rounds.length === 0) {
+    throw new Error(`[compat-panel] 夹具里没有可用的轮次（group=${group}）`)
+  }
+  return rounds
 }
 
 /** 把一轮写成静态事件；seq 由 session.append 自己递增，不手写。 */
@@ -86,7 +125,17 @@ export function apply(ctx) {
       return
     }
 
-    const rounds = loadRounds()
+    // 诊断期：把取到的分组写进首条文案，从侧栏标题就能看出 groupOf 是否生效。
+    const debugCwd = process.env.DCU_SHOTS_DEBUG_CWD === '1'
+    const rounds = debugCwd
+      ? [{ id: 'dbg', user: `[cwd] ${session.header.cwd}`, assistant: 'dbg' }]
+      : roundsFor(session.header.cwd)
+    /*
+     * turn 必须是**数字**：宿主的 turn/start 事件 schema 要求 number，
+     * 传字符串会让会话历史投影失败，界面报「历史加载失败 … expected number,
+     * received string」（2026-12-11 踩过，图里整片红字）。
+     * 分组信息不进 turn，只影响选哪一组文案。
+     */
     for (const [index, round] of rounds.entries()) appendRound(session, round, index + 1)
   })
 }

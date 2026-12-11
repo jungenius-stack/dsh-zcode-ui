@@ -1,6 +1,6 @@
 <p align="center">
-  <img src="assets/screenshots/conversation-light.png" alt="DSH ZCode UI — 亮色主题" width="100%">
-  <img src="assets/screenshots/conversation-dark.png" alt="DSH ZCode UI — 暗色主题" width="100%">
+  <img src="assets/screenshots/conversation-light.png" alt="DSH ZCode UI — 亮色主题：左侧是有会话树的侧栏，右侧是空白主页与输入区（合成示意）" width="100%">
+  <img src="assets/screenshots/conversation-dark.png" alt="DSH ZCode UI — 暗色主题：左侧是有会话树的侧栏，右侧是空白主页与输入区（合成示意）" width="100%">
 </p>
 
 <div align="center">
@@ -46,7 +46,7 @@
 ---
 
 > [!NOTE]
-> **自 2.0.0 起为稳定版（当前源码版本 2.3.14）。** ZCode 派生值有版本化证据；插件自有值登记为偏离。仓库由 71 个契约断言、60 个单元/集成测试文件与 23 个真机布局脚本守护——`npm run gate` 一条命令全跑，`pre-push` 钩子在任何东西进入 GitHub 之前执行同一道门禁。已知限制依旧如实列在 [`docs/KNOWN-ISSUES.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/KNOWN-ISSUES.md) 里。
+> **自 2.0.0 起为稳定版（当前源码版本 2.3.15）。** ZCode 派生值有版本化证据；插件自有值登记为偏离。仓库由 71 个契约断言、60 个单元/集成测试文件与 23 个真机布局脚本守护——`npm run gate` 一条命令全跑，`pre-push` 钩子在任何东西进入 GitHub 之前执行同一道门禁。已知限制依旧如实列在 [`docs/KNOWN-ISSUES.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/KNOWN-ISSUES.md) 里。
 > **非常欢迎纠错和改进建议**——请直接开一个 [issue](https://github.com/jungenius-stack/dsh-zcode-ui/issues)。最有用的反馈很简短：你期望看到什么、实际发生了什么，如果是视觉问题就附一张截图。
 
 DSH ZCode UI 把 DSH Web 的界面重新绘制成 ZCode（智谱 Zai）的视觉语言：侧栏、工作区会话树、头部搜索、输入框全部采用 ZCode 的几何、配色与图标，明暗两套主题都是。
@@ -78,14 +78,15 @@ DSH ZCode UI 把 DSH Web 的界面重新绘制成 ZCode（智谱 Zai）的视觉
 
 ## 界面截图
 
-本页顶部的两张是明暗两套的侧栏与工作区会话树。另外几处。
+本页顶部的两张是明暗两套的主页面与侧栏会话树。另外几处。
 
-> 所有截图里的项目名、会话标题与余额数字都是**演示数据**——提交前会先做脱敏，
-> 因此本仓库里不会出现任何真实工作区的内容。
+> 所有截图里的项目名与会话标题都是**演示数据**，由 `scripts/shoot-readme-screenshots.mjs`
+> 播进一次性 DSH 实例（临时 `DSH_HOME`）；拍摄脚本一旦在页面上发现任何已知的真实值就拒绝出图，
+> 所以本仓库不可能混入真实工作区的内容。
 >
-> **截图已按 2.0.0 重拍**（2026-10-29），对真实宿主（`0.2.1-rc.2`）取景：收起态窄轨、
-> 置顶标题栏（宿主重复按钮已隐藏）、平贴的输入卡与表格/引用样式，就是 2.0 的实际出厂观感。
-> 只有演示数据——本仓库不包含任何真实工作区内容。
+> **顶部两张是合成图**：DSH 启动会自动打开最近一条会话，因此单张截图无法同时呈现
+> 「有内容的侧栏」与「空白主页面」。左半（侧栏）取自一次拍摄，右半（主页面）取自另一次，
+> 两半同版本、同主题，接缝在 263px。图中其它几张（收起态、搜索、设置）都是单张真机截图。
 
 设置页 —— 选中态是中性灰，与侧栏一致（没有宿主默认的蓝色残留）：
 

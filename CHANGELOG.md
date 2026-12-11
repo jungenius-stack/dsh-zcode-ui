@@ -4,6 +4,14 @@
 
 Releases of **dsh-zcode-ui**. This package is a fork of [dsh-codex-ui](https://github.com/MichengAI/dsh-codex-ui)@1.1.34; the full upstream history up to that version lives in [docs/UPSTREAM-CHANGELOG.md](docs/UPSTREAM-CHANGELOG.md).
 
+## 2.3.15 - 2026-12-11
+
+**Hero screenshots only — no runtime change.**
+
+- **The README hero now shows the home view with a populated sidebar**, which is what comparable DSH skins show. It is a composite: DSH opens the most recent session on start-up, so no single capture can show both an empty home view and a sidebar with sessions. The sidebar half and the home half come from separate captures of the same build and theme, joined at 263px.
+- Both hero images say "composite" in their alt text, and the note under the screenshots explains the seam. The other four images are single real captures.
+- The capture script grew two modes: `DCU_SHOTS_NO_SEED=1` for a clean home view, and the default for a populated sidebar. `scripts/compose-readme-hero.mjs` joins them.
+
 ## 2.3.14 - 2026-12-10
 
 **Screenshots only — no runtime change.**

@@ -54,19 +54,58 @@ async function waitReady(page) {
   await page.waitForTimeout(2000)
 }
 
-/** 建一个演示工作区（名字虚构），没有 E2E 夹具就跳过。 */
-async function seedDemo(page, workspacePath) {
+/**
+ * 演示工作区。三个，各有不同话题的会话——为的是让侧栏看起来像真在用，
+ * 而不是一条空荡荡的「暂无任务」。
+ *
+ * 目录名**必须以 /visual 结尾**：夹具（compat-panel 的 shouldSeed）按
+ * `session.header.cwd.endsWith('/visual')` 决定要不要播种轮次。
+ * 2026-12-11 踩过：用 `.../visual/ui` 时不匹配，会话建出来是空的。
+ */
+const DEMO_WORKSPACES = [
+  { dir: 'ui/visual', title: 'zcode-skin · ui', sessions: 3 },
+  { dir: 'web/visual', title: 'zcode-skin · web', sessions: 2 },
+  { dir: 'cli/visual', title: 'zcode-skin · cli', sessions: 1 },
+]
+
+/** 建演示工作区与会话，没有 E2E 夹具就跳过。返回侧栏会话行数。 */
+async function seedDemo(page, workspaceRoot) {
   const hasE2E = await page.waitForFunction(() => !!window.__dcuE2E, { timeout: 10000 }).then(() => true).catch(() => false)
-  if (!hasE2E) return false
-  await page.evaluate(async path => {
+  if (!hasE2E) return 0
+  const result = await page.evaluate(async ({ root, workspaces }) => {
     const ctx = window.__dcuE2E.ctx
-    // 显示名给一个中性词；路径仍以 /visual 结尾，夹具据此播种。
-    const item = await ctx.workspaces.create({ path, title: 'demo-workspace' })
-    const id = await ctx.get('uiWorkspace').connectWorkspace(item.workspaceId)
-    ctx.get('uiWorkspace').openSession(id)
-  }, workspacePath).catch(() => {})
-  await page.waitForTimeout(1500)
-  return true
+    const ui = ctx.get('uiWorkspace')
+    const created = []
+    for (const spec of workspaces) {
+      try {
+        const item = await ctx.workspaces.create({ path: `${root}/${spec.dir}` })
+        await ui.connectWorkspace(item.workspaceId)
+        // 默认显示名取路径末段（会全叫 visual），建完立刻改成有意义的名字。
+        if (typeof ctx.workspaces.rename === 'function') {
+          await ctx.workspaces.rename(item.workspaceId, spec.title).catch(() => {})
+        }
+        /*
+         * 建会话走 startSession。分支顺序要紧：先 uiWorkspace，再 ctx.workspaces
+         * （src/client/index.ts:147 的 startWorkspaceSession 就是这么探的）。
+         * 2026-12-11 先试的 ctx.workspaces.startSession，报 "is not a function"。
+         */
+        const start = ui?.startSession ?? ctx.workspaces?.startSession
+        if (typeof start !== 'function') { created.push(`${spec.dir}:NO-START`); continue }
+        const thisArg = ui?.startSession ? ui : ctx.workspaces
+        for (let i = 0; i < spec.sessions; i++) {
+          start.call(thisArg, item.workspaceId)
+          await new Promise(resolve => setTimeout(resolve, 260))
+        }
+        created.push(`${spec.title}(${spec.sessions})`)
+      } catch (error) {
+        created.push(`FAILED:${spec.dir}:${error?.message ?? error}`)
+      }
+    }
+    return created
+  }, { root: workspaceRoot, workspaces: DEMO_WORKSPACES }).catch(error => [`THREW:${error?.message ?? error}`])
+  console.log(`  建数据结果：${JSON.stringify(result)}`)
+  await page.waitForTimeout(2500)
+  return page.evaluate(() => document.querySelectorAll('[class*="dcu-wb-session"]').length)
 }
 
 async function assertClean(page, label) {
@@ -125,11 +164,29 @@ export async function shoot({ url, outDir, workspace }) {
     await dismissOnboarding(page)
     await waitReady(page)
 
+    /*
+     * `DCU_SHOTS_NO_SEED=1` 时跳过造数据，只截纯净主页面。
+     *
+     * 为什么要这一档：README 首图要「主页面 + 侧栏有内容」，
+     * 但 DSH 启动时会自动打开最近一条会话，有会话就回不到 hero——
+     * 这是产品行为，十几种绕法都试过（清 localStorage、改 workspace.json、
+     * 删会话文件、重启进程）全部无效。
+     *
+     * 所以分两趟拍再合成：
+     *   ① 本档：不造数据 → 截到真正的 hero 主页面（侧栏空）
+     *   ② 正常档：造数据 → 截到有内容的侧栏（中间是会话）
+     *   然后用 scripts/compose-readme-hero.mjs 把①的中间和②的侧栏拼起来。
+     * alt 里写明「合成示意」，与 dsh-endfield-ui 的做法一致。
+     */
+    const noSeed = process.env.DCU_SHOTS_NO_SEED === '1'
     const workspacePath = workspace ?? '/tmp/dcu-demo-workspace'
+    if (noSeed) {
+      console.log('  （DCU_SHOTS_NO_SEED=1：只截主页面，不造数据）')
+    }
     console.log(`  演示工作区：${workspacePath}`)
-    const seeded = await seedDemo(page, workspacePath)
-    if (!seeded) console.warn('· 没有 __dcuE2E 夹具，界面将是空态')
-    else {
+    const seeded = noSeed ? 0 : await seedDemo(page, workspacePath)
+    if (!noSeed && seeded === 0) console.warn('· 演示数据没造出来，侧栏会是空的')
+    else if (!noSeed) {
       // 播种是同步 append 的，给宿主一点时间把会话渲染出来。
       await page.waitForTimeout(2000)
       const state = await page.evaluate(() => ({
@@ -166,13 +223,13 @@ export async function shoot({ url, outDir, workspace }) {
     await page.evaluate(() => document.body.removeAttribute('data-ds-dark-theme'))
     await blurAll()
     await page.waitForTimeout(700)
-    written.push(await shootOne(page, outDir, 'conversation-light.png'))
+    written.push(await shootOne(page, outDir, noSeed ? 'hero-light.png' : 'conversation-light.png'))
 
     // ② 会话页（深色）
     await page.evaluate(() => document.body.setAttribute('data-ds-dark-theme', ''))
     await page.waitForTimeout(700)
     await blurAll()
-    written.push(await shootOne(page, outDir, 'conversation-dark.png'))
+    written.push(await shootOne(page, outDir, noSeed ? 'hero-dark.png' : 'conversation-dark.png'))
 
     // 探测模式：把侧栏里所有可点控件的 aria-label / title 打出来，
     // 用来确定截图脚本该点哪个选择器（不猜）。

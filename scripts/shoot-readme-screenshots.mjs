@@ -100,6 +100,16 @@ mkdirSync(workspace, { recursive: true })
 // 决定要不要播种合成轮次。显示名由下面 seedDemo 里传的 title 决定。
 const visualWorkspace = join(root, 'visual')
 mkdirSync(visualWorkspace, { recursive: true })
+/*
+ * 演示工作区的子目录必须先落地：宿主拒绝在不存在的路径上建工作区
+ * （实测 workspace/invalid-path: ENOENT）。
+ * 名字与 shoot-screenshots.mjs 的 DEMO_WORKSPACES 一一对应；
+ * 尾部 `visual` 不能省——夹具（compat-panel 的 shouldSeed）按 `/visual`
+ * 后缀决定要不要往会话里播种轮次。
+ */
+for (const dir of ['ui', 'web', 'cli']) {
+  mkdirSync(join(visualWorkspace, dir, 'visual'), { recursive: true })
+}
 const env = {
   ...process.env,
   DSH_HOME: home,
