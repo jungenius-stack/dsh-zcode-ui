@@ -4,6 +4,14 @@
 
 **dsh-zcode-ui** 的发布日志。本包 fork 自 [dsh-codex-ui](https://github.com/MichengAI/dsh-codex-ui)@1.1.34，上游在该版本之前的完整历史见 [docs/UPSTREAM-CHANGELOG.zh-CN.md](docs/UPSTREAM-CHANGELOG.zh-CN.md)。
 
+## 2.3.15 - 2026-12-11
+
+**只换首图，运行时代码零变化。**
+
+- **README 首图改成「有内容的侧栏 + 空白主页面」**，与同类 DSH 皮肤一致。它是合成图：DSH 启动会自动打开最近一条会话，单张截图无法同时呈现空主页面与有会话的侧栏。左半（侧栏）与右半（主页面）取自同版本、同主题的两次拍摄，接缝在 263px。
+- 两张首图的 alt 都写明「合成示意」，截图下方说明也交代了接缝。另外四张（收起态、搜索、设置）都是单张真机截图。
+- 拍摄脚本新增两种模式：`DCU_SHOTS_NO_SEED=1` 出纯净主页面，默认出有内容的侧栏；`scripts/compose-readme-hero.mjs` 负责拼接。
+
 ## 2.3.14 - 2026-12-10
 
 **只换截图，运行时代码零变化。**

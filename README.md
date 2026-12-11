@@ -1,6 +1,6 @@
 <p align="center">
-  <img src="assets/screenshots/conversation-light.png" alt="DSH ZCode UI — light theme" width="100%">
-  <img src="assets/screenshots/conversation-dark.png" alt="DSH ZCode UI — dark theme" width="100%">
+  <img src="assets/screenshots/conversation-light.png" alt="DSH ZCode UI — light theme: sidebar with the session tree on the left, empty home view with the composer on the right (composite illustration)" width="100%">
+  <img src="assets/screenshots/conversation-dark.png" alt="DSH ZCode UI — dark theme: sidebar with the session tree on the left, empty home view with the composer on the right (composite illustration)" width="100%">
 </p>
 
 <div align="center">
@@ -47,7 +47,7 @@ this skin feels less like a theme and more like the interface DeepSeek Harness w
 ---
 
 > [!NOTE]
-> **Stable since 2.0.0 — current source version 2.3.14.** ZCode-derived values are backed by versioned evidence; plugin-owned values are registered as deviations. The repository is guarded by 71 contract assertions, 60 unit/integration test files and 23 real-browser layout checks — `npm run gate` runs them all, and the `pre-push` hook runs the same gate before anything lands on GitHub. Known limitations are still listed openly in [`docs/KNOWN-ISSUES.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/KNOWN-ISSUES.md).
+> **Stable since 2.0.0 — current source version 2.3.15.** ZCode-derived values are backed by versioned evidence; plugin-owned values are registered as deviations. The repository is guarded by 71 contract assertions, 60 unit/integration test files and 23 real-browser layout checks — `npm run gate` runs them all, and the `pre-push` hook runs the same gate before anything lands on GitHub. Known limitations are still listed openly in [`docs/KNOWN-ISSUES.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/KNOWN-ISSUES.md).
 > Corrections and improvement suggestions are genuinely welcome — please open an [issue](https://github.com/jungenius-stack/dsh-zcode-ui/issues). The most useful report is short: what you expected, what happened, and a screenshot if the problem is visual.
 
 DSH ZCode UI repaints the DSH Web interface in ZCode's (Zhipu / Zai) visual language: the sidebar, the workspace session tree, the header search, and the composer all adopt ZCode geometry, palette, and iconography — in both light and dark themes.
@@ -81,8 +81,13 @@ recolors as one piece, in both light and dark:
 
 The two images at the top of this page are the light and dark sidebar + workspace tree. A few more views.
 
-> Project names, conversation titles and the balance figures in every screenshot are **demo data** — the
-> captures are sanitised before committing so no real workspace ever appears in this repository.
+> Project names and conversation titles in every screenshot are **demo data**, seeded into a throwaway
+> DSH instance (temporary `DSH_HOME`) by `scripts/shoot-readme-screenshots.mjs`; the capture script refuses
+> to shoot if any known real value appears on the page, so no real workspace can leak in.
+>
+> **The two hero images are composites.** DSH opens the most recent session on start-up, so a screenshot
+> cannot show a populated sidebar and an empty home view at the same time — the sidebar half comes from one
+> capture and the home half from another. Both halves are of the same build and theme; the seam is at 263px.
 >
 > **Re-captured for 2.0.0** (2026-10-29) against a live host (`0.2.1-rc.2`): the collapsed rail,
 > the pinned titlebar (host's duplicate buttons hidden), the flat composer card and the table/quote
