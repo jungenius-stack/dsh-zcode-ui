@@ -164,12 +164,12 @@ assert.match(
 // 03c-conversation.md §E（2026-10-29，commit 4ebc38e）：两档 848/1104；B1：14px/24.5px。
 assert.match(
   layoutSource,
-  /^const ZCODE_CONTENT_WIDTH = 848$/m,
+  /^(?:export )?const ZCODE_CONTENT_WIDTH = 848$/m,
   '窄档正文列宽必须是 848（ZCode 896 容器 − 24×2 内衬）',
 )
 assert.match(
   layoutSource,
-  /^const ZCODE_CONTENT_WIDTH_WIDE = 1104$/m,
+  /^(?:export )?const ZCODE_CONTENT_WIDTH_WIDE = 1104$/m,
   '宽档正文列宽必须是 1104（ZCode ≥1280 时 1152 容器 − 24×2 内衬）',
 )
 assert.match(
