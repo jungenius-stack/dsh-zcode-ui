@@ -424,7 +424,7 @@ function CodexWorkspaceTree({ wide, useSessions, useSessionPendingInteraction, u
   const pinnedHostSupportsWorkspaceGroupsRef = useRef(false)
   const pinnedHostHydratedRef = useRef(false)
   const pinnedHostDirtyRef = useRef(false)
-  const pinnedHostSkipWriteRef = useRef<{ pinnedWorkspaceIds: string[]; workspaceGroups: WorkspaceGroup[] }>()
+  const pinnedHostSkipWriteRef = useRef<{ pinnedWorkspaceIds: string[]; workspaceGroups: WorkspaceGroup[] } | undefined>(undefined)
   const pinnedHostWriteRef = useRef<Promise<void>>(Promise.resolve())
   const [preferencesFailure, setPreferencesFailure] = useState<unknown>()
   const workspaceBaselineRef = useRef<{ ready: boolean; validIds: string[] }>({ ready: false, validIds: [] })
@@ -463,7 +463,7 @@ function CodexWorkspaceTree({ wide, useSessions, useSessionPendingInteraction, u
   const [unreadSessionIds, setUnreadSessionIds] = useState(() => readSessionIds(storage(), SESSION_UNREAD_STORAGE_KEY))
   const rowUnread = (id: string): boolean => sessionRowUnread(unreadSessionIds.includes(id), sessionStatus.get(id), selectedId === id)
   const rowRunning = (id: string, session?: { running?: boolean }): boolean => sessionIsRunning(session ?? sessions.byId[id as SessionId], sessionStatus.get(id))
-  const previousSessionRunningRef = useRef<Record<string, boolean>>()
+  const previousSessionRunningRef = useRef<Record<string, boolean> | undefined>(undefined)
   const [menu, setMenu] = useState<MenuState>()
   const archiveConfirm = useArchiveConfirm(t)
   const [renameTarget, setRenameTarget] = useState<RenameTarget>()
@@ -477,7 +477,7 @@ function CodexWorkspaceTree({ wide, useSessions, useSessionPendingInteraction, u
   }
   const [renameDraft, setRenameDraft] = useState('')
   const [busy, setBusy] = useState<string>()
-  const busyRef = useRef<string>()
+  const busyRef = useRef<string | undefined>(undefined)
   const [error, setError] = useState<string>()
   const [workspaceDragId, setWorkspaceDragId] = useState<string>()
   const [workspaceDropTarget, setWorkspaceDropTargetState] = useState<WorkspaceDropTarget>()
@@ -489,7 +489,7 @@ function CodexWorkspaceTree({ wide, useSessions, useSessionPendingInteraction, u
       return current.beforeId === target.beforeId ? current : target
     })
   }
-  const workspaceDropTargetRef = useRef<WorkspaceDropTarget>()
+  const workspaceDropTargetRef = useRef<WorkspaceDropTarget | undefined>(undefined)
   const setWorkspaceDropTarget = (target: WorkspaceDropTarget | undefined): void => {
     // dragover 与 drop 可能发生在 React 提交 state 之前；ref 保证松手时读取到最后一个蓝线落点。
     if (sameWorkspaceDropTarget(workspaceDropTargetRef.current, target)) return
@@ -497,7 +497,7 @@ function CodexWorkspaceTree({ wide, useSessions, useSessionPendingInteraction, u
     setWorkspaceDropTargetState(target)
   }
   const [headerMenu, setHeaderMenu] = useState<{ id: string; getRect: () => DOMRect }>()
-  const headerMenuRef = useRef<{ id: string; getRect: () => DOMRect }>()
+  const headerMenuRef = useRef<{ id: string; getRect: () => DOMRect } | undefined>(undefined)
   headerMenuRef.current = headerMenu
   // 记录“pointerdown 时顶栏菜单还开着”的时刻，供 onMenu 判断这次点击是否为再次点击关闭
   const headerMenuPointerAt = useRef(0)
@@ -510,9 +510,9 @@ function CodexWorkspaceTree({ wide, useSessions, useSessionPendingInteraction, u
   const [renameGroupId, setRenameGroupId] = useState<string>()
   const [renameGroupDraft, setRenameGroupDraft] = useState('')
   const [renameGroupError, setRenameGroupError] = useState<string>()
-  const groupActionTriggerRef = useRef<HTMLButtonElement>()
+  const groupActionTriggerRef = useRef<HTMLButtonElement | undefined>(undefined)
   const projectsSectionButtonRef = useRef<HTMLButtonElement>(null)
-  const lastRevealedSessionIdRef = useRef<string>()
+  const lastRevealedSessionIdRef = useRef<string | undefined>(undefined)
   const pendingRevealScrollRef = useRef(false)
 
   useEffect(() => { writeTreeExpansionState(storage(), WORKSPACE_EXPANSION_STORAGE_KEY, expanded) }, [expanded])

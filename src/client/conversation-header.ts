@@ -43,6 +43,10 @@ header:has([data-dcu-inline-tabs]) [class*="headerActions"],header:not(:has([dat
 /* 旧版宿主没有页签带（order:3）占位，动作区需要 margin-right:auto 把扩展区顶到右侧。 */
 header:not(:has([data-dcu-inline-tabs])):has([class*="crumbCurrent"]) [class*="headerActions"]{margin-right:auto}
 header [data-dcu-inline-tabs]{box-sizing:border-box;order:3;flex:none;display:flex;align-items:center;gap:0;margin:0 0 0 auto;padding:0;height:28px;position:relative;z-index:1;overflow:hidden;border:1px solid var(--dsw-alias-border-subtle);border-radius:var(--dsw-radius-lg);background:var(--dsw-alias-background-secondary)}
+/* 2026-12-15（0.3 适配）：宿主 0.3 在页签外层多了一层 kiGsTW_tabs 包裹，带 margin-top:10px；
+   插件标记 [data-dcu-inline-tabs] 落在内层 kiGsTW_viewTabs 上，外层 margin 把顶栏从 48 撑到 58。
+   只命中「包住插件页签的那一层」，不改其它 _tabs 模块。 */
+header[class*="_header"] [class*="_tabs"]:has([data-dcu-inline-tabs]){margin-top:0}
 header:has([data-dcu-inline-tabs]) [class*="headerUtilities"]{order:4;flex:none}
 header:not(:has([data-dcu-inline-tabs])):has([class*="crumbCurrent"]) [class*="headerUtilities"]{order:4;flex:none}
 /* 新版角落插槽被 display:contents 摊平后，需要独立排序并撤销嵌套布局的边距补偿。 */
@@ -53,32 +57,37 @@ header [data-dcu-tab-slider]{position:absolute;left:0;top:0;height:26px;border-r
    这里只在紧凑顶栏存在时扣回 3px，不搬 DOM、不跟展开/收起跳动。 */
 body[data-dsh-sidebar-collapsed]:has([data-dcu-inline-tabs]) [data-dsh-toggle-cluster]{top:calc(3px + env(safe-area-inset-top))}
 body[data-dsh-sidebar-collapsed][data-dsh-title-bar-compat]:has([data-dcu-inline-tabs]) [data-dsh-toggle-cluster]{top:calc(var(--dsh-title-bar-strip, 40px) + 3px)}
-header [data-dcu-inline-tabs] [role=tab]{box-sizing:border-box;position:relative;z-index:1;height:26px;padding:3px var(--dcu-space-2);margin:0;line-height:20px;color:var(--dsw-alias-label-tertiary);border:0;box-shadow:none;background:transparent;font-size:var(--dsw-font-size-caption);white-space:nowrap}
+/* 2026-12-15（0.3 适配）：宿主 0.3 的 kiGsTW_tab 类带 min-height:35px（命中区扩展），
+   优先级高于本条的 height:26px，实测页签被撑到 35px、顶栏总高 58px。补 min-height:0 收回 26px。 */
+header [data-dcu-inline-tabs] [role=tab]{box-sizing:border-box;position:relative;z-index:1;height:26px;min-height:0;padding:3px var(--dcu-space-2);margin:0;line-height:20px;color:var(--dsw-alias-label-tertiary);border:0;box-shadow:none;background:transparent;font-size:var(--dsw-font-size-caption);white-space:nowrap}
 header [data-dcu-inline-tabs] [role=tab][aria-selected=true],header [data-dcu-inline-tabs] [role=tab][data-state=active]{color:var(--dsw-alias-button-info-fill);font-weight:500}
 header [data-dcu-inline-tabs] [role=tab]+[role=tab]{border-left:1px solid var(--dsw-alias-border-subtle)}
 header [data-dcu-inline-tabs] [role=tab]:after,header [data-dcu-inline-tabs] [role=tab]:before{display:none!important;content:none!important;background:transparent!important;height:0!important}
 header [data-dcu-inline-tabs] [role=tab]:focus-visible{outline:2px solid var(--dsw-focus-ring-color,var(--dcu-focus));outline-offset:-2px}
 header [data-dcu-title-folder],header [data-dcu-title-more]{appearance:none;border:0;background:transparent;color:var(--dsw-alias-label-tertiary,currentColor);display:inline-grid;place-items:center;padding:0;cursor:pointer;border-radius:var(--dsw-radius-lg)}
-header [data-dcu-title-folder]{width:28px;height:28px}
-header [data-dcu-title-more]{width:28px;height:28px}
+header [data-dcu-title-folder]{width:28px;height:28px;flex:none}
+header [data-dcu-title-more]{width:28px;height:28px;flex:none}
 header [data-dcu-title-folder]:hover,header [data-dcu-title-more]:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.1));color:var(--dsw-alias-label-primary,currentColor)}
 header [data-dcu-title-folder] svg,header [data-dcu-title-more] svg{display:block}
 /* HD3（2026-10-27 顶栏对齐 03e）：页签字号/字重对齐 ZCode 标题口径。
    ZCode 顶栏标题实测 14px / font-weight 600；DSH 页签原为 13px / 500。
    只调字号与字重，不动高度（26px）与内边距 —— 那是宿主结构，见 HD5 单独处理。 */
 /* 特异性必须高于插件自身已有的 header [data-dcu-inline-tabs] [role="tab"]（0,2,1），
-   否则虽然排在后面也压不过去（实测第一版只写 .ST7X_W_tab 完全无效）。 */
+   否则虽然排在后面也压不过去（实测第一版只写旧哈希类 ST7X_W_tab 完全无效——历史值，0.3 起该哈希族已消失）。 */
 /* ZCode 顶栏标题 14px/600。字号必须走令牌（--dsw-font-size-base = 14px），
-   字面值会被 design-system 断言拦截。 */
-header [data-dcu-inline-tabs] [role="tab"].ST7X_W_tab{font-size:var(--dsw-font-size-base);font-weight:600}
+   字面值会被 design-system 断言拦截。
+   2026-12-15（0.3 适配）：宿主页签类从 ST7X_W_tab 换成 kiGsTW_tab / nOwKkW_tab，
+   按块名 _tab 锚定；仍在 [data-dcu-inline-tabs] [role="tab"] 作用域内，只命中页签按钮。 */
+header [data-dcu-inline-tabs] [role="tab"][class*="_tab"]{font-size:var(--dsw-font-size-base);font-weight:600}
 /* HD5（2026-10-27 顶栏对齐 03e）：顶栏内的图标按钮从 16×20 / 20×20 统一到 28×28 + 圆角 8px。
    ZCode 实测顶栏按钮默认 28×28 / radius 8px（唯一例外是「打开方式」触发器 20×28 无圆角）。
    ⚠ 这是本轮风险最高的一项：放大后整排按钮变宽，可能挤压标题。已在 1280 与窄窗口各截图复核。
    限定在 header 内，不波及页签与内容区。 */
-/* ⚠ 选择器修正（2026-10-27）：.ST7X_W_header 本身就是 <header>，
-   第一版写成 header 空格 .ST7X_W_header button（即 header 的后代里的 .ST7X_W_header），
+/* ⚠ 选择器修正（2026-10-27）：ST7X_W_header 本身就是 <header>（历史值；0.3 起
+   header 的类名是 kiGsTW_header，改用块名 header[class*="_header"]），
+   第一版写成 header 空格 ST7X_W_header button（即 header 的后代里的 ST7X_W_header），
    永远匹配不到，实测按钮仍是 16×20/4px。改为直接命中 header 内的 button，
-   并用 :not([role="tab"]) 排除页签、用 [class*=ST7X_W_] 限定在顶栏自己的按钮上。 */
+   并用 :not([role="tab"]) 排除页签、用 _header 块名限定在顶栏自己的按钮上。 */
 /* 2026-10-27 回滚：第一版作用于 header 内所有 button，实测把顶栏从 48 撑到 55px
    （内容高 0、padding 按 28px 基准算，按钮放大后公式失配），
    并连带使页签规则失效（tabFs 14→13）。改为只作用于**可见**且非页签的图标按钮，
@@ -97,13 +106,16 @@ header [data-dcu-inline-tabs] [role="tab"].ST7X_W_tab{font-size:var(--dsw-font-s
      B. headerUtilities 内**含 svg** 的按钮（纯图标，天然排除文字按钮）
      C. 两个非 svg 的特殊按钮「访达」「更多打开方式」，按 aria 精确命中
    headerUtilities 容器固定 28px 高，放大其子按钮不会改变容器高度（已实测）。 */
-header.ST7X_W_header [class*=ST7X_W_crumbSeg] button:not([role="tab"]),
+/* 2026-12-15（0.3 适配，P1-1）：三条结构化规则按块名重写。
+   0.3 活体：旧哈希族 ST7X_W 命中 0；header = kiGsTW_header，面包屑容器块名从
+   crumbSeg 变为 crumbs（kiGsTW_crumbs），工具区块名 _headerUtilities 不变。 */
+header[class*="_header"] [class*="_crumbs"] button:not([role="tab"]),
 /* ⚠ :has(svg) 是**后代**匹配 —— 「会话管理」内部 SPAN 里也有 svg，会被误命中后压成 28 宽折行。
    必须用「直接子节点只有 svg」：:has(> svg):not(:has(> :not(svg)))。
    实测该写法对图标按钮=true，对「会话管理」(kids=SPAN、内含 svg)=false。 */
-header.ST7X_W_header [class*=ST7X_W_headerUtilities] button:not([role="tab"]):has(> svg):not(:has(> :not(svg))),
-header.ST7X_W_header button[aria-label*="访达"],
-header.ST7X_W_header button[aria-label*="打开方式"]{
+header[class*="_header"] [class*="_headerUtilities"] button:not([role="tab"]):has(> svg):not(:has(> :not(svg))),
+header[class*="_header"] button[aria-label*="访达"],
+header[class*="_header"] button[aria-label*="打开方式"]{
   box-sizing:border-box;
   display:inline-flex;align-items:center;justify-content:center;
   width:28px;height:28px;min-width:28px;min-height:28px;
@@ -117,7 +129,7 @@ header.ST7X_W_header button[aria-label*="打开方式"]{
    圆角 4px；DSH 同元素实测 8px，且逐条扫描确认命中本规则。
    刻度是纯图形控件（空文本 button 加伪元素画线），不属顶栏按钮的圆角语义。
    注意：本文件是模板字符串，注释里不得出现反引号。 */
-header.ST7X_W_header button:not([role="tab"]):not(.dcu-turn-link){border-radius:var(--dsw-radius-lg)}
+header[class*="_header"] button:not([role="tab"]):not(.dcu-turn-link){border-radius:var(--dsw-radius-lg)}
 
 `
 

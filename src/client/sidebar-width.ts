@@ -571,7 +571,7 @@ function cancelMotionStyles(frame: HTMLElement): void {
 /**
  * 动画标记挂在**目标元素自身**上（2026-11-04 性能）。
  *
- * 此前挂在 frame（`_6Qf49G_frame`，宿主实测 5930 个子节点）上，CSS 用
+ * 此前挂在 frame（`_6Qf49G_frame`，历史值，宿主实测 5930 个子节点）上，CSS 用
  * `[data-dcu-sidebar-motion] ...` 祖先前缀选择器 → 属性一挂/摘，整棵子树都要重新
  * 匹配这些规则（实测一次开合 151 次样式重算 / Task 0.39s）。改为给 6 个目标元素各打
  * 一个 `data-dcu-motion`，选择器变成元素自身匹配，匹配范围从「5930 节点子树」缩到

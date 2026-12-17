@@ -130,8 +130,13 @@ try {
   }
   const opened = await readBridgeState()
   assert.equal(opened.addRequested, true, `添加键必须把 addRequested 翻为 true，实测 ${JSON.stringify(opened)}`)
-  assert.equal(opened.forwardedComponent, 'NativeDirectoryFlow', `官方原生拾取器必须经转发条目挂在自有槽上，实测 ${JSON.stringify(opened)}`)
-  checks.push('添加键触发官方添加流程（addRequested 翻转 + NativeDirectoryFlow 经自有槽挂载）')
+  // 2026-12-16（DSH 0.3.0-rc.2）：宿主把原生拾取器组件从 NativeDirectoryFlow 换成 DirectoryFlowOutlet
+  //（内部改为 outlet 转发），插件仍按原样把 sidebar.workspaces.directoryFlow 的条目转发到自有槽。
+  assert.ok(
+    ['NativeDirectoryFlow', 'DirectoryFlowOutlet'].includes(opened.forwardedComponent),
+    `官方原生拾取器必须经转发条目挂在自有槽上，实测 ${JSON.stringify(opened)}`,
+  )
+  checks.push(`添加键触发官方添加流程（addRequested 翻转 + ${opened.forwardedComponent} 经自有槽挂载）`)
   // 复位走官方 closeAddWorkspace——与用户在原生选择器里点「取消」（onCancel →
   // closeAddWorkspace）完全同路径；Escape 不绑定在此流程上（原生桥无 DOM 可关）。
   await page.evaluate(() => {

@@ -84,39 +84,25 @@ type AuthenticationStatus = 401 | 403 | 503
 type AuthenticationErrorBody = (status: AuthenticationStatus, message: string) => Record<string, unknown>
 
 /**
- * 所有业务 REST 依赖 connection >=0.1.2-rc.1 的 Host/Origin/Fetch Metadata 与登录检查。
- * 必须在读取请求体及执行副作用前调用；不得将 undefined 以外的拒绝结果当作放行。
- * 发布包信任边界由 tests/business-rest-auth.assert.ts 的真实宿主契约用例验证。
+ * 2026-12-15（DSH 0.2.2-rc.2 `connection-page-peer`）：`connection.requestRejection` 已随
+ * BrowserAuth / admitConnection 一起移除。准入改由 WebServer 路由的 `auth` 策略承担：
+ * 本插件的五条业务路由显式声明 `auth: 'required'`，宿主在调用 handler 之前完成登录校验与
+ * 来源检查，并把准入后的 Peer 作为末尾参数交给 handler。
+ *
+ * 所以这里只剩一件事：确认 Peer 真的被交付。没有就说明宿主准入层没生效，按 503 处理并留日志；
+ * 401/403 现在由宿主在 handler 之前返回，插件不再自己判（判了也轮不到）。
  */
 function authenticateBusinessRequest(
   ctx: Context,
-  request: HostRequest,
+  peer: unknown,
   response: HostResponse,
   errorBody: AuthenticationErrorBody = (_status, message) => ({ error: message }),
 ): boolean {
-  const reject = (status: AuthenticationStatus, message: string): false => {
-    response.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' })
-    response.end(JSON.stringify(errorBody(status, message)))
-    return false
-  }
-  try {
-    const connection = ctx.get('connection') as {
-      requestRejection?: (request: { headers?: HostRequest['headers'] }) => 401 | 403 | undefined
-    } | undefined
-    if (typeof connection?.requestRejection !== 'function') {
-      ctx.logger.warn('Codex UI 业务 REST 认证不可用：缺少 connection.requestRejection。')
-      return reject(503, '宿主认证服务暂不可用。')
-    }
-    const rejection = connection.requestRejection(request)
-    if (rejection !== undefined) {
-      return reject(rejection, rejection === 401 ? '请先登录 DSH。' : '已拒绝不可信或跨站请求。')
-    }
-    return true
-  } catch (error) {
-    const reason = error instanceof Error ? `${error.name}: ${error.message}` : typeof error
-    ctx.logger.warn('Codex UI 业务 REST 认证调用失败：%s', reason)
-    return reject(503, '宿主认证服务暂不可用。')
-  }
+  if (peer !== undefined && peer !== null) return true
+  ctx.logger.warn('Codex UI 业务 REST 认证不可用：宿主未交付准入 Peer（auth: required 未生效）。')
+  response.writeHead(503, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' })
+  response.end(JSON.stringify(errorBody(503, '宿主认证服务暂不可用。')))
+  return false
 }
 
 export const inject = ['webServer', 'agents', 'tools', 'workspaceRegistry', 'sessions', 'sessionPersistence']
@@ -181,14 +167,15 @@ export function apply(ctx: Context): void {
     registerRoute('connectors', {
       kind: 'exact',
       path: connectorsEndpoint,
-      handler: async (request, response) => {
-        if (!authenticateBusinessRequest(ctx, request, response)) return
+      auth: 'required',
+      handler: async (request, response, peer) => {
+        if (!authenticateBusinessRequest(ctx, peer, response)) return
         if (request.method !== 'GET' && request.method !== 'HEAD') { response.writeHead(405); response.end(); return }
         try {
           const sessionId = new URL(request.url ?? '/', 'http://localhost').searchParams.get('sessionId')
           const scope = sessionId === null ? undefined : host.agents.get(sessionId)
           const connectors = new Map<string, { name: string; description: string }[]>()
-          for (const tool of host.tools.schemas(scope)) {
+          for (const tool of host.tools.getAll(scope)) {
             const match = /^mcp__([A-Za-z0-9_-]+?)__(.+)$/.exec(tool.name)
             if (match === null) continue
             const [, serverName, toolName] = match
@@ -208,8 +195,9 @@ export function apply(ctx: Context): void {
     registerRoute('dependencies', {
       kind: 'exact',
       path: dependenciesEndpoint,
-      handler: async (request, response) => {
-        if (!authenticateBusinessRequest(ctx, request, response)) return
+      auth: 'required',
+      handler: async (request, response, peer) => {
+        if (!authenticateBusinessRequest(ctx, peer, response)) return
         const url = new URL(request.url ?? '/', 'http://localhost')
         try {
           if (request.method === 'GET') {
@@ -275,8 +263,9 @@ export function apply(ctx: Context): void {
     registerRoute('preferences', {
       kind: 'exact',
       path: preferencesEndpoint,
-      handler: async (request, response) => {
-        if (!authenticateBusinessRequest(ctx, request, response)) return
+      auth: 'required',
+      handler: async (request, response, peer) => {
+        if (!authenticateBusinessRequest(ctx, peer, response)) return
         try {
           if (request.method === 'GET' || request.method === 'HEAD') {
             const preferences = await readWorkspacePreferences()
@@ -330,8 +319,9 @@ export function apply(ctx: Context): void {
     registerRoute('sessionMove', {
       kind: 'exact',
       path: sessionMoveEndpoint,
-      handler: async (request, response) => {
-        if (!authenticateBusinessRequest(ctx, request, response, sessionMoveAuthenticationError)) return
+      auth: 'required',
+      handler: async (request, response, peer) => {
+        if (!authenticateBusinessRequest(ctx, peer, response, sessionMoveAuthenticationError)) return
         if (request.method !== 'POST') { response.writeHead(405, { allow: 'POST' }); response.end(); return }
         if (!isSessionMigrationAccepting()) {
           response.writeHead(503, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' })
@@ -367,8 +357,9 @@ export function apply(ctx: Context): void {
     registerRoute('explorer', {
       kind: 'exact',
       path: explorerEndpoint,
-      handler: async (request, response) => {
-        if (!authenticateBusinessRequest(ctx, request, response)) return
+      auth: 'required',
+      handler: async (request, response, peer) => {
+        if (!authenticateBusinessRequest(ctx, peer, response)) return
         if (request.method !== 'POST') { response.writeHead(405, { allow: 'POST' }); response.end(); return }
         if (process.platform !== 'win32') {
           response.writeHead(501, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' })

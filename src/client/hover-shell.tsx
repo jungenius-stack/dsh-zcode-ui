@@ -52,10 +52,10 @@ export function useHoverExiting(): boolean {
 export function HoverShell({ blocked = false, children }: { blocked?: boolean; children: ReactNode }) {
   const [hoverTip, setHoverTip] = useState<HoverCardTip>()
   const [exiting, setExiting] = useState(false)
-  const hideTipTimer = useRef<number>()
-  const showTipTimer = useRef<number>()
-  const exitTipTimer = useRef<number>()
-  const pendingTip = useRef<HoverCardTip>()
+  const hideTipTimer = useRef<number | undefined>(undefined)
+  const showTipTimer = useRef<number | undefined>(undefined)
+  const exitTipTimer = useRef<number | undefined>(undefined)
+  const pendingTip = useRef<HoverCardTip | undefined>(undefined)
   const blockedRef = useRef(blocked)
   blockedRef.current = blocked
   const tipRef = useRef(hoverTip)

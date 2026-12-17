@@ -12,6 +12,9 @@ import { activateSessionMigrations, disposeSessionMigrations } from '../src/sess
 
 const LOCK_KEY = Symbol.for('dsh-zcode-ui.session-migration.moving.v1')
 
+/** 0.3 起路由声明 `auth: 'required'`，宿主把准入后的 Peer 作为 handler 末尾参数交付。 */
+const ADMITTED_PEER = { principal: 'test-peer' }
+
 function deferred() {
   let resolve
   const promise = new Promise(res => { resolve = res })
@@ -75,8 +78,7 @@ async function harness(t, { deferLoad = false } = {}) {
       },
     },
     workspaceRegistry: { list: () => [source, target] },
-    tools: { schemas: () => [] },
-    connection: { requestRejection: () => undefined },
+    tools: { getAll: () => [] },
   }
   const context = {
     inject() {},
@@ -105,7 +107,7 @@ async function harness(t, { deferLoad = false } = {}) {
       url: CODEX_UI_API_ENDPOINTS.sessionMove,
       headers: { host: 'dsh.example.test', origin: 'https://dsh.example.test', 'sec-fetch-site': 'same-origin', 'content-type': 'application/json' },
       async *[Symbol.asyncIterator]() { yield JSON.stringify({ sessionId: 'session-1', targetWorkspaceId: 'target' }) },
-    }, response)
+    }, response, ADMITTED_PEER)
     return response
   }
   return { routes, effects, invoke, loadGate, loadStarted }

@@ -19,10 +19,21 @@ export function observeHeroWidthHandles(label: string): () => void {
   // 用户反馈这条线在阅读时会突然亮出来、像内容分隔线。拖动能力与 col-resize 光标保留。
   style.textContent = `[data-phase=hero]:has([data-conversation-scroll]){position:relative}[data-dcu-width-handle]{position:absolute;top:0;bottom:0;width:32px;padding:0;border:0;background:transparent;cursor:col-resize;touch-action:none;z-index:8;outline-offset:-5px}[data-dcu-width-handle=left]{right:calc(50% + var(--dsh-chat-user-width,640px) / 2 + 16px);left:auto}[data-dcu-width-handle=right]{left:calc(50% + var(--dsh-chat-user-width,640px) / 2 + 16px);right:auto}[data-phase=hero]:has([data-conversation-composer-overlay]) [data-dcu-width-handle]{display:none}`
   document.head.append(style)
+  /*
+   * 2026-12-16（DSH 0.3.0-rc.2）：0.3 的 hero 卡片宽度由 ZCode 布局常量固定为 848+16=864
+   * （见 new-conversation-style.ts），而本手柄按 --dsh-chat-user-width（640）定位并 z-index:8 通高，
+   * 实测落在 864 卡片内部：左柄 x=404..436 正好盖住「选择工作区」按钮中心（x=351..469, y=648..676），
+   * 点击被拦截；右柄 x=1108..1140 盖住模型按钮右缘。0.3 宿主自己在 active 阶段渲染原生
+   * widthHandle（[data-width-handle]），hero 阶段无需插件再补一套；检测到 0.3 的
+   * [data-conversation-content][data-conversation-variant] 就不挂 hero 手柄（0.2 无此属性，行为不变）。
+   */
+  const hostOwnsWidthHandles = () =>
+    document.querySelector('[data-conversation-content][data-conversation-variant]') !== null
   const sync = () => {
     for (const [root, dispose] of mounted) {
       if (!root.isConnected || root.dataset.phase !== 'hero') { dispose(); mounted.delete(root) }
     }
+    if (hostOwnsWidthHandles()) return
     for (const root of document.querySelectorAll<HTMLElement>('[data-phase=hero]')) {
       if (mounted.has(root) || !root.querySelector('[data-conversation-scroll]')) continue
       const clamp = (value: number) => Math.min(Math.max(COMPOSER_MIN_WIDTH, value), Math.max(COMPOSER_MIN_WIDTH, root.clientWidth - COMPOSER_EDGE_BUDGET))

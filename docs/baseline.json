@@ -1,8 +1,8 @@
 {
   "counts": {
-    "assertScripts": 71,
+    "assertScripts": 72,
     "assertScriptsTs": 44,
-    "assertScriptsMjs": 27,
+    "assertScriptsMjs": 28,
     "specFiles": 60,
     "layoutScripts": 23,
     "tokens": {

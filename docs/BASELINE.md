@@ -8,9 +8,9 @@
 
 | 指标 | 值 | 口径 |
 | --- | --- | --- |
-| 断言脚本 | 71 | `tests/*.assert.{ts,mjs}` |
+| 断言脚本 | 72 | `tests/*.assert.{ts,mjs}` |
 | ├ TypeScript | 44 | `tests/*.assert.ts` |
-| └ ES Module | 27 | `tests/*.assert.mjs` |
+| └ ES Module | 28 | `tests/*.assert.mjs` |
 | vitest 文件 | 60 | `tests/*.spec.ts` |
 | 真机布局脚本 | 23 | `scripts/gate.mjs` 的 LAYOUT（与 package.json test:layout 交叉校验） |
 | 令牌 · 明 | 179 | `ZCODE_LIGHT` 键数 |

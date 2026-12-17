@@ -422,10 +422,7 @@
             "typography.fontSizeBase"
           ],
           "hostAnchors": [
-            "_6Qf49G_sidebarCol",
-            "_8HJdBW_group",
-            "_item_4ub78_90",
-            "_text_1rdzk_17"
+            "sidebarCol"
           ],
           "aria": {
             "role": "complementary",
@@ -464,9 +461,7 @@
             "colors.selected",
             "colors.foreground"
           ],
-          "hostAnchors": [
-            "_item_4ub78_90"
-          ],
+          "hostAnchors": [],
           "aria": null,
           "evidence": [
             "src/client/CodexWorkspaceBrowser.tsx::.dcu-wb-session:hover",
@@ -499,9 +494,7 @@
           "roleRefs": [
             "colors.terminalBlue"
           ],
-          "hostAnchors": [
-            "_item_4ub78_90"
-          ],
+          "hostAnchors": [],
           "aria": {
             "role": "treeitem",
             "name": "会话标题",
@@ -581,9 +574,7 @@
             "typography.fontSizeSm",
             "motion.defaultTransition"
           ],
-          "hostAnchors": [
-            "_item_4ub78_90"
-          ],
+          "hostAnchors": [],
           "aria": {
             "role": "img",
             "name": "sessions.running",
@@ -623,9 +614,7 @@
             "colors.foregroundSubtle",
             "typography.fontSizeBase"
           ],
-          "hostAnchors": [
-            "_8HJdBW_group"
-          ],
+          "hostAnchors": [],
           "aria": null,
           "evidence": [
             "src/client/CodexWorkspaceBrowser.tsx::.dcu-wb-empty",
@@ -695,9 +684,7 @@
             "colors.selected",
             "typography.fontWeightMedium"
           ],
-          "hostAnchors": [
-            "_item_4ub78_90"
-          ],
+          "hostAnchors": [],
           "aria": {
             "role": "treeitem",
             "name": "当前会话标题",
@@ -740,8 +727,7 @@
             "motion.collapse"
           ],
           "hostAnchors": [
-            "_6Qf49G_sidebarCol",
-            "_8HJdBW_group"
+            "sidebarCol"
           ],
           "aria": {
             "role": "treeitem",
@@ -783,7 +769,7 @@
             "motion.collapse"
           ],
           "hostAnchors": [
-            "_6Qf49G_sidebarCol"
+            "sidebarCol"
           ],
           "aria": {
             "role": "treeitem",
@@ -855,7 +841,7 @@
           "hostAnchors": [
             "[class$=_primary]",
             "[class*=\"_add\"]",
-            "[class*=\"wXeviG_trigger\"]"
+            "[class*=\"_trigger\"]"
           ],
           "aria": null,
           "evidence": [
@@ -1183,9 +1169,10 @@
             "spacing.three"
           ],
           "hostAnchors": [
-            "gOeFyG_card",
+            "_card",
             "userRow",
-            "userStack"
+            "userStack",
+            "data-message-bubble"
           ],
           "aria": null,
           "evidence": [
@@ -1216,7 +1203,8 @@
             "colors.userMessageBubble"
           ],
           "hostAnchors": [
-            "gOeFyG_card"
+            "_card",
+            "data-message-bubble"
           ],
           "aria": null,
           "evidence": [
@@ -1245,7 +1233,8 @@
             "colors.terminalBlue"
           ],
           "hostAnchors": [
-            "gOeFyG_card"
+            "_card",
+            "data-message-bubble"
           ],
           "aria": {
             "role": "button",
@@ -1352,7 +1341,8 @@
             "motion.collapse"
           ],
           "hostAnchors": [
-            "gOeFyG_card"
+            "_card",
+            "data-message-bubble"
           ],
           "aria": {
             "role": "button",
@@ -1389,7 +1379,8 @@
             "motion.collapse"
           ],
           "hostAnchors": [
-            "gOeFyG_card"
+            "_card",
+            "data-message-bubble"
           ],
           "aria": {
             "role": "button",
@@ -1466,7 +1457,7 @@
             "_viewport",
             "_itemIcon",
             "_footer",
-            "_surface_ri079"
+            "data-model-menu"
           ],
           "aria": {
             "role": "menu",

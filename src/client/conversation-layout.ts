@@ -72,14 +72,14 @@ export const CONVERSATION_LAYOUT_STYLE = `
 html[data-dcu-classic-scrollbar] [data-conversation-scroll]:not(:has([data-conversation-composer-overlay])){scrollbar-gutter:stable}
 
 /* ── C1 内容列宽 640 → 924 ──────────────────────────────────────────
-   宿主用 .icaHSq_column{max-width:640px} 限宽，宽度由 max-width 决定、
+   宿主用 [class*="_column"]{max-width:640px} 限宽，宽度由 max-width 决定、
    两侧留白是 margin auto 的结果。所以这里改 max-width，不动 margin。
    特异性 0,2,0（[data-conversation-scroll] + 类）已高于宿主的单类 0,1,0。 */
-[data-conversation-scroll] .icaHSq_column{max-width:min(${ZCODE_CONTENT_WIDTH}px,100%)}
+[data-conversation-scroll] [class*="_column"]{max-width:min(${ZCODE_CONTENT_WIDTH}px,100%)}
 /* 宽屏档（2026-10-29，ZCode 容器查询实测）：可用宽度 ≥1280 时列上限提到 1104。
    用容器查询而不是媒体查询 —— 侧栏收起时可用宽度会变，视口宽度不变，媒体查询会漏掉那种情况。 */
 [data-conversation-scroll]{container-type:inline-size}
-@container (min-width:${ZCODE_CONTENT_WIDE_MIN}px){[data-conversation-scroll] .icaHSq_column{max-width:min(${ZCODE_CONTENT_WIDTH_WIDE}px,100%)}}
+@container (min-width:${ZCODE_CONTENT_WIDE_MIN}px){[data-conversation-scroll] [class*="_column"]{max-width:min(${ZCODE_CONTENT_WIDTH_WIDE}px,100%)}}
 /* 输入卡跟随正文列（ZCode 实测：卡宽 = 文字列 + 16，1280→864 / 2000→1120）。
    宿主默认把卡钉在 887 不随窗口变，窗口一拉大就和正文列脱节。 */
 [data-conversation-scroll] [data-composer-card]{max-width:min(calc(${ZCODE_CONTENT_WIDTH}px + 16px),100%)}
@@ -87,10 +87,10 @@ html[data-dcu-classic-scrollbar] [data-conversation-scroll]:not(:has([data-conve
 
 /* ── C2 轮组间距 6px → 20px ───────────────────────────────────────
    ⚠ 三次尝试的血泪史（2026-10-27）：
-   ① 第一版用 [data-conversation-scroll] .icaHSq_flowItem:has(...)：规则进了样式表、
+   ① 第一版用 [data-conversation-scroll] [class*="_flowItem"]:has(...)：规则进了样式表、
       querySelectorAll 也能匹配，但**计算值仍是 6px** —— 特异性输给宿主。
    ② 第二版照抄宿主的直接子代组合符：仍然输。因为宿主真实选择器是
-        :is(.icaHSq_column,[data-slot=...]) > :not([hidden]):not(...) ~ :not([hidden]):not(...)
+        :is([class*="_column"],[data-slot=...]) > :not([hidden]):not(...) ~ :not([hidden]):not(...)
       用的是兄弟组合符（波浪号）+ 4 个 :not()，特异性(0,5,x)远高于我的。
    ③ 最终方案：**用宿主提供的变量入口**。它的 margin-top 走
         var(--dsh-chat-flow-gap, 6px)
@@ -100,7 +100,7 @@ html[data-dcu-classic-scrollbar] [data-conversation-scroll]:not(:has([data-conve
    注意：变量会作用于**所有**走该 var 的 flowItem（实测 13 条），
    所以额外保留一条「非用户轮清零」规则，把轮组内部行压回 0 —— 那条仍会和宿主抢，
    但因为它只影响「非首行」且宿主兄弟规则对首行不生效，实测可让轮组内间距归零。 */
-[data-conversation-scroll] .icaHSq_column{--dsh-chat-flow-gap:${ZCODE_TURN_GAP}px}
+[data-conversation-scroll] [class*="_column"]{--dsh-chat-flow-gap:${ZCODE_TURN_GAP}px}
 /*
  * 非用户轮清零（6.4 修正，2026-12-07 活体实测）。
  *
@@ -117,20 +117,20 @@ html[data-dcu-classic-scrollbar] [data-conversation-scroll]:not(:has([data-conve
  *      活体实测两种写法都命中 4 条、集合完全等价。
  * 注意：本段在模板字符串里，注释中不能出现反引号，否则会提前结束字符串。
  */
-[data-conversation-scroll] .icaHSq_column .icaHSq_flowItem:not(:has([data-chat-flow-kind="user"])){margin-top:0}
+[data-conversation-scroll] [class*="_column"] [class*="_flowItem"]:not(:has([data-chat-flow-kind="user"])){margin-top:0}
 
 /* ── C3 正文行高 22 → 24.5 ─────────────────────────────────────────
-   只作用于消息正文段落。限定在 .icaHSq_column 内，不污染侧栏与设置页。
+   只作用于消息正文段落。限定在 [class*="_column"] 内，不污染侧栏与设置页。
    行高用 24.5px 而非倍数：ZCode 实测就是 24.5px 定值。 */
-[data-conversation-scroll] .icaHSq_column p{line-height:${ZCODE_LINE_HEIGHT}px}
+[data-conversation-scroll] [class*="_column"] p{line-height:${ZCODE_LINE_HEIGHT}px}
 
 /* ── C4 代码字体 11/19 → 12/21 ─────────────────────────────────────
    ZCode 等宽实测 12px / 21px（03c 矩阵 B3/D2）。DSH 宿主是 11px / 19px。
    21/12 = 1.75，与正文 24.5/14 = 1.75 同比例 —— 不是随手取整。
    同时覆盖 pre 与其中的 code：宿主把 font-size 写在 pre 上、code 继承，
    但 code 有自己的 computed 值，两处都写才稳。 */
-[data-conversation-scroll] .icaHSq_column pre,
-[data-conversation-scroll] .icaHSq_column pre code{
+[data-conversation-scroll] [class*="_column"] pre,
+[data-conversation-scroll] [class*="_column"] pre code{
   /* 用令牌而不是字面 12px（项目规定界面字号必须走 --dsw-font-size-*）。
      --dsw-font-size-sm = calc(14px - 2px) = 12px，正好命中 ZCode 的等宽字号。
      行高 21px 与 12px 的比值 = 1.75，与正文 24.5/14 同比例。 */
@@ -149,17 +149,17 @@ html[data-dcu-classic-scrollbar] [data-conversation-scroll]:not(:has([data-conve
              「行整体隐藏」误读成了「图标用淡色」，这次按实测改正。
    DSH 现状（实测）：行常驻 opacity 1、gap 8；按钮 28×28 且**三种圆角混用**
    （4px / 28px 胶囊 / 4px）；图标 15~16px / stroke 1；颜色 40~50% 两种。 */
-[data-conversation-scroll] .icaHSq_column .ppByMG_actions,
-[data-conversation-scroll] .icaHSq_column .d1vkyW_actions{
+[data-conversation-scroll] [class*="_column"] [class*="_actions"],
+[data-conversation-scroll] [class*="_column"] [class*="_actions"]{
   gap:4px;
   margin-top:4px;
   opacity:0;
   transition:opacity var(--dcu-motion-feedback-duration) var(--dcu-motion-feedback-ease);
 }
-[data-conversation-scroll] .icaHSq_column .icaHSq_flowItem:hover .ppByMG_actions,
-[data-conversation-scroll] .icaHSq_column .icaHSq_flowItem:hover .d1vkyW_actions,
-[data-conversation-scroll] .icaHSq_column .icaHSq_flowItem:focus-within .ppByMG_actions,
-[data-conversation-scroll] .icaHSq_column .icaHSq_flowItem:focus-within .d1vkyW_actions{
+[data-conversation-scroll] [class*="_column"] [class*="_flowItem"]:hover [class*="_actions"],
+[data-conversation-scroll] [class*="_column"] [class*="_flowItem"]:hover [class*="_actions"],
+[data-conversation-scroll] [class*="_column"] [class*="_flowItem"]:focus-within [class*="_actions"],
+[data-conversation-scroll] [class*="_column"] [class*="_flowItem"]:focus-within [class*="_actions"]{
   opacity:1;
 }
 /* ── 操作行「高频闪现」的真因修复（2026-12-09 活体实测 9223，推翻交接包结论）──
@@ -180,8 +180,8 @@ html[data-dcu-classic-scrollbar] [data-conversation-scroll]:not(:has([data-conve
    实测注入后：行宽恒定 261、enter/leave 归零、tooltip 仍显示在按钮正下方。
    「!important」 是本文件第二处（第一处见下方按钮颜色）：宿主的 position:relative
    写在内联 style 上，没有更轻的合法手段能压过内联声明。记账：结构债 +1。 */
-[data-conversation-scroll] .icaHSq_column .ppByMG_actions [role="tooltip"],
-[data-conversation-scroll] .icaHSq_column .d1vkyW_actions [role="tooltip"]{
+[data-conversation-scroll] [class*="_column"] [class*="_actions"] [role="tooltip"],
+[data-conversation-scroll] [class*="_column"] [class*="_actions"] [role="tooltip"]{
   position:fixed!important;
 }
 /* ⚠ 2026-10-29 摆正：不能给整行**所有**按钮硬设 24px 宽 —— 这一排里混着
@@ -189,9 +189,9 @@ html[data-dcu-classic-scrollbar] [data-conversation-scroll]:not(:has([data-conve
    硬设 24px 会把文字挤出去、压到右侧的删除钮上（用户实测截图：记忆 与 垃圾桶重叠）。
    改成 min-width + 左右 4px 内衬：纯图标 = 14+8=22 → 被 min-width 抬到 24（合 ZCode 的 24×24）；
    带文字的按内容自然撑开、不再溢出。 */
-[data-conversation-scroll] .icaHSq_column .ppByMG_action,
-[data-conversation-scroll] .icaHSq_column .dsh-session-kit-turn-action,
-[data-conversation-scroll] .icaHSq_column .oB5zFG_action{
+[data-conversation-scroll] [class*="_column"] [class*="_action"],
+[data-conversation-scroll] [class*="_column"] .dsh-session-kit-turn-action,
+[data-conversation-scroll] [class*="_column"] [class*="_action"]{
   width:auto;
   min-width:24px;
   height:24px;
@@ -207,10 +207,10 @@ html[data-dcu-classic-scrollbar] [data-conversation-scroll]:not(:has([data-conve
    （本仓库统一叫「重要级覆盖」）；范围只限「操作行按钮的颜色」这一条，
    是本文件唯一的颜色类重要级覆盖。记账：结构债计数因此 +1（已随 baseline 重生成登记），
    理由是同款按钮来自另一个插件的内联样式，样式表没有更轻的合法手段能压过它。 */
-[data-conversation-scroll] .icaHSq_column :is(.ppByMG_actions,.d1vkyW_actions) button{color:var(--dsw-alias-label-primary)!important}
-[data-conversation-scroll] .icaHSq_column .ppByMG_action svg,
-[data-conversation-scroll] .icaHSq_column .dsh-session-kit-turn-action svg,
-[data-conversation-scroll] .icaHSq_column .oB5zFG_action svg{
+[data-conversation-scroll] [class*="_column"] :is([class*="_actions"],[class*="_actions"]) button{color:var(--dsw-alias-label-primary)!important}
+[data-conversation-scroll] [class*="_column"] [class*="_action"] svg,
+[data-conversation-scroll] [class*="_column"] .dsh-session-kit-turn-action svg,
+[data-conversation-scroll] [class*="_column"] [class*="_action"] svg{
   width:14px;
   height:14px;
   stroke-width:1.5;
@@ -236,7 +236,7 @@ html[data-dcu-classic-scrollbar] [data-conversation-scroll]:not(:has([data-conve
  * 原来按「用户行的模块哈希类」限定作用域——它是当前活体（0.2.1-rc.2）的
  * MessageItem 哈希前缀，仓库 node_modules 里最低支持版本（0.2.0-rc.2）是 Sixlwa_。
  * 也就是说这组规则只在活体上生效，支持版本下限的用户一条都吃不到。而注释当初把
- * IzP3Va_ 标成了「旧版兜底」，方向是反的。
+ * IzP3Va_（历史值，0.2.1 哈希）标成了「旧版兜底」，方向是反的。
  *
  * 现在改成用 flowItem 的 data-chat-flow-kind=user 限定作用域、再取内部的行：
  *   · data-chat-flow-kind 在两个版本里都有（0.2.0-rc.2 实测 19 处）；
@@ -249,7 +249,7 @@ html[data-dcu-classic-scrollbar] [data-conversation-scroll]:not(:has([data-conve
 [data-conversation-scroll] [data-chat-flow-kind="user"] [class*="userStack"]{align-items:flex-end}
 [data-conversation-scroll] [data-chat-flow-kind="user"] [class*="userRow"]{gap:4px}
 [data-conversation-scroll] [data-chat-flow-kind="user"] [class*="userStack"]{max-width:576px}
-[data-conversation-scroll] :is([data-chat-flow-kind="user"] [class*="bubble"], [data-v4-user-input-bubble]){
+[data-conversation-scroll] :is([data-message-bubble], [data-chat-flow-kind="user"] [class*="bubble"], [data-v4-user-input-bubble]){
   align-self:flex-end;
   max-width:min(576px,100%);
   border:1px solid var(--dsw-alias-border-l2,rgba(255,255,255,.1));
@@ -268,7 +268,7 @@ html[data-dcu-classic-scrollbar] [data-conversation-scroll]:not(:has([data-conve
    列级 0.025em（① :314）不应波及气泡文本；(0,3,0) 胜 :314 的 (0,2,0)。
    气泡内容是 span(display:contents) 直挂正文（见 user-bubble-collapse.spec.ts），
    无 p 后代，:315 的 0.35px 不会从气泡内再次命中。 */
-[data-conversation-scroll] :is([data-chat-flow-kind="user"] [class*="bubble"], [data-v4-user-input-bubble]){letter-spacing:normal}
+[data-conversation-scroll] :is([data-message-bubble], [data-chat-flow-kind="user"] [class*="bubble"], [data-v4-user-input-bubble]){letter-spacing:normal}
 
 /* ── G18 用户气泡长文本折叠（2026-10-28，ZCode asar + 9224 实测）──────
    ZCode 真实参数：内容 max-height 120（溢出阈 121）；展开 max(scrollHeight,120)；
@@ -279,13 +279,13 @@ html[data-dcu-classic-scrollbar] [data-conversation-scroll]:not(:has([data-conve
    位置（DSH 适配）：宿生气泡内自带常驻动作行（28px，图标左对齐）。折叠态把钮放在
    该行右侧空位，避免像 ZCode 那样压在渐隐的正文上（实测三种压字位置都会挡字）；
    展开态独占一行居中。ZCode 无此动作行，故此项与 ZCode 有意不同。 */
-[data-conversation-scroll] :is([data-chat-flow-kind="user"] [class*="bubble"], [data-v4-user-input-bubble]){position:relative}
-[data-conversation-scroll] :is([data-chat-flow-kind="user"] [class*="bubble"], [data-v4-user-input-bubble]) > :first-child{display:block}
-[data-conversation-scroll] :is([data-chat-flow-kind="user"] [class*="bubble"], [data-v4-user-input-bubble])[data-dcu-bubble-overflow] > :first-child{
+[data-conversation-scroll] :is([data-message-bubble], [data-chat-flow-kind="user"] [class*="bubble"], [data-v4-user-input-bubble]){position:relative}
+[data-conversation-scroll] :is([data-message-bubble], [data-chat-flow-kind="user"] [class*="bubble"], [data-v4-user-input-bubble]) > :first-child{display:block}
+[data-conversation-scroll] :is([data-message-bubble], [data-chat-flow-kind="user"] [class*="bubble"], [data-v4-user-input-bubble])[data-dcu-bubble-overflow] > :first-child{
   overflow:hidden;
   transition:max-height var(--dcu-motion-collapse-duration) var(--dcu-motion-collapse-ease);
 }
-[data-conversation-scroll] :is([data-chat-flow-kind="user"] [class*="bubble"], [data-v4-user-input-bubble])[data-dcu-bubble-overflow][data-dcu-bubble-state="collapsed"] > :first-child{
+[data-conversation-scroll] :is([data-message-bubble], [data-chat-flow-kind="user"] [class*="bubble"], [data-v4-user-input-bubble])[data-dcu-bubble-overflow][data-dcu-bubble-state="collapsed"] > :first-child{
   -webkit-mask-image:linear-gradient(to bottom,black 0%,black 70%,transparent 100%);
   mask-image:linear-gradient(to bottom,black 0%,black 70%,transparent 100%);
 }
@@ -339,19 +339,19 @@ html[data-dcu-classic-scrollbar] [data-conversation-scroll]:not(:has([data-conve
   border-radius:0;
   padding:8px 8px 8px 12px;
 }
-[data-conversation-scroll] .md-code-block [class*="_header_"]{
+[data-conversation-scroll] .md-code-block [class*="_header"]{
   font-size:var(--dsw-font-size-base,14px);
   /* 2026-11-02 夜跑批次1R 复核：text-muted-foreground 是死类（编译产物 styles-NK68EN_n.css
      与活体全部 888 条规则 0 定义），ZCode 头部文字=继承全前景（活体实测 oklch(0.87 0 0)）。
      DSH 宿主 60% 提亮到全前景。 */
   color:var(--dsw-alias-label-primary);
 }
-[data-conversation-scroll] .md-code-block [class*="_language_"]{
+[data-conversation-scroll] .md-code-block [class*="_language"]{
   /* ZCode CodeBlockFilename 无自身色类，与头部同继承全前景；DSH 宿主 50% 同步提亮。
      lowercase 不落：DSH 标签文本是中文「代码块」，无大小写变换语义。 */
   color:var(--dsw-alias-label-primary);
 }
-[data-conversation-scroll] .md-code-block [class*="_action_"]{
+[data-conversation-scroll] .md-code-block [class*="_action"]{
   /* ZCode 码卡动作钮 = Button size="icon-md"（button.tsx:36 = size-7 rounded-lg），
      编译 CSS .size-7=28px、--radius-lg=8px，活体 28×28。DSH 宿主 24×24/r4。 */
   width:28px;
@@ -372,7 +372,7 @@ html[data-dcu-classic-scrollbar] [data-conversation-scroll]:not(:has([data-conve
      右/下/左本就一致，仅上 6px → 0。 */
   padding:0 8px 12px;
 }
-[data-conversation-scroll] .icaHSq_column :not(pre) > code{
+[data-conversation-scroll] [class*="_column"] :not(pre) > code{
   background:var(--dsw-alias-markdown-inline-code);
   border:0;
   border-radius:var(--dsw-radius-sm);
@@ -400,39 +400,39 @@ html[data-dcu-classic-scrollbar] [data-conversation-scroll]:not(:has([data-conve
 /* ZCode 实测 0.35px（@14px 的 0.025em）；但 em 会随子元素字号放大（16px 标题变 0.4px），
    而 ZCode 的 tracking-wide 同样按 em 走——实测其 16px 标题也是 0.4px，故保留 em 形态，
    仅把「正文 14px」这一档钉成绝对值 0.35px 以对齐实测。 */
-[data-conversation-scroll] .icaHSq_column{letter-spacing:0.025em}
-[data-conversation-scroll] .icaHSq_column p{letter-spacing:0.35px}
+[data-conversation-scroll] [class*="_column"]{letter-spacing:0.025em}
+[data-conversation-scroll] [class*="_column"] p{letter-spacing:0.35px}
 /* 消息区 kbd 键帽（2026-11-08 活体收尾）：DSH 消息区容器实测非 .prose（markdown 类），
    宿主对 kbd 零样式（⌘, 样本：11px/无边框/无圆角裸奔）。ZCode 参照 = tw-prose 立体键帽
    （night2 活体样式表）：双层 box-shadow（1px 描边 + 3px 键帽厚度）、radius .3125rem、
    padding .1875em/.375em、字号 .875em、字重 500。取舍：5px 不在圆角标度（2/4/6/8/12/16），
    令牌化取 md 6px（差 1px，保圆角棘轮）；阴影色走 --dcu-kbd-shadow 令牌（亮黑10%/暗白10%，
    对应 ZCode 亮 oklab(21%/.1) / 暗 #ffffff1a）；文字色复用菜单键帽 --dcu-kbd-foreground。 */
-[data-conversation-scroll] .icaHSq_column pre,
-[data-conversation-scroll] .icaHSq_column code{letter-spacing:normal}
-[data-conversation-scroll] .icaHSq_column kbd{letter-spacing:normal;box-shadow:0 0 0 1px var(--dcu-kbd-shadow),0 3px 0 var(--dcu-kbd-shadow);border-radius:var(--dsw-radius-md);padding:.1875em .375em;font-size:.875em;font-weight:500;color:var(--dcu-kbd-foreground,var(--dcu-sidebar-secondary))}
+[data-conversation-scroll] [class*="_column"] pre,
+[data-conversation-scroll] [class*="_column"] code{letter-spacing:normal}
+[data-conversation-scroll] [class*="_column"] kbd{letter-spacing:normal;box-shadow:0 0 0 1px var(--dcu-kbd-shadow),0 3px 0 var(--dcu-kbd-shadow);border-radius:var(--dsw-radius-md);padding:.1875em .375em;font-size:.875em;font-weight:500;color:var(--dcu-kbd-foreground,var(--dcu-sidebar-secondary))}
 
 /* ② 标题层级：h3 起与正文同字号，克制靠字重。 */
-[data-conversation-scroll] .icaHSq_column h1{font-size:var(--dsw-font-size-xl,18px);line-height:31.5px;font-weight:600;margin:24px 0 16px}
-[data-conversation-scroll] .icaHSq_column h2{font-size:var(--dsw-font-size-lg,16px);line-height:28px;font-weight:600;margin:24px 0 16px}
-[data-conversation-scroll] .icaHSq_column h3,
-[data-conversation-scroll] .icaHSq_column h4{font-size:var(--dsw-font-size-base,14px);line-height:24.5px;font-weight:600;margin:24px 0 16px}
-[data-conversation-scroll] .icaHSq_column h5{font-size:var(--dsw-font-size-base,14px);line-height:24.5px;font-weight:500;margin:24px 0 16px}
-[data-conversation-scroll] .icaHSq_column h6{font-size:var(--dsw-font-size-base,14px);line-height:24.5px;font-weight:400;margin:24px 0 16px}
+[data-conversation-scroll] [class*="_column"] h1{font-size:var(--dsw-font-size-xl,18px);line-height:31.5px;font-weight:600;margin:24px 0 16px}
+[data-conversation-scroll] [class*="_column"] h2{font-size:var(--dsw-font-size-lg,16px);line-height:28px;font-weight:600;margin:24px 0 16px}
+[data-conversation-scroll] [class*="_column"] h3,
+[data-conversation-scroll] [class*="_column"] h4{font-size:var(--dsw-font-size-base,14px);line-height:24.5px;font-weight:600;margin:24px 0 16px}
+[data-conversation-scroll] [class*="_column"] h5{font-size:var(--dsw-font-size-base,14px);line-height:24.5px;font-weight:500;margin:24px 0 16px}
+[data-conversation-scroll] [class*="_column"] h6{font-size:var(--dsw-font-size-base,14px);line-height:24.5px;font-weight:400;margin:24px 0 16px}
 
 /* ③ 列表节奏 */
-[data-conversation-scroll] .icaHSq_column ul,
-[data-conversation-scroll] .icaHSq_column ol{margin:12px 0;padding-left:20px}
-[data-conversation-scroll] .icaHSq_column li{padding-left:4px;line-height:24.5px}
-[data-conversation-scroll] .icaHSq_column li + li{margin-top:6px}
-[data-conversation-scroll] .icaHSq_column li::marker{color:var(--dsw-alias-label-dimmed,rgba(212,212,212,.3))}
-[data-conversation-scroll] .icaHSq_column ul ul,
-[data-conversation-scroll] .icaHSq_column ul ol,
-[data-conversation-scroll] .icaHSq_column ol ul,
-[data-conversation-scroll] .icaHSq_column ol ol{margin:6px 0}
+[data-conversation-scroll] [class*="_column"] ul,
+[data-conversation-scroll] [class*="_column"] ol{margin:12px 0;padding-left:20px}
+[data-conversation-scroll] [class*="_column"] li{padding-left:4px;line-height:24.5px}
+[data-conversation-scroll] [class*="_column"] li + li{margin-top:6px}
+[data-conversation-scroll] [class*="_column"] li::marker{color:var(--dsw-alias-label-dimmed,rgba(212,212,212,.3))}
+[data-conversation-scroll] [class*="_column"] ul ul,
+[data-conversation-scroll] [class*="_column"] ul ol,
+[data-conversation-scroll] [class*="_column"] ol ul,
+[data-conversation-scroll] [class*="_column"] ol ol{margin:6px 0}
 
 /* ④ 列表内段落归零 */
-[data-conversation-scroll] .icaHSq_column li > p{margin:0;display:inline}
+[data-conversation-scroll] [class*="_column"] li > p{margin:0;display:inline}
 
 /* ⑤ 分隔线与尾行（2026-10-28 实测对照；hr 部分已于 2026-11-01 被 ⑧ 推翻——
    当时「ZCode 全文档 0 个可见 hr」的采样是会话无 hr 样本所致的假阴性，
@@ -440,13 +440,13 @@ html[data-dcu-classic-scrollbar] [data-conversation-scroll]:not(:has([data-conve
    本块原 hr 抹线规则已删除，hr 规格见 ⑧；batch-9 断言已同步改锁 ⑧。
    尾行口径（仍有效）：ZCode 时间戳 = 12px / 前景 30%（text-ui-sm text-foreground-subtlest）；
    DSH 现为 13px/12px、50%——统一到 12px/30%。 */
-[data-conversation-scroll] .icaHSq_column .ppByMG_timeStart,
-[data-conversation-scroll] .icaHSq_column .ppByMG_timeEnd{
+[data-conversation-scroll] [class*="_column"] [class*="_timeStart"],
+[data-conversation-scroll] [class*="_column"] [class*="_timeEnd"]{
   font-size:var(--dsw-font-size-sm,12px);
   color:var(--dsw-alias-label-dimmed,rgba(212,212,212,.3));
 }
-[data-conversation-scroll] .icaHSq_column .cm-note summary,
-[data-conversation-scroll] .icaHSq_column [class*="retryRow"] summary{
+[data-conversation-scroll] [class*="_column"] .cm-note summary,
+[data-conversation-scroll] [class*="_column"] [class*="retryRow"] summary{
   color:var(--dsw-alias-label-dimmed,rgba(212,212,212,.3));
 }
 
@@ -474,7 +474,7 @@ html[data-dcu-classic-scrollbar] [data-conversation-scroll]:not(:has([data-conve
    object-cover，无阴影。旧记录「object-contain + shadow-2xl」是把 ImagePreviewDialog
    灯箱里 video/img 的类串误记成了正文插图——灯箱原文 rounded-xl border bg-background
    shadow-2xl 属预览弹层。附件缩略图沿用 rounded-xl + 1px 边，阴影永远不加。 */
-[data-conversation-scroll] .icaHSq_column table{
+[data-conversation-scroll] [class*="_column"] table{
   border-collapse:separate;
   border-spacing:0;
   /* 2026-11-01 B7 暗色活体（9224 GLM 会话，暗色）：ZCode 表格外层有卡片框
@@ -488,8 +488,8 @@ html[data-dcu-classic-scrollbar] [data-conversation-scroll]:not(:has([data-conve
   font-size:var(--dsh-content-font-size,14px);
   line-height:calc(24.5px + var(--dsh-content-font-delta,0px));
 }
-[data-conversation-scroll] .icaHSq_column th,
-[data-conversation-scroll] .icaHSq_column td{
+[data-conversation-scroll] [class*="_column"] th,
+[data-conversation-scroll] [class*="_column"] td{
   padding:8px 12px;
   border:0;
   border-bottom:1px solid var(--dsw-alias-border-l2,rgba(255,255,255,.1));
@@ -503,24 +503,24 @@ html[data-dcu-classic-scrollbar] [data-conversation-scroll]:not(:has([data-conve
   line-height:calc(24.5px + var(--dsh-content-font-delta,0px));
   vertical-align:top;
 }
-[data-conversation-scroll] .icaHSq_column th{
+[data-conversation-scroll] [class*="_column"] th{
   font-weight:400;
   color:var(--dsw-alias-label-dimmed,rgba(212,212,212,.3));
   /* night2 surface-10 M3：ZCode qNt 带 text-left（th 的 UA 默认是 center）。 */
   text-align:left;
 }
-[data-conversation-scroll] .icaHSq_column td{color:var(--dsw-alias-label-primary)}
+[data-conversation-scroll] [class*="_column"] td{color:var(--dsw-alias-label-primary)}
 /* night2 surface-10 M1/M2：行悬停与末行去底线对齐 ZCode KNt
    （transition-colors + hover:bg-hover/20 + last:[&>td]:border-b-0）。
    悬停色走 --dcu-table-row-hover（主题层令牌，见 zcode-theme.ts 追加块：亮 rgba(229,229,229,.2) /
    暗 白 2%）；过渡走 feedback 档（= ZCode transition-colors 默认 150ms/.4,0,.2,1）。
    末行去底线后由 ⑦ 的表格外框承担封底，消除 separate 折叠下的双线。 */
-[data-conversation-scroll] .icaHSq_column tr{
+[data-conversation-scroll] [class*="_column"] tr{
   transition:background-color var(--dcu-motion-feedback-duration) var(--dcu-motion-feedback-ease);
 }
-[data-conversation-scroll] .icaHSq_column tr:hover{background:var(--dcu-table-row-hover,transparent)}
-[data-conversation-scroll] .icaHSq_column tr:last-child td{border-bottom:0}
-[data-conversation-scroll] .icaHSq_column blockquote{
+[data-conversation-scroll] [class*="_column"] tr:hover{background:var(--dcu-table-row-hover,transparent)}
+[data-conversation-scroll] [class*="_column"] tr:last-child td{border-bottom:0}
+[data-conversation-scroll] [class*="_column"] blockquote{
   /* 1.6em 是 ZCode 自带 prose CSS 的原值（14px 下 = 22.4px）；写 em 而非 px，
      既忠于原式又随字号缩放，不占 4px 标度的字面量额度。 */
   margin:1.6em 0;
@@ -530,14 +530,14 @@ html[data-dcu-classic-scrollbar] [data-conversation-scroll]:not(:has([data-conve
   font-style:italic;
   font-weight:500;
 }
-[data-conversation-scroll] .icaHSq_column [class*="attachmentRow"] img{
+[data-conversation-scroll] [class*="_column"] [class*="attachmentRow"] img{
   border:1px solid var(--dsw-alias-border-l2,rgba(255,255,255,.1));
   border-radius:var(--dsw-radius-xl);
 }
 
 /* ── ⑧ 正文区排版元素（2026-11-01，9224 活体 + message.tsx/markdown-list.tsx 源码；当晚深审修正）──
    与 03n 轮（e4a8bce，标题全套/列表基础/li 内 p/marker 已落）互补，本段只补四项：
-   p 段后 16px（ZCode mb-4 活体）——作用域收窄到 markdown 宿主 [class*="_markdown_"]：
+   p 段后 16px（ZCode mb-4 活体）——作用域收窄到 markdown 宿主（块名片段，见本段末尾的 0.3 改写说明）：
    深审实测 ⑧ 全列生效时 cm-note（DSH 自有面，无 ZCode 对应物）内 18 个 p 被误伤，收窄后 245/245 正文全覆盖；
    ol 纠偏为 list-inside + pl-0（03n 误写 20px/outside；ZCode 源码注释「两位编号防左截断」）；
    strong 500（ZCode 强调=medium 非 bold，message.tsx font-medium；DSH 宿主 600 偏重）；
@@ -547,25 +547,41 @@ html[data-dcu-classic-scrollbar] [data-conversation-scroll]:not(:has([data-conve
    DSH 链接蓝色 rgb(64,153,255) 与 ZCode icon-blue 同为蓝（F6 保留品牌色的延伸），静态无下划线两边一致；
    hover 态两边均未活体采样，登记待采。marker 规则 03n 已有同值，不重复落。
    另：宿主有首元素顶距归零的最高优先级规则（_markdown_ 容器 > :first-child → margin-top:0），
-   与 Tailwind prose first-child 语义一致，不是对 03n 标题规则的压制，不要「修」它。 */
-[data-conversation-scroll] .icaHSq_column [class*="_markdown_"] p{margin-bottom:16px}
+   与 Tailwind prose first-child 语义一致，不是对 03n 标题规则的压制，不要「修」它。
+   2026-12-15（DSH 0.3）：staticLinked 库的 CSS Modules 类名从「下划线+local+下划线+hash」变成
+   「hash+下划线+local」（v0.2.2-rc.2 client-module-metadata），带尾下划线的旧写法在 0.3 活体
+   0 命中（宿主现在是 _8_ESW_markdown / nPIxmG_markdown）。改用无尾下划线的块名片段兼容两种格式，
+   并用两条 :not() 排掉 trajectory 包里同样以 markdown 开头的非容器 local
+   （markdownPreview / markdownPayload）——旧写法靠尾下划线「碰巧」把它们排除掉了，
+   去掉尾下划线后必须显式排，否则工具轨迹预览里的 p 会被误改段距。
+   三条规则同步加同样的 :not()，相对特异性顺序（⑧ < blockquote < blockquote p+p）保持不变。 */
+[data-conversation-scroll] [class*="_column"] [class*="_markdown"]:not([class*="markdownPreview"]):not([class*="markdownPayload"]) p{margin-bottom:16px}
 /* 嵌套引用块内段落（2026-11-04，ZCode lNt 逐字含 [&_p]:my-0 [&_p+p]:mt-2）：
-   块内 p 上下归零、相邻 p 间 8px。特异性 (0,3,2)/(0,3,3) 同时压住 ⑧ 的 (0,3,1)
+   块内 p 上下归零、相邻 p 间 8px。特异性 (0,5,2)/(0,5,3) 同时压住 ⑧ 的 (0,5,1)
    与宿主 ._markdown_ p{margin:16px 0} 的 (0,1,1)；B8 断言锁的是 blockquote 本体块，不受影响。 */
-[data-conversation-scroll] .icaHSq_column [class*="_markdown_"] blockquote p{margin:0}
-[data-conversation-scroll] .icaHSq_column [class*="_markdown_"] blockquote p+p{margin-top:8px}
-[data-conversation-scroll] .icaHSq_column ol{padding-left:0;list-style-position:inside}
-[data-conversation-scroll] .icaHSq_column strong{font-weight:500}
-[data-conversation-scroll] .icaHSq_column hr{border:0;border-top:1px solid var(--dsw-alias-border-l2,rgba(255,255,255,.1));margin-top:24px;margin-bottom:24px}
+[data-conversation-scroll] [class*="_column"] [class*="_markdown"]:not([class*="markdownPreview"]):not([class*="markdownPayload"]) blockquote p{margin:0}
+[data-conversation-scroll] [class*="_column"] [class*="_markdown"]:not([class*="markdownPreview"]):not([class*="markdownPayload"]) blockquote p+p{margin-top:8px}
+[data-conversation-scroll] [class*="_column"] ol{padding-left:0;list-style-position:inside}
+[data-conversation-scroll] [class*="_column"] strong{font-weight:500}
+[data-conversation-scroll] [class*="_column"] hr{border:0;border-top:1px solid var(--dsw-alias-border-l2,rgba(255,255,255,.1));margin-top:24px;margin-bottom:24px}
 
 /* ── G1 工具调用摘要行（2026-10-31，ZCode v3.17.1 ToolSummaryRow 源码）──────
    宿主把整行颜色压在一个 30% 前景上（9223 活体实测 .-gRAhq_root = rgba(212,212,212,.5)），
    于是「类别词」与「这次干了什么」同灰，扫读时分不出主次。ZCode 的 ToolSummaryRow 规则是：
    主文本继承默认前景，只有图标与 kindLabel 用 text-foreground-subtlest；
    主文本走 ZCode 的 text-ui-base 档（其 --ui-font-size 取 14 号）。
-   行高不动（宿主在 ._text_1rdzk_17 上是 24px 行高，字号换档后仍是 24px，行高不变＝无布局位移）。
-   作用域用行级稳定属性 data-chat-flow-kind 锚定，避免同名哈希类在会话区别处被误伤。 */
-[data-chat-flow-kind="tool-call"] .-gRAhq_summary ._text_1rdzk_17{
+   行高不动（宿主在摘要文本上是 24px 行高，字号换档后仍是 24px，行高不变＝无布局位移）。
+
+   2026-12-15（DSH 0.3）：原选择器（tool-call 行级属性 + 两个 0.2.x 哈希类名）在 0.3 活体
+   三个条件全部 0 命中——① 两个哈希类名都随构建换了；② tool-call 不再是 data-chat-flow-kind 的
+   取值（0.3 活体只有 user / turn-process / context / assistant-step / turn-tail，工具调用挂在
+   turn-process 里）。宿主 0.3 的工具行结构（dsh-client-ui-tool 的 ToolRow）改为：根元素带公开属性
+   data-tool / data-variant / data-state，摘要文本本身就是 <hash>_summary（不再有嵌套 _text 子元素）。
+   因此改用「公开属性 + 块名」重写，并用 :not() 排掉同模块的 _summarySuffix
+   （后缀是次要信息，ZCode 口径下应保持弱一档）。
+   ⚠ 本条尚未在含工具调用的会话上做活体复核（当前活体会话无工具调用，data-tool 计数为 0），
+   复核前按「结构对、像素未验」登记。 */
+[data-tool] [class*="_summary"]:not([class*="_summarySuffix"]){
   color:var(--dsw-alias-label-primary);
   font-size:var(--dsw-font-size-base);
 }
@@ -574,7 +590,7 @@ html[data-dcu-classic-scrollbar] [data-conversation-scroll]:not(:has([data-conve
    TC4 真值链：ZCode ToolCallBody.tsx:109 = max-h-60(240) overflow-auto rounded-xl
    border border-border bg-muted/15 px-3 py-3（编译 JS 同串 + .rounded-xl/.max-h-60
    工具类在 styles-NK68EN_n.css 均在）；DSH 展开体 = MessageItem.module.css 的
-   Q2dzhW_ioCard/ioSection（asar 静态提取，展开态类名无需活体）。
+   Q2dzhW_ioCard/ioSection（历史值，asar 静态提取，展开态类名无需活体）。
    只落三处同构面；三处显式不落：
    ① 底色不落——ZCode 的 bg-muted/15 是死类（主题无 --color-muted 令牌，编译 CSS
      0 命中，实际渲染透明），照抄=替宿主制造缺陷观感；DSH 实底（码块令牌）保留，
@@ -592,19 +608,19 @@ html[data-dcu-classic-scrollbar] [data-conversation-scroll]:not(:has([data-conve
   padding:12px;
 }
 /* G4：ZCode reasoning 内容体 = ml-2(8px) + border-l 1px border-border + pl-3.5(14px)。
-   ⚠️ 2026-11-05 night13 更正：此前挂的 TXqvFW_body **挂错了节点**。
+   ⚠️ 2026-11-05 night13 更正：此前挂的 TXqvFW_body（历史值）**挂错了节点**。
    CDP 活体实测（DSH 9223）：
-     · TXqvFW = ChatGroupSeat.module.css（工具分组）→ 30/30 个 body 全被加上 1px 左边，
+     · TXqvFW（历史值）= ChatGroupSeat.module.css（工具分组）→ 30/30 个 body 全被加上 1px 左边，
        展开工具组时会多出一条假竖线
-     · HiSsxa = ReasoningRow.module.css（推理行）→ 真正的推理体，命中 0
-   现改为挂 HiSsxa_thinkBody，且**不加 margin**：DSH 推理体自带
+     · HiSsxa（历史值）= ReasoningRow.module.css（推理行）→ 真正的推理体，命中 0
+   现改为挂 HiSsxa_thinkBody（历史值；0.3 起用块名 [class*="_thinkBody"]），且**不加 margin**：DSH 推理体自带
    padding-left:calc(22px + delta)，再加 8+14 会把缩进翻倍。
    padding-left 取 21px：21 + 1px 边 = 原有的 22px，文字左缘不动。
    另补 R2：ZCode 展开体 max-h-60(240px) + 内部滚动；DSH 原来是 max-height:none
    （实测展开高 2834px，整页被顶长）。 */
-[data-conversation-scroll] [class*="HiSsxa_thinkBody"]{
+[data-conversation-scroll] [class*="_thinkBody"]{
   border-left:1px solid var(--dsw-alias-border-l2);
-  /* 2026-11-05 二次更正（9224 活体取证 HiSsxa_thinkBody 的真实定义）：
+  /* 2026-11-05 二次更正（9224 活体取证 HiSsxa_thinkBody（历史值）的真实定义）：
      DSH 原文 padding:4px 0 4px calc(22px + var(--dsh-content-font-delta,0px))
      —— 写死 21px 会吃掉那个 delta，用户调字号时缩进不跟随。
      改为「22px + delta − 1px 边」＝与原来文字左缘完全一致，且跟随字号缩放。 */
@@ -613,12 +629,12 @@ html[data-dcu-classic-scrollbar] [data-conversation-scroll]:not(:has([data-conve
   overflow-y:auto;
 }
 
-/* 工具审批卡对齐（2026-11-08 活体实测挂载）：宿主 css-module .gOeFyG_card，触发条件 =
+/* 工具审批卡对齐（2026-11-08 活体实测挂载）：宿主 css-module [class*="_card"]，触发条件 =
    danger-full-access 类操作（写家目录/读敏感路径），常用目录读不弹。实测现状：radius 12 /
    外层 pad 0 / 阴影已是 lv2 形态 / 橙色警示边框（宿主语义，保留不动）。
    night13 1.3 项裁决目标：圆角 16（ZCode 弹层家族 rounded-2xl = --dsw-radius-2xl）、
    阴影 xs 档（= --dsw-shadow-lv1）、内边距统一 12。特异性 html+属性 (0,1,1) 压宿主 (0,1,0)。 */
-html [class*="gOeFyG_card"]{border-radius:var(--dsw-radius-2xl);box-shadow:var(--dsw-shadow-lv1);padding:12px}
+html [class*="_card"]{border-radius:var(--dsw-radius-2xl);box-shadow:var(--dsw-shadow-lv1);padding:12px}
 `
 
 const STYLE_ID = 'dcu-conversation-layout'

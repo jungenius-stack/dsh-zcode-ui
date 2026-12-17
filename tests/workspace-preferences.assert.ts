@@ -17,6 +17,8 @@ import {
 
 const directory = await mkdtemp(join(tmpdir(), 'dcu-workspace-preferences-'))
 const path = join(directory, WORKSPACE_PREFERENCES_FILE)
+/** 0.3 起路由声明 `auth: 'required'`，宿主把准入后的 Peer 作为 handler 末尾参数交付。 */
+const ADMITTED_PEER = { principal: 'test-peer' }
 const legacyCaseGroups = [{ id: 'upper', title: 'I', workspaceIds: ['one'] }, { id: 'lower', title: 'i', workspaceIds: ['two'] }]
 
 try {
@@ -77,7 +79,7 @@ assert.equal(await readRequestBody(request(['{"a":', '1}']), 16), '{"a":1}')
 await assert.rejects(readRequestBody(request([], { 'content-length': '17' }), 16), RequestBodyTooLargeError)
 await assert.rejects(readRequestBody(request(['12345678', '901234567']), 16), RequestBodyTooLargeError)
 
-type Route = { path: string; handler: (req: ReturnType<typeof request> & { method?: string; url?: string }, response: ResponseRecorder) => Promise<void> }
+type Route = { path: string; auth?: string; handler: (req: ReturnType<typeof request> & { method?: string; url?: string }, response: ResponseRecorder, peer?: unknown) => Promise<void> }
 type ResponseRecorder = { status?: number; headers?: Record<string, string>; body?: string; writeHead: (status: number, headers?: Record<string, string>) => void; end: (body?: string) => void }
 
 let preferencesRoute: Route | undefined
@@ -94,7 +96,6 @@ const webServer = {
     return () => {}
   },
 }
-let authenticationRejection: 401 | 403 | undefined
 const services: Record<string, unknown> = {
   webServer,
   agents: { get: () => undefined },
@@ -110,9 +111,8 @@ const services: Record<string, unknown> = {
     loadStored: async () => undefined,
     locate: () => undefined,
   },
-  tools: { schemas: () => [] },
+  tools: { getAll: () => [] },
   workspaceRegistry: { list: () => [{ path: 'D:\\Repository\\known-workspace' }] },
-  connection: { requestRejection: () => authenticationRejection },
 }
 const context = {
   inject() {},
@@ -135,7 +135,7 @@ try {
       writeHead: (status, responseHeaders) => { response.status = status; response.headers = responseHeaders },
       end: body => { response.body = body },
     }
-    await preferencesRoute?.handler({ ...request(chunks, headers), method, url: preferencesRoute.path }, response)
+    await preferencesRoute?.handler({ ...request(chunks, headers), method, url: preferencesRoute.path }, response, ADMITTED_PEER)
     return response
   }
 
@@ -171,9 +171,10 @@ try {
   assert.equal((await invoke('PUT', [JSON.stringify({ pinnedWorkspaceIds: [], workspaceGroups: caseOnlyConflict })])).status, 400, 'changed IDs/titles cannot acquire legacy conflict exemptions')
   assert.deepEqual(JSON.parse((await invoke('GET')).body ?? '{}').workspaceGroups, distinctGroups)
 
-  authenticationRejection = 403
-  assert.equal((await invoke('PUT', ['{}'], { 'sec-fetch-site': 'cross-site' })).status, 403)
-  authenticationRejection = undefined
+  // 2026-12-15（DSH 0.2.2-rc.2 connection-page-peer）：跨站拒绝已上移到宿主准入层
+  // （路由 auth: 'required' + Connection 来源检查），handler 不再自判 403。
+  // 这里只验证：宿主交付 Peer 后，业务逻辑照常执行（跨站头不再由插件拦截）。
+  assert.equal((await invoke('PUT', ['{}'], { 'sec-fetch-site': 'cross-site' })).status, 400, '宿主已准入的请求必须进入业务校验（插件不再自判跨站）')
   assert.equal((await invoke('PUT', [], { 'content-length': String(33 * 1024) })).status, 413)
   assert.equal((await invoke('POST')).status, 405)
 
@@ -182,14 +183,18 @@ try {
       writeHead: (status, responseHeaders) => { response.status = status; response.headers = responseHeaders },
       end: body => { response.body = body },
     }
-    await dependenciesRoute?.handler({ ...request([], headers), method, url }, response)
+    await dependenciesRoute?.handler({ ...request([], headers), method, url }, response, ADMITTED_PEER)
     return response
   }
-  authenticationRejection = 403
+  // 跨站拒绝已由宿主准入层负责（见上）；宿主交付 Peer 后依赖路由照常进入业务逻辑。
+  // 2026-12-16：测试进程的 process.argv[1] 是本断言文件而非 DSH CLI。若让依赖路由走到
+  // runDshPlugin，它会以 argv[1] 为入口递归 spawn 自己（npm 可达时会变成 fork 炸弹）。
+  // 用「有合法 profile、无 desktopPnpm」的服务桩让运行态解析在 spawn 之前就失败：仍是 503，
+  // 且不依赖 npm registry 是否可达。
+  services.desktopProfiles = { current: { name: 'desktop', dir: endpointDirectory } }
   const crossSiteDependency = await invokeDependencies('POST', `${dependenciesRoute?.path}?dependency=ui`, { 'sec-fetch-site': 'cross-site' })
-  assert.equal(crossSiteDependency.status, 403, '依赖安装路由必须拒绝跨站 POST')
-  assert.equal(JSON.parse(crossSiteDependency.body ?? '{}').error, '已拒绝不可信或跨站请求。')
-  authenticationRejection = undefined
+  assert.equal(crossSiteDependency.status, 503, '宿主已准入的跨站头请求不再被插件自判 403，改为进入业务逻辑并按依赖运行态失败')
+  delete services.desktopProfiles
 
   services.desktopProfiles = {
     get current(): never { throw new Error('无法读取 D:\\Users\\demo\\secret-profile') },
@@ -204,7 +209,7 @@ try {
     writeHead: (status, responseHeaders) => { explorerResponse.status = status; explorerResponse.headers = responseHeaders },
     end: body => { explorerResponse.body = body },
   }
-  await explorerRoute?.handler({ ...request([JSON.stringify({ path: 'D:\\Repository\\unregistered' })], { 'sec-fetch-site': 'same-origin' }), method: 'POST', url: explorerRoute.path }, explorerResponse)
+  await explorerRoute?.handler({ ...request([JSON.stringify({ path: 'D:\\Repository\\unregistered' })], { 'sec-fetch-site': 'same-origin' }), method: 'POST', url: explorerRoute.path }, explorerResponse, ADMITTED_PEER)
   assert.equal(explorerResponse.status, process.platform === 'win32' ? 403 : 501, 'Explorer Host 路由必须在 Windows 拒绝未注册路径，并在其他平台明确回退')
 
   const invokeSessionMove = async (chunks: string[], headers: Record<string, string>) => {
@@ -212,14 +217,13 @@ try {
       writeHead: (status, responseHeaders) => { response.status = status; response.headers = responseHeaders },
       end: body => { response.body = body },
     }
-    await sessionMoveRoute?.handler({ ...request(chunks, headers), method: 'POST', url: sessionMoveRoute.path }, response)
+    await sessionMoveRoute?.handler({ ...request(chunks, headers), method: 'POST', url: sessionMoveRoute.path }, response, ADMITTED_PEER)
     return response
   }
-  authenticationRejection = 403
-  const crossSiteMove = await invokeSessionMove([JSON.stringify({ sessionId: 'one', targetWorkspaceId: 'two' })], { 'sec-fetch-site': 'cross-site' })
-  assert.equal(crossSiteMove.status, 403)
-  assert.deepEqual(JSON.parse(crossSiteMove.body ?? '{}'), { ok: false, code: 'session-move/forbidden', error: '已拒绝不可信或跨站请求。' })
-  authenticationRejection = undefined
+  // 跨站拒绝已由宿主准入层负责（见上）；这里验证宿主交付 Peer 后会话迁移照常进入业务校验。
+  const crossSiteMove = await invokeSessionMove([JSON.stringify({ sessionId: '', targetWorkspaceId: '' })], { 'sec-fetch-site': 'cross-site' })
+  assert.equal(crossSiteMove.status, 400)
+  assert.deepEqual(JSON.parse(crossSiteMove.body ?? '{}'), { ok: false, code: 'session-move/invalid-request', error: '会话或目标项目标识无效。' })
   const invalidMove = await invokeSessionMove([JSON.stringify({ sessionId: '', targetWorkspaceId: '' })], { 'sec-fetch-site': 'same-origin' })
   assert.equal(invalidMove.status, 400)
   assert.equal(JSON.parse(invalidMove.body ?? '{}').code, 'session-move/invalid-request')

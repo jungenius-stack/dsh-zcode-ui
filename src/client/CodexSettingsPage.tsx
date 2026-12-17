@@ -226,10 +226,10 @@ export function CodexSettingsPage({ wide, sections, onboarding, connectionState,
     <ConnectionIndicator state={wide ? connectionIndicator : undefined} disconnectedLabel={t('settings.disconnected')} connectingLabel={t('settings.connecting')} recoveredLabel={t('settings.recovered')} reconnectActionLabel={t('settings.reconnect')} restartActionLabel={t('settings.reconnect')} onReconnect={reconnect}/>
     {createPortal(<>
     {open && <div ref={page} className="dcu-settings-page" data-dcu-settings-page role="region" aria-label={t('settings.title')}>
-      <nav className="dcu-settings-nav" aria-label={t('settings.title')}>
+      <nav className="dcu-settings-nav" data-window-drag aria-label={t('settings.title')}>
         <button ref={back} type="button" className="dcu-settings-back" onClick={close}><ZIconArrowLeft size={16}/>{renderSlot('settings.close', {}) ?? t('settings.back')}</button>
         {renderSlot('settings.header', {})}
-        <label className="dcu-settings-search"><ZIconSearch size={16} aria-hidden="true"/><input type="search" value={query} aria-label={t('settings.search')} placeholder={t('settings.search')} onChange={event => { setQuery(event.target.value) }}/></label>
+        <label className="dcu-settings-search" data-window-drag-exclude><ZIconSearch size={16} aria-hidden="true"/><input type="search" value={query} aria-label={t('settings.search')} placeholder={t('settings.search')} onChange={event => { setQuery(event.target.value) }}/></label>
         <div className="dcu-settings-groups">
           {(['personal', 'integrations', 'records'] as const).map(group => {
             const entries = visible.filter(row => settingsGroup(row.id) === group)
@@ -244,7 +244,7 @@ export function CodexSettingsPage({ wide, sections, onboarding, connectionState,
       </nav>
       <div ref={main} className="dcu-settings-main">
         <div className="dcu-settings-inner" data-settings-section={active?.id}>
-          <header className="dcu-settings-heading" data-own-title={ownTitle !== undefined}>{ownTitle !== undefined && <h1>{ownTitle}</h1>}<div className="dcu-settings-actions">{renderSlot('settings.action', {})}</div></header>
+          <header className="dcu-settings-heading" data-window-drag data-own-title={ownTitle !== undefined}>{ownTitle !== undefined && <h1>{ownTitle}</h1>}<div className="dcu-settings-actions" data-window-drag-exclude>{renderSlot('settings.action', {})}</div></header>
           {active !== undefined && renderSlot('settings.section', { close }, { only: active.id })}
         </div>
       </div>

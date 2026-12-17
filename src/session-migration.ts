@@ -65,7 +65,19 @@ export type SessionPersistencePort = {
   prepare?: (sessionId: string) => Promise<SessionPreparation>
 }
 
+/** 0.3 SessionData：由 ctx.sessionData.open 取得，持有持久化句柄，close() 释放。 */
+export type SessionDataLike = {
+  close: () => Promise<void>
+}
+
 export type SessionMigrationServices = {
+  /**
+   * 0.3 新增的 SessionData 服务（0.2 无此服务）。存在 open() 时使用 0.3 的会话恢复路径：
+   * `sessionData.open(id, { mode: 'write' })` → `sessions.prepare(data, { mode: 'restore' })`。
+   */
+  sessionData?: {
+    open: (sessionId: string, options: { mode: 'read' | 'write' }) => Promise<SessionDataLike>
+  }
   agents: {
     get: (sessionId: string) => {
       cancel: (reason: { kind: 'disposed' }) => void
@@ -78,7 +90,12 @@ export type SessionMigrationServices = {
     get: (sessionId: string) => HostSession | undefined
     store?: SessionStore
     flush: (session: HostSession) => Promise<void>
-    prepare: (sessionId: string, options: { seedSource: 'persistence'; seed: readonly unknown[]; meta: SessionHeader; inheritedEventCount?: number }) => HostSession
+    /**
+     * 0.2：`prepare(sessionId, { seedSource:'persistence', seed, meta, inheritedEventCount })`；
+     * 0.3：`prepare(data: SessionData, { mode: 'create' | 'restore' })`。
+     */
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- 0.2/0.3 两套签名在宿主边界分流
+    prepare: (input: any, options: any) => HostSession
     enter: (session: HostSession) => () => void
     announce?: (session: HostSession) => void
   }
@@ -539,7 +556,8 @@ async function restoreWorkspaceSnapshots(snapshots: readonly WorkspaceSnapshot[]
 
 type EnteredStoredSession = {
   detach: () => void
-  releasePreparation: () => void
+  /** 0.2 同步释放 SessionPreparation；0.3 关闭 SessionData 句柄（异步）。 */
+  releasePreparation: () => void | Promise<void>
 }
 
 function releasePreparationSafely(preparation: SessionPreparation | undefined, failures: unknown[]): void {
@@ -551,15 +569,63 @@ function throwWithCleanup(error: unknown, failures: readonly unknown[], message:
   throw new AggregateError([error, ...failures], message)
 }
 
-function releaseEnteredPlaceholder(placeholder: EnteredStoredSession | undefined): void {
+async function releaseEnteredPlaceholder(placeholder: EnteredStoredSession | undefined): Promise<void> {
   if (placeholder === undefined) return
   const failures: unknown[] = []
   try { placeholder.detach() } catch (error) { failures.push(error) }
-  try { placeholder.releasePreparation() } catch (error) { failures.push(error) }
+  try { await placeholder.releasePreparation() } catch (error) { failures.push(error) }
   if (failures.length > 0) throw new AggregateError(failures, '释放会话占位资源失败')
 }
 
 async function enterStoredSession(services: SessionMigrationServices, sessionId: string, stored: StoredSession): Promise<EnteredStoredSession> {
+  /*
+   * 2026-12-16（DSH 0.3.0-rc.2 `session-data`）：会话恢复 API 重构——
+   *   · 0.2：`sessionPersistence.prepare(sessionId)` 返回 { session, [Symbol.dispose] }，
+   *          失败时回退 `sessions.prepare(sessionId, { seedSource:'persistence', seed, meta })`；
+   *   · 0.3：`sessionPersistence.prepare(id)` 变成了「迁移准备」（返回 { commit }，不是 session）；
+   *          `sessions.prepare` 改为 `(data: SessionData, { mode: 'create' | 'restore' })`，
+   *          data 必须来自 `sessionData.open(id, { mode: 'write' })`（它同时持有写句柄）。
+   * 按 `sessionData.open` 是否存在分流；0.2 没有这个服务。
+   */
+  if (typeof services.sessionData?.open === 'function') {
+    let data: SessionDataLike | undefined
+    let session: HostSession
+    try {
+      data = await services.sessionData.open(sessionId, { mode: 'write' })
+      session = services.sessions.prepare(data, { mode: 'restore' })
+    } catch (error) {
+      await data?.close().catch(() => {})
+      throw error
+    }
+    let detach: () => void
+    try {
+      detach = services.sessions.enter(session)
+    } catch (error) {
+      await data.close().catch(() => {})
+      throw error
+    }
+    try {
+      services.sessions.announce?.(session)
+    } catch (error) {
+      try { detach() } catch { /* 保留原始错误 */ }
+      await data.close().catch(() => {})
+      throw error
+    }
+    let detached = false
+    let released = false
+    return {
+      detach: () => {
+        if (detached) return
+        detach()
+        detached = true
+      },
+      releasePreparation: async () => {
+        if (released) return
+        released = true
+        await data.close()
+      },
+    }
+  }
   const preparation = services.sessionPersistence.prepare === undefined
     ? undefined
     : await services.sessionPersistence.prepare(sessionId)
@@ -643,7 +709,7 @@ async function rollbackMove(
     try {
       if (originalEntry === undefined) restored?.detach()
     } catch (error) { failures.push(error) }
-    try { restored?.releasePreparation() } catch (error) { failures.push(error) }
+    try { await restored?.releasePreparation() } catch (error) { failures.push(error) }
   }
   if (failures.length > 0) throw new AggregateError(failures, '会话迁移回滚失败')
 }
@@ -769,7 +835,7 @@ async function moveSessionToWorkspaceActive(
         failure = new SessionMoveError('session-move/accounting-failed', '更新项目归属失败，原会话已恢复。', { cause: error })
         throw failure
       } finally {
-        try { releaseEnteredPlaceholder(enteredPlaceholder) } catch (cleanupError) {
+        try { await releaseEnteredPlaceholder(enteredPlaceholder) } catch (cleanupError) {
           if (failure !== undefined) throw new AggregateError([failure, cleanupError], '更新项目归属与占位资源清理均失败')
           throw cleanupError
         }
@@ -847,7 +913,7 @@ async function moveSessionToWorkspaceActive(
       } catch (error) {
         throw new SessionMoveError('session-move/accounting-failed', '更新项目归属失败。', { cause: error })
       }
-      releaseEnteredPlaceholder(enteredPlaceholder)
+      await releaseEnteredPlaceholder(enteredPlaceholder)
       enteredPlaceholder = undefined
       await transaction.commit(services.logger)
     } catch (error) {

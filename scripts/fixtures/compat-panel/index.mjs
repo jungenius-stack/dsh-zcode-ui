@@ -115,7 +115,23 @@ function shouldSeed(cwd) {
 export function apply(ctx) {
   ctx.on('session/created', session => {
     if (!shouldSeed(session.header.cwd)) return
+    /*
+     * 2026-12-16（DSH 0.3.0-rc.2）：SessionStore.announce() 在派发 session/created 期间
+     * 把 announcement 置为 dispatching；回调里同步 append 会抛
+     * "session ... cannot append before session/created completes"。
+     * 推迟到微任务：announce 在当前同步栈结束时已把 announcement 置为 complete。
+     */
+    queueMicrotask(() => {
+      try {
+        seed(session)
+      } catch (error) {
+        ctx.logger?.warn?.(`[compat-panel] 播种失败：${String(error)}`)
+      }
+    })
+  })
+}
 
+function seed(session) {
     if (!roundsOptIn()) {
       for (let turn = 1; turn <= 3; turn++) {
         session.append('turn/start', { turn })
@@ -137,5 +153,4 @@ export function apply(ctx) {
      * 分组信息不进 turn，只影响选哪一组文案。
      */
     for (const [index, round] of rounds.entries()) appendRound(session, round, index + 1)
-  })
 }

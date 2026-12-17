@@ -532,4 +532,40 @@ describe('DSH 0.1.6 SessionHandle 持久化', () => {
     expect(JSON.parse(lines[1] ?? '{}')).toEqual(event)
     expect(await readFile(join(current.newDirectory, 'attachment.bin'), 'utf8')).toBe('保留附件')
   })
+  /*
+   * 2026-12-16（DSH 0.3.0-rc.2 `session-data`）：0.3 把会话恢复改成
+   * `sessionData.open(id, { mode:'write' })` → `sessions.prepare(data, { mode:'restore' })`；
+   * 旧的 `sessionPersistence.prepare(id)` 在 0.3 变成迁移准备（返回 { commit }），不再是 SessionPreparation。
+   * 这条用例锁住 0.3 分支：不得再调 sessionPersistence.prepare，且 data 句柄必须 close。
+   */
+  test('0.3 SessionData 恢复路径：sessionData.open + sessions.prepare(data, { mode: restore })', async () => {
+    const current = await fixture({ persistence: 'handle' })
+    const calls: string[] = []
+    const data = { close: async () => { calls.push('data.close') } }
+    current.services.sessionData = {
+      open: async (id, options) => {
+        calls.push(`data.open:${id}:${options.mode}`)
+        return data
+      },
+    }
+    current.services.sessions.prepare = (input, options) => {
+      calls.push(`sessions.prepare:${input === data}:${options.mode}`)
+      return { id: 'session-1', header: { id: 'session-1', cwd: current.targetPath }, events: [] }
+    }
+    current.services.sessions.announce = () => { calls.push('announce') }
+    const legacyPrepare = vi.fn()
+    current.services.sessionPersistence.prepare = legacyPrepare
+
+    await moveSessionToWorkspace(current.services, 'session-1', 'target')
+
+    expect(calls).toEqual([
+      'data.open:session-1:write',
+      'sessions.prepare:true:restore',
+      'announce',
+      'data.close',
+    ])
+    expect(legacyPrepare).not.toHaveBeenCalled()
+    expect(current.targetRecord.sessionIds).toContain('session-1')
+  })
+
 })

@@ -107,7 +107,10 @@ const useLegacyPanelInfo = <T,>(selector: (info: { activePanelId: string | null 
 const stylesheet = `
 .dcu-global-panel[aria-current=page]{background:var(--dcu-sidebar-selected);font-weight:500}
 
-.dcu-root{width:100%;height:100%;min-width:0;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;background:var(--dcu-sidebar-background);color:var(--dcu-sidebar-primary);font:var(--dsw-font-size-base)/1.5 var(--dsw-font-family)}
+.dcu-root{position:relative;width:100%;height:100%;min-width:0;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;background:var(--dcu-sidebar-background);color:var(--dcu-sidebar-primary);font:var(--dsw-font-size-base)/1.5 var(--dsw-font-family)}
+/* 2026-12-16（DSH 0.3.0-rc.2）：宿主桌面端 macOS 用 [data-window-drag] 标可拖拽区（base.css 的 darwin 规则）。插件用自有侧栏覆盖了官方 SidebarRoot（其 topStrip/logoRow 带 data-window-drag），导致侧栏顶部 48px 净空与 dcu-head 整条都不是拖拽区、窗口无法从侧栏拖动。补一条覆盖净空的拖拽条，并给 dcu-head 加 data-window-drag（按钮由宿主 base.css 自动 no-drag）。 */
+.dcu-window-drag{display:none}
+html[data-platform=darwin]:not([data-fullscreen]) .dcu-window-drag{display:block;position:absolute;top:0;left:0;right:0;height:var(--dcu-sidebar-top-clearance,var(--dsh-frame-top-clearance,48px));z-index:2;-webkit-app-region:drag}
 /* 宿主侧栏列自带 40% 不透明的底色，而它上方整条链（html/body/#root/frame）都是
    rgba(0,0,0,0)。静止时 .dcu-root 铺满整列把 40% 盖住，看不出问题；
    但侧栏开合动画期间，中心列用 transform 压进侧栏区间（实测 cc.left 最小 186.8，
@@ -118,7 +121,7 @@ const stylesheet = `
    修法：给被标记的侧栏列补一层与侧栏同色的不透明底，切断穿透链。
    用 data-dcu-sidebar-column（sidebar-width.ts 自己打的标记）而非宿主 hash 类名。 */
 /* 必须压过宿主这条（特异性 0,2,0，且它把侧栏刻意做成半透明渐变）：
-     [data-platform="darwin"] ._6Qf49G_sidebarCol {
+     [data-platform="darwin"] .<0.2.x 侧栏列哈希类> {   （历史值；0.3 已换族，勿再引用）
        background: linear-gradient(...), color-mix(... 侧栏专用填充色 40%, transparent) }
    即 macOS 下侧栏底色本身就是 40% 透明 + 蓝紫渐变 —— 用户看到的「背景虚化」就是它。
    用 0,3,0 压过并补成不透明同色，切断壁纸穿透。 */
@@ -274,7 +277,7 @@ html[data-platform=darwin]:not([data-fullscreen]) .dcu-root.dcu-compact{padding-
 #root [data-dcu-codex-sidebar-initialized]:not([data-dragging]){transition:padding-right var(--dcu-motion-move-duration) var(--dcu-motion-move-ease)}
 #root [data-dcu-codex-sidebar-initialized][data-dragging]{transition:none}
 /* 2026-10-28 标题栏去重（用户裁决 A）：宿主标题栏左侧「打开侧边栏 + 新建会话」这对按钮
-   （包在 _6Qf49G_leadingSeat 里，整体宽 64px、固定在 x≈88）与面包屑「打开所在项目」
+   （包在 _6Qf49G_leadingSeat（历史值）里，整体宽 64px、固定在 x≈88）与面包屑「打开所在项目」
    起始 x 完全重合，功能上又与插件自己的入口重复（展开态在 header、收起态在窄轨都有）。
    三条约束：
    ① 只在插件壳在场时隐藏（:has(.dcu-root)）——壳没挂上时宿主的入口必须留着；
@@ -399,9 +402,12 @@ body[data-ds-dark-theme] [data-conversation-scroll]{--dcu-composer-bg:var(--dsw-
    C7（2026-10-27）把 gap 对齐 ZCode 提回 12px 后，补偿值必须回到 **-6px** ——
    否则间距变成 12+2=14px（实测就是 14，被 verify-upstream-style-regressions 抓到）。
    现在 12 + (-6) = 6px，与官方口径一致。 */
-[data-conversation-scroll] [data-composer-card]>[data-slot="conversation.input.attachments"]>:is([class$="_rail"],[class*="_rail_"]){margin-bottom:-6px}
-[data-conversation-scroll] [data-input-mirror]{min-height:40px}
+[data-conversation-scroll] [data-composer-card]>[data-slot="conversation.input.attachments"]>[class*="_rail"]{margin-bottom:-6px}
 [data-conversation-scroll] [data-composer-card] [data-input-scroll]{margin-right:0}
+/* 2026-12-15（L-2 退役）：原 [data-conversation-scroll] [data-input-mirror]{min-height:40px}
+   规则已删除。退役依据：DSH 0.3.0-rc.2 npm 宿主包与活体 DOM 均 0 命中该属性，
+   规则永不生效；输入区最小高度由 [data-input-scroll] [data-lexical-editor=true] 的
+   min-height:40px 承担。退役条件已满足，不再恢复。 */
 /* C8（2026-10-27）：编辑器行高 24px → 20px（ZCode 实测 14px/20px）。
    2026-10-28 二次对齐：ZCode 编辑器 min-h-10（40px）、左右**零内边距**（内缩全由卡片 12px padding
    提供），且没有额外左右 padding —— DSH 宿主自己加了 0 12px，占位符因此比 ZCode 右移 12px。
@@ -416,7 +422,7 @@ body[data-ds-dark-theme] [data-conversation-scroll]{--dcu-composer-bg:var(--dsw-
 [data-conversation-scroll] [data-composer-card]>[data-input-scroll]+div>div{gap:4px}
 [data-conversation-scroll] [data-composer-card]>[data-input-scroll]+div>div>div{gap:4px}
 [data-conversation-scroll] [data-composer-card]>[data-input-scroll]+div :is(button,select):not([role]){min-height:28px;height:28px}
-/* C9（2026-10-27）：圆角统一 8px。实测改前是四种混用：999px(yhfFVG_add) / 4px(wXeviG_trigger,cl2Rlq_trigger)
+/* C9（2026-10-27）：圆角统一 8px。实测改前是四种混用：999px(yhfFVG_add) / 4px(wXeviG_trigger,cl2Rlq_trigger)（以上均为历史值，0.2.x 哈希）
    / 8px(sk-chip) / 999px(yhfFVG_primary)。ZCode 输入区**全部按钮统一 8px**（第 9 轮评判已代为裁决）。
    注意排除 dsh-po-btn（另一个插件的提示词优化按钮，不属于本皮肤职责，
    实测它在 card 内但 class 前缀不是宿主的，误改会越界）。 */
@@ -437,40 +443,47 @@ body[data-ds-dark-theme] [data-conversation-scroll]{--dcu-composer-bg:var(--dsw-
    ⚠️ 已知偏离：ZCode 的 #e07b00 对白底仅 3.0:1，不达 WCAG AA 正文档。
    这是 ZCode 上游本身的设计选择，本皮肤以「忠实复刻」为最高目标，按用户明示保持一致，
    并在 design-language 登记为已知偏差（非本仓疏漏）。 */
-[data-composer-card] button[class*="wXeviG_trigger"][aria-label*="完全权限"],
-[data-composer-card] button[class*="wXeviG_trigger"][aria-label*="完全权限"] *{
+[data-composer-card] button[class*="_trigger"][aria-label*="完全权限"],
+[data-composer-card] button[class*="_trigger"][aria-label*="完全权限"] *{
   color:#e07b00;
 }
 /* 深色判定：DSH 用 body[data-ds-dark-theme]（**属性值为空**，存在即深色），
    所以必须用 [data-ds-dark-theme] 而非 [data-ds-dark-theme=true]，后者匹配不到。
    theme-zai-dark 是 ZCode 风格的另一套标记，一并覆盖。 */
-body[data-ds-dark-theme] [data-composer-card] button[class*="wXeviG_trigger"][aria-label*="完全权限"],
-body[data-ds-dark-theme] [data-composer-card] button[class*="wXeviG_trigger"][aria-label*="完全权限"] *,
-[data-ds-dark-theme] [data-composer-card] button[class*="wXeviG_trigger"][aria-label*="完全权限"],
-[data-ds-dark-theme] [data-composer-card] button[class*="wXeviG_trigger"][aria-label*="完全权限"] *,
-.theme-zai-dark [data-composer-card] button[class*="wXeviG_trigger"][aria-label*="完全权限"],
-.theme-zai-dark [data-composer-card] button[class*="wXeviG_trigger"][aria-label*="完全权限"] *{
+body[data-ds-dark-theme] [data-composer-card] button[class*="_trigger"][aria-label*="完全权限"],
+body[data-ds-dark-theme] [data-composer-card] button[class*="_trigger"][aria-label*="完全权限"] *,
+[data-ds-dark-theme] [data-composer-card] button[class*="_trigger"][aria-label*="完全权限"],
+[data-ds-dark-theme] [data-composer-card] button[class*="_trigger"][aria-label*="完全权限"] *,
+.theme-zai-dark [data-composer-card] button[class*="_trigger"][aria-label*="完全权限"],
+.theme-zai-dark [data-composer-card] button[class*="_trigger"][aria-label*="完全权限"] *{
   color:#ff8a30;
 }
-[data-composer-card] button[class*="wXeviG_trigger"][aria-label*="工作区内修改"],
-[data-composer-card] button[class*="wXeviG_trigger"][aria-label*="工作区内修改"] *{
+[data-composer-card] button[class*="_trigger"][aria-label*="工作区内修改"],
+[data-composer-card] button[class*="_trigger"][aria-label*="工作区内修改"] *{
   color:var(--dsw-alias-icon-blue);
 }
 /* 2026-12-07（4.5 活体对比）：模型选择器补前景色。
-   宿主 cl2Rlq_trigger 默认文字为 rgba(23,23,23,.6)（60% 前景），而 ZCode 实测为不透明。
+   宿主 cl2Rlq_trigger（0.3 起 htuFrW_trigger）默认文字为 rgba(23,23,23,.6)（60% 前景），
+   而 ZCode 实测为不透明。
    证据：golden/captures/4.1.2/tool-menu-default-light-1280.json 的 tool-menu-model 条目
    color=#171717；DSH 同元素实测 rgba(23,23,23,0.6)，且 disabled=false / opacity=1，
-   排除了禁用态。与「完全权限」「工作区内修改」同属输入区 chip 前景统一问题。 */
-[data-composer-card] button[class*="cl2Rlq_trigger"],
-[data-composer-card] button[class*="cl2Rlq_trigger"] *{
+   排除了禁用态。与「完全权限」「工作区内修改」同属输入区 chip 前景统一问题。
+   ⚠ 2026-12-15（DSH 0.3.0-rc.2 适配，P0-1）：必须带 :not(:disabled)。
+   宿主对禁用态有明确表达 htuFrW_trigger:disabled{color:var(--dsw-alias-label-dimmed)}
+   （活体 0.3：模型按钮 disabled=true，宿主灰被本条规则盖成全不透明 #171717，
+   用户体感「看起来能点却点不动」）。禁用是宿主 React 写的 locked 状态，插件改不动，
+   视觉上必须让它回宿主灰；启用态（空闲新会话）仍保持全前景色。
+   星号后代选择器也要带 :not(:disabled)，否则子元素仍被染。 */
+[data-composer-card] button[class*="_trigger"][aria-label*="选择模型"]:not(:disabled),
+[data-composer-card] button[class*="_trigger"][aria-label*="选择模型"]:not(:disabled) *{
   color:var(--dsw-alias-label-primary,#171717);
 }
-body[data-ds-dark-theme] [data-composer-card] button[class*="cl2Rlq_trigger"],
-body[data-ds-dark-theme] [data-composer-card] button[class*="cl2Rlq_trigger"] *,
-[data-ds-dark-theme] [data-composer-card] button[class*="cl2Rlq_trigger"],
-[data-ds-dark-theme] [data-composer-card] button[class*="cl2Rlq_trigger"] *,
-.theme-zai-dark [data-composer-card] button[class*="cl2Rlq_trigger"],
-.theme-zai-dark [data-composer-card] button[class*="cl2Rlq_trigger"] *{
+body[data-ds-dark-theme] [data-composer-card] button[class*="_trigger"][aria-label*="选择模型"]:not(:disabled),
+body[data-ds-dark-theme] [data-composer-card] button[class*="_trigger"][aria-label*="选择模型"]:not(:disabled) *,
+[data-ds-dark-theme] [data-composer-card] button[class*="_trigger"][aria-label*="选择模型"]:not(:disabled),
+[data-ds-dark-theme] [data-composer-card] button[class*="_trigger"][aria-label*="选择模型"]:not(:disabled) *,
+.theme-zai-dark [data-composer-card] button[class*="_trigger"][aria-label*="选择模型"]:not(:disabled),
+.theme-zai-dark [data-composer-card] button[class*="_trigger"][aria-label*="选择模型"]:not(:disabled) *{
   color:var(--dsw-alias-label-primary,#f5f5f5);
 }
 /* 「优化」按钮（.dsh-po-btn，来自 @y1x1n/dsh-prompt-optimizer）的胶囊圆角是**JS 内联样式**，
@@ -494,11 +507,14 @@ body[data-ds-dark-theme] [data-composer-card] button[class*="cl2Rlq_trigger"] *,
    原先悬停会把箭头 svg 右移 1px 当「前倾」手感，用户实测反馈是「按钮往右偏」——
    在一个每轮都要点的按钮上，任何悬停位移都会被读成布局不稳，删掉。 */
 [data-conversation-scroll] [data-composer-card]>[data-input-scroll]+div button[class$=_primary]:active:not(:disabled){transform:scale(.94)}
-/* 2026-10-28：会话区左右两条「拖动改宽」手柄（宿主 ST7X_W_widthHandle，10px 宽、通高）在
+/* 2026-10-28：会话区左右两条「拖动改宽」手柄（宿主 ST7X_W_widthHandle（历史值），10px 宽、通高）在
    鼠标扫过时会亮出 2px 半透明竖线（::after，opacity 0→1）。用户反馈这条线在阅读时会
-   突然出现、像内容分隔线，要求不要。只藏视觉提示，**保留 10px 拖动区与 col-resize 光标**——
-   改宽能力本身没动（实测拖拽仍会改输入框宽度）。 */
-[class*="widthHandle"]::after{display:none}
+   突然出现、像内容分隔线，要求不要。
+   2026-12-17（0.3 复核）：自 2026-10-29 正文列/输入卡改为 ZCode 固定两档（848/1104、864/1120）后，
+   宿主手柄拖拽只写 dsh.conversation.contentWidth，视觉宽度不再变化（活体实测 640→800 时
+   card 仍 864 / column 仍 848）。保留不可见手柄只会留下 col-resize 光标与无效拖动，故整只隐藏；
+   宿主 DOM 与锚点仍在（[class*="widthHandle"] 仍命中），不破坏 anchor-governance。 */
+[class*="widthHandle"]{display:none}
 [data-conversation-scroll] [data-composer-card]>[data-input-scroll]+div :is(button,select):focus-visible{outline:2px solid var(--dsw-focus-ring-color,var(--dcu-focus));outline-offset:2px}
 /* 窄屏 composer 阴影加强：阈值与 InputHistoryDock 隐藏历史提示的 640px 共用一档。
    此前这里是 639px，与 640px 构成 1px 不一致窗口——那个窗口里阴影已加强、提示却还在。 */
@@ -506,7 +522,7 @@ body[data-ds-dark-theme] [data-composer-card] button[class*="cl2Rlq_trigger"] *,
 @media(forced-colors:active){[data-conversation-scroll] [data-composer-card]{outline:1px solid CanvasText}}
 html[data-dcu-official-turn-navigator-supported=true] .dcu-turn-navigator,html:has([data-dcu-official-turn-navigator]) .dcu-turn-navigator{display:none}
 /* G11（2026-10-27）：宿主 marks「有高度但零刻度」时，自绘导航接管。
-   实测场景：会话深度压缩后 .JXrxFq_marks 高 572px 但 children=0、innerHTML 空、
+   实测场景：会话深度压缩后 [class*="_marks"] 高 572px 但 children=0、innerHTML 空、
    3 秒内零 MutationObserver 事件 —— 宿主根本不渲染按钮，整条索引消失。
    宿主恢复（marks.children>0）后 JS 会移除 data-dcu-official-turn-empty，本规则立即失效。
    **优先级注意（实测踩过）**：上面那条「supported=true 就 display:none」在 supported=true 时
@@ -542,7 +558,7 @@ html:has([data-dcu-official-turn-empty]) .dcu-turn-navigator.dcu-turn-navigator{
    ① 第一版按「滚动区中心」居中（视口高/2），用户报偏下；
    ② 第二版改「视口高 − 输入框高」/2，数学对，但用户报「各会话都不一样」；
    ③ 现在查明：**宿主盒子自身的高度会随刻度数变化，且被 max-height 截断**。
-      宿主 .JXrxFq_frame{max-height:min(max(0px, railBand-64px), 420px); overflow:visible}
+      宿主 [class*="_frame"]{max-height:min(max(0px, railBand-64px), 420px); overflow:visible}
       —— 刻度 44 个时内容高 440px，盒子被截到 420px，多出的 20px 溢出到盒外；
       而 translateY(-50%) 是按**盒子**高度算的，盒子被截得越矮，视觉中心越偏上。
       刻度少（3~8 个）时盒子约等于内容高，偏移量小到看不出；刻度多时差 20px+。
@@ -574,7 +590,7 @@ html:has([data-dcu-official-turn-empty]) .dcu-turn-navigator.dcu-turn-navigator{
        (视口 − 输入框 + 视口) / 2 ? 不行，语义不清晰。
      直接取 ZCode 的等价量：面板 = 滚区顶 → 视口底。DSH 里滚区顶 = 标题栏底
      （实测 48px），故面板高 = 视口高 − 48，面板中心 = 48 + (视口 − 48)/2。
-     但 nav 的 top 是相对 .JXrxFq_slot 算的，而 slot 本身就在 y=48（高 0）——
+     但 nav 的 top 是相对 [class*="_slot"] 算的，而 slot 本身就在 y=48（高 0）——
      直接写 50dvh 会得到 48 + 410 = 458，比目标 434 低 24px（实测坐实）。
      故必须减去 slot 的 48：
        top = 面板中心 − slot顶 = (48 + 视口)/2 − 48 = (视口 − 48)/2 = 386
@@ -592,7 +608,7 @@ html:has([data-dcu-official-turn-empty]) .dcu-turn-navigator.dcu-turn-navigator{
   max-height:calc(100dvh - 96px)!important
 }
 /* ⚠ 刻意不设 overflow-y:auto（2026-11-11 实测裁决）：
-   DSH 的 hover 预览框（.JXrxFq_preview，position:absolute; left:44px）是 nav 的**后代**。
+   DSH 的 hover 预览框（[class*="_preview"]，position:absolute; left:44px）是 nav 的**后代**。
    实测给它加 overflow:auto 后，预览框（右缘 645 vs nav 右缘 305）被完全裁掉、
    elementFromPoint 返回空 —— hover 预览直接消失。ZCode 没这问题是因为它的预览浮层
    走 position:fixed 挂在 body 级（实测 left:325 fixed），不在滚动容器里。
@@ -610,7 +626,7 @@ html:has([data-dcu-official-turn-empty]) .dcu-turn-navigator.dcu-turn-navigator{
    batch-14 断言锁档位表；2026-11-08 勘误：本注释旧版写「留给后续」，
    属化石表述——曾误导一轮优化方向排查，勿再引用）。
    实测规格见 优化UI插件区/ZCODE-INDEX-SPEC.md */
-/* 宿主轮次导航的悬停提示框（.JXrxFq_preview）只有一条 top 0.14s 过渡：
+/* 宿主轮次导航的悬停提示框（[class*="_preview"]）只有一条 top 0.14s 过渡：
    鼠标每换一条，它就从旧位置滑动到新位置，用 0.14 秒。快速上下扫动时实测
    落后最多 40px（≈4 条），表现为「提示框内容跟不上鼠标」（用户 2026-10-26 反馈）。
    做法：**取消位置过渡**，位置直接跳到当前条；改为只对 opacity 做短淡入，
@@ -621,9 +637,9 @@ html:has([data-dcu-official-turn-empty]) .dcu-turn-navigator.dcu-turn-navigator{
 @media (prefers-reduced-motion:reduce){
   /* 宿主规则挂在更深的类选择器上，实测 0,2,1 被压住，故提到 0,4,1。 */
   html[data-platform] [data-dcu-official-turn-navigator][data-dcu-official-turn-navigator] button::before,
-  html[data-platform] [data-dcu-official-turn-navigator][data-dcu-official-turn-navigator] .JXrxFq_preview{transition:none}
+  html[data-platform] [data-dcu-official-turn-navigator][data-dcu-official-turn-navigator] [class*="_preview"]{transition:none}
 }
-[data-dcu-official-turn-navigator] .JXrxFq_preview{
+[data-dcu-official-turn-navigator] [class*="_preview"]{
   transition:opacity var(--dcu-motion-feedback-duration) var(--dcu-motion-feedback-ease);
   will-change:opacity;
   /* 宿主居中公式是 top = center - 50（固定 50，不是 height/2）——实测四条：
@@ -631,16 +647,17 @@ html:has([data-dcu-official-turn-empty]) .dcu-turn-navigator.dcu-turn-navigator{
      但「只有提问、没有回答」的轮次框高只有 40px，此时 top 仍按 50 偏移，
      导致实际中心落在 center-30，肉眼看到提示框偏上 30px（用户点名的第 9 条）。
      补偿：把多出来的 (98 - 实际高)/2 用 translateY 推回去。
-     98px 是宿主常规两段式高度（prompt + response），从 .JXrxFq_preview 的
+     98px 是宿主常规两段式高度（prompt + response），从 [class*="_preview"] 的
      line-height 与 padding 反推得到的固定值，故写成常量并在此说明来源。 */
   /* 2026-10-26 起改为顶对齐（见下方规则），不再需要高度补偿，
      这里保留变量入口仅用于「宿主仍走居中模式」的兜底（当前已被上面的 top!important 覆盖）。 */
   translate: 0 var(--dcu-preview-shift, 0px);
 }
 @media (prefers-reduced-motion:reduce){
-  [data-dcu-official-turn-navigator] .JXrxFq_preview{transition:none}
+  [data-dcu-official-turn-navigator] [class*="_preview"]{transition:none}
 }
-/* 特异性 0,2,1（属性+属性+伪元素）已高于宿主的 .JXrxFq_mark::before，
+/* 特异性 0,2,1（属性+属性+伪元素）已高于宿主的 [class*="_marks"] > *::before（0.3 块名口径；
+   旧的 _mark 片段写法会误伤 _8_ESW_markdown，已收窄为 _marks 子元素，见 host-anchor-contract），
    除 left/right 需要压过内联定位外不必再叠强制优先级（结构债有预算）。 */
 [data-dcu-official-turn-navigator] button::before{
   /* 宿主把 ::before 写成 position:absolute; left:24px; right:0，
@@ -688,7 +705,7 @@ html:has([data-dcu-official-turn-empty]) .dcu-turn-navigator.dcu-turn-navigator{
    为什么必须强制优先级：宿主的 top 来自 JS 内联（由 --turn-preview-center 驱动），
    普通声明压不过内联样式。这里显式接管 top，并关掉之前的高度补偿 translate
    （顶对齐后不再需要补偿，留着反而会引入偏移）。 */
-/* 同时用类名与 [role=tooltip] 两个锚点：真实 DOM 是 .JXrxFq_preview，
+/* 同时用类名与 [role=tooltip] 两个锚点：真实 DOM 是 [class*="_preview"]，
    而布局夹具（verify-upstream-style-regressions.mjs）用的是 [role=tooltip]，
    只写类名会让夹具测不到、断言报 -310。 */
 /* 特异性 0,3,2（html+平台属性 + 两遍导航属性 + 角色）已高于宿主任何规则；
@@ -696,7 +713,7 @@ html:has([data-dcu-official-turn-empty]) .dcu-turn-navigator.dcu-turn-navigator{
 /* 不用 html[data-platform] 前缀：布局夹具（verify-upstream-style-regressions.mjs）
    用 page.setContent 拼裸 HTML，没有 data-platform，加了前缀夹具就匹配不到、断言报 -310。
    两遍导航属性已给出 0,2,2 特异性，足够压过宿主。 */
-[data-dcu-official-turn-navigator][data-dcu-official-turn-navigator] .JXrxFq_preview,
+[data-dcu-official-turn-navigator][data-dcu-official-turn-navigator] [class*="_preview"],
 [data-dcu-official-turn-navigator][data-dcu-official-turn-navigator] [role=tooltip]{
   top:var(--dcu-preview-top,0px)!important;
   /* 左间距用「刻度左缘 → 浮层左缘」这个跨端可比口径，不看「距 nav 左缘」。
@@ -737,7 +754,8 @@ html:has([data-dcu-official-turn-empty]) .dcu-turn-navigator.dcu-turn-navigator{
    DSH 侧对应物实测为 --dsw-focus-ring-color = #0b7fff（brand 语义），
    回退变量 --dcu-focus 与本文件其他 focus 规则保持同一写法。
    ring-2 ≈ 2px solid；ring-offset-2 ≈ outline-offset 2px。 */
-/* 注意：宿主有 .JXrxFq_mark:focus-visible{outline:none}（特异性 0,2,0），
+/* 注意：宿主有 [class*="_marks"] > *:focus-visible{outline:none}（特异性 0,2,0；0.3 块名口径，
+   旧的 _mark 片段写法会误伤 _8_ESW_markdown，已收窄为 _marks 子元素），
    单属性选择器 0,2,1 虽更高，但实测仍被其后加载的规则压住，
    故用两遍导航属性提到 0,3,1，与刻度 ::before 的写法保持一致。 */
 [data-dcu-official-turn-navigator][data-dcu-official-turn-navigator] button:focus-visible{
@@ -745,7 +763,7 @@ html:has([data-dcu-official-turn-empty]) .dcu-turn-navigator.dcu-turn-navigator{
   outline-offset:2px;
 }
 /* 问句：ZCode 为 line-clamp-2 / 14px / 500 */
-[data-dcu-official-turn-navigator] .JXrxFq_previewPrompt{
+[data-dcu-official-turn-navigator] [class*="_previewPrompt"]{
   font-size: var(--dcu-preview-fs);
   line-height: var(--dcu-preview-lh);
   font-weight: 500;
@@ -753,7 +771,7 @@ html:has([data-dcu-official-turn-empty]) .dcu-turn-navigator.dcu-turn-navigator{
   line-clamp: 2;
 }
 /* 回答：ZCode 为 line-clamp-3 / 14px / 400，与问句间距 8px */
-[data-dcu-official-turn-navigator] .JXrxFq_previewResponse{
+[data-dcu-official-turn-navigator] [class*="_previewResponse"]{
   margin-top: var(--dcu-preview-gap);
   font-size: var(--dcu-preview-fs);
   line-height: var(--dcu-preview-lh);
@@ -815,7 +833,8 @@ type SidebarSearchHandle = { open: () => void }
 type SidebarSearchProps = Pick<CodexSidebarProps, 'openSession' | 'startSession' | 't' | 'useSessions' | 'useWorkspaces'> & {
   imSettingsAvailable: boolean
   openPlugins: () => void
-  settingsSeat: RefObject<HTMLDivElement>
+  // React 19 起 useRef<T>(null) 产出 RefObject<T | null>；React 18 的 RefObject<T> 会拒收。
+  settingsSeat: RefObject<HTMLDivElement | null>
 }
 
 /** 搜索状态与大侧栏隔离：输入、悬停和开关弹窗都不能让工作区树跟着重渲染。 */
@@ -1114,12 +1133,13 @@ export function CodexSidebar({ workspaceShortcuts, navigationHistory, globalPane
 
   return <aside className={`dcu-root${visualCompact ? ' dcu-compact' : ''}${collapsing ? ' dcu-collapsing' : ''}`} aria-label={t('sidebar.label')}>
     <style>{stylesheet}</style>
+    <div className="dcu-window-drag" data-window-drag aria-hidden="true" />
     {navigationHistory && <DesktopNavigationControls history={navigationHistory} t={t} />}
     <style>{NEW_CONVERSATION_STYLE}</style>
     <style>{COMPOSER_TOOL_MENU_STYLE}</style>
     <NewConversationSuggestions t={t} prefill={prefillNewConversation} draftSource={newConversationDraft} />
     <div className="dcu-expanded-shell">
-    <header className="dcu-head"><button type="button" className="dcu-brand" aria-label={t('sidebar.newTask')} aria-keyshortcuts={shortcutOf('session.new')?.aria} onClick={() => { beginSession() }}><BrandWordmark size={24} /></button><div className="dcu-head-actions"><button type="button" className="dcu-icon" aria-label={t('sidebar.collapse')} onClick={toggleSidebar}><ZIconCollapse size={16} /></button><button type="button" className="dcu-icon" aria-label={t('sidebar.search')} aria-keyshortcuts={shortcutOf('session.search')?.aria} onClick={openSearch}><ZIconSearch size={16} /></button></div></header>
+    <header className="dcu-head" data-window-drag><button type="button" className="dcu-brand" aria-label={t('sidebar.newTask')} aria-keyshortcuts={shortcutOf('session.new')?.aria} onClick={() => { beginSession() }}><BrandWordmark size={24} /></button><div className="dcu-head-actions"><button type="button" className="dcu-icon" aria-label={t('sidebar.collapse')} onClick={toggleSidebar}><ZIconCollapse size={16} /></button><button type="button" className="dcu-icon" aria-label={t('sidebar.search')} aria-keyshortcuts={shortcutOf('session.search')?.aria} onClick={openSearch}><ZIconSearch size={16} /></button></div></header>
     <nav className="dcu-menu" aria-label={t('sidebar.mainMenu')}>
       {panelButtons(true)}
       {/* 2026-10-12 产品修复：ZCode 侧栏没有上游那个「任务」导航项，全局面板打开后用户没有返回入口

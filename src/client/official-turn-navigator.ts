@@ -14,19 +14,27 @@ const CAPABILITIES_ENDPOINT = `${CODEX_UI_API_ENDPOINTS.dependencies}?action=cap
 function isOfficialTurnNavigator(element: Element): element is HTMLElement {
   if (!(element instanceof HTMLElement) || element.tagName !== 'NAV') return false
   /*
-   * 结构锚点（2026-12-07 对活体 DSH 0.2.1-rc.2 的 app.asar 与宿主包
-   * dsh-client-ui-chat@0.2.0-rc.2 复核）：
-   *   · 真正在 DSH 上命中的是后两条——刻度容器 div.<hash>_marks（0.2.1-rc.2 = JXrxFq_，
-   *     0.2.0-rc.2 = eGxaPq_；块名 marks 稳定，哈希前缀随构建变），或带
+   * 结构锚点（2026-12-07 对活体 DSH 0.2.1-rc.2 复核；2026-12-15 对 0.3.0-rc.2 复测）：
+   *   · 真正在 DSH 上命中的是后两条——刻度容器 div.<hash>_marks（0.2.0=eGxaPq_ /
+   *     0.2.1=JXrxFq_ / 0.3=_4if9eW_；块名 marks 稳定，哈希前缀随构建变），或带
    *     button[type=button][data-index][aria-label] 的刻度按钮；
+   *   · 0.3.0 活体（6 轮会话，117 flowItem）：官方轨仍在，结构为
+   *     div.tnXGgG_frame > div._4if9eW_slot > nav._4if9eW_frame[aria-label="轮次导航"]
+   *       > div._4if9eW_scroller > div._4if9eW_marks > button._4if9eW_mark[data-index]
+   *     （marks 容器 76 个刻度按钮，实测识别成功且自绘轨 display:none）。
+   *     宿主只在会话 ≥2 轮时渲染官方轨（源码 `if(items.length<2)return null`）：
+   *     1 轮会话里 nav 不存在是宿主预期行为，不能据此判定「官方轨消失」。
    *   · 前两条 [data-testid="v4-turn-navigator"] 与 .relative.w-9 来自 **ZCode** 的 asar
    *     （night7 采集），在 DSH 主包里 0 命中，只是此前被误标为主锚。保留为无害回退，
    *     新环境不要依赖它们。
    * 用结构判定而不是「必须已有按钮」——G11 要解决的正是「按钮一个都没有」的形态，
    * 若把「有按钮」当前置条件，就永远识别不到那种 nav，接管逻辑也就永远不触发。
+   * 显式排除插件自绘轨 .dcu-turn-navigator：它也是 <nav>，且带 button[aria-label]，
+   * 绝不能因为任何结构巧合被认成官方轨（否则会被 supported=true 的 CSS 藏掉）。
    */
+  if (element.classList.contains('dcu-turn-navigator')) return false
   if (element.matches('[data-testid="v4-turn-navigator"]')) return true
-  const hasMarks = element.querySelector('.JXrxFq_marks') !== null
+  const hasMarks = element.querySelector('[class*="_marks"]') !== null
   if (hasMarks) return true
   if (element.querySelector('button[type="button"][aria-label]') === null) return false
   // 0.1.5 把自然高度写进行内样式；0.1.7 起刻度按钮带 data-index。
@@ -68,7 +76,7 @@ export function markOfficialTurnNavigators(root: ParentNode = document): number 
  * 注：`.relative.w-9` 是 ZCode asar 的类名，DSH 上不命中，保留为无害回退（见识别函数注释）。
  */
 function markEmptyMarks(nav: HTMLElement): void {
-  const marks = nav.querySelector<HTMLElement>('.relative.w-9, .JXrxFq_marks')
+  const marks = nav.querySelector<HTMLElement>('.relative.w-9, [class*="_marks"]')
   if (marks === null) {
     nav.removeAttribute(OFFICIAL_TURN_EMPTY_ATTRIBUTE)
     return

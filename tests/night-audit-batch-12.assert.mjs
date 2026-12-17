@@ -155,7 +155,7 @@ assert.match(
 // ── 5. conversation-header.ts：HD3 页签字号字重（:69 规则 + 字号令牌锚点）─────
 assert.match(
   headerSource,
-  /header \[data-dcu-inline-tabs\] \[role="tab"\]\.ST7X_W_tab\{font-size:var\(--dsw-font-size-base\);font-weight:600\}/,
+  /header \[data-dcu-inline-tabs\] \[role="tab"\]\[class\*="_tab"\]\{font-size:var\(--dsw-font-size-base\);font-weight:600\}/,
   'HD3 页签字号字重变了：ZCode 顶栏标题 14px/600；字号必须走令牌（字面值会被 design-system 断言拦截）',
 )
 const tokensSource = read('zcode-tokens.generated.ts')
@@ -168,17 +168,17 @@ assert.match(
 // ── 6. conversation-header.ts：HD5 顶栏图标按钮 28×28 + radius-lg（:100-108）──
 assert.match(
   headerSource,
-  /header\.ST7X_W_header \[class\*=ST7X_W_crumbSeg\] button:not\(\[role="tab"\]\),/,
-  'HD5 选择器 A（crumbSeg 面包屑图标按钮）丢失：这是三条结构化规则之一',
+  /header\[class\*="_header"\] \[class\*="_crumbs"\] button:not\(\[role="tab"\]\),/,
+  'HD5 选择器 A（crumbs 面包屑图标按钮）丢失：这是三条结构化规则之一（0.3 块名：crumbSeg → crumbs）',
 )
 assert.match(
   headerSource,
-  /header\.ST7X_W_header \[class\*=ST7X_W_headerUtilities\] button:not\(\[role="tab"\]\):has\(> svg\):not\(:has\(> :not\(svg\)\)\),/,
+  /header\[class\*="_header"\] \[class\*="_headerUtilities"\] button:not\(\[role="tab"\]\):has\(> svg\):not\(:has\(> :not\(svg\)\)\),/,
   'HD5 选择器 B 必须是「直接子节点只有 svg」：:has(svg) 后代匹配会误命中「会话管理」（内部 SPAN 含 svg）导致折行',
 )
 assert.match(
   headerSource,
-  /header\.ST7X_W_header button\[aria-label\*="访达"\],\s*header\.ST7X_W_header button\[aria-label\*="打开方式"\]\{/,
+  /header\[class\*="_header"\] button\[aria-label\*="访达"\],\s*header\[class\*="_header"\] button\[aria-label\*="打开方式"\]\{/,
   'HD5 选择器 C 丢失：「访达」是 IMG、「更多打开方式」无子节点，两条结构判据都漏，必须按 aria 精确命中',
 )
 assert.match(

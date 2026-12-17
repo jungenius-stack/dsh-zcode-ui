@@ -139,7 +139,10 @@ test('partial 缺 gap / referenceOnly roleRef / 缺引用文件 → 红', () => 
 test('hostAnchor 清单来自契约 AST，且包含真实锚点', () => {
   assert.ok(hostAnchors.includes('[class$=_primary]'))
   assert.ok(hostAnchors.includes('_viewport'))
-  assert.ok(hostAnchors.includes('gOeFyG_card'))
+  assert.ok(hostAnchors.includes('_card'))
+  assert.ok(hostAnchors.includes('data-model-menu'))
+  assert.ok(hostAnchors.includes('data-message-bubble'))
+  assert.equal(hostAnchors.includes('gOeFyG_card'), false)
   assert.equal(hostAnchors.includes('not-a-real-host-anchor'), false)
   assert.deepEqual(P0_COMPONENT_IDS, ['settings-page', 'sidebar', 'composer', 'user-bubble', 'tool-menu', 'turn-navigator'])
   assert.equal(STATE_IDS.length, 10)

@@ -497,7 +497,7 @@ function syncSlotAnchor(rail: HTMLElement): void {
  * 块名 preview 稳定、哈希前缀随构建变，所以优先按 role=tooltip 定位——只认哈希类名的话，
  * 宿主换一次构建（0.2.0-rc.2 的 eGxaPq_ 与 0.2.1-rc.2 的 JXrxFq_ 就不一样）顶对齐就静默失效。
  */
-const PREVIEW_SELECTOR = '[role="tooltip"], .JXrxFq_preview'
+const PREVIEW_SELECTOR = '[role="tooltip"], [class*="_preview"]'
 const PREVIEW_HALF = 50
 const PREVIEW_NORMAL_H = 98
 
