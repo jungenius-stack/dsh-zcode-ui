@@ -5,7 +5,7 @@
  *
  * `foreign-content-contract.ts` 是**枚举制**：逐个登记外来类名，再逐个收敛。
  * 这在生态里活不下去——DSH 的外来内容大量使用 CSS Module 哈希类名
- * （实测会话区 `yhfFVG_*` / `cl2Rlq_*` / `wXeviG_*` / `sk-*`，侧栏 `dsh-session-kit-*`），
+ * （实测会话区 `yhfFVG_*` / `cl2Rlq_*` / `wXeviG_*`（历史值，0.2.x 哈希）/ `sk-*`，侧栏 `dsh-session-kit-*`），
  * 每次加插件都要重新抓包、补清单。清单永远追不上生态。
  *
  * ## 本模块的做法：发现 + 分级，而不是枚举
@@ -33,7 +33,7 @@
  * - 只检查 **mutation.addedNodes** 里的新增子树（删除不触发）；
  * - 每个新增子树用显式栈遍历，**每帧最多 8ms**，超预算留到下一帧；
  * - 初次扫描（页面已有内容）也走同一条队列，不再在初始化时同步扫全树；
- * - 每个前缀只**抽样体检 4 个元素**：长会话里 `icaHSq_flowItem` 同一前缀有 844 个，
+ * - 每个前缀只**抽样体检 4 个元素**：长会话里 `icaHSq_flowItem`（历史值）同一前缀有 844 个，
  *   逐个查样式在打开会话时实测 796ms/92 帧（2026-10-18 第二轮 trace），抽样后降到个位数帧；
  * - `WeakSet` 去重，React 反复挂载同一节点不重复付 `getComputedStyle`。
  *
@@ -78,7 +78,7 @@ const SCAN_BUDGET_MS = 8
 /**
  * 每个外来前缀最多体检几个元素。
  *
- * 长会话里同一前缀能出现 844 次（`icaHSq_flowItem`），逐个 `getComputedStyle`
+ * 长会话里同一前缀能出现 844 次（`icaHSq_flowItem`，历史值），逐个 `getComputedStyle`
  * 在打开会话时实测要 796ms（92 帧）。哨兵只需要"这个前缀不对"的证据，
  * 4 个样本足够；`findForeignDrift` 的全量体检不受此限制。
  */
@@ -129,14 +129,30 @@ function readBaseline(root: ParentNode): SkinBaseline | null {
 }
 
 /**
+ * 宿主 0.3 的 slot 内容带 `data-plugin` 归属标记（实测 `@deepseek-ai/dsh-client-ui-chat`、
+ * 第三方插件为包名如 `dsh-context-pilot`）。
+ *
+ * 2026-12-16（0.3 活体）：宿主内置模块的哈希类名（`ft5itq_sep` 圆角 1px、`ktNy9a_bubble`
+ * 圆角 24px、`ga5fXW_*` 字号 11px 等）每次构建都会换前缀，不能靠 `KNOWN_FOREIGN_ROOTS`
+ * 逐个登记——登记的是哈希，下次重建就失效。按归属标记区分：
+ *   - `@deepseek-ai/*`（宿主内置包）与本插件：属于宿主自身结构，不是外来内容，跳过；
+ *   - 其它 `data-plugin`（第三方插件）或无标记：仍按外来表面体检。
+ */
+function isHostOwned(element: Element): boolean {
+  const owner = element.closest('[data-plugin]')?.getAttribute('data-plugin') ?? ''
+  return owner === 'dsh-zcode-ui' || owner.startsWith('@deepseek-ai/')
+}
+
+/**
  * 取"未登记的外来前缀"；不是外来内容时返回 null。
  *
- * 只读类名，**不付 `getComputedStyle`**——这是把"逐元素体检"降成
+ * 只读类名与归属标记，**不付 `getComputedStyle`**——这是把"逐元素体检"降成
  * "每个前缀抽几个样本"的前提。
  */
 function foreignPrefixOf(element: Element): string | null {
   const className = rootClass(element)
   if (className === '') return null
+  if (isHostOwned(element)) return null
   const prefix = prefixOf(className)
   if (prefix === '' || NOT_FOREIGN.has(prefix)) return null
   // 只认语义/哈希形态，跳过纯工具类

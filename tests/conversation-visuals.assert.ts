@@ -43,7 +43,9 @@ assert.doesNotMatch(sidebar, /--dsh-chat-content-width:\s*800px/, '会话内容�
 assert.match(sidebar, /--dsh-composer-card-max-width:calc\(var\(--dsh-chat-content-width\) \+ 32px\)/, '输入卡片必须继续从宿主会话宽度轴派生（宽度轴同时被宿主的拖拽宽度契约消费，2026-10-28 未动）')
 assert.doesNotMatch(sidebar, /\[data-chat-flow\]\{gap:/, '不得在宿主逐行间距之外叠加旧版 flex gap')
 assert.doesNotMatch(sidebar, /\[data-composer-card\]\{[^}]*min-height:/, '输入卡片由编辑区和工具栏自然撑高，不额外强制整卡最小高度')
-assert.match(sidebar, /\[data-input-mirror\]\{min-height:40px/, '空输入镜像高度对齐 ZCode 的 min-h-10（40px，2026-10-28 浅色活体）')
+// 2026-12-15（L-2 退役）：[data-input-mirror] 规则已删除。依据：DSH 0.3.0-rc.2 npm 宿主包 0 命中、
+// 活体 DOM 0 命中，规则永不生效；输入区最小高度由 [data-input-scroll] [data-lexical-editor=true]
+// 的 min-height:40px 承担（下方仍有断言）。退役条件已满足，不再为死规则保留断言。
 assert.match(client, /conversation\.session\.header\.utilities/, '轮次导航必须挂在原生会话扩展位')
 assert.doesNotMatch(client, /registerSidebarExpandControls/, '折叠入口统一保留在窄轨，不再注册标题栏按钮')
 assert.match(navigator, /conversationAnchor/, '轮次跳转必须使用集中管理的 DSH 聊天锚点适配层')
@@ -370,17 +372,19 @@ console.log('✓ 侧栏模板串：关键规则齐备、体积合理、无 JSX �
   const layout = readFileSync(new URL('../src/client/conversation-layout.ts', import.meta.url), 'utf8')
   const layoutStyle = layout.match(/CONVERSATION_LAYOUT_STYLE = `([\s\S]*?)`/)?.[1]
   assert.ok(layoutStyle, '必须能读取会话区样式表（G1 工具卡规则所在），避免防回归被跳过')
-  const g1 = layoutStyle.match(/\[data-chat-flow-kind="tool-call"\][^{]*\{[^}]*\}/)?.[0]
-  assert.ok(g1, 'G1 规则缺失：工具调用摘要行必须把主文本提回默认前景（当前锚点 [data-chat-flow-kind="tool-call"]）')
-  assert.match(g1, /-gRAhq_summary/, 'G1 必须只作用于摘要文本容器（-gRAhq_summary），不得波及类别词')
-  assert.match(g1, /_text_1rdzk_17/, 'G1 必须命中宿主摘要文本的文本类，否则规则静默失效（宿主换哈希即触发本断言）')
+  const g1 = layoutStyle.match(/\[data-tool\] \[class\*="_summary"\]:not\(\[class\*="_summarySuffix"\]\)\{[^}]*\}/)?.[0]
+  assert.ok(g1, 'G1 规则缺失：工具调用摘要行必须把主文本提回默认前景（0.3 起作用域锚点是宿主公开属性 [data-tool]）')
+  assert.match(g1, /\[data-tool\]/, 'G1 必须用宿主公开属性 data-tool 限定作用域——0.3 已无 data-chat-flow-kind="tool-call"')
+  assert.match(g1, /\[class\*="_summary"\]/, 'G1 必须只作用于摘要文本块名（_summary），不得波及类别词')
+  assert.match(g1, /:not\(\[class\*="_summarySuffix"\]\)/, 'G1 必须排掉摘要后缀（_summarySuffix 属次要信息，ZCode 口径下保持弱一档）')
+  assert.doesNotMatch(layoutStyle, /\[data-chat-flow-kind="tool-call"\]/, '0.3 已无 tool-call 行级属性，不得再写回旧作用域')
   assert.match(g1, /color:var\(--dsw-alias-label-primary\)/, '主文本必须回默认前景（ZCode：主文本继承前景，仅 kindLabel 用 subtlest）')
   assert.match(g1, /font-size:var\(--dsw-font-size-base\)/, '主文本字号必须走基础档（ZCode text-ui-base = 14px）')
   assert.doesNotMatch(g1, /font-size:\d+px/, '字号不得写字面量（ZCode 宪章：字号必须走系统刻度）')
   // 反向守卫：类别词不得被一并提亮——两边同亮度正是本轮要修的问题。
-  assert.doesNotMatch(layoutStyle, /-gRAhq_title[^{]*\{[^}]*label-primary/,
-    '类别词（-gRAhq_title）必须留在最弱档；若与主文本同亮，本轮修复等于没做')
-  console.log('✓ G1 工具卡：主文本回默认前景 + 14px 基础档，类别词保持最弱档')
+  assert.doesNotMatch(layoutStyle, /\[class\*="_title"\][^{]*\{[^}]*label-primary/,
+    '类别词（_title 块名）必须留在最弱档；若与主文本同亮，本轮修复等于没做')
+  console.log('✓ G1 工具卡：主文本回默认前景 + 14px 基础档，类别词保持最弱档（0.3 公开属性 + 块名口径）')
 }
 
 // ── ⑧ 正文区排版元素（2026-11-01 活体落码 + 当晚深审修正）──
@@ -394,23 +398,25 @@ console.log('✓ 侧栏模板串：关键规则齐备、体积合理、无 JSX �
   assert.ok(layoutStyle, '必须能读取会话区样式表（正文排版规则所在），避免防回归被跳过')
   const rules = (sel: string) => layoutStyle.split('}').filter(r => r.includes(sel)).pop()
   // 03n 轮既有规则防删失（用户点名的「毛坯房」修复，不许回归）
-  assert.match(rules('.icaHSq_column h1') ?? '', /margin:24px 0 16px|margin-top:24px/, 'h1 顶距必须 mt-6(24)（03n 轮既定）')
-  assert.match(rules('.icaHSq_column h3') ?? '', /font-weight:600/, 'h3/h4 必须 600（03n 轮既定）')
-  assert.match(rules('.icaHSq_column h5') ?? '', /font-weight:500/, 'h5 必须 500（ZCode h5=medium）')
-  assert.match(rules('.icaHSq_column li + li') ?? '', /margin-top:6px/, '列表相邻项必须 6px（ZCode space-y-1.5）')
+  assert.match(rules('\[class\*="_column"\] h1') ?? '', /margin:24px 0 16px|margin-top:24px/, 'h1 顶距必须 mt-6(24)（03n 轮既定）')
+  assert.match(rules('\[class\*="_column"\] h3') ?? '', /font-weight:600/, 'h3/h4 必须 600（03n 轮既定）')
+  assert.match(rules('\[class\*="_column"\] h5') ?? '', /font-weight:500/, 'h5 必须 500（ZCode h5=medium）')
+  assert.match(rules('\[class\*="_column"\] li + li') ?? '', /margin-top:6px/, '列表相邻项必须 6px（ZCode space-y-1.5）')
   assert.match(rules('li > p') ?? '', /margin:0/, 'li 内段落必须归零行内化（ZCode [&>p]:my-0）')
   assert.match(rules('li::marker') ?? '', /--dsw-alias-label-dimmed/, '列表 marker 必须走最弱档（ZCode marker:text-foreground-subtlest，规则在 03n 块）')
-  // 2026-11-01 增量（深审修正版）
-  assert.match(layoutStyle, /\.icaHSq_column \[class\*="_markdown_"\] p\{margin-bottom:16px\}/,
-    'p 段后 16px 必须收窄在 markdown 宿主内（全列作用会误伤 cm-note 等 DSH 自有面——深审实测 18 个 p 泄漏）')
-  assert.match(rules('.icaHSq_column ol') ?? '', /list-style-position:inside/, 'ol 必须 list-inside + pl-0（ZCode 源码：防两位编号左截断；03n 误写 20px/outside，本段纠偏）')
-  assert.match(rules('.icaHSq_column strong') ?? '', /font-weight:500/, 'strong 必须 500——ZCode 强调是 font-medium（message.tsx），DSH 宿主 600 偏重')
-  assert.match(rules('.icaHSq_column hr') ?? '', /border-top:1px solid var\(--dsw-alias-border-l2/, 'hr 必须可见（1px border-l2；2026-11-01 活体推翻 ⑤ 旧结论「0 个可见 hr」）')
+  // 2026-11-01 增量（深审修正版）；2026-12-15 按 DSH 0.3 的 `<hash>_<local>` 类名格式改写
+  assert.match(layoutStyle, /\[class\*="_column"\] \[class\*="_markdown"\]:not\(\[class\*="markdownPreview"\]\):not\(\[class\*="markdownPayload"\]\) p\{margin-bottom:16px\}/,
+    'p 段后 16px 必须收窄在 markdown 宿主内（全列作用会误伤 cm-note 等 DSH 自有面——深审实测 18 个 p 泄漏）；'
+    + '0.3 起类名是 <hash>_<local>，`_markdown_` 尾下划线写法活体 0 命中，必须去掉，'
+    + '同时用两条 :not() 排掉 trajectory 的 markdownPreview / markdownPayload')
+  assert.match(rules('\[class\*="_column"\] ol') ?? '', /list-style-position:inside/, 'ol 必须 list-inside + pl-0（ZCode 源码：防两位编号左截断；03n 误写 20px/outside，本段纠偏）')
+  assert.match(rules('\[class\*="_column"\] strong') ?? '', /font-weight:500/, 'strong 必须 500——ZCode 强调是 font-medium（message.tsx），DSH 宿主 600 偏重')
+  assert.match(rules('\[class\*="_column"\] hr') ?? '', /border-top:1px solid var\(--dsw-alias-border-l2/, 'hr 必须可见（1px border-l2；2026-11-01 活体推翻 ⑤ 旧结论「0 个可见 hr」）')
   // 深审反向守卫一：链接不得加常驻下划线（ZCode 静态无下划线；曾据 prose 变量误落，已撤）
-  assert.doesNotMatch(layoutStyle, /\.icaHSq_column a\{[^}]*text-decoration/,
-    '不得给 .icaHSq_column a 加静态下划线——ZCode 链接静态无下划线（正文无裸 a，外链 hover 才 dotted），常驻下划线是 ZCode 没有的样式且会误伤附件链接（深审实测 Q2dzhW_fileLink 被误伤）')
+  assert.doesNotMatch(layoutStyle, /\[class\*="_column"\] a\{[^}]*text-decoration/,
+    '不得给 \[class\*="_column"\] a 加静态下划线——ZCode 链接静态无下划线（正文无裸 a，外链 hover 才 dotted），常驻下划线是 ZCode 没有的样式且会误伤附件链接（深审实测 Q2dzhW_fileLink 被误伤）')
   // 深审反向守卫二：⑧ 段不得给链接改色——颜色挂 F6 决策下（保留 DSH 品牌蓝）
-  assert.doesNotMatch(layoutStyle.match(/── ⑧ [\s\S]*?(?=── G1|── ⑦|$)/)?.[0] ?? '', /\.icaHSq_column a\{[^}]*color/,
+  assert.doesNotMatch(layoutStyle.match(/── ⑧ [\s\S]*?(?=── G1|── ⑦|$)/)?.[0] ?? '', /\[class\*="_column"\] a\{[^}]*color/,
     '⑧ 段不得给链接改色（颜色挂 F6 决策下：保留 DSH 品牌蓝）')
   console.log('✓ 正文排版：03n 既定在位 + p 段距(收窄域)/marker/ol 纠偏/strong 500/hr 可见 + 链接双反向守卫')
 }
@@ -429,8 +435,8 @@ console.log('✓ 侧栏模板串：关键规则齐备、体积合理、无 JSX �
   // HiSsxa = ReasoningRow（真正的推理体，命中 0）。旧断言把"挂在工具组上"写成了契约。
   // 现锁真实推理体，且不加 margin（DSH 推理体自带 padding-left:calc(22px + delta)），
   // padding-left 取 21px：21 + 1px 边 = 原有 22px，文字左缘不动。
-  const g4 = rules('[class*="HiSsxa_thinkBody"]') ?? ''
-  assert.ok(g4 !== '', 'G4 规则必须挂在 HiSsxa_thinkBody（DSH ReasoningRow 推理体，非 TXqvFW 工具分组）')
+  const g4 = rules('[class*="_thinkBody"]') ?? ''
+  assert.ok(g4 !== '', 'G4 规则必须挂在 [class*="_thinkBody"]（DSH ReasoningRow 推理体，非工具分组；0.3.0 起块名锚点）')
   assert.doesNotMatch(g4, /margin-left/, 'G4 不得给推理体加 margin——DSH 已自带 22px 缩进，再加会翻倍')
   assert.match(g4, /border-left:1px solid var\(--dsw-alias-border-l2/, 'G4 竖线必须 1px border-l2（reasoning.tsx border-border 值链）')
   // 2026-11-05 二次更正：DSH 原文是 calc(22px + delta)，不能写死 21px（会吃掉字号缩放）
@@ -466,24 +472,24 @@ console.log('✓ 侧栏模板串：关键规则齐备、体积合理、无 JSX �
   assert.match(preBlock, /border:1px solid var\(--dsw-alias-border-l2/, 'B5 pre 边必须 1px border-l2')
   assert.match(preBlock, /padding:0 8px 12px/, 'B5 pre 内距必须 0/8/12（live-verdicts C-5 收口：体包 0/8/12/8，夜3 surface-14 4#2；旧 6/8/12 系 D1 活体已被翻案）')
   // B6 行内码
-  const inline = blockOf('[data-conversation-scroll] .icaHSq_column :not(pre) > code{')
+  const inline = blockOf('[data-conversation-scroll] \[class\*="_column"\] :not(pre) > code{')
   assert.match(inline, /background:var\(--dsw-alias-markdown-inline-code\)/, 'B6 行内码底必须走 inline-code 令牌（color-mix tag 50% 值链）')
   assert.match(inline, /padding:2px 6px/, 'B6 行内码内距必须 2/6（ZCode px-1.5 py-0.5）')
   assert.match(inline, /border:0/, 'B6 行内码必须无边（DSH 宿主自带 0.5px 边要去掉）')
   // B7 表格（⑦ + 2026-11-01 外框裁决）
-  const table = blockOf('[data-conversation-scroll] .icaHSq_column table{')
+  const table = blockOf('[data-conversation-scroll] \[class\*="_column"\] table{')
   assert.match(table, /border:1px solid var\(--dsw-alias-border-l2/, 'B7 表格外框必须 1px border-l2（2026-11-01 外框裁决=有）')
   assert.match(table, /border-radius:var\(--dsw-radius-xl\)/, 'B7 表格外框圆角必须 xl(12)（ZCode rounded-xl）')
-  const cells = blockOf('.icaHSq_column th,\n[data-conversation-scroll] .icaHSq_column td{') || blockOf('.icaHSq_column td{')
+  const cells = blockOf('\[class\*="_column"\] th,\n[data-conversation-scroll] \[class\*="_column"\] td{') || blockOf('\[class\*="_column"\] td{')
   assert.match(cells, /padding:8px 12px/, 'B7 单元格内距必须 8/12（ZCode px-3 py-2）')
   assert.match(cells, /border-bottom:1px solid var\(--dsw-alias-border-l2/, 'B7 单元格必须 1px 行线')
-  assert.match(blockOf('.icaHSq_column th{'), /font-weight:400/, 'B7 表头必须 400（ZCode font-normal）')
-  assert.match(blockOf('.icaHSq_column th{'), /--dsw-alias-label-dimmed/, 'B7 表头必须最弱档 dimmed（th foreground-subtlest）')
+  assert.match(blockOf('\[class\*="_column"\] th{'), /font-weight:400/, 'B7 表头必须 400（ZCode font-normal）')
+  assert.match(blockOf('\[class\*="_column"\] th{'), /--dsw-alias-label-dimmed/, 'B7 表头必须最弱档 dimmed（th foreground-subtlest）')
   // td{ 是联合块「th,\n…td{」的尾子串，find 会撞联合块——取最后一个含它的块（td 单独块）
-  const tdBlock = layoutStyle.split('}').filter(r => r.includes('.icaHSq_column td{')).pop() ?? ''
+  const tdBlock = layoutStyle.split('}').filter(r => r.includes('\[class\*="_column"\] td{')).pop() ?? ''
   assert.match(tdBlock, /--dsw-alias-label-primary/, 'B7 表体必须全前景（td text-foreground）')
   // B8 引用块（04 §③ 活体：4px 竖线/斜体/500/1.6em）
-  const quote = blockOf('.icaHSq_column blockquote{')
+  const quote = blockOf('\[class\*="_column"\] blockquote{')
   assert.match(quote, /border-left:4px solid var\(--dsw-alias-border-l2/, 'B8 引用竖线必须 4px border-l2（ZCode prose .25rem）')
   assert.match(quote, /font-style:italic/, 'B8 引用必须斜体（ZCode prose 原文）')
   assert.match(quote, /font-weight:500/, 'B8 引用必须 500（ZCode prose font-medium）')

@@ -212,8 +212,8 @@ assert.doesNotMatch(
 // 阴影只许挂在浮层壳上，不得写成全局（全局会连带换掉对话框/tooltip/图片预览的 elevation）
 assert.match(
   theme,
-  /\[class\*="_surface_ri079"\]\{\s*--dsw-elevation-stroke:0 0 0 1px var\(--dcu-tip-border\);\s*--dsw-elevation-prominent:var\(--dsw-elevation-stroke\),var\(--dcu-tip-shadow\);/,
-  '浮层 elevation 必须收窄到 _surface_ 壳上：1px 环（ZCode border 10%）+ shadow-md；写成全局会波及对话框与 tooltip',
+  /:is\(\[role="menu"\], \[role="listbox"\], \[data-model-menu\], \[data-dcu-tool-menu\]\)\[class\]\{\s*--dsw-elevation-stroke:0 0 0 1px var\(--dcu-tip-border\);\s*--dsw-elevation-prominent:var\(--dsw-elevation-stroke\),var\(--dcu-tip-shadow\);/,
+  '浮层 elevation 必须按语义收窄到菜单/列表浮层壳（role=menu/listbox、data-model-menu、data-dcu-tool-menu）上：1px 环（ZCode border 10%）+ shadow-md；写成全局会波及对话框与 tooltip（2026-12-15 0.3 适配：原 _surface_ri079 哈希锚点活体 0 命中）',
 )
 assert.doesNotMatch(
   theme,

@@ -33,7 +33,15 @@ export const OFFICIAL_PLUGINS_PANEL_ID = 'plugins'
 
 let cancelPendingNavigation: (() => void) | undefined
 export const SETTINGS_NAVIGATION_TIMEOUT_MS = 4_000
-export const SETTINGS_TRIGGER_SELECTOR = '[data-dcu-settings-trigger],[aria-haspopup="dialog"]'
+/*
+ * 2026-12-15（L-3）：去掉兜底 `[aria-haspopup="dialog"]`。
+ * 该兜底过宽：0.3 活体里带这个属性的 2 个按钮（sk-chip、上下文用量）都是第三方/非设置入口，
+ * 宿主账号入口是 `aria-haspopup="menu"`（账号菜单），本来就不命中它；而插件自己的设置入口
+ * 有稳定属性 `[data-dcu-settings-trigger]`，宿主账号分支走 `[data-dcu-settings-owner]` 合约事件。
+ * 保留宽兜底只会在宿主/第三方新增 dialog 触发器时点错按钮。
+ * 退役条件已满足：确认不再支持 0.2.x 的宿主设置壳，或宿主提供稳定设置入口属性时删除整条兜底。
+ */
+export const SETTINGS_TRIGGER_SELECTOR = '[data-dcu-settings-trigger]'
 export const SETTINGS_OPEN_SECTION_EVENT = 'dcu-settings-open-section'
 export const SETTINGS_OPEN_ROOT_EVENT = 'dcu-settings-open-root'
 export type SettingsNavigationRequest = { labels: readonly string[]; result?: 'selected' | 'missing' }

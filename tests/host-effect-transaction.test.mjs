@@ -24,7 +24,7 @@ function makeContext({ register, effects = [] }) {
     agents: { get: () => undefined },
     sessions: { get: () => undefined, flush: async () => {}, prepare: () => {}, enter: () => {} },
     sessionPersistence: { list: async () => [], readRaw: async () => undefined, loadStored: async () => undefined, locate: () => undefined },
-    tools: { schemas: () => [] },
+    tools: { getAll: () => [] },
     workspaceRegistry: { list: () => [] },
   }
   return {

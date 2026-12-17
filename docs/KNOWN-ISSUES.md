@@ -23,7 +23,7 @@
 运行 `node tests/run-assertions.mjs` 的基线结果：
 
 ```
-71 个脚本；通过 / 不适用 / 失败数与不适用清单以实跑为准
+72 个脚本；通过 / 不适用 / 失败数与不适用清单以实跑为准
   采集方式：node --import tsx scripts/baseline.mjs --run（结果写进 docs/BASELINE.md）
   固定清单（有意跳过）：codex-suite-installer.assert.mjs、codex-suite.assert.ts、release-pipeline.assert.mjs
   2026-10-31 实跑（v2.2.0）：62 通过 / 3 跳过 / 0 失败；本轮新增工具卡守卫 6 条（见 CHANGELOG 2.2.0）
@@ -6621,3 +6621,158 @@ a11y 活体审计（`scripts/verify-a11y-live.mjs`）在改滚动条之前就一
 **③ 附带一条**：`registry.npmjs.org` 对高频 `curl` 会限流（连根域名都超时，
 返回 `HTTP 000`），但 `npm` CLI 走的是另一条链路，能用。查 npm 状态优先用
 `npm view <pkg>@<ver> version`，不要用 curl 轮询。
+
+## 84. 2026-12-15 DSH 0.3.0-rc.2 适配：工单里三条「已核实」的前提被活体推翻
+
+按 `docs/TICKET-2026-12-15-dsh-0.3-adaptation.md` 逐条修复时，有三处工单前提与活体实测不符，
+记录下来避免下次升级再按错误的「已核实」改错方向：
+
+1. **P0-2「0.3 官方轮次导航不渲染」是会话轮次不足造成的误判。**
+   工单取样会话有 49 个 `_flowItem`，但只有 **1 个 user 轮**（其余是 tool-call / assistant-step）；
+   宿主 `TurnNavigatorRail` 源码 `if(items.length<2)return null`，1 轮会话本来就不渲染官方轨。
+   打开 6 个 user 轮（117 个 flowItem）的会话并让窗口可见后，官方轨完整存在：
+   `nav._4if9eW_frame[aria-label="轮次导航"] > div._4if9eW_scroller > div._4if9eW_marks > 76 个 button._4if9eW_mark[data-index]`。
+   插件用块名 `[class*="_marks"]` 识别成功，`data-dcu-official-turn-navigator=true`、
+   `supported=true`、自绘轨 `display:none`，**没有并存**。
+   另一个测量陷阱：CDP 页面在窗口后台时 `document.hidden=true`，`requestAnimationFrame` 不跑，
+   插件观察器不会落标记、宿主虚拟列表也不渲染刻度——必须先激活窗口（`osascript` activate）再量。
+
+2. **P1-3 建议的 `[class*="_mark_"]` 带尾下划线在 0.3 活体命中 0。**
+   0.3 的真实刻度类名是 `_4if9eW_mark`（无尾下划线），`_mark_` 规则匹配不到任何按钮；
+   有效收窄是 `[class*="_marks"] > *`（活体 76 个；纯 markdown fixture 计数 0）。
+   另外锚点扫描器对**模板字符串内的 CSS 注释**不做剥离，注释里写 `[class*="_mark"]`、`.htuFrW_trigger`
+   之类仍会被算作「未登记锚点」——退役锚点的历史说明必须避免选择器写法。
+
+3. **P1-1 只改选择器后顶栏仍是 58px（目标 48px）。**
+   0.3 在页签外层新增 `kiGsTW_tabs` 包裹（`margin-top:10px`），页签本体 `.kiGsTW_tab` 新增
+   `min-height:35px`；两者分别把内容顶高 10px 与把 26px 页签撑到 35px。
+   只替换 `ST7X_W_*` 能恢复 14px/600 与 28×28 图标按钮，但顶栏高度仍错；
+   需同时给页签 `min-height:0`、给包住 `[data-dcu-inline-tabs]` 的 `_tabs` 层 `margin-top:0`（已补并登记 `_tab` / `_tabs`）。
+
+其余落地结论：V-1 在真实 0.3 MenuSurface（`Osz1Ea_surface` + `Osz1Ea_backing`）上
+`hitIsMenuItem=true / dcuMarked=false`；按插件规则模拟接管后 backing 通过 CSS anchor 跟随菜单、
+命中仍落在菜单项上，未确认风险，本次不动。V-2 邻接选择器活体计数 1、发送键 28×28/圆角 8px，未断，未动。
+层级普查见 [`Z-INDEX-INVENTORY.md`](Z-INDEX-INVENTORY.md)（本次不动值）。
+
+## 85. 2026-12-15 「输入区全部禁用、占位符显示会话不可用」的真因：profile patch 里残留 0.2.x 的 `list-agents` 行
+
+工单 P0-1 曾把「整条输入区被禁用」记为「宿主侧、未查清、不记插件账上」。当天继续排查后查清了，
+根因**不在插件、也不在宿主 bug**，而在用户 profile 的 `cordis.patch.yml`：
+
+- 0.3.0-rc.2 的 `@deepseek-ai/dsh-tool-subagent-control` 已移除 `./list-agents` 导出
+  （package.json exports 只剩 `.` / `./src/*` / `./package.json` / `./locale/*.json`），
+  官方升级指南明确要求「移除针对已停用的 `tool-subagent-list-agents` 行的 patch」。
+- 本机 `~/.dsh/profiles/desktop/cordis.patch.yml` 的 `preset-standard` 里仍保留：
+  `- id: tool-subagent-list-agents` / `name: '@deepseek-ai/dsh-tool-subagent-control/list-agents'`。
+- 结果：该插件行 `never started`，所有会话 resume 失败，客户端 SessionSnapshot 得到
+  `removed: true` 与 `lastAgentError: "resume failed ... tool-subagent-list-agents ... never started"`；
+  宿主 InputBar 的 `disabled = removed || inert || !live || blocked !== undefined` 因此恒为真，
+  占位符落到 `placeholder.unavailable`（「会话不可用」），模型/添加/权限/录音/发送全部禁用。
+
+**处置**：备份 `cordis.patch.yml` 为 `cordis.patch.yml.bak-20261215-before-03-list-agents` 后删掉这两行，
+重启 DSH。活体复验：占位符恢复「发消息或创建任务…」、编辑器 `contenteditable=true`、
+模型按钮 `disabled=false`、SessionSnapshot `removed=false` / `lastAgentError=null`。
+
+**教训**：宿主升级后若出现「输入区全禁用 + 会话不可用」，先查 SessionSnapshot 的
+`lastAgentError` 与 profile patch 中是否残留已退役的插件行，别只看 composer 的 DOM/样式。
+另：在受限沙箱里直接拉起 Electron 应用会触发 `sandbox initialization failed` / GPU 进程退出 /
+renderer crashed（表现为「Desktop renderer exited: crashed」崩溃弹窗）；必须经 LaunchServices（`open`）拉起。
+
+## 86. 2026-12-16 修复「插件皮肤还在、服务端其实没起来」与 0.3 的三处误报/覆盖
+
+**86.1 部署位滞后：0.3 适配源码已在仓库，profile 仍加载 17:07 的旧构建。**
+现象：客户端皮肤仍渲染（`theme-zai-light`、dcu 标记 600+），但
+`/api/dsh-codex-ui/dependencies?action=capabilities` 与 `/api/dsh-codex-ui/preferences` 均 404，
+偏好提示「项目偏好尚未同步，当前使用本地缓存」常驻；宿主启动日志报
+`zcode-ui (dsh-zcode-ui): Error: zcode-ui-for-dsh 需要宿主服务 "tools.schemas"`，插件 `apply()` 失败。
+根因：仓库 `lib/` 已于 22:34 用 `tools.getAll(scope)` + 路由 `auth: 'required'` 重建，但
+`~/.dsh/profiles/desktop/node_modules/dsh-zcode-ui` 还是 17:07 的旧副本（`lib/client.js` sha `65f1de81…`）。
+处置：`npm run build && npm run sync:repo` 后 `node scripts/deploy.mjs --apply --approval …` 部署并重启 DSH。
+复验：两个端点 404 清零、偏好同步提示消失、模型菜单/轮次导航/顶栏正常。
+另：`osascript -e 'tell application "DeepSeek Harness" to quit'` 在沙箱里报 -10004 权限违例；
+用 `kill -TERM <主进程>` 退出后再 `open -a "DeepSeek Harness"` 拉起。
+
+**86.2 锚点哨兵首帧误报 `[class*="_trigger"]` 缺失。**
+0.3 活体挂载序列：`[data-composer-card]` 先出现（2 个按钮、0 个 `_trigger`），约 380ms 后控件挂载
+（7 个按钮、9 个 `_trigger`）。旧实现首帧即告警 → 每次刷新/切会话刷一条假警报。
+修复：`HOST_ANCHOR_STABILITY_MS = 600`，缺失须持续窗口结束才告警；窗口内补齐则取消。
+
+**86.3 外来表面哨兵把 0.3 宿主内置模块当外来插件告警。**
+`ft5itq_sep`（圆角 1px）、`ktNy9a_bubble`（圆角 24px）、`ga5fXW_*`（字号 11px）等是 0.3 宿主
+slot 内的 CSS Module 哈希类名（祖先带 `data-plugin="@deepseek-ai/..."`）。哈希每次重建都变，
+不能靠 `KNOWN_FOREIGN_ROOTS` 登记。修复：`isHostOwned()` 按最近的 `data-plugin` 判定，
+`@deepseek-ai/*` 与本插件跳过；第三方插件仍照常体检。
+
+**86.4 V-1 证实：插件接管宿主 0.3 MenuSurface 会盖掉 1px elevation 环。**
+实测打开模型菜单时菜单带 `data-dcu-tool-menu=portal`、`position:fixed`、`z-index:1100`，
+插件规则的 `box-shadow: var(--dcu-tip-shadow)` 强制声明压过宿主 `box-shadow: var(--dsw-elevation-prominent)`，
+计算值缺 `0 0 0 1px rgba(13,13,13,.1)` 描边环（P1-2 语义挂载虽然生效，却被这条强制声明盖掉）。
+修复：`mount()` 识别 `data-model-menu` / `*_surface` 为 `hostSurface`，只打 `data-dcu-tool-menu=surface`
+（token 级视觉），不写定位变量、不挂 resize/scroll、不设 z-index/box-shadow/max-height；
+`portal`/`inline` 规则维持原样。复验：菜单 box-shadow 含 `0px 0px 0px 1px rgba(13,13,13,0.1)`，
+内联 style 只剩宿主锚点变量。
+
+**86.5 `workspace-preferences.assert.ts` 在 npm 可达时递归 spawn 自己。**
+测试的 `POST ?dependency=ui` 期望 503，但 `resolveDependencyRuntime()` 回退 CLI 运行时后
+`resolveDshCliEntry()` 取 `process.argv[1]`（测试里是断言文件本身），`runDshPlugin` 以它为入口
+`plugin --profile … add …`，子进程又跑同一断言 → 进程递归（一次 gate 卡在 2/12 并出现 24 个同名进程）。
+修复：该断言前设置「合法 profile、无 desktopPnpm」的服务桩，让运行态解析在 spawn 前失败（仍 503），
+不依赖 npm registry 可达性。
+
+**86.6 `gate:host` 隔离宿主创建第二个会话时报 `cannot append before session/created completes`。**
+根因在夹具 `scripts/fixtures/compat-panel/index.mjs`：它在 `session/created` 回调里**同步**调用
+`session.append(...)`；0.3 的 `SessionStore.announce()` 在派发期间把 `announcement` 置为 `dispatching`，
+此时 `publicationEntry()` 直接抛错。修复：把播种推迟到 `queueMicrotask`，等 announce 收尾后再写。
+
+**86.7 0.3 会话移动 500 `session-move/rollback-failed`：`sessions.prepare` 与 `sessionData` API 重构。**
+0.3 把会话恢复改成 `sessionData.open(id, { mode:'write' })` → `sessions.prepare(data, { mode:'restore' })`；
+`sessionPersistence.prepare(id)` 变成迁移准备（返回 `{ commit }`，不再是 `{ session, [Symbol.dispose] }`）。
+旧代码把 `{ commit }` 当 SessionPreparation，回退调用 `sessions.prepare(sessionId, …)` 时宿主读
+`data.header.id` 抛 `Cannot read properties of undefined (reading 'id')`，回滚路径再抛
+`preparation?.[Symbol.dispose] is not a function`。
+修复：`hostServices` 暴露可选 `sessionData` 服务；`enterStoredSession` 按 `sessionData.open` 是否存在分流，
+0.3 走 `sessionData.open → sessions.prepare(data, { mode:'restore' }) → enter → announce`，
+释放时 `await data.close()`；0.2 路径原样保留。`releaseEnteredPlaceholder` 改为异步并在调用点 await。
+隔离宿主复验：`verify-compat-host`、`verify-settings-exit`、`verify-session-features-host` 通过，`pageErrors: []`。
+
+**86.8 `verify-workspace-shortcuts-host` 在 0.3 把宿主拾取器组件名写死为 `NativeDirectoryFlow`。**
+0.3 宿主把 `sidebar.workspaces.directoryFlow` 的组件换成 `DirectoryFlowOutlet`（内部改为 outlet 转发）；
+插件 `workspace-directory-flow.ts` 按条目原样转发，行为不变。修复：断言接受两个组件名，
+并把实际挂载的组件名写进 checks。隔离宿主 `gate:host` 复验 16/16 通过。
+
+## 87. 2026-12-17 二次审计：hero 宽度手柄遮挡控件、macOS 桌面拖拽区缺失
+
+**87.1 新建页（hero）插件宽度手柄盖住「选择工作区」按钮（点击被拦截）。**
+0.3 活体：`[data-phase=hero]` 卡片被 `new-conversation-style.ts` 固定为 864px（x=339..1203），
+而 `observeHeroWidthHandles` 的两只手柄按 `--dsh-chat-user-width` 回退值 640px 定位且 `z-index:8` 通高：
+左柄 x=404..436、右柄 x=1108..1140（y=0..820）。左柄正好压在「选择工作区」按钮
+（x=351..469, y=648..676）中心，Playwright 真实点击被 `button[data-dcu-width-handle=left]` 拦截；
+右柄压住模型按钮右缘。0.3 宿主在 active 阶段已自带原生 `[data-width-handle]`，hero 无需再补一套。
+修复：`composer-width.ts` 检测到 0.3 的 `[data-conversation-content][data-conversation-variant]`
+就不挂 hero 手柄（0.2 无该属性，行为不变）。复验：hero 手柄数 0，真实点击工作区按钮成功弹出菜单。
+
+**87.2 macOS 桌面窗口拖拽区丢失（插件自有侧栏与设置页都没有 `data-window-drag`）。**
+0.3 桌面端用 `html[data-platform=darwin] [data-window-drag]{-webkit-app-region:drag}` 标可拖拽区
+（base.css）。插件用自有 `.dcu-root` 覆盖了官方 `SidebarRoot`（其 `topStrip`/`logoRow` 带
+`data-window-drag`），且 darwin 下 `.dcu-root` 有 48px 顶部净空——整块侧栏顶部（0..264 × 0..96）
+没有任何可拖拽区；设置页 `.dcu-settings-page` 经 portal 挂在 `body` 下，命中
+`body>:not(#root){-webkit-app-region:no-drag}`，页内也无 `data-window-drag`，整页无法拖窗。
+修复：`.dcu-head` 加 `data-window-drag`；`.dcu-root` 增加覆盖顶部净空的 `.dcu-window-drag[data-window-drag]`
+（仅 darwin 显示，高度取 `--dcu-sidebar-top-clearance`）；设置页 `.dcu-settings-nav` 与
+`.dcu-settings-heading` 加 `data-window-drag`，搜索框 label 与操作区加 `data-window-drag-exclude`
+（宿主 base.css 会自动把按钮/输入等交互子元素设为 no-drag）。
+复验（模拟 `html[data-platform=darwin]`）：侧栏顶部 (80,15)/(150,20) 命中 `.dcu-window-drag drag=drag`，
+`.dcu-head drag=drag` 且品牌/图标按钮 `no-drag`；设置页 nav/heading `drag=drag`，搜索框/返回钮 `no-drag`。
+
+**87.3 宿主原生宽度手柄在 0.3 变成无效拖动（只写偏好、不改视觉宽度）。**
+自 2026-10-29 正文列/输入卡改为 ZCode 固定两档（848/1104、864/1120）后，宿主
+`[data-width-handle]` 拖动只写 `dsh.conversation.contentWidth`；活体实测偏好 640→800 时
+card 仍 864、column 仍 848（宿主 `resolveContentWidth` 上限是 column−176=840，也够不到 848/1104）。
+修复（保守口径：保留 ZCode 固定宽度设计）：把 `[class*="widthHandle"]::after{display:none}`
+改为 `[class*="widthHandle"]{display:none}`，整只隐藏不可见但仍有 col-resize 光标/无效拖动的宿主手柄；
+锚点 DOM 保留，不影响 anchor-governance。若后续决定改回「可拖拽宽度」，需把列宽/卡宽改为消费
+`--dsh-chat-content-width` 并重采 848/1104 相关设计真值。
+
+**87.4 仍未解决（非本次改动引入，记录备查）**
+- `verify-asar-freshness` 仍因本机 ZCode 4.2.1 ≠ 批准基线 4.1.2 而红，需人工裁决是否重定基线。
+- `a11y-live` / `responsive-live` 需要 CDP 9223，本机 DSH 桌面实例未暴露该端口，门禁里按环境限制跳过。

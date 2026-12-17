@@ -431,9 +431,14 @@ html body.theme-zai-dark,
 html.theme-zai-dark body{--dsw-menu-surface-fill:#2b2b2b;--dsw-menu-backdrop-filter:none}
 /* 层次第二件：描边 + 阴影。宿主浮层用 --dsw-elevation-stroke（0.5px 环，6%）
    拼 --dsw-elevation-prominent（4%/5% 两层）。ZCode 是 1px 环 10% + shadow-md。
-   只挂在浮层壳类（_surface_ri079，宿主浮层基元，实测仅菜单/浮层使用）上，
-   不改全局 —— 全局会把对话框、tooltip、图片预览的 elevation 一并换掉。 */
-[class*="_surface_ri079"]{
+   2026-12-15（DSH 0.3.0-rc.2 适配，P1-2）：原选择器（_surface_ri079 哈希片段）锁死
+   0.2.x 的 MenuSurface 模块哈希；0.3 活体该选择器 0 命中（新哈希 Osz1Ea_surface，
+   npm 包为 Osz1Ea_surface，桌面构建哈希随路径变），所有浮层描边/阴影静默失效。
+   改为按语义挂载：只命中带 class 的菜单/列表浮层壳（role=menu / listbox、
+   宿主 0.3 模型菜单的 data-model-menu、插件接管后的 data-dcu-tool-menu）。
+   ⚠ 不要改成全局（html/body/:root 或裸 *）：那会把对话框、tooltip、图片预览的
+   elevation 一并换掉——ZCode 只把 1px 环用在浮层上。值保持不变。 */
+:is([role="menu"], [role="listbox"], [data-model-menu], [data-dcu-tool-menu])[class]{
   --dsw-elevation-stroke:0 0 0 1px var(--dcu-tip-border);
   --dsw-elevation-prominent:var(--dsw-elevation-stroke),var(--dcu-tip-shadow);
 }

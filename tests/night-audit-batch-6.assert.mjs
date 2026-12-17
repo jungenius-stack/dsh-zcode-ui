@@ -184,12 +184,12 @@ assert.match(
 )
 assert.match(
   layoutSource,
-  /\[data-conversation-scroll\] \.icaHSq_column\{max-width:min\(\$\{ZCODE_CONTENT_WIDTH\}px,100%\)\}/,
+  /\[data-conversation-scroll\] \[class\*="_column"\]\{max-width:min\(\$\{ZCODE_CONTENT_WIDTH\}px,100%\)\}/,
   '窄档必须经常量注入：max-width:min(848px,100%)',
 )
 assert.match(
   layoutSource,
-  /@container \(min-width:\$\{ZCODE_CONTENT_WIDE_MIN\}px\)\{\[data-conversation-scroll\] \.icaHSq_column\{max-width:min\(\$\{ZCODE_CONTENT_WIDTH_WIDE\}px,100%\)\}\}/,
+  /@container \(min-width:\$\{ZCODE_CONTENT_WIDE_MIN\}px\)\{\[data-conversation-scroll\] \[class\*="_column"\]\{max-width:min\(\$\{ZCODE_CONTENT_WIDTH_WIDE\}px,100%\)\}\}/,
   '宽档必须是容器查询 + 常量注入：min(1104px,100%)（侧栏收起时媒体查询会漏）',
 )
 assert.match(

@@ -147,3 +147,66 @@ test('正文变化后回到折叠态', () => {
   expect(bubble.getAttribute('data-dcu-bubble-state')).toBe('collapsed')
   expect(content.style.maxHeight).toBe('120px')
 })
+
+/**
+ * DSH 0.3.0 结构（2026-12-14 取证，见 docs/HOST-UPGRADE-PROTOCOL.md §6.3）：
+ *   气泡本体迁到 primitives 包的 UserMessageBubble，由它带出
+ *   `data-message-bubble=""`。MessageItem 里已无 `bubble` local。
+ *
+ * 这两条测试的目的不是"覆盖新属性"，而是钉住**降级路径也确实存在**：
+ * 0.3 用属性命中、0.2 用块名命中，两条都必须能折叠。
+ * 夹具照实造：0.3 的节点**没有** bubble 类名，不许为了让测试好写而替宿主补一个。
+ */
+function fixtureV03(text: string, scrollHeight: number): Fixture {
+  const scroll = document.createElement('div')
+  scroll.setAttribute('data-conversation-scroll', '')
+  const holder = document.createElement('div')
+  holder.setAttribute('data-chat-flow-kind', 'user')
+  const node = document.createElement('div')
+  node.setAttribute('data-slot', 'conversation.chat.node')
+  const row = document.createElement('div')
+  const stack = document.createElement('div')
+  const bubble = document.createElement('div')
+  // 0.3 的真实形态：只有公开属性，没有任何含 bubble 的类名。
+  bubble.setAttribute('data-message-bubble', '')
+  bubble.setAttribute('data-text-interaction-source', '')
+  const content = document.createElement('span')
+  content.textContent = text
+  Object.defineProperty(content, 'scrollHeight', { configurable: true, get: () => scrollHeight })
+  bubble.append(content)
+  stack.append(bubble)
+  row.append(stack)
+  node.append(row)
+  holder.append(node)
+  scroll.append(holder)
+  document.body.append(scroll)
+  return { bubble, content }
+}
+
+test('0.3 结构：data-message-bubble 命中，长气泡照常折叠', () => {
+  const { bubble, content } = fixtureV03('很长', 1580)
+  // 前提校验：夹具里确实没有任何含 bubble 的类名，否则下面测的就不是新路径。
+  expect(bubble.className).toBe('')
+  syncUserBubble(bubble)
+  expect(bubble.getAttribute('data-dcu-bubble-overflow')).toBe('')
+  expect(bubble.getAttribute('data-dcu-bubble-state')).toBe('collapsed')
+  expect(content.style.maxHeight).toBe('120px')
+  expect(bubble.querySelector('.dcu-bubble-toggle')).not.toBeNull()
+})
+
+test('0.3 结构：短气泡不折叠', () => {
+  const { bubble, content } = fixtureV03('你好', 46)
+  syncUserBubble(bubble)
+  expect(bubble.hasAttribute('data-dcu-bubble-overflow')).toBe(false)
+  expect(content.style.maxHeight).toBe('')
+  expect(bubble.querySelector('.dcu-bubble-toggle')).toBeNull()
+})
+
+test('0.3 结构：新属性优先于块名，不重复收集嵌套节点', () => {
+  // 同时具备属性与块名的节点（过渡态宿主可能两者都带）：只能被算作一个气泡。
+  const { bubble, content } = fixtureV03('很长', 1580)
+  bubble.className = 've6bba_bubble'
+  syncUserBubble(bubble)
+  expect(document.querySelectorAll('[data-dcu-bubble-overflow]')).toHaveLength(1)
+  expect(content.style.maxHeight).toBe('120px')
+})

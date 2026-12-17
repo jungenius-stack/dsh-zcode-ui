@@ -55,7 +55,16 @@ export const HOST_ANCHOR_GROUPS: readonly HostAnchorGroup[] = [
   {
     scope: '[data-composer-card]',
     consequence: '发送键会退回宿主默认配色，加号的悬停底与输入壳尺寸规则失效',
-    anchors: ['[class$=_primary]', '[class*="_add"]', '[class*="wXeviG_trigger"]', '[class*="cl2Rlq_trigger"]'],
+    /*
+     * 2026-12-14（DSH 0.3.0-rc.2 升级）：两条锁哈希前缀的锚点失效。
+     *   0.2.1-rc.2 活体：访问模式 = `wXeviG_trigger`，模型选择 = `cl2Rlq_trigger`；
+     *   0.3.0-rc.2 活体：访问模式 = `SJRB_q_trigger`，模型选择 = `htuFrW_trigger`。
+     * 块名 `trigger` 两版都在，变的只是构建哈希前缀——正是 HOST-UPGRADE-PROTOCOL §2.2
+     * 「判断没断只能按块名」说的那种情形。因此改用块名片段 `[class*="_trigger"]`，
+     * 再用 aria-label 区分两个按钮（宿主两个版本的标签都稳定）。
+     * 活体验证（0.3.0-rc.2 @9223）：新选择器 permission=1 / model=1，旧哈希各 0。
+     */
+    anchors: ['[class$=_primary]', '[class*="_add"]', '[class*="_trigger"]'],
   },
   {
     scope: '[data-conversation-scroll] .md-code-block',
@@ -92,21 +101,27 @@ export const UNCHECKED_HOST_ANCHORS: readonly { readonly anchor: string; readonl
   { anchor: '_toBottomSlot', why: '只在会话未位于底部时渲染（回到底部按钮出现时）' },
   { anchor: '_workspace', why: '只在 hero 的工作区行存在时渲染（无工作区时整行不渲染）' },
   { anchor: '_leadingSeat', why: '标题栏左侧座位：只在桌面标题栏布局下渲染；关合侧栏去重时用 :has(button[aria-label=打开侧边栏]) 限定，缺失即不隐藏（安全降级）' },
-  { anchor: 'widthHandle', why: '会话区拖动改宽的手柄：只在会话视图渲染；只用于隐藏它的 hover 竖线（::after），缺失即不隐藏（安全降级）' },
+  { anchor: 'widthHandle', why: '会话区拖动改宽的手柄：只在会话视图渲染；插件固定 ZCode 列宽后拖拽不再改变视觉宽度（2026-12-17 活体实测），只用于整只隐藏（display:none），缺失即无操作（安全降级）' },
   { anchor: '_markdown', why: 'markdown 宿主容器的模块名锚（_markdown_<hash>）：只在会话含 markdown 消息时渲染，空会话/新会话页没有——前置条件无法从 DOM 先验判定，不参与运行时自检。失效后果：⑧ 的 p 段后距静默失效（段落变密，目检可发现）' },
-  { anchor: '_header', why: '代码卡头部条内容行（_header_<hash>）：只在含代码块的会话渲染——前置条件无法先验判定，不参与运行时自检。失效后果：头部字号回落宿主 11px（批次1 已对齐 text-ui-base 14px）' },
+  { anchor: '_header', why: '顶栏/代码卡头部共用块名 `_header`：① 会话顶栏 `<header class="kiGsTW_header">`（0.3 活体；0.2.x 为 ST7X_W_header，已退役）——顶栏图标按钮几何、页签字号、圆角规则都挂在 `header[class*="_header"]` 上，失效后果：整套顶栏样式静默失效；② 代码卡头部条内容行（_header_<hash>）：只在含代码块的会话渲染——失效后果：头部字号回落宿主 11px（批次1 已对齐 text-ui-base 14px）。2026-12-15 0.3 适配把两处合并登记到同一块名条目' },
   { anchor: '_language', why: '代码卡语言标签（_language_<hash>）：只在含代码块的会话渲染——前置条件无法先验判定，不参与运行时自检。失效后果：标签色回落宿主 50%（批次1R 已对齐全前景）' },
   { anchor: '_action', why: '代码卡动作钮（_action_<hash>，换行/复制）：只在含代码块的会话渲染——前置条件无法先验判定，不参与运行时自检。失效后果：钮几何回落宿主 24×24（批次1R 已对齐 28×28/r8）' },
   { anchor: '_ioCard', why: '工具卡展开体卡片（_ioCard_<hash>，MessageItem.module）：只在工具卡展开时渲染——前置条件无法先验判定，不参与运行时自检。失效后果：圆角/边回落宿主 8px/0.5px（批次7 已对齐 xl/1px/l2）' },
   { anchor: '_ioSection', why: '工具卡展开体输出区（_ioSection_<hash>）：只在工具卡展开时渲染——同上不参与自检。失效后果：内距回落宿主 12/16（批次7 已对齐 12/12）' },
-  { anchor: '_surface_ri079', why: '浮层壳基元（MenuSurface.module 完整哈希前缀）：只在菜单/浮层打开时渲染——前置条件无法从 DOM 先验判定，不参与自检。night14 R7 用它把 elevation 收窄到浮层。失效后果：浮层描边/阴影回落宿主默认值' },
-  { anchor: 'HiSsxa_thinkBody', why: '推理块内容体（ReasoningRow.module 完整哈希前缀）：只在思考块展开时渲染。失效后果：推理竖线消失' },
-  { anchor: 'ST7X_W', why: '会话顶栏模块根：只在会话视图渲染。失效后果：顶栏按钮几何与页签规则整体失效' },
-  { anchor: 'ST7X_W_crumbSeg', why: '顶栏面包屑容器：只在会话视图渲染。失效后果：面包屑图标按钮不回落到 28×28' },
-  { anchor: 'ST7X_W_header', why: '顶栏 header 本体：只在会话视图渲染。失效后果：顶栏按钮圆角与图标几何规则失效' },
-  { anchor: 'ST7X_W_headerUtilities', why: '顶栏右侧工具区：只在会话视图渲染。失效后果：工具按钮尺寸与排序规则失效' },
-  { anchor: 'ST7X_W_tab', why: '顶栏页签：只在会话视图渲染。失效后果：页签字号与滑块规则失效' },
-  { anchor: 'gOeFyG_card', why: '用户消息卡片（MessageItem.module 完整哈希前缀）：只在用户消息存在时渲染。失效后果：用户气泡底色与圆角规则失效' },
+  { anchor: '_thinkBody', why: '推理块内容体（[class*="_thinkBody"] 块名片段，不锁哈希）：只在思考块展开时渲染。失效后果：推理竖线消失。2026-12-14：0.2.1→0.3.0 升级后 HiSsxa 哈希前缀消失、块名存活，故改为块名' },
+  { anchor: '_tab', why: '顶栏页签块名（[class*="_tab"]，0.3 活体 kiGsTW_tab / nOwKkW_tab）：只在会话视图页签渲染。失效后果：HD3 页签 14px/600 规则失效（回落宿主 13px/500）。2026-12-15 由 ST7X_W_tab 迁移' },
+  { anchor: '_tabs', why: '顶栏页签外层包裹（[class*="_tabs"]，0.3 活体 kiGsTW_tabs，宿主带 10px 上外边距）：只在会话视图渲染。失效后果：顶栏总高被撑到 58px（目标 48px）；用 :has([data-dcu-inline-tabs]) 限定只命中包住插件页签的那一层' },
+  { anchor: 'data-model-menu', why: '模型选择菜单的宿主公开属性（0.3.0 npm dsh-client-ui-model-selection / dsh-client-ui-agent-team 与桌面 app.asar 实测存在）：只在模型菜单打开时渲染，前置条件无法从 DOM 先验判定。失效后果：模型菜单的 elevation 语义挂载（P1-2）失效、回落宿主默认描边' },
+  { anchor: 'data-message-bubble', why: '用户消息气泡的宿主公开属性（0.3.0 primitives UserMessageBubble）：只在用户消息渲染。2026-12-15 登记：user-bubble-collapse.ts 与 components.json 已消费它，作为 [class*="bubble"] 的替代主锚；退役条件：宿主提供独立 data-slot（如 conversation.user.bubble）时删除' },
+  /*
+   * 2026-12-15（DSH 0.3.0-rc.2，P1-1）：退役 5 条 ST7X_W_* 锁哈希锚点
+   * （ST7X_W / ST7X_W_crumbSeg / ST7X_W_header / ST7X_W_headerUtilities / ST7X_W_tab）。
+   * 0.3 活体：`[class*="ST7X_W"]` = 0，顶栏族换成 `kiGsTW_*`，且块名 `crumbSeg` → `crumbs`。
+   * 插件已改为块名选择器（`header[class*="_header"]` / `_headerUtilities` / `_crumbs` / `_tab` / `_tabs`），
+   * 不再引用旧前缀。退役条件（已满足）：确认不再支持 0.2.x，或旧前缀在桌面构建中不再出现时删除。
+   * 保留此注释作为历史记录；旧前缀重新启用时需重新登记并补使用点。
+   */
+  { anchor: '_card', why: '用户消息卡片/审批卡（[class*="_card"] 块名片段，不锁哈希）：只在对应卡片渲染。失效后果：用户气泡底色与圆角规则失效。2026-12-14：gOeFyG 哈希前缀在 0.3 消失、块名存活' },
   /*
    * 6.4 退役与新登记（2026-12-07）。
    *
@@ -123,35 +138,49 @@ export const UNCHECKED_HOST_ANCHORS: readonly { readonly anchor: string; readonl
   { anchor: 'userStack', why: '用户轮堆栈（[class*="userStack"] 块名片段，不锁哈希）：只在用户消息渲染。失效后果：用户轮右对齐与 576px 限宽同时失效（气泡左对齐、可撑满整行）' },
   { anchor: 'attachmentRow', why: '附件行（[class*="attachmentRow"] 块名片段，不锁哈希）：只在消息含附件渲染。失效后果：附件图失去 1px 描边与 xl 圆角' },
   { anchor: 'retryRow', why: '重试行（[class*="retryRow"] 块名片段，不锁哈希）：只在消息可重试渲染。失效后果：重试摘要文字回落宿主 50% 前景（偏亮）' },
-  { anchor: 'bubble', why: '用户气泡类名片段（[class*="bubble"]，命中宿主 MessageItem 模块的哈希类名）。2026-12-07 实测：DSH 0.2.1-rc.2 的真实会话里气泡只有哈希类名、没有 data-v4-user-input-bubble 属性；插件此前 7 处 CSS 与折叠逻辑全依赖该属性，因而整体失效且无报错。现用 [data-chat-flow-kind="user"] 限定作用域后再取该类名片段。退役条件：宿主提供独立 data-slot（如 conversation.user.bubble）时删掉本分支。失效后果：气泡圆角/内边距/行高与折叠钮全部失效（静默）' },
-  { anchor: 'JXrxFq_frame', why: '代码预览框：只在预览状态渲染。失效后果：预览边框与圆角失效' },
-  { anchor: 'JXrxFq_mark', why: '预览标记：只在预览状态渲染。失效后果：标记颜色失效' },
-  { anchor: 'JXrxFq_marks', why: '预览标记容器：只在预览状态渲染。失效后果：标记布局失效' },
-  { anchor: 'JXrxFq_preview', why: '预览容器：只在预览状态渲染。失效后果：预览排版失效' },
-  { anchor: 'JXrxFq_previewPrompt', why: '预览提示词：只在预览状态渲染。失效后果：提示词排版失效' },
-  { anchor: 'JXrxFq_previewResponse', why: '预览响应：只在预览状态渲染。失效后果：响应排版失效' },
-  { anchor: 'JXrxFq_slot', why: '预览槽位：只在预览状态渲染。失效后果：预览内容定位失效' },
-  { anchor: '_6Qf49G_sidebarCol', why: '侧栏列模块：只在侧栏渲染。失效后果：侧栏列布局规则失效' },
-  { anchor: '_8HJdBW_group', why: '侧栏分组模块：只在侧栏分组渲染。失效后果：分组几何规则失效' },
-  { anchor: '_item_4ub78_90', why: '宿主行项目模块：只在对应列表渲染。失效后果：行项目细节样式失效' },
-  { anchor: '_text_1rdzk_17', why: '宿主文本模块：只在对应组件渲染。失效后果：文本细节样式失效' },
+  { anchor: 'bubble', why: '用户气泡类名片段（[class*="bubble"]，命中宿主 MessageItem 模块的哈希类名）。2026-12-07 实测：DSH 0.2.1-rc.2 的真实会话里气泡只有哈希类名、没有 data-v4-user-input-bubble 属性；插件此前 7 处 CSS 与折叠逻辑全依赖该属性，因而整体失效且无报错。现用 [data-chat-flow-kind="user"] 限定作用域后再取该类名片段。退役条件：DSH 0.3 起气泡本体已无此 local（迁到 primitives 的 UserMessageBubble，改用宿主公开属性 data-message-bubble），本分支降级为 0.2.x 兜底；确认不再支持 0.2.x 时删除。失效后果：0.2.x 上的气泡圆角/内边距/行高与折叠钮失效（静默）' },
+  { anchor: '_frame', why: '轮次导航外框（[class*="_frame"] 块名片段）。2026-12-15 复核：0.3 活体 `_frame` 命中 2 个（PIRFFq_frame / tnXGgG_frame，均**不是**轮次导航），官方轮次导航的外框是 dsh-client-ui-chat 的 `_4if9eW_frame`（单轮会话宿主不渲染，见 official-turn-navigator.ts 注释）。块名本身存活但已不是唯一含义，消费方必须再按结构限定。失效后果：预览边框、圆角与高度上限失效' },
+  { anchor: '_marks', why: '轮次刻度容器（[class*="_marks"] 块名片段）：**同时是「这是官方轮次导航」的识别依据**（official-turn-navigator.ts）。刻度本体一律用 `[class*="_marks"] > *` 取，不得写成 `[class*="_mark"]`——后者会误伤 `_8_ESW_markdown`（0.3 活体 5 处，P1-3）。失效后果：识别失败 → 插件自绘一条，可能与官方并存（历史坑 1.15.8/1.15.9）' },
+  { anchor: '_preview', why: '悬停预览框（[class*="_preview"] 块名片段）：只在悬停/预览态渲染。失效后果：预览排版与过渡失效' },
+  { anchor: '_previewPrompt', why: '预览提示词（[class*="_previewPrompt"] 块名片段）：只在预览态渲染。失效后果：提示词排版失效' },
+  { anchor: '_previewResponse', why: '预览响应（[class*="_previewResponse"] 块名片段）：只在预览态渲染。失效后果：响应排版失效' },
+  { anchor: '_slot', why: '导航槽位容器（[class*="_slot"] 块名片段）：nav 的 top 相对它解析，**懒挂载检测也用它**。失效后果：轮次导航顶对齐静默失效' },
+  { anchor: 'sidebarCol', why: '侧栏列块名（[class*="sidebarCol"]，0.3 活体实测 DIV.PIRFFq_sidebarCol，宿主 dsh-client-ui-layout）：只在侧栏渲染。2026-12-15 由已退役的 0.2.x 完整哈希名 `_6Qf49G_sidebarCol` 迁到块名——哈希每次重建都换，块名不换。失效后果：侧栏列的组件-宿主映射失去治理锚点（本插件可执行代码不直接消费它，components.json 用它标注 sidebar 组件对应的宿主模块）' },
+  /*
+   * 2026-12-15（DSH 0.3.0-rc.2）：退役 4 条锁哈希锚点。
+   * 活体 9223 实测 `_6Qf49G_sidebarCol` / `_8HJdBW_group` / `_item_4ub78_90` / `_text_1rdzk_17`
+   * 全部 0 命中（0.2.x 的构建哈希，0.3 已换族）。其中前三条在源码里只剩注释（CodexSidebar.tsx:121、
+   * zcode-skin.ts:70、composer-tool-menus.ts:57），第四条原是 G1 工具摘要行的可执行选择器，
+   * 已改写为 `[data-tool] [class*="_summary"]`（见 conversation-layout.ts G1 段）。
+   * 退役条件（已满足）：确认不再支持 0.2.x，且源码可执行位不再引用这些完整哈希名。
+   * 保留此注释作为历史记录；旧前缀重新启用时需重新登记并补使用点。
+   */
+  /*
+   * 2026-12-15（DSH 0.3.0-rc.2）：G1 工具摘要行改用宿主公开属性 `data-tool` 锚定作用域。
+   * 它不登记进本表：`extractHostSelectorAnchors` 只认 `[class*=…]` 与裸类选择器，
+   * `[data-tool]` 两者都不是，登记后会被 design-system.assert 的「清单里有但源码与组件矩阵
+   * 都不再使用」判成残留；它的来龙去脉写在该规则自己的注释里（conversation-layout.ts G1 段）。
+   */
+  { anchor: '_summary', why: '工具摘要文本块名（[class*="_summary"]）：0.3 起摘要文本本身就是该元素，不再有嵌套 _text 子元素；同模块还有 _summarySuffix / _errorSummary / _stoppedSummary，用 :not([class*="_summarySuffix"]) 排掉后缀。作用域由宿主公开属性 data-tool 限定。失效后果：G1 主文本字号/前景回落宿主值' },
+  { anchor: '_summarySuffix', why: '工具摘要后缀块名（[class*="_summarySuffix"]，0.3 dsh-client-ui-tool 的 ToolRow）：G1 用 :not() 显式排除它——ZCode 口径下后缀属次要信息，应保持宿主弱一档。只作为排除项出现，不参与自检' },
+  { anchor: 'markdownPreview', why: 'trajectory 包的 markdown 预览块名（rh_gBW_markdownPreview）：⑧ 正文段距规则改用无尾下划线的 [class*="_markdown"] 后，必须用 :not() 排掉它，否则工具轨迹预览里的 p 会被误改段距。只作为排除项出现，不参与自检' },
+  { anchor: 'markdownPayload', why: 'trajectory 包的 markdown 载荷块名（rh_gBW_markdownPayload）：同 markdownPreview，⑧ 规则用 :not() 排除。只作为排除项出现，不参与自检' },
   { anchor: 'crumbCurrent', why: '顶栏当前面包屑：只在会话视图渲染。失效后果：当前页签定位规则失效' },
   { anchor: 'crumbs', why: '顶栏面包屑容器：只在会话视图渲染。失效后果：面包屑布局规则失效' },
-  { anchor: 'd1vkyW_actions', why: '会话操作区模块：只在会话操作存在时渲染。失效后果：操作按钮排序/几何失效' },
+  { anchor: '_crumbs', why: '顶栏面包屑容器块名（[class*="_crumbs"]，0.3 活体 kiGsTW_crumbs；0.2.x 块名 crumbSeg 已消失）：只在会话视图渲染。失效后果：HD5 面包屑图标按钮 28×28 规则失效（回落宿主小尺寸）' },
+  { anchor: '_actions', why: '会话/外来表面操作组（[class*="_actions"] 块名片段）：只在操作行渲染。失效后果：操作按钮排序、几何与悬停显隐失效' },
   { anchor: 'dsh-po-', why: '第三方 prompt-optimizer 前缀：只在插件安装时渲染。失效后果：外来按钮胶囊圆角收敛失效' },
   { anchor: 'headerActions', why: '顶栏操作区模块：只在会话视图渲染。失效后果：顶栏操作区布局失效' },
   { anchor: 'headerUtilities', why: '顶栏工具区模块：只在会话视图渲染。失效后果：顶栏工具区布局失效' },
-  { anchor: 'icaHSq_column', why: '外来表面列模块：只在对应第三方表面渲染。失效后果：列布局收敛失效' },
-  { anchor: 'icaHSq_flowItem', why: '外来表面流式项模块：只在对应第三方表面渲染。失效后果：流式项几何收敛失效' },
+  { anchor: '_headerUtilities', why: '顶栏右侧工具区块名（[class*="_headerUtilities"]，0.3 活体 kiGsTW_headerUtilities）：只在会话视图渲染。失效后果：HD5 工具区纯图标按钮 28×28 规则失效' },
+  { anchor: '_column', why: '会话内容列（[class*="_column"] 块名片段）：活体 0.3 实测唯一命中（tnXGgG_column, maxWidth 824px, 含 107 flowItem），是 67 条排版规则的作用域限定符。失效后果：内容列限宽、行高、字距、标题/列表/码块排版整块失效' },
+  { anchor: '_flowItem', why: '会话轮次项（[class*="_flowItem"] 块名片段）：活体 0.3 命中 107 个。失效后果：轮次间距与悬停动作行显隐失效' },
   // 2026-12-07（6.1 重写选择器解析后清理）：原 `icaHSq_toBottomSlot` 已移除。
   // 代码与 components.json 都改用片段匹配（`[class*="toBottomSlot"]` 语义由
   // composer-visuals 的 `_add` 片段同理覆盖），完整哈希名只剩注释里的文档价值。
   // 保留此注释以留存历史；若将来需要按完整哈希名定位，重新登记并同时补使用点。
-  { anchor: 'oB5zFG_action', why: '外来表面操作模块：只在对应第三方表面渲染。失效后果：操作按钮几何失效' },
-  { anchor: 'ppByMG_action', why: '外来表面操作模块：只在对应第三方表面渲染。失效后果：操作按钮几何失效' },
-  { anchor: 'ppByMG_actions', why: '外来表面操作组模块：只在对应第三方表面渲染。失效后果：操作组布局失效' },
-  { anchor: 'ppByMG_timeEnd', why: '外来表面结束时间模块：只在对应第三方表面渲染。失效后果：时间标签定位失效' },
-  { anchor: 'ppByMG_timeStart', why: '外来表面开始时间模块：只在对应第三方表面渲染。失效后果：时间标签定位失效' },
+  { anchor: '_timeStart', why: '外来表面开始时间标签（[class*="_timeStart"] 块名片段）。失效后果：时间标签定位失效' },
+  { anchor: '_timeEnd', why: '外来表面结束时间标签（[class*="_timeEnd"] 块名片段）。失效后果：时间标签定位失效' },
   { anchor: 'selector', why: '设置页选择器模块：只在设置页选择控件渲染。失效后果：选择控件高度/字号收敛失效' },
   { anchor: 'themeCube', why: '设置页主题块模块：只在主题设置渲染。失效后果：主题块排除规则失效' },
   { anchor: 'titleCluster', why: '顶栏标题簇模块：只在会话视图渲染。失效后果：标题簇布局失效' },
@@ -174,13 +203,28 @@ export function findMissingHostAnchors(root: ParentNode): MissingHostAnchor[] {
   return missing
 }
 
-/** 从缺失项反查它属于哪一组（用于警告文案）。 */
+/** 缺失项反查它属于哪一组（用于警告文案）。 */
 const groupOf = (missing: MissingHostAnchor): HostAnchorGroup | undefined =>
   HOST_ANCHOR_GROUPS.find(group => missing.startsWith(`${group.scope} > `))
 
 /**
+ * 缺失确认窗口（ms）。
+ *
+ * 2026-12-16（0.3 活体）：`[data-composer-card]` 先于输入区按钮挂载——
+ * 卡片出现后的首帧只有 2 个按钮，`[class*="_trigger"]` 约 380ms 后才随控件挂载。
+ * 旧实现在首帧就判「锚点缺失」并告警，于是每次刷新/切换会话都刷一条误报，
+ * 真正的上游改名反而会被这条噪声淹没。
+ *
+ * 因此缺失必须持续到窗口结束才告警；期间锚点补齐则取消，不报警。
+ * 取 600ms：覆盖 0.3 实测的懒挂载间隔（~380ms）并留余量；对真实失效只延迟 0.6s。
+ */
+export const HOST_ANCHOR_STABILITY_MS = 600
+
+/**
  * 持续审计宿主锚点：作用域在场但锚点缺失即报警。
  * 同一组缺失只报一次（上游改名会同时打掉一整组，重复报没有新信息）。
+ *
+ * 缺失需在 `HOST_ANCHOR_STABILITY_MS` 内持续存在才告警，避免懒挂载首帧误报。
  *
  * @param root - 观察根节点，默认 `document.body`。
  * @returns dispose 函数。
@@ -188,10 +232,18 @@ const groupOf = (missing: MissingHostAnchor): HostAnchorGroup | undefined =>
 export function observeHostAnchors(root: HTMLElement | null = typeof document === 'undefined' ? null : document.body): () => void {
   if (root === null) return () => {}
   const reported = new Set<string>()
+  const pending = new Map<string, { timer: number; signature: string }>()
   let active = true
   let scheduled = false
   let frame: number | undefined
   let timeout: number | undefined
+
+  const clearPending = (scope: string): void => {
+    const entry = pending.get(scope)
+    if (entry === undefined) return
+    window.clearTimeout(entry.timer)
+    pending.delete(scope)
+  }
 
   const check = (): void => {
     frame = undefined
@@ -220,16 +272,33 @@ export function observeHostAnchors(root: HTMLElement | null = typeof document ==
     for (const scope of [...reported]) {
       if (!byScope.has(scope)) reported.delete(scope)
     }
+    for (const scope of [...pending.keys()]) {
+      if (!byScope.has(scope)) clearPending(scope)
+    }
     for (const [scope, items] of byScope) {
       if (reported.has(scope)) continue
-      reported.add(scope)
-      const consequence = groupOf(items[0])?.consequence ?? '相关样式会静默失效'
-      console.warn(
-        `[dsh-zcode-ui] 宿主锚点失效：${scope} 在场，但契约锚点缺失 ${items.map(item => item.split(' > ')[1]).join('、')}。`
-        + ` 后果：${consequence}。`
-        + ' 多半是上游改了 CSS Module 的块名或哈希——请更新 HOST_ANCHOR_GROUPS 与对应样式'
-        + '（见 docs/ZCODE-DESIGN.md §12）。',
-      )
+      const signature = items.join('|')
+      const existing = pending.get(scope)
+      if (existing !== undefined) {
+        if (existing.signature === signature) continue
+        clearPending(scope)
+      }
+      const timer = window.setTimeout(() => {
+        pending.delete(scope)
+        if (!active || reported.has(scope)) return
+        // 窗口结束时重新读一遍 DOM：懒挂载补齐了就不报，真缺才报。
+        const latest = findMissingHostAnchors(root).filter(item => item.startsWith(`${scope} > `))
+        if (latest.length === 0) return
+        reported.add(scope)
+        const consequence = groupOf(latest[0])?.consequence ?? '相关样式会静默失效'
+        console.warn(
+          `[dsh-zcode-ui] 宿主锚点失效：${scope} 在场，但契约锚点缺失 ${latest.map(item => item.split(' > ')[1]).join('、')}。`
+          + ` 后果：${consequence}。`
+          + ' 多半是上游改了 CSS Module 的块名或哈希——请更新 HOST_ANCHOR_GROUPS 与对应样式'
+          + '（见 docs/ZCODE-DESIGN.md §12）。',
+        )
+      }, HOST_ANCHOR_STABILITY_MS)
+      pending.set(scope, { timer, signature })
     }
   }
 
@@ -274,6 +343,8 @@ export function observeHostAnchors(root: HTMLElement | null = typeof document ==
     motionObserver?.disconnect()
     if (frame !== undefined) cancelAnimationFrame(frame)
     if (timeout !== undefined) window.clearTimeout(timeout)
+    for (const scope of [...pending.keys()]) clearPending(scope)
+    pending.clear()
     frame = undefined
     timeout = undefined
     scheduled = false

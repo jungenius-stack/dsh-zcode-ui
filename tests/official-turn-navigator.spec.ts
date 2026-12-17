@@ -190,14 +190,30 @@ test('宿主恢复刻度后撤掉空轨标记，自绘轨交还给官方轨', ()
   expect(nav.hasAttribute(EMPTY)).toBe(false)
 })
 
-test('构建哈希不同的宿主上零刻度的轨道认不出来：不打标记，自绘轨靠「没认出官方轨」保持可见', () => {
-  // 0.2.0-rc.2 没有 .JXrxFq_marks，零刻度时三个锚点都不命中。结果仍然正确：官方轨不被标记，
-  // SUPPORTED 不会置位，自绘轨不会被 CSS 藏掉。
-  const { slot, nav } = hostRail({ hash: 'eGxaPq', turns: 0, marksHeight: 572 })
+test('零刻度的轨道认不出来：不打标记，自绘轨靠「没认出官方轨」保持可见', () => {
+  // 零刻度 = 宿主按 `if (items.length < 2) return null` 不渲染刻度按钮的形态。
+  // 识别依据看块名 `_marks` 是否存在且有盒子（见 markOfficialTurnNavigators 的选择器注释）。
+  // 2026-12-15 更新（DSH 0.3.0-rc.2 升级）：识别已改为块名片段，不再依赖哈希前缀，
+  // 所以这条用例不再用「换一个哈希前缀」来模拟认不出——换哈希现在也能认出（这是想要的：
+  // 0.3 把整族哈希都换了，认不出会导致自绘轨与官方轨并存，见 §1.15.8/1.15.9）。
+  // 改成把刻度容器整个抽空：这才是 0.3 上「确实没有刻度」的真实形态。
+  const { slot, nav, scroller } = hostRail({ turns: 0, marksHeight: 0 })
   document.body.append(slot)
+  scroller.replaceChildren()
 
   expect(markOfficialTurnNavigators(document)).toBe(0)
   expect(nav.hasAttribute(MARKED)).toBe(false)
+})
+
+test('换了构建哈希前缀但块名在：仍然认得出来（0.3.0 起的行为）', () => {
+  // 本仓经历过 0.2.0(eGxaPq_) → 0.2.1(JXrxFq_) → 0.3.0(_4if9eW) 三次换前缀；
+  // 块名 marks/frame/mark 一直没变。认不出来的代价是自绘轨与官方轨并存，
+  // 所以这里把「换前缀仍要认出」写成契约。
+  const { slot, nav } = hostRail({ hash: 'zzzzzz', turns: 3, marksHeight: 40 })
+  document.body.append(slot)
+
+  expect(markOfficialTurnNavigators(document)).toBe(1)
+  expect(nav.getAttribute(MARKED)).toBe('true')
 })
 
 test('官方轨退化成普通导航后，旧标记被清掉', () => {

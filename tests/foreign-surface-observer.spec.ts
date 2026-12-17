@@ -194,3 +194,43 @@ test('dispose 后迟到 report timer 不告警', async () => {
   expect(warn).not.toHaveBeenCalled()
   expect(frames.size).toBe(0)
 })
+
+/*
+ * 2026-12-16（0.3 活体）：宿主内置模块（ft5itq / ktNy9a / ga5fXW）用 CSS Module 哈希类名，
+ * 圆角/字号不在皮肤标度，但它们是宿主自己的结构（slot 包装带 data-plugin="@deepseek-ai/..."）。
+ * 旧实现把它们当外来插件报噪声；按 data-plugin 归属标记区分宿主与第三方。
+ */
+test('宿主内置模块（data-plugin=@deepseek-ai/*）不报外来表面告警', async () => {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const stop = observeForeignSurfaces(document.body)
+  await settleFrames()
+
+  const column = document.querySelector('.icaHSq_column') as HTMLElement
+  const hostSlot = document.createElement('div')
+  hostSlot.setAttribute('data-plugin', '@deepseek-ai/dsh-client-ui-chat')
+  hostSlot.innerHTML = '<div class="ktNy9a_bubble" style="border-radius: 24px">宿主气泡</div>'
+  column.append(hostSlot)
+  await settleFrames()
+  await new Promise(resolve => window.setTimeout(resolve, 500))
+
+  expect(warn).not.toHaveBeenCalledWith(expect.stringContaining('ktNy9a'))
+  stop()
+})
+
+test('第三方插件（data-plugin 非宿主包）仍会被告警', async () => {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const stop = observeForeignSurfaces(document.body)
+  await settleFrames()
+
+  const column = document.querySelector('.icaHSq_column') as HTMLElement
+  const thirdParty = document.createElement('div')
+  thirdParty.setAttribute('data-plugin', 'some-third-party-plugin')
+  thirdParty.innerHTML = '<div class="zzplugin_bubble" style="border-radius: 24px">外来气泡</div>'
+  column.append(thirdParty)
+  await settleFrames()
+  await new Promise(resolve => window.setTimeout(resolve, 500))
+
+  expect(warn).toHaveBeenCalledWith(expect.stringContaining('外来表面未达标'))
+  expect(warn).toHaveBeenCalledWith(expect.stringContaining('zzplugin'))
+  stop()
+})

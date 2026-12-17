@@ -86,12 +86,23 @@ export async function requestSessionMove(sessionId: string, targetWorkspaceId: s
     throw new SessionMoveRequestError('session-move/unavailable')
   }
   let payload: unknown
-  try { payload = await response.json() } catch { throw new SessionMoveRequestError('session-move/unavailable') }
-  const code = payload !== null && typeof payload === 'object' && typeof (payload as Record<string, unknown>).code === 'string'
+  let parsed = true
+  try { payload = await response.json() } catch { parsed = false; payload = undefined }
+  const code = parsed && payload !== null && typeof payload === 'object' && typeof (payload as Record<string, unknown>).code === 'string'
     ? (payload as Record<string, string>).code
     : undefined
-  if (!response.ok || payload === null || typeof payload !== 'object' || (payload as Record<string, unknown>).ok !== true) {
-    throw new SessionMoveRequestError(code ?? 'session-move/failed')
+  if (!response.ok || !parsed || payload === null || typeof payload !== 'object' || (payload as Record<string, unknown>).ok !== true) {
+    /*
+     * 2026-12-15（DSH 0.2.2-rc.2 `connection-page-peer`）：401/403 现在由宿主准入层在
+     * handler 之前返回，响应体不是插件的 `{ ok, code, error }`。此时按状态码还原语义，
+     * 否则用户只会看到「暂不可用」，不知道该先登录。
+     */
+    const fallback = code
+      ?? (response.status === 401 ? 'session-move/unauthorized'
+        : response.status === 403 ? 'session-move/forbidden'
+          : response.status === 503 ? 'session-move/service-unavailable'
+            : 'session-move/failed')
+    throw new SessionMoveRequestError(fallback)
   }
 }
 

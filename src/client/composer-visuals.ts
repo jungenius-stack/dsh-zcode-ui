@@ -1,13 +1,13 @@
 /**
  * 输入区两处静态视觉修正（与 ZCode 对齐）。
  *
- * 1. **左下角加号**：宿主 `.yhfFVG_add` 的静止态底色是
+ * 1. **左下角加号**：宿主 `.yhfFVG_add`（历史值，0.2.x 哈希）的静止态底色是
  *    `--dsw-specific-selector`（一个常驻的灰色圆），看起来像一圈永远亮着的阴影。
  *    ZCode 只在指针悬停 / 键盘聚焦时才给圆形底，静止态保持裸图标。
  *    宿主本身已有 `:hover:not(:disabled)` 的语义令牌底色，这里只把静止态清零，
  *    并把 hover 的令牌重新声明一次（覆盖宿主的选择器特异性）。
  *
- * 2. **回到底部按钮**：宿主 `.icaHSq_toBottomSlot` 用 `justify-content:flex-end`
+ * 2. **回到底部按钮**：宿主 `.icaHSq_toBottomSlot`（历史值，0.2.x 哈希）用 `justify-content:flex-end`
  *    把 34px 的圆形按钮贴在会话区右缘；ZCode 里它居中。这里只改对齐方式，
  *    按钮尺寸、sticky 的 `bottom` 偏移与点击行为都不动。
  *

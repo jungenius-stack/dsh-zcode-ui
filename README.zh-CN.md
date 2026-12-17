@@ -46,7 +46,7 @@
 ---
 
 > [!NOTE]
-> **自 2.0.0 起为稳定版（当前源码版本 2.3.16）。** ZCode 派生值有版本化证据；插件自有值登记为偏离。仓库由 71 个契约断言、60 个单元/集成测试文件与 23 个真机布局脚本守护——`npm run gate` 一条命令全跑，`pre-push` 钩子在任何东西进入 GitHub 之前执行同一道门禁。已知限制依旧如实列在 [`docs/KNOWN-ISSUES.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/KNOWN-ISSUES.md) 里。
+> **自 2.0.0 起为稳定版（当前源码版本 2.3.16）。** ZCode 派生值有版本化证据；插件自有值登记为偏离。仓库由 72 个契约断言、60 个单元/集成测试文件与 23 个真机布局脚本守护——`npm run gate` 一条命令全跑，`pre-push` 钩子在任何东西进入 GitHub 之前执行同一道门禁。已知限制依旧如实列在 [`docs/KNOWN-ISSUES.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/KNOWN-ISSUES.md) 里。
 > **非常欢迎纠错和改进建议**——请直接开一个 [issue](https://github.com/jungenius-stack/dsh-zcode-ui/issues)。最有用的反馈很简短：你期望看到什么、实际发生了什么，如果是视觉问题就附一张截图。
 
 DSH ZCode UI 把 DSH Web 的界面重新绘制成 ZCode（智谱 Zai）的视觉语言：侧栏、工作区会话树、头部搜索、输入框全部采用 ZCode 的几何、配色与图标，明暗两套主题都是。
@@ -131,7 +131,7 @@ DSH ZCode UI 把 DSH Web 的界面重新绘制成 ZCode（智谱 Zai）的视觉
 ## 环境要求
 
 - 一个可用的 **DeepSeek Harness Web**，且 `dsh` 在 `PATH` 上。下文示例使用 `web` profile，请替换成你自己的 profile 名。
-- **主机兼容性。** peer 依赖声明的 `@deepseek-ai/dsh-client-*` 范围为 `>=0.2.0-rc.2 <0.3.0-0`，开发期固定为 `0.2.0-rc.2`。重型档 `npm run gate:host` 会把插件打包、装进隔离的 `DSH_HOME`，并用本机真实的 `dsh` 二进制跑一遍安装链路（可用 `DCU_DSH_BIN` 覆盖）。
+- **主机兼容性。** peer 依赖声明的 `@deepseek-ai/dsh-client-*` 范围为 `>=0.2.3-alpha.2 <0.4.0-0`，开发期固定为 `0.2.0-rc.2`。重型档 `npm run gate:host` 会把插件打包、装进隔离的 `DSH_HOME`，并用本机真实的 `dsh` 二进制跑一遍安装链路（可用 `DCU_DSH_BIN` 覆盖）。
 - 从源码构建需要 **Node.js `^22.19.0 || >=24.0.0`**。
 - ⚠️ macOS 上构建或测试时，**不要**把 DSH 自带的 Node 24 放在 `PATH` 最前面：它加载不了 `rolldown` 的原生绑定（`code signature ... different Team IDs`），`vitest` / `tsdown` 会直接失败。换成任意 22.22.x 即可。
 
@@ -257,7 +257,7 @@ localStorage.removeItem('dcu-virtual-skip')      // 关掉（回到默认）
 | --- | --- | --- |
 | 类型 | `npm run typecheck` | `tsc --noEmit`，覆盖 `src` 与 `tests` |
 | 单元 / 集成 | `npm run test:unit` | 60 个文件（用例数见 [`docs/BASELINE.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/BASELINE.md)） |
-| 契约断言 | `node tests/run-assertions.mjs` | 71 个脚本（通过 / 跳过见 [`docs/BASELINE.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/BASELINE.md)） |
+| 契约断言 | `node tests/run-assertions.mjs` | 72 个脚本（通过 / 跳过见 [`docs/BASELINE.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/BASELINE.md)） |
 | 真机布局 | `npm run test:layout` | 23 个 Chromium 脚本，量真实几何、交互、对比度与溢出 |
 
 `npm run gate:host` 是重型档：把插件打包、装进一个隔离的 `DSH_HOME`、起真实的 `dsh web`，再跑四个活宿主脚本（约 1–2 分钟）。改动插槽、注入或安装流程时用它。
@@ -269,7 +269,7 @@ localStorage.removeItem('dcu-virtual-skip')      // 关掉（回到默认）
 都在 [`docs/KNOWN-ISSUES.md`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/KNOWN-ISSUES.md) 里如实记录——那份文件是唯一真源，以下每一条在其中都有完整展开：
 
 - **有 3 个断言是有意跳过的。** 它们校验的是上游 monorepo 的发布契约（`packages/`、`.github/workflows/`），而本仓库是单包 fork，被测对象根本不存在。文件被保留并加显式 `SKIP` 块，而不是删除——删除会让「测试不见了」和「问题解决了」难以区分。
-- **兼容性边界：构建在 0.2.0-rc.2，日常运行在 0.2.1-rc.2。** `engines.dsh` 与 11 个 peer 的下界都是 `>=0.2.0-rc.2`（因为 `devDependencies` 钉在那里，本仓从未在更早的宿主上编译过）。上界保持 `<0.3.0-0` 是有意的：作者本人每天在 0.2.1-rc.2 上用它，收窄会把你挡在版本门禁外；但 0.2.1 确实没有进入构建与门禁——这个差别写在这里，而不是藏在一个看起来很宽的范围里。
+- **兼容性边界：构建在 0.2.0-rc.2，日常运行在 0.3.0-rc.2。** `engines.dsh` 与 11 个 peer 的下界都是 `>=0.2.3-alpha.2`，因为插件现在硬依赖三个从该版本才有的宿主能力：`ctx.tools.getAll()`（0.2.3-alpha.2，`schemas()` 已移除）、路由 `auth` 策略与 handler 末尾的 Peer 参数（0.2.2-rc.2，`connection.requestRejection` 已移除）、React 19 客户端运行时（0.2.3-alpha.2）。继续声明更早的下界会变成最坏的那种坏法——宿主侧 `apply()` 抛错、五个业务路由全部 404，而客户端皮肤看起来一切正常。`devDependencies` 仍钉在 `0.2.0-rc.2` 是有意的：宿主服务一律经 `ctx.get()` + 显式形状校验接入，编译基线不需要跟着抬。
 - **实机反馈的 7 个界面问题里，有 4 个不归本插件。** 它们被查到属于计费插件与 context-pilot（费用重复显示、状态栏拥挤），以及宿主内置控件；已记录在案，没有静默忽略。
 - **上游两个 issue（[#40](https://github.com/MichengAI/dsh-codex-ui/issues/40)、[#41](https://github.com/MichengAI/dsh-codex-ui/issues/41)）经探测未复现**（macOS、四种窗口尺寸）。两句都已不再是「未结」：上游于 2026-10-13 以 `state_reason=completed` 关闭（2026-10-18 复核）。非 macOS 平台、真实系统缩放、全屏/分屏仍未验证。
 - **CI workflow 已入库，但远端实际运行处于 BLOCKED。** [`.github/workflows/ci.yml`](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/.github/workflows/ci.yml) 已在仓库内，push/PR 上执行：`pnpm install --frozen-lockfile`、`node scripts/gate.mjs`（含干净构建 lane）、`pnpm run test:tools`，以及 `node scripts/verify-clean-build.mjs --dist dist`。它**尚未**在 GitHub 上真正跑过：当前分支未推送，且推送凭据当前只有 `repo` scope（没有 `workflow` scope 时 GitHub 拒绝更新 workflow 文件）。在带 `workflow` scope 的推送成功前，CI 状态应记为 **BLOCKED**，不得写成通过。在那之前，门禁只在本地的 `pre-push` 上跑。本机 `node_modules` 处于手工修补状态（为绕开 `tsdown` 的依赖缺口），重新 `npm install` 后可能需要重新打补丁。

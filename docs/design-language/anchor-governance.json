@@ -17,71 +17,6 @@
   "entries": [
     {
       "id": "HA-001",
-      "anchor": "_6Qf49G_sidebarCol",
-      "scope": null,
-      "classification": "warning",
-      "owner": {
-        "packages": [
-          "dsh-client-ui-layout"
-        ],
-        "origins": [
-          "live-asar"
-        ],
-        "confident": true,
-        "basis": "hash",
-        "source": "extracted"
-      },
-      "fallback": {
-        "value": "侧栏列布局规则失效",
-        "source": "extracted"
-      },
-      "retireWhen": {
-        "value": "review-on-host-upgrade（宿主提供稳定 data 属性/slot/公开服务时删除）",
-        "source": "inferred"
-      },
-      "reviewBy": "2027-06-30",
-      "consumedBy": [
-        "CodexSidebar.tsx"
-      ],
-      "components": [
-        "1/default",
-        "1/expanded",
-        "1/collapsed"
-      ],
-      "why": "侧栏列模块：只在侧栏渲染。失效后果：侧栏列布局规则失效"
-    },
-    {
-      "id": "HA-002",
-      "anchor": "_8HJdBW_group",
-      "scope": null,
-      "classification": "warning",
-      "owner": {
-        "packages": [],
-        "confident": false,
-        "reason": "当前 node_modules 与 --host-root 的活体包都没有该哈希；可能来自更早的构建或已被上游移除",
-        "source": "unknown"
-      },
-      "fallback": {
-        "value": "分组几何规则失效",
-        "source": "extracted"
-      },
-      "retireWhen": {
-        "value": "review-on-host-upgrade（宿主提供稳定 data 属性/slot/公开服务时删除）",
-        "source": "inferred"
-      },
-      "reviewBy": "2027-06-30",
-      "consumedBy": [
-        "zcode-skin.ts"
-      ],
-      "components": [
-        "1/default",
-        "1/empty",
-        "1/expanded"
-      ],
-      "why": "侧栏分组模块：只在侧栏分组渲染。失效后果：分组几何规则失效"
-    },
-    {
-      "id": "HA-003",
       "anchor": "_action",
       "scope": null,
       "classification": "warning",
@@ -107,14 +42,46 @@
       "why": "代码卡动作钮（_action_<hash>，换行/复制）：只在含代码块的会话渲染——前置条件无法先验判定，不参与运行时自检。失效后果：钮几何回落宿主 24×24（批次1R 已对齐 28×28/r8）"
     },
     {
-      "id": "HA-004",
-      "anchor": "_add",
-      "scope": "[data-composer-card]",
-      "classification": "hard-check",
+      "id": "HA-002",
+      "anchor": "_actions",
+      "scope": null,
+      "classification": "warning",
       "owner": {
         "packages": [],
         "confident": false,
         "reason": "纯块名会在多个宿主包与模块里重复出现，无法从已安装源码唯一归属",
+        "source": "unknown"
+      },
+      "fallback": {
+        "value": "操作按钮排序、几何与悬停显隐失效",
+        "source": "extracted"
+      },
+      "retireWhen": {
+        "value": "review-on-host-upgrade（宿主提供稳定 data 属性/slot/公开服务时删除）",
+        "source": "inferred"
+      },
+      "reviewBy": "2027-06-30",
+      "consumedBy": [
+        "conversation-layout.ts"
+      ],
+      "components": [],
+      "why": "会话/外来表面操作组（[class*=\"_actions\"] 块名片段）：只在操作行渲染。失效后果：操作按钮排序、几何与悬停显隐失效"
+    },
+    {
+      "id": "HA-003",
+      "anchor": "_add",
+      "scope": "[data-composer-card]",
+      "classification": "hard-check",
+      "owner": {
+        "packages": [
+          "dsh-client-ui-conversation"
+        ],
+        "origins": [
+          "node_modules"
+        ],
+        "confident": false,
+        "basis": "weak",
+        "reason": "裸块名的唯一命中不能证明归属：块名不携带所属模块信息，换一个构建可能出现在别的包。仅作线索",
         "source": "unknown"
       },
       "fallback": {
@@ -138,7 +105,7 @@
       "why": "发送键会退回宿主默认配色，加号的悬停底与输入壳尺寸规则失效"
     },
     {
-      "id": "HA-005",
+      "id": "HA-004",
       "anchor": "_bannerWrap",
       "scope": "[data-conversation-scroll] .md-code-block",
       "classification": "hard-check",
@@ -164,6 +131,44 @@
       "why": "D1 围栏码卡只剩令牌底色：头部条退回宿主深条、码体失去 shiki 底/字与圆角"
     },
     {
+      "id": "HA-005",
+      "anchor": "_card",
+      "scope": null,
+      "classification": "warning",
+      "owner": {
+        "packages": [
+          "dsh-client-ui-conversation"
+        ],
+        "origins": [
+          "node_modules"
+        ],
+        "confident": false,
+        "basis": "weak",
+        "reason": "裸块名的唯一命中不能证明归属：块名不携带所属模块信息，换一个构建可能出现在别的包。仅作线索",
+        "source": "unknown"
+      },
+      "fallback": {
+        "value": "用户气泡底色与圆角规则失效",
+        "source": "extracted"
+      },
+      "retireWhen": {
+        "value": "review-on-host-upgrade（宿主提供稳定 data 属性/slot/公开服务时删除）",
+        "source": "inferred"
+      },
+      "reviewBy": "2027-06-30",
+      "consumedBy": [
+        "conversation-layout.ts"
+      ],
+      "components": [
+        "3/default",
+        "3/hover",
+        "3/focus",
+        "3/expanded",
+        "3/collapsed"
+      ],
+      "why": "用户消息卡片/审批卡（[class*=\"_card\"] 块名片段，不锁哈希）：只在对应卡片渲染。失效后果：用户气泡底色与圆角规则失效。2026-12-14：gOeFyG 哈希前缀在 0.3 消失、块名存活"
+    },
+    {
       "id": "HA-006",
       "anchor": "_centerCol",
       "scope": null,
@@ -173,7 +178,6 @@
           "dsh-client-ui-layout"
         ],
         "origins": [
-          "live-asar",
           "node_modules"
         ],
         "confident": false,
@@ -198,6 +202,38 @@
     },
     {
       "id": "HA-007",
+      "anchor": "_column",
+      "scope": null,
+      "classification": "warning",
+      "owner": {
+        "packages": [
+          "dsh-client-ui-chat"
+        ],
+        "origins": [
+          "node_modules"
+        ],
+        "confident": false,
+        "basis": "weak",
+        "reason": "裸块名的唯一命中不能证明归属：块名不携带所属模块信息，换一个构建可能出现在别的包。仅作线索",
+        "source": "unknown"
+      },
+      "fallback": {
+        "value": "内容列限宽、行高、字距、标题/列表/码块排版整块失效",
+        "source": "extracted"
+      },
+      "retireWhen": {
+        "value": "review-on-host-upgrade（宿主提供稳定 data 属性/slot/公开服务时删除）",
+        "source": "inferred"
+      },
+      "reviewBy": "2027-06-30",
+      "consumedBy": [
+        "conversation-layout.ts"
+      ],
+      "components": [],
+      "why": "会话内容列（[class*=\"_column\"] 块名片段）：活体 0.3 实测唯一命中（tnXGgG_column, maxWidth 824px, 含 107 flowItem），是 67 条排版规则的作用域限定符。失效后果：内容列限宽、行高、字距、标题/列表/码块排版整块失效"
+    },
+    {
+      "id": "HA-008",
       "anchor": "_composerHero",
       "scope": "[data-phase=hero]",
       "classification": "hard-check",
@@ -206,7 +242,6 @@
           "dsh-client-ui-conversation"
         ],
         "origins": [
-          "live-asar",
           "node_modules"
         ],
         "confident": false,
@@ -232,7 +267,33 @@
       "why": "新建会话页的整体排版（hero 标题、引导区宽度、工作区行）会整块失效"
     },
     {
-      "id": "HA-008",
+      "id": "HA-009",
+      "anchor": "_crumbs",
+      "scope": null,
+      "classification": "warning",
+      "owner": {
+        "packages": [],
+        "confident": false,
+        "reason": "纯块名会在多个宿主包与模块里重复出现，无法从已安装源码唯一归属",
+        "source": "unknown"
+      },
+      "fallback": {
+        "value": "HD5 面包屑图标按钮 28×28 规则失效（回落宿主小尺寸）",
+        "source": "extracted"
+      },
+      "retireWhen": {
+        "value": "review-on-host-upgrade（宿主提供稳定 data 属性/slot/公开服务时删除）",
+        "source": "inferred"
+      },
+      "reviewBy": "2027-06-30",
+      "consumedBy": [
+        "conversation-header.ts"
+      ],
+      "components": [],
+      "why": "顶栏面包屑容器块名（[class*=\"_crumbs\"]，0.3 活体 kiGsTW_crumbs；0.2.x 块名 crumbSeg 已消失）：只在会话视图渲染。失效后果：HD5 面包屑图标按钮 28×28 规则失效（回落宿主小尺寸）"
+    },
+    {
+      "id": "HA-010",
       "anchor": "_danger",
       "scope": null,
       "classification": "warning",
@@ -258,7 +319,7 @@
       "why": "树菜单危险行（Menu.module 的 .danger 块，_danger_<hash>）：只在右键菜单打开且含 danger 项时出现（night2 surface-1 #4 危险行高亮注入）；前置条件无法从 DOM 先验判定，不参与自检。失效后果：删除行高亮回落红薄底（安全降级）"
     },
     {
-      "id": "HA-009",
+      "id": "HA-011",
       "anchor": "_detailsCol",
       "scope": null,
       "classification": "warning",
@@ -284,7 +345,7 @@
       "why": "设置页详情列，窄屏下会被移除。失效后果：mica 原生背景下详情列失去不透明白底，设置页透出模糊背景"
     },
     {
-      "id": "HA-010",
+      "id": "HA-012",
       "anchor": "_fishHitbox",
       "scope": "[data-phase=hero]",
       "classification": "hard-check",
@@ -293,7 +354,6 @@
           "dsh-client-ui-conversation"
         ],
         "origins": [
-          "live-asar",
           "node_modules"
         ],
         "confident": false,
@@ -317,14 +377,53 @@
       "why": "新建会话页的整体排版（hero 标题、引导区宽度、工作区行）会整块失效"
     },
     {
-      "id": "HA-011",
+      "id": "HA-013",
+      "anchor": "_flowItem",
+      "scope": null,
+      "classification": "warning",
+      "owner": {
+        "packages": [
+          "dsh-client-ui-chat"
+        ],
+        "origins": [
+          "node_modules"
+        ],
+        "confident": false,
+        "basis": "weak",
+        "reason": "裸块名的唯一命中不能证明归属：块名不携带所属模块信息，换一个构建可能出现在别的包。仅作线索",
+        "source": "unknown"
+      },
+      "fallback": {
+        "value": "轮次间距与悬停动作行显隐失效",
+        "source": "extracted"
+      },
+      "retireWhen": {
+        "value": "review-on-host-upgrade（宿主提供稳定 data 属性/slot/公开服务时删除）",
+        "source": "inferred"
+      },
+      "reviewBy": "2027-06-30",
+      "consumedBy": [
+        "conversation-layout.ts",
+        "foreign-surface-discovery.ts"
+      ],
+      "components": [],
+      "why": "会话轮次项（[class*=\"_flowItem\"] 块名片段）：活体 0.3 命中 107 个。失效后果：轮次间距与悬停动作行显隐失效"
+    },
+    {
+      "id": "HA-014",
       "anchor": "_footer",
       "scope": null,
       "classification": "warning",
       "owner": {
-        "packages": [],
+        "packages": [
+          "dsh-client-ui-sidebar"
+        ],
+        "origins": [
+          "node_modules"
+        ],
         "confident": false,
-        "reason": "纯块名会在多个宿主包与模块里重复出现，无法从已安装源码唯一归属",
+        "basis": "weak",
+        "reason": "裸块名的唯一命中不能证明归属：块名不携带所属模块信息，换一个构建可能出现在别的包。仅作线索",
         "source": "unknown"
       },
       "fallback": {
@@ -345,7 +444,36 @@
       "why": "同上。失效后果：菜单底部区失去固定高度与上内距，菜单末项贴边"
     },
     {
-      "id": "HA-012",
+      "id": "HA-015",
+      "anchor": "_frame",
+      "scope": null,
+      "classification": "warning",
+      "owner": {
+        "packages": [],
+        "confident": false,
+        "reason": "纯块名会在多个宿主包与模块里重复出现，无法从已安装源码唯一归属",
+        "source": "unknown"
+      },
+      "fallback": {
+        "value": "预览边框、圆角与高度上限失效",
+        "source": "extracted"
+      },
+      "retireWhen": {
+        "value": "review-on-host-upgrade（宿主提供稳定 data 属性/slot/公开服务时删除）",
+        "source": "inferred"
+      },
+      "reviewBy": "2027-06-30",
+      "consumedBy": [
+        "CodexSidebar.tsx",
+        "official-turn-navigator.ts",
+        "sidebar-width.ts",
+        "turn-rail-zcode.ts"
+      ],
+      "components": [],
+      "why": "轮次导航外框（[class*=\"_frame\"] 块名片段）。2026-12-15 复核：0.3 活体 `_frame` 命中 2 个（PIRFFq_frame / tnXGgG_frame，均**不是**轮次导航），官方轮次导航的外框是 dsh-client-ui-chat 的 `_4if9eW_frame`（单轮会话宿主不渲染，见 official-turn-navigator.ts 注释）。块名本身存活但已不是唯一含义，消费方必须再按结构限定。失效后果：预览边框、圆角与高度上限失效"
+    },
+    {
+      "id": "HA-016",
       "anchor": "_header",
       "scope": null,
       "classification": "warning",
@@ -356,7 +484,7 @@
         "source": "unknown"
       },
       "fallback": {
-        "value": "头部字号回落宿主 11px（批次1 已对齐 text-ui-base 14px）",
+        "value": "整套顶栏样式静默失效；② 代码卡头部条内容行（_header_<hash>）：只在含代码块的会话渲染——失效后果：头部字号回落宿主 11px（批次1 已对齐 text-ui-base 14px）",
         "source": "extracted"
       },
       "retireWhen": {
@@ -369,10 +497,42 @@
         "conversation-layout.ts"
       ],
       "components": [],
-      "why": "代码卡头部条内容行（_header_<hash>）：只在含代码块的会话渲染——前置条件无法先验判定，不参与运行时自检。失效后果：头部字号回落宿主 11px（批次1 已对齐 text-ui-base 14px）"
+      "why": "顶栏/代码卡头部共用块名 `_header`：① 会话顶栏 `<header class=\"kiGsTW_header\">`（0.3 活体；0.2.x 为 ST7X_W_header，已退役）——顶栏图标按钮几何、页签字号、圆角规则都挂在 `header[class*=\"_header\"]` 上，失效后果：整套顶栏样式静默失效；② 代码卡头部条内容行（_header_<hash>）：只在含代码块的会话渲染——失效后果：头部字号回落宿主 11px（批次1 已对齐 text-ui-base 14px）。2026-12-15 0.3 适配把两处合并登记到同一块名条目"
     },
     {
-      "id": "HA-013",
+      "id": "HA-017",
+      "anchor": "_headerUtilities",
+      "scope": null,
+      "classification": "warning",
+      "owner": {
+        "packages": [
+          "dsh-client-ui-conversation"
+        ],
+        "origins": [
+          "node_modules"
+        ],
+        "confident": false,
+        "basis": "weak",
+        "reason": "裸块名的唯一命中不能证明归属：块名不携带所属模块信息，换一个构建可能出现在别的包。仅作线索",
+        "source": "unknown"
+      },
+      "fallback": {
+        "value": "HD5 工具区纯图标按钮 28×28 规则失效",
+        "source": "extracted"
+      },
+      "retireWhen": {
+        "value": "review-on-host-upgrade（宿主提供稳定 data 属性/slot/公开服务时删除）",
+        "source": "inferred"
+      },
+      "reviewBy": "2027-06-30",
+      "consumedBy": [
+        "conversation-header.ts"
+      ],
+      "components": [],
+      "why": "顶栏右侧工具区块名（[class*=\"_headerUtilities\"]，0.3 活体 kiGsTW_headerUtilities）：只在会话视图渲染。失效后果：HD5 工具区纯图标按钮 28×28 规则失效"
+    },
+    {
+      "id": "HA-018",
       "anchor": "_heading",
       "scope": null,
       "classification": "warning",
@@ -400,14 +560,20 @@
       "why": "同上。失效后果：设置壳标题与官方页自带标题的去重规则失效，标题会重复出现"
     },
     {
-      "id": "HA-014",
+      "id": "HA-019",
       "anchor": "_headline",
       "scope": "[data-phase=hero]",
       "classification": "hard-check",
       "owner": {
-        "packages": [],
+        "packages": [
+          "dsh-client-ui-conversation"
+        ],
+        "origins": [
+          "node_modules"
+        ],
         "confident": false,
-        "reason": "纯块名会在多个宿主包与模块里重复出现，无法从已安装源码唯一归属",
+        "basis": "weak",
+        "reason": "裸块名的唯一命中不能证明归属：块名不携带所属模块信息，换一个构建可能出现在别的包。仅作线索",
         "source": "unknown"
       },
       "fallback": {
@@ -426,7 +592,7 @@
       "why": "新建会话页的整体排版（hero 标题、引导区宽度、工作区行）会整块失效"
     },
     {
-      "id": "HA-015",
+      "id": "HA-020",
       "anchor": "_heroWorkspaceRow",
       "scope": "[data-phase=hero]",
       "classification": "hard-check",
@@ -435,7 +601,6 @@
           "dsh-client-ui-conversation"
         ],
         "origins": [
-          "live-asar",
           "node_modules"
         ],
         "confident": false,
@@ -462,7 +627,7 @@
       "why": "新建会话页的整体排版（hero 标题、引导区宽度、工作区行）会整块失效"
     },
     {
-      "id": "HA-016",
+      "id": "HA-021",
       "anchor": "_intro",
       "scope": null,
       "classification": "warning",
@@ -488,20 +653,14 @@
       "why": "关于页的可选导语段。失效后果：导语段落的行高与颜色回落宿主默认值（可见差异）"
     },
     {
-      "id": "HA-017",
+      "id": "HA-022",
       "anchor": "_ioCard",
       "scope": null,
       "classification": "warning",
       "owner": {
-        "packages": [
-          "dsh-client-ui-tool"
-        ],
-        "origins": [
-          "live-asar"
-        ],
+        "packages": [],
         "confident": false,
-        "basis": "weak",
-        "reason": "裸块名的唯一命中不能证明归属：块名不携带所属模块信息，换一个构建可能出现在别的包。仅作线索",
+        "reason": "纯块名会在多个宿主包与模块里重复出现，无法从已安装源码唯一归属",
         "source": "unknown"
       },
       "fallback": {
@@ -520,20 +679,14 @@
       "why": "工具卡展开体卡片（_ioCard_<hash>，MessageItem.module）：只在工具卡展开时渲染——前置条件无法先验判定，不参与运行时自检。失效后果：圆角/边回落宿主 8px/0.5px（批次7 已对齐 xl/1px/l2）"
     },
     {
-      "id": "HA-018",
+      "id": "HA-023",
       "anchor": "_ioSection",
       "scope": null,
       "classification": "warning",
       "owner": {
-        "packages": [
-          "dsh-client-ui-tool"
-        ],
-        "origins": [
-          "live-asar"
-        ],
+        "packages": [],
         "confident": false,
-        "basis": "weak",
-        "reason": "裸块名的唯一命中不能证明归属：块名不携带所属模块信息，换一个构建可能出现在别的包。仅作线索",
+        "reason": "纯块名会在多个宿主包与模块里重复出现，无法从已安装源码唯一归属",
         "source": "unknown"
       },
       "fallback": {
@@ -552,46 +705,20 @@
       "why": "工具卡展开体输出区（_ioSection_<hash>）：只在工具卡展开时渲染——同上不参与自检。失效后果：内距回落宿主 12/16（批次7 已对齐 12/12）"
     },
     {
-      "id": "HA-019",
-      "anchor": "_item_4ub78_90",
-      "scope": null,
-      "classification": "warning",
-      "owner": {
-        "packages": [],
-        "confident": false,
-        "reason": "纯块名会在多个宿主包与模块里重复出现，无法从已安装源码唯一归属",
-        "source": "unknown"
-      },
-      "fallback": {
-        "value": "行项目细节样式失效",
-        "source": "extracted"
-      },
-      "retireWhen": {
-        "value": "review-on-host-upgrade（宿主提供稳定 data 属性/slot/公开服务时删除）",
-        "source": "inferred"
-      },
-      "reviewBy": "2027-06-30",
-      "consumedBy": [
-        "composer-tool-menus.ts"
-      ],
-      "components": [
-        "1/default",
-        "1/hover",
-        "1/focus",
-        "1/loading",
-        "1/selected"
-      ],
-      "why": "宿主行项目模块：只在对应列表渲染。失效后果：行项目细节样式失效"
-    },
-    {
-      "id": "HA-020",
+      "id": "HA-024",
       "anchor": "_itemIcon",
       "scope": null,
       "classification": "warning",
       "owner": {
-        "packages": [],
+        "packages": [
+          "dsh-client-ui-input-trigger"
+        ],
+        "origins": [
+          "node_modules"
+        ],
         "confident": false,
-        "reason": "纯块名会在多个宿主包与模块里重复出现，无法从已安装源码唯一归属",
+        "basis": "weak",
+        "reason": "裸块名的唯一命中不能证明归属：块名不携带所属模块信息，换一个构建可能出现在别的包。仅作线索",
         "source": "unknown"
       },
       "fallback": {
@@ -615,7 +742,7 @@
       "why": "同上。失效后果：菜单项图标回落宿主默认尺寸（16px 规则失效）"
     },
     {
-      "id": "HA-021",
+      "id": "HA-025",
       "anchor": "_language",
       "scope": null,
       "classification": "warning",
@@ -624,7 +751,6 @@
           "dsh-client-ui-conversation"
         ],
         "origins": [
-          "live-asar",
           "node_modules"
         ],
         "confident": false,
@@ -648,7 +774,7 @@
       "why": "代码卡语言标签（_language_<hash>）：只在含代码块的会话渲染——前置条件无法先验判定，不参与运行时自检。失效后果：标签色回落宿主 50%（批次1R 已对齐全前景）"
     },
     {
-      "id": "HA-022",
+      "id": "HA-026",
       "anchor": "_leadingSeat",
       "scope": null,
       "classification": "warning",
@@ -657,7 +783,6 @@
           "dsh-client-ui-layout"
         ],
         "origins": [
-          "live-asar",
           "node_modules"
         ],
         "confident": false,
@@ -681,20 +806,14 @@
       "why": "标题栏左侧座位：只在桌面标题栏布局下渲染；关合侧栏去重时用 :has(button[aria-label=打开侧边栏]) 限定，缺失即不隐藏（安全降级）"
     },
     {
-      "id": "HA-023",
+      "id": "HA-027",
       "anchor": "_markdown",
       "scope": null,
       "classification": "warning",
       "owner": {
-        "packages": [
-          "dsh-client-ui-trajectory"
-        ],
-        "origins": [
-          "live-asar"
-        ],
+        "packages": [],
         "confident": false,
-        "basis": "weak",
-        "reason": "裸块名的唯一命中不能证明归属：块名不携带所属模块信息，换一个构建可能出现在别的包。仅作线索",
+        "reason": "纯块名会在多个宿主包与模块里重复出现，无法从已安装源码唯一归属",
         "source": "unknown"
       },
       "fallback": {
@@ -707,20 +826,151 @@
       },
       "reviewBy": "2027-06-30",
       "consumedBy": [
+        "CodexSidebar.tsx",
         "conversation-layout.ts"
       ],
       "components": [],
       "why": "markdown 宿主容器的模块名锚（_markdown_<hash>）：只在会话含 markdown 消息时渲染，空会话/新会话页没有——前置条件无法从 DOM 先验判定，不参与运行时自检。失效后果：⑧ 的 p 段后距静默失效（段落变密，目检可发现）"
     },
     {
-      "id": "HA-024",
-      "anchor": "_primary",
-      "scope": "[data-composer-card]",
-      "classification": "hard-check",
+      "id": "HA-028",
+      "anchor": "_marks",
+      "scope": null,
+      "classification": "warning",
+      "owner": {
+        "packages": [
+          "dsh-client-ui-chat"
+        ],
+        "origins": [
+          "node_modules"
+        ],
+        "confident": false,
+        "basis": "weak",
+        "reason": "裸块名的唯一命中不能证明归属：块名不携带所属模块信息，换一个构建可能出现在别的包。仅作线索",
+        "source": "unknown"
+      },
+      "fallback": {
+        "value": "识别失败 → 插件自绘一条，可能与官方并存（历史坑 1.15.8/1.15.9）",
+        "source": "extracted"
+      },
+      "retireWhen": {
+        "value": "review-on-host-upgrade（宿主提供稳定 data 属性/slot/公开服务时删除）",
+        "source": "inferred"
+      },
+      "reviewBy": "2027-06-30",
+      "consumedBy": [
+        "CodexSidebar.tsx",
+        "official-turn-navigator.ts"
+      ],
+      "components": [],
+      "why": "轮次刻度容器（[class*=\"_marks\"] 块名片段）：**同时是「这是官方轮次导航」的识别依据**（official-turn-navigator.ts）。刻度本体一律用 `[class*=\"_marks\"] > *` 取，不得写成 `[class*=\"_mark\"]`——后者会误伤 `_8_ESW_markdown`（0.3 活体 5 处，P1-3）。失效后果：识别失败 → 插件自绘一条，可能与官方并存（历史坑 1.15.8/1.15.9）"
+    },
+    {
+      "id": "HA-029",
+      "anchor": "_preview",
+      "scope": null,
+      "classification": "warning",
       "owner": {
         "packages": [],
         "confident": false,
         "reason": "纯块名会在多个宿主包与模块里重复出现，无法从已安装源码唯一归属",
+        "source": "unknown"
+      },
+      "fallback": {
+        "value": "预览排版与过渡失效",
+        "source": "extracted"
+      },
+      "retireWhen": {
+        "value": "review-on-host-upgrade（宿主提供稳定 data 属性/slot/公开服务时删除）",
+        "source": "inferred"
+      },
+      "reviewBy": "2027-06-30",
+      "consumedBy": [
+        "CodexSidebar.tsx",
+        "turn-rail-zcode.ts"
+      ],
+      "components": [],
+      "why": "悬停预览框（[class*=\"_preview\"] 块名片段）：只在悬停/预览态渲染。失效后果：预览排版与过渡失效"
+    },
+    {
+      "id": "HA-030",
+      "anchor": "_previewPrompt",
+      "scope": null,
+      "classification": "warning",
+      "owner": {
+        "packages": [
+          "dsh-client-ui-chat"
+        ],
+        "origins": [
+          "node_modules"
+        ],
+        "confident": false,
+        "basis": "weak",
+        "reason": "裸块名的唯一命中不能证明归属：块名不携带所属模块信息，换一个构建可能出现在别的包。仅作线索",
+        "source": "unknown"
+      },
+      "fallback": {
+        "value": "提示词排版失效",
+        "source": "extracted"
+      },
+      "retireWhen": {
+        "value": "review-on-host-upgrade（宿主提供稳定 data 属性/slot/公开服务时删除）",
+        "source": "inferred"
+      },
+      "reviewBy": "2027-06-30",
+      "consumedBy": [
+        "CodexSidebar.tsx"
+      ],
+      "components": [],
+      "why": "预览提示词（[class*=\"_previewPrompt\"] 块名片段）：只在预览态渲染。失效后果：提示词排版失效"
+    },
+    {
+      "id": "HA-031",
+      "anchor": "_previewResponse",
+      "scope": null,
+      "classification": "warning",
+      "owner": {
+        "packages": [
+          "dsh-client-ui-chat"
+        ],
+        "origins": [
+          "node_modules"
+        ],
+        "confident": false,
+        "basis": "weak",
+        "reason": "裸块名的唯一命中不能证明归属：块名不携带所属模块信息，换一个构建可能出现在别的包。仅作线索",
+        "source": "unknown"
+      },
+      "fallback": {
+        "value": "响应排版失效",
+        "source": "extracted"
+      },
+      "retireWhen": {
+        "value": "review-on-host-upgrade（宿主提供稳定 data 属性/slot/公开服务时删除）",
+        "source": "inferred"
+      },
+      "reviewBy": "2027-06-30",
+      "consumedBy": [
+        "CodexSidebar.tsx"
+      ],
+      "components": [],
+      "why": "预览响应（[class*=\"_previewResponse\"] 块名片段）：只在预览态渲染。失效后果：响应排版失效"
+    },
+    {
+      "id": "HA-032",
+      "anchor": "_primary",
+      "scope": "[data-composer-card]",
+      "classification": "hard-check",
+      "owner": {
+        "packages": [
+          "dsh-client-ui-conversation"
+        ],
+        "origins": [
+          "node_modules"
+        ],
+        "confident": false,
+        "basis": "weak",
+        "reason": "裸块名的唯一命中不能证明归属：块名不携带所属模块信息，换一个构建可能出现在别的包。仅作线索",
         "source": "unknown"
       },
       "fallback": {
@@ -744,7 +994,7 @@
       "why": "发送键会退回宿主默认配色，加号的悬停底与输入壳尺寸规则失效"
     },
     {
-      "id": "HA-025",
+      "id": "HA-033",
       "anchor": "_rail",
       "scope": null,
       "classification": "warning",
@@ -770,7 +1020,7 @@
       "why": "只在输入框有附件时出现。失效后果：附件条与输入框之间的 -6px 负边距失效，附件区多出一条空隙"
     },
     {
-      "id": "HA-026",
+      "id": "HA-034",
       "anchor": "_section",
       "scope": null,
       "classification": "warning",
@@ -799,14 +1049,20 @@
       "why": "只在设置页的特定分区渲染，分区结构各不相同。失效后果：设置页分区正文的标题/导语排版规则整块失效（models/plugins/agent-presets 三个分区）"
     },
     {
-      "id": "HA-027",
+      "id": "HA-035",
       "anchor": "_selected",
       "scope": null,
       "classification": "warning",
       "owner": {
-        "packages": [],
+        "packages": [
+          "dsh-client-ui-workspace"
+        ],
+        "origins": [
+          "node_modules"
+        ],
         "confident": false,
-        "reason": "纯块名会在多个宿主包与模块里重复出现，无法从已安装源码唯一归属",
+        "basis": "weak",
+        "reason": "裸块名的唯一命中不能证明归属：块名不携带所属模块信息，换一个构建可能出现在别的包。仅作线索",
         "source": "unknown"
       },
       "fallback": {
@@ -828,14 +1084,48 @@
       "why": "只在菜单项被选中时出现。失效后果：选中项的强调底色规则失效，选中态与普通项无视觉区分"
     },
     {
-      "id": "HA-028",
-      "anchor": "_stack",
-      "scope": "[data-phase=hero]",
-      "classification": "hard-check",
+      "id": "HA-036",
+      "anchor": "_slot",
+      "scope": null,
+      "classification": "warning",
       "owner": {
         "packages": [],
         "confident": false,
         "reason": "纯块名会在多个宿主包与模块里重复出现，无法从已安装源码唯一归属",
+        "source": "unknown"
+      },
+      "fallback": {
+        "value": "轮次导航顶对齐静默失效",
+        "source": "extracted"
+      },
+      "retireWhen": {
+        "value": "review-on-host-upgrade（宿主提供稳定 data 属性/slot/公开服务时删除）",
+        "source": "inferred"
+      },
+      "reviewBy": "2027-06-30",
+      "consumedBy": [
+        "CodexSidebar.tsx",
+        "official-turn-navigator.ts",
+        "turn-rail-zcode.ts"
+      ],
+      "components": [],
+      "why": "导航槽位容器（[class*=\"_slot\"] 块名片段）：nav 的 top 相对它解析，**懒挂载检测也用它**。失效后果：轮次导航顶对齐静默失效"
+    },
+    {
+      "id": "HA-037",
+      "anchor": "_stack",
+      "scope": "[data-phase=hero]",
+      "classification": "hard-check",
+      "owner": {
+        "packages": [
+          "dsh-client-ui-conversation"
+        ],
+        "origins": [
+          "node_modules"
+        ],
+        "confident": false,
+        "basis": "weak",
+        "reason": "裸块名的唯一命中不能证明归属：块名不携带所属模块信息，换一个构建可能出现在别的包。仅作线索",
         "source": "unknown"
       },
       "fallback": {
@@ -855,46 +1145,24 @@
       "why": "新建会话页的整体排版（hero 标题、引导区宽度、工作区行）会整块失效"
     },
     {
-      "id": "HA-029",
-      "anchor": "_surface_ri079",
+      "id": "HA-038",
+      "anchor": "_summary",
       "scope": null,
       "classification": "warning",
       "owner": {
-        "packages": [],
+        "packages": [
+          "dsh-client-ui-chat"
+        ],
+        "origins": [
+          "node_modules"
+        ],
         "confident": false,
-        "reason": "当前 node_modules 与 --host-root 的活体包都没有该哈希；可能来自更早的构建或已被上游移除",
+        "basis": "weak",
+        "reason": "裸块名的唯一命中不能证明归属：块名不携带所属模块信息，换一个构建可能出现在别的包。仅作线索",
         "source": "unknown"
       },
       "fallback": {
-        "value": "浮层描边/阴影回落宿主默认值",
-        "source": "extracted"
-      },
-      "retireWhen": {
-        "value": "review-on-host-upgrade（宿主提供稳定 data 属性/slot/公开服务时删除）",
-        "source": "inferred"
-      },
-      "reviewBy": "2027-06-30",
-      "consumedBy": [
-        "zcode-theme.ts"
-      ],
-      "components": [
-        "4/default"
-      ],
-      "why": "浮层壳基元（MenuSurface.module 完整哈希前缀）：只在菜单/浮层打开时渲染——前置条件无法从 DOM 先验判定，不参与自检。night14 R7 用它把 elevation 收窄到浮层。失效后果：浮层描边/阴影回落宿主默认值"
-    },
-    {
-      "id": "HA-030",
-      "anchor": "_text_1rdzk_17",
-      "scope": null,
-      "classification": "warning",
-      "owner": {
-        "packages": [],
-        "confident": false,
-        "reason": "纯块名会在多个宿主包与模块里重复出现，无法从已安装源码唯一归属",
-        "source": "unknown"
-      },
-      "fallback": {
-        "value": "文本细节样式失效",
+        "value": "G1 主文本字号/前景回落宿主值",
         "source": "extracted"
       },
       "retireWhen": {
@@ -905,13 +1173,198 @@
       "consumedBy": [
         "conversation-layout.ts"
       ],
-      "components": [
-        "1/default"
-      ],
-      "why": "宿主文本模块：只在对应组件渲染。失效后果：文本细节样式失效"
+      "components": [],
+      "why": "工具摘要文本块名（[class*=\"_summary\"]）：0.3 起摘要文本本身就是该元素，不再有嵌套 _text 子元素；同模块还有 _summarySuffix / _errorSummary / _stoppedSummary，用 :not([class*=\"_summarySuffix\"]) 排掉后缀。作用域由宿主公开属性 data-tool 限定。失效后果：G1 主文本字号/前景回落宿主值"
     },
     {
-      "id": "HA-031",
+      "id": "HA-039",
+      "anchor": "_summarySuffix",
+      "scope": null,
+      "classification": "warning",
+      "owner": {
+        "packages": [],
+        "confident": false,
+        "reason": "纯块名会在多个宿主包与模块里重复出现，无法从已安装源码唯一归属",
+        "source": "unknown"
+      },
+      "fallback": {
+        "value": "该锚点失效时对应规则静默不生效；无运行时告警，需靠人工比对",
+        "source": "inferred"
+      },
+      "retireWhen": {
+        "value": "review-on-host-upgrade（宿主提供稳定 data 属性/slot/公开服务时删除）",
+        "source": "inferred"
+      },
+      "reviewBy": "2027-06-30",
+      "consumedBy": [
+        "conversation-layout.ts"
+      ],
+      "components": [],
+      "why": "工具摘要后缀块名（[class*=\"_summarySuffix\"]，0.3 dsh-client-ui-tool 的 ToolRow）：G1 用 :not() 显式排除它——ZCode 口径下后缀属次要信息，应保持宿主弱一档。只作为排除项出现，不参与自检"
+    },
+    {
+      "id": "HA-040",
+      "anchor": "_tab",
+      "scope": null,
+      "classification": "warning",
+      "owner": {
+        "packages": [
+          "dsh-client-ui-conversation"
+        ],
+        "origins": [
+          "node_modules"
+        ],
+        "confident": false,
+        "basis": "weak",
+        "reason": "裸块名的唯一命中不能证明归属：块名不携带所属模块信息，换一个构建可能出现在别的包。仅作线索",
+        "source": "unknown"
+      },
+      "fallback": {
+        "value": "HD3 页签 14px/600 规则失效（回落宿主 13px/500）",
+        "source": "extracted"
+      },
+      "retireWhen": {
+        "value": "review-on-host-upgrade（宿主提供稳定 data 属性/slot/公开服务时删除）",
+        "source": "inferred"
+      },
+      "reviewBy": "2027-06-30",
+      "consumedBy": [
+        "conversation-header.ts",
+        "conversation-layout.ts"
+      ],
+      "components": [],
+      "why": "顶栏页签块名（[class*=\"_tab\"]，0.3 活体 kiGsTW_tab / nOwKkW_tab）：只在会话视图页签渲染。失效后果：HD3 页签 14px/600 规则失效（回落宿主 13px/500）。2026-12-15 由 ST7X_W_tab 迁移"
+    },
+    {
+      "id": "HA-041",
+      "anchor": "_tabs",
+      "scope": null,
+      "classification": "warning",
+      "owner": {
+        "packages": [
+          "dsh-client-ui-conversation"
+        ],
+        "origins": [
+          "node_modules"
+        ],
+        "confident": false,
+        "basis": "weak",
+        "reason": "裸块名的唯一命中不能证明归属：块名不携带所属模块信息，换一个构建可能出现在别的包。仅作线索",
+        "source": "unknown"
+      },
+      "fallback": {
+        "value": "顶栏总高被撑到 58px（目标 48px）；用 :has([data-dcu-inline-tabs]) 限定只命中包住插件页签的那一层",
+        "source": "extracted"
+      },
+      "retireWhen": {
+        "value": "review-on-host-upgrade（宿主提供稳定 data 属性/slot/公开服务时删除）",
+        "source": "inferred"
+      },
+      "reviewBy": "2027-06-30",
+      "consumedBy": [
+        "conversation-header.ts"
+      ],
+      "components": [],
+      "why": "顶栏页签外层包裹（[class*=\"_tabs\"]，0.3 活体 kiGsTW_tabs，宿主带 10px 上外边距）：只在会话视图渲染。失效后果：顶栏总高被撑到 58px（目标 48px）；用 :has([data-dcu-inline-tabs]) 限定只命中包住插件页签的那一层"
+    },
+    {
+      "id": "HA-042",
+      "anchor": "_thinkBody",
+      "scope": null,
+      "classification": "warning",
+      "owner": {
+        "packages": [
+          "dsh-client-ui-chat"
+        ],
+        "origins": [
+          "node_modules"
+        ],
+        "confident": false,
+        "basis": "weak",
+        "reason": "裸块名的唯一命中不能证明归属：块名不携带所属模块信息，换一个构建可能出现在别的包。仅作线索",
+        "source": "unknown"
+      },
+      "fallback": {
+        "value": "推理竖线消失",
+        "source": "extracted"
+      },
+      "retireWhen": {
+        "value": "review-on-host-upgrade（宿主提供稳定 data 属性/slot/公开服务时删除）",
+        "source": "inferred"
+      },
+      "reviewBy": "2027-06-30",
+      "consumedBy": [
+        "conversation-layout.ts"
+      ],
+      "components": [],
+      "why": "推理块内容体（[class*=\"_thinkBody\"] 块名片段，不锁哈希）：只在思考块展开时渲染。失效后果：推理竖线消失。2026-12-14：0.2.1→0.3.0 升级后 HiSsxa 哈希前缀消失、块名存活，故改为块名"
+    },
+    {
+      "id": "HA-043",
+      "anchor": "_timeEnd",
+      "scope": null,
+      "classification": "warning",
+      "owner": {
+        "packages": [
+          "dsh-client-ui-chat"
+        ],
+        "origins": [
+          "node_modules"
+        ],
+        "confident": false,
+        "basis": "weak",
+        "reason": "裸块名的唯一命中不能证明归属：块名不携带所属模块信息，换一个构建可能出现在别的包。仅作线索",
+        "source": "unknown"
+      },
+      "fallback": {
+        "value": "时间标签定位失效",
+        "source": "extracted"
+      },
+      "retireWhen": {
+        "value": "review-on-host-upgrade（宿主提供稳定 data 属性/slot/公开服务时删除）",
+        "source": "inferred"
+      },
+      "reviewBy": "2027-06-30",
+      "consumedBy": [
+        "conversation-layout.ts"
+      ],
+      "components": [],
+      "why": "外来表面结束时间标签（[class*=\"_timeEnd\"] 块名片段）。失效后果：时间标签定位失效"
+    },
+    {
+      "id": "HA-044",
+      "anchor": "_timeStart",
+      "scope": null,
+      "classification": "warning",
+      "owner": {
+        "packages": [
+          "dsh-client-ui-chat"
+        ],
+        "origins": [
+          "node_modules"
+        ],
+        "confident": false,
+        "basis": "weak",
+        "reason": "裸块名的唯一命中不能证明归属：块名不携带所属模块信息，换一个构建可能出现在别的包。仅作线索",
+        "source": "unknown"
+      },
+      "fallback": {
+        "value": "时间标签定位失效",
+        "source": "extracted"
+      },
+      "retireWhen": {
+        "value": "review-on-host-upgrade（宿主提供稳定 data 属性/slot/公开服务时删除）",
+        "source": "inferred"
+      },
+      "reviewBy": "2027-06-30",
+      "consumedBy": [
+        "conversation-layout.ts"
+      ],
+      "components": [],
+      "why": "外来表面开始时间标签（[class*=\"_timeStart\"] 块名片段）。失效后果：时间标签定位失效"
+    },
+    {
+      "id": "HA-045",
       "anchor": "_title",
       "scope": null,
       "classification": "warning",
@@ -941,7 +1394,7 @@
       "why": "同上：分区标题只在部分分区存在。失效后果：分区标题的字号/字重/间距回落宿主默认值"
     },
     {
-      "id": "HA-032",
+      "id": "HA-046",
       "anchor": "_toBottomSlot",
       "scope": null,
       "classification": "warning",
@@ -950,7 +1403,6 @@
           "dsh-client-ui-chat"
         ],
         "origins": [
-          "live-asar",
           "node_modules"
         ],
         "confident": false,
@@ -974,14 +1426,48 @@
       "why": "只在会话未位于底部时渲染（回到底部按钮出现时）"
     },
     {
-      "id": "HA-033",
-      "anchor": "_viewport",
-      "scope": null,
-      "classification": "warning",
+      "id": "HA-047",
+      "anchor": "_trigger",
+      "scope": "[data-composer-card]",
+      "classification": "hard-check",
       "owner": {
         "packages": [],
         "confident": false,
         "reason": "纯块名会在多个宿主包与模块里重复出现，无法从已安装源码唯一归属",
+        "source": "unknown"
+      },
+      "fallback": {
+        "value": "发送键会退回宿主默认配色，加号的悬停底与输入壳尺寸规则失效",
+        "source": "extracted"
+      },
+      "retireWhen": {
+        "value": "review-on-host-upgrade（宿主提供稳定 data 属性/slot/公开服务时删除）",
+        "source": "inferred"
+      },
+      "reviewBy": "2027-06-30",
+      "consumedBy": [
+        "CodexSidebar.tsx"
+      ],
+      "components": [
+        "2/default"
+      ],
+      "why": "发送键会退回宿主默认配色，加号的悬停底与输入壳尺寸规则失效"
+    },
+    {
+      "id": "HA-048",
+      "anchor": "_viewport",
+      "scope": null,
+      "classification": "warning",
+      "owner": {
+        "packages": [
+          "dsh-client-ui-input-trigger"
+        ],
+        "origins": [
+          "node_modules"
+        ],
+        "confident": false,
+        "basis": "weak",
+        "reason": "裸块名的唯一命中不能证明归属：块名不携带所属模块信息，换一个构建可能出现在别的包。仅作线索",
         "source": "unknown"
       },
       "fallback": {
@@ -1004,7 +1490,7 @@
       "why": "只在工具菜单/弹层打开时出现。失效后果：菜单视口不再限制高度，长菜单溢出到屏幕外且无法滚动"
     },
     {
-      "id": "HA-034",
+      "id": "HA-049",
       "anchor": "_workspace",
       "scope": null,
       "classification": "warning",
@@ -1030,14 +1516,20 @@
       "why": "只在 hero 的工作区行存在时渲染（无工作区时整行不渲染）"
     },
     {
-      "id": "HA-035",
+      "id": "HA-050",
       "anchor": "attachmentRow",
       "scope": null,
       "classification": "warning",
       "owner": {
-        "packages": [],
+        "packages": [
+          "dsh-client-ui-chat"
+        ],
+        "origins": [
+          "node_modules"
+        ],
         "confident": false,
-        "reason": "纯块名会在多个宿主包与模块里重复出现，无法从已安装源码唯一归属",
+        "basis": "weak",
+        "reason": "裸块名的唯一命中不能证明归属：块名不携带所属模块信息，换一个构建可能出现在别的包。仅作线索",
         "source": "unknown"
       },
       "fallback": {
@@ -1056,7 +1548,7 @@
       "why": "附件行（[class*=\"attachmentRow\"] 块名片段，不锁哈希）：只在消息含附件渲染。失效后果：附件图失去 1px 描边与 xl 圆角"
     },
     {
-      "id": "HA-036",
+      "id": "HA-051",
       "anchor": "bubble",
       "scope": null,
       "classification": "warning",
@@ -1067,11 +1559,11 @@
         "source": "unknown"
       },
       "fallback": {
-        "value": "气泡圆角/内边距/行高与折叠钮全部失效（静默）",
+        "value": "0.2.x 上的气泡圆角/内边距/行高与折叠钮失效（静默）",
         "source": "extracted"
       },
       "retireWhen": {
-        "value": "宿主提供独立 data-slot（如 conversation.user.bubble）时删掉本分支",
+        "value": "DSH 0.3 起气泡本体已无此 local（迁到 primitives 的 UserMessageBubble，改用宿主公开属性 data-message-bubble），本分支降级为 0.2.x 兜底；确认不再支持 0.2.x 时删除",
         "source": "extracted"
       },
       "reviewBy": "2027-06-30",
@@ -1084,41 +1576,10 @@
         "zcode-tokens.generated.ts"
       ],
       "components": [],
-      "why": "用户气泡类名片段（[class*=\"bubble\"]，命中宿主 MessageItem 模块的哈希类名）。2026-12-07 实测：DSH 0.2.1-rc.2 的真实会话里气泡只有哈希类名、没有 data-v4-user-input-bubble 属性；插件此前 7 处 CSS 与折叠逻辑全依赖该属性，因而整体失效且无报错。现用 [data-chat-flow-kind=\"user\"] 限定作用域后再取该类名片段。退役条件：宿主提供独立 data-slot（如 conversation.user.bubble）时删掉本分支。失效后果：气泡圆角/内边距/行高与折叠钮全部失效（静默）"
+      "why": "用户气泡类名片段（[class*=\"bubble\"]，命中宿主 MessageItem 模块的哈希类名）。2026-12-07 实测：DSH 0.2.1-rc.2 的真实会话里气泡只有哈希类名、没有 data-v4-user-input-bubble 属性；插件此前 7 处 CSS 与折叠逻辑全依赖该属性，因而整体失效且无报错。现用 [data-chat-flow-kind=\"user\"] 限定作用域后再取该类名片段。退役条件：DSH 0.3 起气泡本体已无此 local（迁到 primitives 的 UserMessageBubble，改用宿主公开属性 data-message-bubble），本分支降级为 0.2.x 兜底；确认不再支持 0.2.x 时删除。失效后果：0.2.x 上的气泡圆角/内边距/行高与折叠钮失效（静默）"
     },
     {
-      "id": "HA-037",
-      "anchor": "cl2Rlq_trigger",
-      "scope": "[data-composer-card]",
-      "classification": "hard-check",
-      "owner": {
-        "packages": [
-          "dsh-client-ui-model-selection"
-        ],
-        "origins": [
-          "live-asar"
-        ],
-        "confident": true,
-        "basis": "hash",
-        "source": "extracted"
-      },
-      "fallback": {
-        "value": "发送键会退回宿主默认配色，加号的悬停底与输入壳尺寸规则失效",
-        "source": "extracted"
-      },
-      "retireWhen": {
-        "value": "review-on-host-upgrade（宿主提供稳定 data 属性/slot/公开服务时删除）",
-        "source": "inferred"
-      },
-      "reviewBy": "2027-06-30",
-      "consumedBy": [
-        "CodexSidebar.tsx"
-      ],
-      "components": [],
-      "why": "发送键会退回宿主默认配色，加号的悬停底与输入壳尺寸规则失效"
-    },
-    {
-      "id": "HA-038",
+      "id": "HA-052",
       "anchor": "crumbCurrent",
       "scope": null,
       "classification": "warning",
@@ -1144,7 +1605,7 @@
       "why": "顶栏当前面包屑：只在会话视图渲染。失效后果：当前页签定位规则失效"
     },
     {
-      "id": "HA-039",
+      "id": "HA-053",
       "anchor": "crumbs",
       "scope": null,
       "classification": "warning",
@@ -1170,23 +1631,51 @@
       "why": "顶栏面包屑容器：只在会话视图渲染。失效后果：面包屑布局规则失效"
     },
     {
-      "id": "HA-040",
-      "anchor": "d1vkyW_actions",
+      "id": "HA-054",
+      "anchor": "data-message-bubble",
       "scope": null,
       "classification": "warning",
       "owner": {
-        "packages": [
-          "dsh-client-ui-chat"
-        ],
-        "origins": [
-          "live-asar"
-        ],
-        "confident": true,
-        "basis": "hash",
-        "source": "extracted"
+        "packages": [],
+        "confident": false,
+        "reason": "纯块名会在多个宿主包与模块里重复出现，无法从已安装源码唯一归属",
+        "source": "unknown"
       },
       "fallback": {
-        "value": "操作按钮排序/几何失效",
+        "value": "该前置条件下相关规则不生效；无运行时告警，需人工比对",
+        "source": "inferred"
+      },
+      "retireWhen": {
+        "value": "宿主提供独立 data-slot（如 conversation.user.bubble）时删除",
+        "source": "extracted"
+      },
+      "reviewBy": "2027-06-30",
+      "consumedBy": [
+        "conversation-layout.ts",
+        "user-bubble-collapse.ts"
+      ],
+      "components": [
+        "3/default",
+        "3/hover",
+        "3/focus",
+        "3/expanded",
+        "3/collapsed"
+      ],
+      "why": "用户消息气泡的宿主公开属性（0.3.0 primitives UserMessageBubble）：只在用户消息渲染。2026-12-15 登记：user-bubble-collapse.ts 与 components.json 已消费它，作为 [class*=\"bubble\"] 的替代主锚；退役条件：宿主提供独立 data-slot（如 conversation.user.bubble）时删除"
+    },
+    {
+      "id": "HA-055",
+      "anchor": "data-model-menu",
+      "scope": null,
+      "classification": "warning",
+      "owner": {
+        "packages": [],
+        "confident": false,
+        "reason": "纯块名会在多个宿主包与模块里重复出现，无法从已安装源码唯一归属",
+        "source": "unknown"
+      },
+      "fallback": {
+        "value": "模型菜单的 elevation 语义挂载（P1-2）失效、回落宿主默认描边",
         "source": "extracted"
       },
       "retireWhen": {
@@ -1195,13 +1684,15 @@
       },
       "reviewBy": "2027-06-30",
       "consumedBy": [
-        "conversation-layout.ts"
+        "zcode-theme.ts"
       ],
-      "components": [],
-      "why": "会话操作区模块：只在会话操作存在时渲染。失效后果：操作按钮排序/几何失效"
+      "components": [
+        "4/default"
+      ],
+      "why": "模型选择菜单的宿主公开属性（0.3.0 npm dsh-client-ui-model-selection / dsh-client-ui-agent-team 与桌面 app.asar 实测存在）：只在模型菜单打开时渲染，前置条件无法从 DOM 先验判定。失效后果：模型菜单的 elevation 语义挂载（P1-2）失效、回落宿主默认描边"
     },
     {
-      "id": "HA-041",
+      "id": "HA-056",
       "anchor": "dsh-po-",
       "scope": null,
       "classification": "reference",
@@ -1227,44 +1718,7 @@
       "why": "第三方 prompt-optimizer 前缀：只在插件安装时渲染。失效后果：外来按钮胶囊圆角收敛失效"
     },
     {
-      "id": "HA-042",
-      "anchor": "gOeFyG_card",
-      "scope": null,
-      "classification": "warning",
-      "owner": {
-        "packages": [
-          "dsh-client-ui-approval"
-        ],
-        "origins": [
-          "live-asar"
-        ],
-        "confident": true,
-        "basis": "hash",
-        "source": "extracted"
-      },
-      "fallback": {
-        "value": "用户气泡底色与圆角规则失效",
-        "source": "extracted"
-      },
-      "retireWhen": {
-        "value": "review-on-host-upgrade（宿主提供稳定 data 属性/slot/公开服务时删除）",
-        "source": "inferred"
-      },
-      "reviewBy": "2027-06-30",
-      "consumedBy": [
-        "conversation-layout.ts"
-      ],
-      "components": [
-        "3/default",
-        "3/hover",
-        "3/focus",
-        "3/expanded",
-        "3/collapsed"
-      ],
-      "why": "用户消息卡片（MessageItem.module 完整哈希前缀）：只在用户消息存在时渲染。失效后果：用户气泡底色与圆角规则失效"
-    },
-    {
-      "id": "HA-043",
+      "id": "HA-057",
       "anchor": "headerActions",
       "scope": null,
       "classification": "warning",
@@ -1290,7 +1744,7 @@
       "why": "顶栏操作区模块：只在会话视图渲染。失效后果：顶栏操作区布局失效"
     },
     {
-      "id": "HA-044",
+      "id": "HA-058",
       "anchor": "headerUtilities",
       "scope": null,
       "classification": "warning",
@@ -1299,7 +1753,6 @@
           "dsh-client-ui-conversation"
         ],
         "origins": [
-          "live-asar",
           "node_modules"
         ],
         "confident": false,
@@ -1323,479 +1776,59 @@
       "why": "顶栏工具区模块：只在会话视图渲染。失效后果：顶栏工具区布局失效"
     },
     {
-      "id": "HA-045",
-      "anchor": "HiSsxa_thinkBody",
-      "scope": null,
-      "classification": "warning",
-      "owner": {
-        "packages": [
-          "dsh-client-ui-chat"
-        ],
-        "origins": [
-          "live-asar"
-        ],
-        "confident": true,
-        "basis": "hash",
-        "source": "extracted"
-      },
-      "fallback": {
-        "value": "推理竖线消失",
-        "source": "extracted"
-      },
-      "retireWhen": {
-        "value": "review-on-host-upgrade（宿主提供稳定 data 属性/slot/公开服务时删除）",
-        "source": "inferred"
-      },
-      "reviewBy": "2027-06-30",
-      "consumedBy": [
-        "conversation-layout.ts"
-      ],
-      "components": [],
-      "why": "推理块内容体（ReasoningRow.module 完整哈希前缀）：只在思考块展开时渲染。失效后果：推理竖线消失"
-    },
-    {
-      "id": "HA-046",
-      "anchor": "icaHSq_column",
-      "scope": null,
-      "classification": "reference",
-      "owner": {
-        "packages": [
-          "dsh-client-ui-chat"
-        ],
-        "origins": [
-          "live-asar"
-        ],
-        "confident": true,
-        "basis": "hash",
-        "source": "extracted"
-      },
-      "fallback": {
-        "value": "列布局收敛失效",
-        "source": "extracted"
-      },
-      "retireWhen": {
-        "value": "review-on-host-upgrade（宿主提供稳定 data 属性/slot/公开服务时删除）",
-        "source": "inferred"
-      },
-      "reviewBy": "2027-03-31",
-      "consumedBy": [
-        "conversation-layout.ts"
-      ],
-      "components": [],
-      "why": "外来表面列模块：只在对应第三方表面渲染。失效后果：列布局收敛失效"
-    },
-    {
-      "id": "HA-047",
-      "anchor": "icaHSq_flowItem",
-      "scope": null,
-      "classification": "reference",
-      "owner": {
-        "packages": [
-          "dsh-client-ui-chat"
-        ],
-        "origins": [
-          "live-asar"
-        ],
-        "confident": true,
-        "basis": "hash",
-        "source": "extracted"
-      },
-      "fallback": {
-        "value": "流式项几何收敛失效",
-        "source": "extracted"
-      },
-      "retireWhen": {
-        "value": "review-on-host-upgrade（宿主提供稳定 data 属性/slot/公开服务时删除）",
-        "source": "inferred"
-      },
-      "reviewBy": "2027-03-31",
-      "consumedBy": [
-        "conversation-layout.ts",
-        "foreign-surface-discovery.ts"
-      ],
-      "components": [],
-      "why": "外来表面流式项模块：只在对应第三方表面渲染。失效后果：流式项几何收敛失效"
-    },
-    {
-      "id": "HA-048",
-      "anchor": "JXrxFq_frame",
-      "scope": null,
-      "classification": "warning",
-      "owner": {
-        "packages": [
-          "dsh-client-ui-chat"
-        ],
-        "origins": [
-          "live-asar"
-        ],
-        "confident": true,
-        "basis": "hash",
-        "source": "extracted"
-      },
-      "fallback": {
-        "value": "预览边框与圆角失效",
-        "source": "extracted"
-      },
-      "retireWhen": {
-        "value": "review-on-host-upgrade（宿主提供稳定 data 属性/slot/公开服务时删除）",
-        "source": "inferred"
-      },
-      "reviewBy": "2027-06-30",
-      "consumedBy": [
-        "CodexSidebar.tsx",
-        "turn-rail-zcode.ts"
-      ],
-      "components": [],
-      "why": "代码预览框：只在预览状态渲染。失效后果：预览边框与圆角失效"
-    },
-    {
-      "id": "HA-049",
-      "anchor": "JXrxFq_mark",
-      "scope": null,
-      "classification": "warning",
-      "owner": {
-        "packages": [
-          "dsh-client-ui-chat"
-        ],
-        "origins": [
-          "live-asar"
-        ],
-        "confident": true,
-        "basis": "hash",
-        "source": "extracted"
-      },
-      "fallback": {
-        "value": "标记颜色失效",
-        "source": "extracted"
-      },
-      "retireWhen": {
-        "value": "review-on-host-upgrade（宿主提供稳定 data 属性/slot/公开服务时删除）",
-        "source": "inferred"
-      },
-      "reviewBy": "2027-06-30",
-      "consumedBy": [
-        "CodexSidebar.tsx",
-        "official-turn-navigator.ts"
-      ],
-      "components": [],
-      "why": "预览标记：只在预览状态渲染。失效后果：标记颜色失效"
-    },
-    {
-      "id": "HA-050",
-      "anchor": "JXrxFq_marks",
-      "scope": null,
-      "classification": "warning",
-      "owner": {
-        "packages": [
-          "dsh-client-ui-chat"
-        ],
-        "origins": [
-          "live-asar"
-        ],
-        "confident": true,
-        "basis": "hash",
-        "source": "extracted"
-      },
-      "fallback": {
-        "value": "标记布局失效",
-        "source": "extracted"
-      },
-      "retireWhen": {
-        "value": "review-on-host-upgrade（宿主提供稳定 data 属性/slot/公开服务时删除）",
-        "source": "inferred"
-      },
-      "reviewBy": "2027-06-30",
-      "consumedBy": [
-        "CodexSidebar.tsx",
-        "official-turn-navigator.ts"
-      ],
-      "components": [],
-      "why": "预览标记容器：只在预览状态渲染。失效后果：标记布局失效"
-    },
-    {
-      "id": "HA-051",
-      "anchor": "JXrxFq_preview",
-      "scope": null,
-      "classification": "warning",
-      "owner": {
-        "packages": [
-          "dsh-client-ui-chat"
-        ],
-        "origins": [
-          "live-asar"
-        ],
-        "confident": true,
-        "basis": "hash",
-        "source": "extracted"
-      },
-      "fallback": {
-        "value": "预览排版失效",
-        "source": "extracted"
-      },
-      "retireWhen": {
-        "value": "review-on-host-upgrade（宿主提供稳定 data 属性/slot/公开服务时删除）",
-        "source": "inferred"
-      },
-      "reviewBy": "2027-06-30",
-      "consumedBy": [
-        "CodexSidebar.tsx",
-        "turn-rail-zcode.ts"
-      ],
-      "components": [],
-      "why": "预览容器：只在预览状态渲染。失效后果：预览排版失效"
-    },
-    {
-      "id": "HA-052",
-      "anchor": "JXrxFq_previewPrompt",
-      "scope": null,
-      "classification": "warning",
-      "owner": {
-        "packages": [
-          "dsh-client-ui-chat"
-        ],
-        "origins": [
-          "live-asar"
-        ],
-        "confident": true,
-        "basis": "hash",
-        "source": "extracted"
-      },
-      "fallback": {
-        "value": "提示词排版失效",
-        "source": "extracted"
-      },
-      "retireWhen": {
-        "value": "review-on-host-upgrade（宿主提供稳定 data 属性/slot/公开服务时删除）",
-        "source": "inferred"
-      },
-      "reviewBy": "2027-06-30",
-      "consumedBy": [
-        "CodexSidebar.tsx"
-      ],
-      "components": [],
-      "why": "预览提示词：只在预览状态渲染。失效后果：提示词排版失效"
-    },
-    {
-      "id": "HA-053",
-      "anchor": "JXrxFq_previewResponse",
-      "scope": null,
-      "classification": "warning",
-      "owner": {
-        "packages": [
-          "dsh-client-ui-chat"
-        ],
-        "origins": [
-          "live-asar"
-        ],
-        "confident": true,
-        "basis": "hash",
-        "source": "extracted"
-      },
-      "fallback": {
-        "value": "响应排版失效",
-        "source": "extracted"
-      },
-      "retireWhen": {
-        "value": "review-on-host-upgrade（宿主提供稳定 data 属性/slot/公开服务时删除）",
-        "source": "inferred"
-      },
-      "reviewBy": "2027-06-30",
-      "consumedBy": [
-        "CodexSidebar.tsx"
-      ],
-      "components": [],
-      "why": "预览响应：只在预览状态渲染。失效后果：响应排版失效"
-    },
-    {
-      "id": "HA-054",
-      "anchor": "JXrxFq_slot",
-      "scope": null,
-      "classification": "warning",
-      "owner": {
-        "packages": [
-          "dsh-client-ui-chat"
-        ],
-        "origins": [
-          "live-asar"
-        ],
-        "confident": true,
-        "basis": "hash",
-        "source": "extracted"
-      },
-      "fallback": {
-        "value": "预览内容定位失效",
-        "source": "extracted"
-      },
-      "retireWhen": {
-        "value": "review-on-host-upgrade（宿主提供稳定 data 属性/slot/公开服务时删除）",
-        "source": "inferred"
-      },
-      "reviewBy": "2027-06-30",
-      "consumedBy": [
-        "CodexSidebar.tsx",
-        "official-turn-navigator.ts",
-        "turn-rail-zcode.ts"
-      ],
-      "components": [],
-      "why": "预览槽位：只在预览状态渲染。失效后果：预览内容定位失效"
-    },
-    {
-      "id": "HA-055",
-      "anchor": "oB5zFG_action",
-      "scope": null,
-      "classification": "reference",
-      "owner": {
-        "packages": [
-          "dsh-client-ui-message-feedback"
-        ],
-        "origins": [
-          "live-asar"
-        ],
-        "confident": true,
-        "basis": "hash",
-        "source": "extracted"
-      },
-      "fallback": {
-        "value": "操作按钮几何失效",
-        "source": "extracted"
-      },
-      "retireWhen": {
-        "value": "review-on-host-upgrade（宿主提供稳定 data 属性/slot/公开服务时删除）",
-        "source": "inferred"
-      },
-      "reviewBy": "2027-03-31",
-      "consumedBy": [
-        "conversation-layout.ts"
-      ],
-      "components": [],
-      "why": "外来表面操作模块：只在对应第三方表面渲染。失效后果：操作按钮几何失效"
-    },
-    {
-      "id": "HA-056",
-      "anchor": "ppByMG_action",
-      "scope": null,
-      "classification": "reference",
-      "owner": {
-        "packages": [
-          "dsh-client-ui-chat"
-        ],
-        "origins": [
-          "live-asar"
-        ],
-        "confident": true,
-        "basis": "hash",
-        "source": "extracted"
-      },
-      "fallback": {
-        "value": "操作按钮几何失效",
-        "source": "extracted"
-      },
-      "retireWhen": {
-        "value": "review-on-host-upgrade（宿主提供稳定 data 属性/slot/公开服务时删除）",
-        "source": "inferred"
-      },
-      "reviewBy": "2027-03-31",
-      "consumedBy": [
-        "conversation-layout.ts"
-      ],
-      "components": [],
-      "why": "外来表面操作模块：只在对应第三方表面渲染。失效后果：操作按钮几何失效"
-    },
-    {
-      "id": "HA-057",
-      "anchor": "ppByMG_actions",
-      "scope": null,
-      "classification": "reference",
-      "owner": {
-        "packages": [
-          "dsh-client-ui-chat"
-        ],
-        "origins": [
-          "live-asar"
-        ],
-        "confident": true,
-        "basis": "hash",
-        "source": "extracted"
-      },
-      "fallback": {
-        "value": "操作组布局失效",
-        "source": "extracted"
-      },
-      "retireWhen": {
-        "value": "review-on-host-upgrade（宿主提供稳定 data 属性/slot/公开服务时删除）",
-        "source": "inferred"
-      },
-      "reviewBy": "2027-03-31",
-      "consumedBy": [
-        "conversation-layout.ts"
-      ],
-      "components": [],
-      "why": "外来表面操作组模块：只在对应第三方表面渲染。失效后果：操作组布局失效"
-    },
-    {
-      "id": "HA-058",
-      "anchor": "ppByMG_timeEnd",
-      "scope": null,
-      "classification": "reference",
-      "owner": {
-        "packages": [
-          "dsh-client-ui-chat"
-        ],
-        "origins": [
-          "live-asar"
-        ],
-        "confident": true,
-        "basis": "hash",
-        "source": "extracted"
-      },
-      "fallback": {
-        "value": "时间标签定位失效",
-        "source": "extracted"
-      },
-      "retireWhen": {
-        "value": "review-on-host-upgrade（宿主提供稳定 data 属性/slot/公开服务时删除）",
-        "source": "inferred"
-      },
-      "reviewBy": "2027-03-31",
-      "consumedBy": [
-        "conversation-layout.ts"
-      ],
-      "components": [],
-      "why": "外来表面结束时间模块：只在对应第三方表面渲染。失效后果：时间标签定位失效"
-    },
-    {
       "id": "HA-059",
-      "anchor": "ppByMG_timeStart",
+      "anchor": "markdownPayload",
       "scope": null,
-      "classification": "reference",
+      "classification": "warning",
       "owner": {
-        "packages": [
-          "dsh-client-ui-chat"
-        ],
-        "origins": [
-          "live-asar"
-        ],
-        "confident": true,
-        "basis": "hash",
-        "source": "extracted"
+        "packages": [],
+        "confident": false,
+        "reason": "纯块名会在多个宿主包与模块里重复出现，无法从已安装源码唯一归属",
+        "source": "unknown"
       },
       "fallback": {
-        "value": "时间标签定位失效",
-        "source": "extracted"
+        "value": "该锚点失效时对应规则静默不生效；无运行时告警，需靠人工比对",
+        "source": "inferred"
       },
       "retireWhen": {
         "value": "review-on-host-upgrade（宿主提供稳定 data 属性/slot/公开服务时删除）",
         "source": "inferred"
       },
-      "reviewBy": "2027-03-31",
+      "reviewBy": "2027-06-30",
       "consumedBy": [
         "conversation-layout.ts"
       ],
       "components": [],
-      "why": "外来表面开始时间模块：只在对应第三方表面渲染。失效后果：时间标签定位失效"
+      "why": "trajectory 包的 markdown 载荷块名（rh_gBW_markdownPayload）：同 markdownPreview，⑧ 规则用 :not() 排除。只作为排除项出现，不参与自检"
     },
     {
       "id": "HA-060",
+      "anchor": "markdownPreview",
+      "scope": null,
+      "classification": "warning",
+      "owner": {
+        "packages": [],
+        "confident": false,
+        "reason": "纯块名会在多个宿主包与模块里重复出现，无法从已安装源码唯一归属",
+        "source": "unknown"
+      },
+      "fallback": {
+        "value": "该锚点失效时对应规则静默不生效；无运行时告警，需靠人工比对",
+        "source": "inferred"
+      },
+      "retireWhen": {
+        "value": "review-on-host-upgrade（宿主提供稳定 data 属性/slot/公开服务时删除）",
+        "source": "inferred"
+      },
+      "reviewBy": "2027-06-30",
+      "consumedBy": [
+        "conversation-layout.ts"
+      ],
+      "components": [],
+      "why": "trajectory 包的 markdown 预览块名（rh_gBW_markdownPreview）：⑧ 正文段距规则改用无尾下划线的 [class*=\"_markdown\"] 后，必须用 :not() 排掉它，否则工具轨迹预览里的 p 会被误改段距。只作为排除项出现，不参与自检"
+    },
+    {
+      "id": "HA-061",
       "anchor": "retryRow",
       "scope": null,
       "classification": "warning",
@@ -1804,7 +1837,6 @@
           "dsh-client-ui-chat"
         ],
         "origins": [
-          "live-asar",
           "node_modules"
         ],
         "confident": false,
@@ -1828,7 +1860,7 @@
       "why": "重试行（[class*=\"retryRow\"] 块名片段，不锁哈希）：只在消息可重试渲染。失效后果：重试摘要文字回落宿主 50% 前景（偏亮）"
     },
     {
-      "id": "HA-061",
+      "id": "HA-062",
       "anchor": "selector",
       "scope": null,
       "classification": "warning",
@@ -1865,23 +1897,24 @@
       "why": "设置页选择器模块：只在设置页选择控件渲染。失效后果：选择控件高度/字号收敛失效"
     },
     {
-      "id": "HA-062",
-      "anchor": "ST7X_W",
+      "id": "HA-063",
+      "anchor": "sidebarCol",
       "scope": null,
       "classification": "warning",
       "owner": {
         "packages": [
-          "dsh-client-ui-conversation"
+          "dsh-client-ui-layout"
         ],
         "origins": [
-          "live-asar"
+          "node_modules"
         ],
-        "confident": true,
-        "basis": "hash",
-        "source": "extracted"
+        "confident": false,
+        "basis": "weak",
+        "reason": "裸块名的唯一命中不能证明归属：块名不携带所属模块信息，换一个构建可能出现在别的包。仅作线索",
+        "source": "unknown"
       },
       "fallback": {
-        "value": "顶栏按钮几何与页签规则整体失效",
+        "value": "侧栏列的组件-宿主映射失去治理锚点（本插件可执行代码不直接消费它，components.json 用它标注 sidebar 组件对应的宿主模块）",
         "source": "extracted"
       },
       "retireWhen": {
@@ -1891,150 +1924,24 @@
       "reviewBy": "2027-06-30",
       "consumedBy": [
         "CodexSidebar.tsx",
-        "conversation-header.ts"
+        "sidebar-width.ts"
       ],
-      "components": [],
-      "why": "会话顶栏模块根：只在会话视图渲染。失效后果：顶栏按钮几何与页签规则整体失效"
-    },
-    {
-      "id": "HA-063",
-      "anchor": "ST7X_W_crumbSeg",
-      "scope": null,
-      "classification": "warning",
-      "owner": {
-        "packages": [
-          "dsh-client-ui-conversation"
-        ],
-        "origins": [
-          "live-asar"
-        ],
-        "confident": true,
-        "basis": "hash",
-        "source": "extracted"
-      },
-      "fallback": {
-        "value": "面包屑图标按钮不回落到 28×28",
-        "source": "extracted"
-      },
-      "retireWhen": {
-        "value": "review-on-host-upgrade（宿主提供稳定 data 属性/slot/公开服务时删除）",
-        "source": "inferred"
-      },
-      "reviewBy": "2027-06-30",
-      "consumedBy": [
-        "conversation-header.ts"
+      "components": [
+        "1/default",
+        "1/expanded",
+        "1/collapsed"
       ],
-      "components": [],
-      "why": "顶栏面包屑容器：只在会话视图渲染。失效后果：面包屑图标按钮不回落到 28×28"
+      "why": "侧栏列块名（[class*=\"sidebarCol\"]，0.3 活体实测 DIV.PIRFFq_sidebarCol，宿主 dsh-client-ui-layout）：只在侧栏渲染。2026-12-15 由已退役的 0.2.x 完整哈希名 `_6Qf49G_sidebarCol` 迁到块名——哈希每次重建都换，块名不换。失效后果：侧栏列的组件-宿主映射失去治理锚点（本插件可执行代码不直接消费它，components.json 用它标注 sidebar 组件对应的宿主模块）"
     },
     {
       "id": "HA-064",
-      "anchor": "ST7X_W_header",
-      "scope": null,
-      "classification": "warning",
-      "owner": {
-        "packages": [
-          "dsh-client-ui-conversation"
-        ],
-        "origins": [
-          "live-asar"
-        ],
-        "confident": true,
-        "basis": "hash",
-        "source": "extracted"
-      },
-      "fallback": {
-        "value": "顶栏按钮圆角与图标几何规则失效",
-        "source": "extracted"
-      },
-      "retireWhen": {
-        "value": "review-on-host-upgrade（宿主提供稳定 data 属性/slot/公开服务时删除）",
-        "source": "inferred"
-      },
-      "reviewBy": "2027-06-30",
-      "consumedBy": [
-        "conversation-header.ts"
-      ],
-      "components": [],
-      "why": "顶栏 header 本体：只在会话视图渲染。失效后果：顶栏按钮圆角与图标几何规则失效"
-    },
-    {
-      "id": "HA-065",
-      "anchor": "ST7X_W_headerUtilities",
-      "scope": null,
-      "classification": "warning",
-      "owner": {
-        "packages": [
-          "dsh-client-ui-conversation"
-        ],
-        "origins": [
-          "live-asar"
-        ],
-        "confident": true,
-        "basis": "hash",
-        "source": "extracted"
-      },
-      "fallback": {
-        "value": "工具按钮尺寸与排序规则失效",
-        "source": "extracted"
-      },
-      "retireWhen": {
-        "value": "review-on-host-upgrade（宿主提供稳定 data 属性/slot/公开服务时删除）",
-        "source": "inferred"
-      },
-      "reviewBy": "2027-06-30",
-      "consumedBy": [
-        "conversation-header.ts"
-      ],
-      "components": [],
-      "why": "顶栏右侧工具区：只在会话视图渲染。失效后果：工具按钮尺寸与排序规则失效"
-    },
-    {
-      "id": "HA-066",
-      "anchor": "ST7X_W_tab",
-      "scope": null,
-      "classification": "warning",
-      "owner": {
-        "packages": [
-          "dsh-client-ui-conversation"
-        ],
-        "origins": [
-          "live-asar"
-        ],
-        "confident": true,
-        "basis": "hash",
-        "source": "extracted"
-      },
-      "fallback": {
-        "value": "页签字号与滑块规则失效",
-        "source": "extracted"
-      },
-      "retireWhen": {
-        "value": "review-on-host-upgrade（宿主提供稳定 data 属性/slot/公开服务时删除）",
-        "source": "inferred"
-      },
-      "reviewBy": "2027-06-30",
-      "consumedBy": [
-        "conversation-header.ts"
-      ],
-      "components": [],
-      "why": "顶栏页签：只在会话视图渲染。失效后果：页签字号与滑块规则失效"
-    },
-    {
-      "id": "HA-067",
       "anchor": "themeCube",
       "scope": null,
       "classification": "warning",
       "owner": {
-        "packages": [
-          "dsh-client-ui-theme"
-        ],
-        "origins": [
-          "live-asar"
-        ],
+        "packages": [],
         "confident": false,
-        "basis": "weak",
-        "reason": "裸块名的唯一命中不能证明归属：块名不携带所属模块信息，换一个构建可能出现在别的包。仅作线索",
+        "reason": "纯块名会在多个宿主包与模块里重复出现，无法从已安装源码唯一归属",
         "source": "unknown"
       },
       "fallback": {
@@ -2053,7 +1960,7 @@
       "why": "设置页主题块模块：只在主题设置渲染。失效后果：主题块排除规则失效"
     },
     {
-      "id": "HA-068",
+      "id": "HA-065",
       "anchor": "titleCluster",
       "scope": null,
       "classification": "warning",
@@ -2062,7 +1969,6 @@
           "dsh-client-ui-conversation"
         ],
         "origins": [
-          "live-asar",
           "node_modules"
         ],
         "confident": false,
@@ -2086,14 +1992,20 @@
       "why": "顶栏标题簇模块：只在会话视图渲染。失效后果：标题簇布局失效"
     },
     {
-      "id": "HA-069",
+      "id": "HA-066",
       "anchor": "titleRow",
       "scope": null,
       "classification": "warning",
       "owner": {
-        "packages": [],
+        "packages": [
+          "dsh-client-ui-conversation"
+        ],
+        "origins": [
+          "node_modules"
+        ],
         "confident": false,
-        "reason": "纯块名会在多个宿主包与模块里重复出现，无法从已安装源码唯一归属",
+        "basis": "weak",
+        "reason": "裸块名的唯一命中不能证明归属：块名不携带所属模块信息，换一个构建可能出现在别的包。仅作线索",
         "source": "unknown"
       },
       "fallback": {
@@ -2112,7 +2024,7 @@
       "why": "顶栏标题行模块：只在会话视图渲染。失效后果：标题行布局失效"
     },
     {
-      "id": "HA-070",
+      "id": "HA-067",
       "anchor": "userRow",
       "scope": null,
       "classification": "warning",
@@ -2121,7 +2033,6 @@
           "dsh-client-ui-chat"
         ],
         "origins": [
-          "live-asar",
           "node_modules"
         ],
         "confident": false,
@@ -2141,11 +2052,13 @@
       "consumedBy": [
         "conversation-layout.ts"
       ],
-      "components": [],
+      "components": [
+        "3/default"
+      ],
       "why": "用户轮行（[class*=\"userRow\"] 块名片段，不锁哈希）：只在用户消息渲染。失效后果：用户轮行内间距 4px 失效（气泡与动作行之间变松）。替代物：待宿主提供 user 轮专用 slot"
     },
     {
-      "id": "HA-071",
+      "id": "HA-068",
       "anchor": "userStack",
       "scope": null,
       "classification": "warning",
@@ -2154,7 +2067,6 @@
           "dsh-client-ui-chat"
         ],
         "origins": [
-          "live-asar",
           "node_modules"
         ],
         "confident": false,
@@ -2174,11 +2086,13 @@
       "consumedBy": [
         "conversation-layout.ts"
       ],
-      "components": [],
+      "components": [
+        "3/default"
+      ],
       "why": "用户轮堆栈（[class*=\"userStack\"] 块名片段，不锁哈希）：只在用户消息渲染。失效后果：用户轮右对齐与 576px 限宽同时失效（气泡左对齐、可撑满整行）"
     },
     {
-      "id": "HA-072",
+      "id": "HA-069",
       "anchor": "widthHandle",
       "scope": null,
       "classification": "warning",
@@ -2187,7 +2101,6 @@
           "dsh-client-ui-conversation"
         ],
         "origins": [
-          "live-asar",
           "node_modules"
         ],
         "confident": false,
@@ -2209,39 +2122,6 @@
       ],
       "components": [],
       "why": "会话区拖动改宽的手柄：只在会话视图渲染；只用于隐藏它的 hover 竖线（::after），缺失即不隐藏（安全降级）"
-    },
-    {
-      "id": "HA-073",
-      "anchor": "wXeviG_trigger",
-      "scope": "[data-composer-card]",
-      "classification": "hard-check",
-      "owner": {
-        "packages": [
-          "dsh-client-ui-permission-presets"
-        ],
-        "origins": [
-          "live-asar"
-        ],
-        "confident": true,
-        "basis": "hash",
-        "source": "extracted"
-      },
-      "fallback": {
-        "value": "发送键会退回宿主默认配色，加号的悬停底与输入壳尺寸规则失效",
-        "source": "extracted"
-      },
-      "retireWhen": {
-        "value": "review-on-host-upgrade（宿主提供稳定 data 属性/slot/公开服务时删除）",
-        "source": "inferred"
-      },
-      "reviewBy": "2027-06-30",
-      "consumedBy": [
-        "CodexSidebar.tsx"
-      ],
-      "components": [
-        "2/default"
-      ],
-      "why": "发送键会退回宿主默认配色，加号的悬停底与输入壳尺寸规则失效"
     }
   ]
 }

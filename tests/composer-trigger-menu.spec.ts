@@ -96,3 +96,32 @@ test('没有近期工具点击时出现的 listbox 不被接管', async () => {
     restore()
   }
 })
+
+/*
+ * 2026-12-16（0.3 适配，V-1）：宿主 0.3 的模型/权限菜单是 MenuSurface（data-model-menu + *_surface），
+ * 用 CSS Anchor Positioning 自己定位，elevation 由 zcode-theme.ts 的语义规则负责。
+ * 插件若继续接管（position:fixed / z-index / box-shadow!important），会把 1px 描边环盖掉。
+ */
+test('宿主 0.3 MenuSurface（data-model-menu / *_surface）只打 surface 标记，不接管定位', async () => {
+  const trigger = installToolButton()
+  stubLayout()
+  const stop = observeComposerToolMenus({ search: '搜索', empty: '无结果' })
+  try {
+    trigger.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+    const menu = mount<HTMLElement>('<div role="menu" data-model-menu class="Osz1Ea_surface htuFrW_menu"><button role="menuitem">模型 A</button></div>')
+    await settle()
+    expect(menu.getAttribute('data-dcu-tool-menu')).toBe('surface')
+    // 不接管定位：不得写入坐标/高度/位移变量，也不得设内联 max-width
+    expect(menu.style.getPropertyValue('--dcu-tool-menu-x')).toBe('')
+    expect(menu.style.getPropertyValue('--dcu-tool-menu-y')).toBe('')
+    expect(menu.style.getPropertyValue('--dcu-tool-menu-height')).toBe('')
+    expect(menu.style.getPropertyValue('max-width')).toBe('')
+    // 卸载后属性被还原
+    menu.remove()
+    await settle()
+    expect(menu.hasAttribute('data-dcu-tool-menu')).toBe(false)
+  } finally {
+    stop()
+    restore()
+  }
+})

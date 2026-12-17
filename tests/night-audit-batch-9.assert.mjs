@@ -92,12 +92,12 @@ assert.match(
 )
 assert.match(
   layout,
-  /\[data-conversation-scroll\] \.icaHSq_column\{max-width:min\(\$\{ZCODE_CONTENT_WIDTH\}px,100%\)\}/,
+  /\[data-conversation-scroll\] \[class\*="_column"\]\{max-width:min\(\$\{ZCODE_CONTENT_WIDTH\}px,100%\)\}/,
   '窄档规则必须引用 ZCODE_CONTENT_WIDTH 常量（848），避免字面量与常量漂移',
 )
 assert.match(
   layout,
-  /@container \(min-width:\$\{ZCODE_CONTENT_WIDE_MIN\}px\)\{\[data-conversation-scroll\] \.icaHSq_column\{max-width:min\(\$\{ZCODE_CONTENT_WIDTH_WIDE\}px,100%\)\}\}/,
+  /@container \(min-width:\$\{ZCODE_CONTENT_WIDE_MIN\}px\)\{\[data-conversation-scroll\] \[class\*="_column"\]\{max-width:min\(\$\{ZCODE_CONTENT_WIDTH_WIDE\}px,100%\)\}\}/,
   '宽档必须在 @container (min-width:1188px) 内把列宽切到 1104',
 )
 assert.match(
@@ -131,12 +131,12 @@ assert.match(
 )
 assert.match(
   layout,
-  /\.icaHSq_column p\{line-height:\$\{ZCODE_LINE_HEIGHT\}px\}/,
+  /\[class\*="_column"\] p\{line-height:\$\{ZCODE_LINE_HEIGHT\}px\}/,
   '正文段落行高必须引用 ZCODE_LINE_HEIGHT 常量（24.5px）',
 )
 assert.match(
   layout,
-  /\.icaHSq_column pre code\{/,
+  /\[class\*="_column"\] pre code\{/,
   '等宽字号必须同时覆盖 pre 与其中的 code（宿主把字号写在 pre、code 有自己的 computed 值）',
 )
 assert.match(
@@ -155,7 +155,7 @@ assert.match(
 // 准（本机 OS reduced-motion 时 computed 归零是 zcode-theme.ts:221 的统一设计）。
 assert.match(
   layout,
-  /\.d1vkyW_actions\{\n  gap:4px;\n  margin-top:4px;\n  opacity:0;/,
+  /\[class\*="_actions"\]\{\n  gap:4px;\n  margin-top:4px;\n  opacity:0;/,
   '操作行容器必须 gap 4 / mt 4 / 默认 opacity 0（ZCode 真值：行默认隐藏）',
 )
 assert.match(
@@ -165,22 +165,22 @@ assert.match(
 )
 assert.match(
   layout,
-  /\.icaHSq_flowItem:hover \.ppByMG_actions,\n\[data-conversation-scroll\] \.icaHSq_column \.icaHSq_flowItem:hover \.d1vkyW_actions,\n\[data-conversation-scroll\] \.icaHSq_column \.icaHSq_flowItem:focus-within \.ppByMG_actions,\n\[data-conversation-scroll\] \.icaHSq_column \.icaHSq_flowItem:focus-within \.d1vkyW_actions\{\n  opacity:1;/,
+  /\[class\*="_flowItem"\]:hover \[class\*="_actions"\],\n\[data-conversation-scroll\] \[class\*="_column"\] \[class\*="_flowItem"\]:hover \[class\*="_actions"\],\n\[data-conversation-scroll\] \[class\*="_column"\] \[class\*="_flowItem"\]:focus-within \[class\*="_actions"\],\n\[data-conversation-scroll\] \[class\*="_column"\] \[class\*="_flowItem"\]:focus-within \[class\*="_actions"\]\{\n  opacity:1;/,
   'hover 消息行 或 focus-within 时操作行必须现形（opacity 1），四条选择器缺一不可',
 )
 assert.match(
   layout,
-  /\.oB5zFG_action\{\n  width:auto;\n  min-width:24px;\n  height:24px;\n  border-radius:var\(--dsw-radius-md\);\n  padding:0 4px;\n  white-space:nowrap;\n  background:transparent;\n  color:var\(--dsw-alias-label-primary\);\n\}/,
+  /\[class\*="_action"\]\{\n  width:auto;\n  min-width:24px;\n  height:24px;\n  border-radius:var\(--dsw-radius-md\);\n  padding:0 4px;\n  white-space:nowrap;\n  background:transparent;\n  color:var\(--dsw-alias-label-primary\);\n\}/,
   '操作按钮必须 min-width 24×24 / r-md / 左右 4px 内衬 / 透明底 / 全前景（min-width 化是防带文字钮溢出的在案 DSH 适配）',
 )
 assert.match(
   layout,
-  /:is\(\.ppByMG_actions,\.d1vkyW_actions\) button\{color:var\(--dsw-alias-label-primary\)!important\}/,
+  /:is\(\[class\*="_actions"\],\[class\*="_actions"\]\) button\{color:var\(--dsw-alias-label-primary\)!important\}/,
   'dsh-session-kit 内联 50% 色只能用 !important 压过（本文件唯一颜色类重要级覆盖，范围仅限操作行按钮颜色）',
 )
 assert.match(
   layout,
-  /\.oB5zFG_action svg\{\n  width:14px;\n  height:14px;\n  stroke-width:1\.5;\n\}/,
+  /\[class\*="_action"\] svg\{\n  width:14px;\n  height:14px;\n  stroke-width:1\.5;\n\}/,
   '操作图标必须 14×14 / stroke 1.5（ZCode 真值）',
 )
 assert.match(
@@ -268,72 +268,72 @@ assert.match(
 )
 assert.match(
   layout,
-  /\.icaHSq_column p\{letter-spacing:0\.35px\}/,
+  /\[class\*="_column"\] p\{letter-spacing:0\.35px\}/,
   '正文段落字距必须钉成绝对值 0.35px（对齐 ZCode 实测）',
 )
 assert.match(
   layout,
-  /\.icaHSq_column pre,\n\[data-conversation-scroll\] \.icaHSq_column code\{letter-spacing:normal\}/,
+  /\[class\*="_column"\] pre,\n\[data-conversation-scroll\] \[class\*="_column"\] code\{letter-spacing:normal\}/,
   'pre/code 字距必须显式归零：等宽代码加字距会破坏对齐（2026-11-08 起 kbd 拆出单独键帽化，不再与本组共用声明）',
 )
 assert.match(
   layout,
-  /\.icaHSq_column kbd\{letter-spacing:normal;box-shadow:0 0 0 1px var\(--dcu-kbd-shadow\),0 3px 0 var\(--dcu-kbd-shadow\)/,
+  /\[class\*="_column"\] kbd\{letter-spacing:normal;box-shadow:0 0 0 1px var\(--dcu-kbd-shadow\),0 3px 0 var\(--dcu-kbd-shadow\)/,
   '消息区 kbd 字距归零且必须键帽化：双层阴影（1px 描边 + 3px 键帽厚度，ZCode tw-prose 规格，night2 活体样式表）',
 )
 assert.match(
   layout,
-  /\.icaHSq_column h1\{font-size:var\(--dsw-font-size-xl,18px\);line-height:31\.5px;font-weight:600;margin:24px 0 16px\}/,
+  /\[class\*="_column"\] h1\{font-size:var\(--dsw-font-size-xl,18px\);line-height:31\.5px;font-weight:600;margin:24px 0 16px\}/,
   'h1 必须 18px / 31.5 / 600 / 上下 24·16',
 )
 assert.match(
   layout,
-  /\.icaHSq_column h2\{font-size:var\(--dsw-font-size-lg,16px\);line-height:28px;font-weight:600;margin:24px 0 16px\}/,
+  /\[class\*="_column"\] h2\{font-size:var\(--dsw-font-size-lg,16px\);line-height:28px;font-weight:600;margin:24px 0 16px\}/,
   'h2 必须 16px / 28 / 600 / 上下 24·16（活体 computed 已核）',
 )
 assert.match(
   layout,
-  /\.icaHSq_column h3,\n\[data-conversation-scroll\] \.icaHSq_column h4\{font-size:var\(--dsw-font-size-base,14px\);line-height:24\.5px;font-weight:600;margin:24px 0 16px\}/,
+  /\[class\*="_column"\] h3,\n\[data-conversation-scroll\] \[class\*="_column"\] h4\{font-size:var\(--dsw-font-size-base,14px\);line-height:24\.5px;font-weight:600;margin:24px 0 16px\}/,
   'h3-h4 必须回落正文 14px / 24.5 / 600：克制靠字重不靠字号',
 )
 assert.match(
   layout,
-  /\.icaHSq_column h5\{font-size:var\(--dsw-font-size-base,14px\);line-height:24\.5px;font-weight:500;margin:24px 0 16px\}/,
+  /\[class\*="_column"\] h5\{font-size:var\(--dsw-font-size-base,14px\);line-height:24\.5px;font-weight:500;margin:24px 0 16px\}/,
   'h5 必须 14px / 500：字重阶梯 600→500→400 的中档',
 )
 assert.match(
   layout,
-  /\.icaHSq_column h6\{font-size:var\(--dsw-font-size-base,14px\);line-height:24\.5px;font-weight:400;margin:24px 0 16px\}/,
+  /\[class\*="_column"\] h6\{font-size:var\(--dsw-font-size-base,14px\);line-height:24\.5px;font-weight:400;margin:24px 0 16px\}/,
   'h6 必须 14px / 400：字重阶梯最低档',
 )
 assert.match(
   layout,
-  /\.icaHSq_column ol\{margin:12px 0;padding-left:20px\}/,
+  /\[class\*="_column"\] ol\{margin:12px 0;padding-left:20px\}/,
   'ul 上下 12（my-3）+ 左缩进 20（pl-5）；ol 已由 ⑧ 纠偏为 inside+pl-0，本条防 ul 规则删失',
 )
 assert.match(
   layout,
-  /\.icaHSq_column li\{padding-left:4px;line-height:24\.5px\}/,
+  /\[class\*="_column"\] li\{padding-left:4px;line-height:24\.5px\}/,
   'li 必须左内衬 4（pl-1）且行高与正文一致 24.5',
 )
 assert.match(
   layout,
-  /\.icaHSq_column li \+ li\{margin-top:6px\}/,
+  /\[class\*="_column"\] li \+ li\{margin-top:6px\}/,
   '列表项间距必须 6px（space-y-1.5）',
 )
 assert.match(
   layout,
-  /\.icaHSq_column li::marker\{color:var\(--dsw-alias-label-dimmed,rgba\(212,212,212,\.3\)\)\}/,
+  /\[class\*="_column"\] li::marker\{color:var\(--dsw-alias-label-dimmed,rgba\(212,212,212,\.3\)\)\}/,
   '列表 marker 必须 30% 前景（foreground-subtlest）',
 )
 assert.match(
   layout,
-  /ul ul,\n\[data-conversation-scroll\] \.icaHSq_column ul ol,\n\[data-conversation-scroll\] \.icaHSq_column ol ul,\n\[data-conversation-scroll\] \.icaHSq_column ol ol\{margin:6px 0\}/,
+  /ul ul,\n\[data-conversation-scroll\] \[class\*="_column"\] ul ol,\n\[data-conversation-scroll\] \[class\*="_column"\] ol ul,\n\[data-conversation-scroll\] \[class\*="_column"\] ol ol\{margin:6px 0\}/,
   '四种嵌套列表组合必须都压到上下 6：嵌套不改则列表越套越散',
 )
 assert.match(
   layout,
-  /\.icaHSq_column li > p\{margin:0;display:inline\}/,
+  /\[class\*="_column"\] li > p\{margin:0;display:inline\}/,
   '列表内段落必须归零且行内：避免 p 的下边距把列表撑散',
 )
 
@@ -343,12 +343,12 @@ assert.match(
 // 时间戳 = 12px / 30%；工具行（已运行命令 / 思考…）= 30% / 500。
 assert.match(
   layout,
-  /\.icaHSq_column hr\{[^}]*border-top:1px solid var\(--dsw-alias-border-l2[^}]*margin-top:24px/,
+  /\[class\*="_column"\] hr\{[^}]*border-top:1px solid var\(--dsw-alias-border-l2[^}]*margin-top:24px/,
   'hr 必须可见：1px border-l2 + 上下 24（2026-11-01 活体定案，取代旧「抹线保距」）',
 )
 assert.match(
   layout,
-  /\.ppByMG_timeEnd\{\n  font-size:var\(--dsw-font-size-sm,12px\);\n  color:var\(--dsw-alias-label-dimmed,rgba\(212,212,212,\.3\)\);\n\}/,
+  /\[class\*="_timeEnd"\]\{\n  font-size:var\(--dsw-font-size-sm,12px\);\n  color:var\(--dsw-alias-label-dimmed,rgba\(212,212,212,\.3\)\);\n\}/,
   '时间戳必须 12px / 30%（text-ui-sm + foreground-subtlest，DSH 原为 13px/12px、50%）',
 )
 assert.match(
@@ -436,20 +436,20 @@ assert.match(
 )
 
 // ── 9. 活体收尾批次（2026-11-08）：消息区 kbd 键帽 + 工具审批卡对齐 ──────────
-// 数据出处：本机 9223 CDP 活体实测（审批卡 .gOeFyG_card 挂载窗口量取；kbd 裸奔样本 ⌘, 11px 无样式）。
+// 数据出处：本机 9223 CDP 活体实测（审批卡 \[class\*="_card"\] 挂载窗口量取；kbd 裸奔样本 ⌘, 11px 无样式）。
 assert.match(
   layout,
-  /\.icaHSq_column kbd\{[^}]*border-radius:var\(--dsw-radius-md\)/,
+  /\[class\*="_column"\] kbd\{[^}]*border-radius:var\(--dsw-radius-md\)/,
   'kbd 键帽圆角必须走令牌 md（ZCode .3125rem=5px 不在圆角标度，取 6px 保圆角棘轮）',
 )
 assert.match(
   layout,
-  /\.icaHSq_column kbd\{[^}]*font-size:\.875em;font-weight:500;/,
+  /\[class\*="_column"\] kbd\{[^}]*font-size:\.875em;font-weight:500;/,
   'kbd 键帽字号 .875em + 字重 500（ZCode tw-prose 规格）',
 )
 assert.match(
   layout,
-  /html \[class\*="gOeFyG_card"\]\{border-radius:var\(--dsw-radius-2xl\);box-shadow:var\(--dsw-shadow-lv1\);padding:12px\}/,
+  /html \[class\*="_card"\]\{border-radius:var\(--dsw-radius-2xl\);box-shadow:var\(--dsw-shadow-lv1\);padding:12px\}/,
   '审批卡必须 16 圆角（ZCode 弹层家族 rounded-2xl）+ xs 阴影 + 12 内距（night13 1.3 项裁决；实测现状 12/0/lv2）',
 )
 assert.match(

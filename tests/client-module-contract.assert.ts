@@ -60,7 +60,25 @@ assert.equal(manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-
 // 而本仓从未在 pre-0.2.0 上构建过。
 // 上界**不能**收窄到 `<0.2.1`：作者本人每天在 0.2.1-rc.2 上运行这个插件，
 // 收窄会让真实用户被版本门禁静默挡住；0.2.1 未进入构建矩阵这件事写在 CHANGELOG 里。
-const supportedDshRange = '>=0.2.0-rc.2 <0.3.0-0'
+//
+// 2026-12-15（DSH 0.2.1-rc.2 → 0.3.0-rc.2 升级）：上界从 `<0.3.0-0` 放宽到 `<0.4.0-0`。
+// 实测依据：0.3.0-rc.2 的 `dsh plugin why` 会把声明 `<0.3.0-0` 的插件判为
+// 「incompatible with dsh 0.3.0-rc.2」，并明确写「profile startup denies it」——
+// 插件保持安装但**客户端完全不加载**（活体表现为皮肤静默消失、无任何报错）。
+// 放宽的前提是隔离验证已通过：断言 68 PASS、单测 489 PASS、活体锚点契约 missing:[]、
+// 皮肤实装后 skinAttr=true / 轮次导航识别=true / 内容列 848px。详见
+// docs/HOST-UPGRADE-PROTOCOL.md §6.5。
+// 2026-12-15（DSH 0.3.0-rc.2 适配）：下界从 `>=0.2.0-rc.2` 抬到 `>=0.2.3-alpha.2`。
+// 依据是插件现在硬依赖三个 0.2.2~0.2.3 才有的宿主能力，少一个都跑不起来：
+//   · `ctx.tools.getAll()` —— 0.2.3-alpha.2 `tool-registry-roots`（`schemas()` 已移除）；
+//   · 路由 `auth` 策略 + handler 末尾 Peer —— 0.2.2-rc.2 `connection-page-peer`
+//     （`connection.requestRejection` 已移除）；
+//   · React 19 客户端运行时 —— 0.2.3-alpha.2 `react-19-client-runtime`（宿主不再支持 React 18）。
+// 继续声明 0.2.0~0.2.2 会变成「装了但宿主侧整片静默失效」：宿主侧 apply() 抛错、
+// 五个业务路由全部 404，而客户端皮肤照常生效——这是最难发现的一种坏法。
+// 下界高于 devDependencies 的编译基线（0.2.0-rc.2）是有意的：宿主服务一律经
+// `ctx.get()` + 显式形状校验接入，不依赖编译期宿主类型，因此编译基线不需要跟着抬。
+const supportedDshRange = '>=0.2.3-alpha.2 <0.4.0-0'
 const hostDevDshVersion = '0.2.0-rc.2'
 const versionedClientPackages = [
   '@deepseek-ai/dsh-client-locale',

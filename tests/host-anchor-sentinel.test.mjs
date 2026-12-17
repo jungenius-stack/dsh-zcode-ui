@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { JSDOM } from 'jsdom'
-import { findMissingHostAnchors, HOST_ANCHOR_GROUPS, observeHostAnchors } from '../src/client/host-anchor-contract.ts'
+import { findMissingHostAnchors, HOST_ANCHOR_GROUPS, HOST_ANCHOR_STABILITY_MS, observeHostAnchors } from '../src/client/host-anchor-contract.ts'
 
 const GLOBAL_KEYS = [
   'window', 'document', 'HTMLElement', 'Element', 'Node', 'MutationObserver', 'requestAnimationFrame', 'cancelAnimationFrame',
@@ -98,6 +98,9 @@ const HERO_EMPTY = '<div data-phase="hero"></div>'
 
 const heroGroup = HOST_ANCHOR_GROUPS.find(group => group.scope === '[data-phase=hero]')
 
+/** 等缺失确认窗口过去：缺失必须持续到窗口结束才告警（防懒挂载首帧误报）。 */
+const waitForReport = () => new Promise(resolve => setTimeout(resolve, HOST_ANCHOR_STABILITY_MS + 30))
+
 test('作用域不在场时跳过该组：结果为空，不算缺失', t => {
   const h = makeDom('<div id="elsewhere"></div>')
   t.after(() => h.restore())
@@ -141,6 +144,7 @@ test('锚点缺失时发出警告，且警告带后果描述与处理指引', as
   const stop = observeHostAnchors(h.document.body)
   t.after(() => stop())
   h.flushFrames()
+  await waitForReport()
 
   assert.equal(warnings.length, 1)
   const message = warnings[0]
@@ -159,6 +163,7 @@ test('同一组在会话内只报一次，避免上游改名刷一屏', async t 
   t.after(() => stop())
 
   h.flushFrames()
+  await waitForReport()
   assert.equal(warnings.length, 1)
 
   // 再触发几轮变更，仍是同一组缺失：不再重复报。
@@ -190,6 +195,7 @@ test('锚点恢复后再次失效，必须重新告警（否则二次改名会�
   // 第一次失效。
   h.document.querySelector('.hash_fishHitbox').remove()
   await h.settle()
+  await waitForReport()
   assert.equal(warnings.length, 1, '第一次失效应告警')
 
   // 恢复。
@@ -201,6 +207,7 @@ test('锚点恢复后再次失效，必须重新告警（否则二次改名会�
   // 第二次失效（模拟上游又改了一次名）。
   h.document.querySelector('.hash_fishHitbox').remove()
   await h.settle()
+  await waitForReport()
   assert.equal(warnings.length, 2, '恢复后再次失效必须重新告警；只加不删的 reported 集合会把它吞掉')
 })
 
@@ -229,6 +236,7 @@ test('侧栏动画开始时挂标记、结束移除：落定后必须补跑一�
   // 动画结束：移除标记。观察器必须因此补跑，发现缺失并告警。
   h.document.documentElement.removeAttribute('data-dcu-sidebar-motion')
   await h.settle()
+  await waitForReport()
   assert.equal(warnings.length, 1, '动画落定后必须补跑；只订阅 childList 的话这次告警会丢')
 })
 
@@ -238,12 +246,35 @@ test('停用后不再告警，也不留观察器/帧', async t => {
   const warnings = []
   t.mock.method(console, 'warn', (...args) => { warnings.push(args.join(' ')) })
   const stop = observeHostAnchors(h.document.body)
-  // 注册时会同步跑一次检查，此刻缺失已经告警——先冲帧再清空，只观察停用之后的行为。
+  // 注册时会同步跑一次检查，此时缺失还在确认窗口内；停用后窗口到点也不得告警。
   h.flushFrames()
-  warnings.length = 0
   stop()
   h.document.body.append(h.document.createElement('p'))
   await h.settle()
+  await waitForReport()
   assert.equal(warnings.length, 0)
   assert.equal(h.frames.size, 0)
+})
+
+/*
+ * 2026-12-16（0.3 活体）：输入区卡片先出现、控件约 380ms 后才挂载。
+ * 旧实现首帧即判缺并告警，导致每次刷新/切换会话都刷一条误报。
+ * 现在缺失必须持续 HOST_ANCHOR_STABILITY_MS 才告警；窗口内补齐必须取消。
+ */
+test('懒挂载：作用域先出现、锚点稍后补齐时不误报', async t => {
+  const h = makeDom(HERO_EMPTY)
+  t.after(() => h.restore())
+  const warnings = []
+  t.mock.method(console, 'warn', (...args) => { warnings.push(args.join(' ')) })
+  const stop = observeHostAnchors(h.document.body)
+  t.after(() => stop())
+
+  h.flushFrames()
+  // 0.3 实测：卡片出现后 ~380ms 控件才挂载；这里在窗口内补齐全部锚点。
+  await new Promise(resolve => setTimeout(resolve, 150))
+  const scope = h.document.querySelector('[data-phase=hero]')
+  scope.innerHTML = '<div class="_composerHero_abc"></div><div class="hash_stack"></div><div class="hash_headline"></div><div class="_heroWorkspaceRow_abc"></div><div class="hash_fishHitbox"></div>'
+  await h.settle()
+  await waitForReport()
+  assert.equal(warnings.length, 0, '确认窗口内补齐锚点不应告警（懒挂载误报回归）')
 })

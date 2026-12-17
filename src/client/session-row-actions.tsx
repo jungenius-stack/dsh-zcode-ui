@@ -42,7 +42,7 @@ export function SessionHoverCardLayer() {
 export function useBusyAction(t: TranslateNS<typeof NS>, onSuccess?: () => void) {
   const [busy, setBusy] = useState<string>()
   const [error, setError] = useState<string>()
-  const busyRef = useRef<string>()
+  const busyRef = useRef<string | undefined>(undefined)
   const run = async (key: string, action: () => Promise<unknown>): Promise<void> => {
     if (busyRef.current !== undefined) return
     busyRef.current = key

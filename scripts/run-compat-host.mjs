@@ -17,10 +17,17 @@ import { fileURLToPath } from 'node:url'
 // 宿主升级后必须显式登记新版本并跑一遍，否则活宿主门禁永远跑不起来。
 // 注意：本仓 devDependencies 仍锁 0.2.0-rc.2（类型与断言的编译基线），
 // 二者可以不同：一个是**运行**宿主，一个是**编译**基线。
+//
+// 2026-12-14：新增 0.3.0-rc.2（本机桌面版 App 升级到的跨 minor 版本）。
+// 登记依据：桌面 stable 与 nightly 通道都已推到 0.3.0-rc.2，服务器上的 0.2.x 安装包
+// 已全部 404，本机没有「停在 0.2」的选项。升级协议见 docs/HOST-UPGRADE-PROTOCOL.md。
+// 这一条只声明「允许拿这个版本跑门禁」，**不等于**插件已声明支持 0.3——
+// package.json 的 engines.dsh / peerDeps 上限仍写 <0.3.0-0，按 CHARTER「无证据不改」
+// 等隔离宿主全绿后再放宽。
 const cli = process.env.DCU_DSH_BIN
 const tarball = process.env.DCU_E2E_TARBALL
 const version = process.env.DCU_E2E_VERSION
-if (!cli || !tarball || !['0.1.2-rc.1', '0.1.5-rc.1', '0.1.5-rc.2', '0.1.5-rc.3', '0.1.7-rc.1', '0.1.7-rc.2', '0.2.0-rc.1', '0.2.0-rc.2', '0.2.1-rc.2'].includes(version)) throw new Error('需要 DCU_DSH_BIN、DCU_E2E_TARBALL 和精确的 DCU_E2E_VERSION')
+if (!cli || !tarball || !['0.1.2-rc.1', '0.1.5-rc.1', '0.1.5-rc.2', '0.1.5-rc.3', '0.1.7-rc.1', '0.1.7-rc.2', '0.2.0-rc.1', '0.2.0-rc.2', '0.2.1-rc.2', '0.3.0-rc.2'].includes(version)) throw new Error('需要 DCU_DSH_BIN、DCU_E2E_TARBALL 和精确的 DCU_E2E_VERSION')
 const repo = fileURLToPath(new URL('../', import.meta.url))
 // 版本守卫分两条路径：
 //   ① 权威来源：`<cli> --version`。桌面版 App 的 CLI 就是可用的 dsh，但它把宿主打进 app.asar，

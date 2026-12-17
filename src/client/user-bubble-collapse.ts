@@ -16,25 +16,34 @@
  * 并不存在**（实测气泡只有 class，无任何 data 属性）。后果是气泡样式 8 处规则与
  * 折叠功能整体失效，而单测因为自己 setAttribute 造了该属性所以一直绿。
  *
- * 现在的取法（两层，先稳定后兜底）：
- *   1. `[data-chat-flow-kind="user"]` —— 宿主给的语义属性，标记"这是一条用户消息"；
- *   2. 其下 `[class*="bubble"]` —— 宿主 MessageItem 模块的哈希类名，宿主升级会变，
- *      因此只作兜底；不再要求 data-v4 属性。
- * 退役条件：宿主提供 `[data-slot="conversation.user.bubble"]` 之类稳定槽位时，
- * 删掉 class* 分支（登记在 host-anchor-contract.ts）。
+ * 现在的取法（三层，稳定优先、旧的兜底）：
+ *   1. `[data-message-bubble]` —— 宿主公开属性（DSH 0.3.0 起）。气泡本体在 0.3
+ *      迁到 `dsh-client-ui-primitives` 的 `UserMessageBubble`，由它带出这个属性；
+ *      不依赖哈希、不依赖块名，是三层里唯一由宿主主动承诺的锚。
+ *   2. `[class*="bubble"]` —— 0.2.x 的取法：宿主 MessageItem 模块的哈希类名，
+ *      块名稳定、哈希随构建变。0.3 起 MessageItem 里已无此 local，仅作旧宿主兜底。
+ *   3. `[data-v4-user-input-bubble]` —— 更早的标记，只在夹具/回退路径出现。
+ *
+ * 退役条件：确认插件已不再支持 0.2.x 时，删掉第 2、3 层（登记在 host-anchor-contract.ts）。
+ * 0.3.0 的退役条件（宿主提供稳定槽位）已满足，本次即按它收口。
  */
 
 /**
  * 气泡选择器（两段式）：
  *   BASE  —— 稳定语义锚点：宿主标记"这是一条用户消息"的属性；
- *   LEAF  —— 该消息里的气泡容器。`class*="bubble"` 是兜底：真实会话里气泡
- *            只有哈希类名、没有 data-v4-user-input-bubble。
+ *   LEAF  —— 该消息里的气泡容器。优先 `[data-message-bubble]`（0.3 起宿主公开属性），
+ *            再用 `class*="bubble"`（0.2.x 的块名片段）兜底。
  *
  * 故意**不**用 `[data-v4-user-input-bubble]` 作唯一判据：该属性在 DSH 0.2.1-rc.2
  * 的真实会话里不存在，只认它会让整个气泡子系统静默失效（2026-12-07 实测）。
  */
 const BUBBLE_BASE_SELECTOR = '[data-conversation-scroll] [data-chat-flow-kind="user"]'
+/** 0.3 起宿主公开属性；不属于任何 CSS module，宿主重建也不会变。 */
+const BUBBLE_ATTR_SELECTOR = '[data-message-bubble]'
+/** 0.2.x 的块名片段：哈希随构建变，块名稳定。旧宿主兜底。 */
 const BUBBLE_LEAF_SELECTOR = '[class*="bubble"]'
+/** 三层合一的叶子选择器：新的先命中，旧的兜底。 */
+const BUBBLE_ANY_LEAF_SELECTOR = `${BUBBLE_ATTR_SELECTOR}, ${BUBBLE_LEAF_SELECTOR}`
 /** 旧版标记：某些场景（隔离宿主夹具）仍会带，保留以兼容既有测试与回退路径。 */
 const LEGACY_BUBBLE_SELECTOR = '[data-conversation-scroll] [data-v4-user-input-bubble]'
 
@@ -49,11 +58,14 @@ const LEGACY_BUBBLE_SELECTOR = '[data-conversation-scroll] [data-v4-user-input-b
 function collectBubbles(root: ParentNode = document): HTMLElement[] {
   const fresh: HTMLElement[] = []
   for (const base of root.querySelectorAll<HTMLElement>(BUBBLE_BASE_SELECTOR)) {
-    for (const leaf of base.querySelectorAll<HTMLElement>(BUBBLE_LEAF_SELECTOR)) {
+    // 先按公开属性取（0.3+）；命中过就不再用块名片段，避免新旧两条规则同时收进同一层嵌套。
+    const byAttr = [...base.querySelectorAll<HTMLElement>(BUBBLE_ATTR_SELECTOR)]
+    const candidates = byAttr.length > 0 ? byAttr : [...base.querySelectorAll<HTMLElement>(BUBBLE_LEAF_SELECTOR)]
+    for (const leaf of candidates) {
       // 只取最外层气泡容器：若其祖先（在 base 之内）已带 bubble 类，说明这是装饰子节点。
       let nested = false
       for (let p = leaf.parentElement; p !== null && p !== base; p = p.parentElement) {
-        if (p.matches(BUBBLE_LEAF_SELECTOR)) { nested = true; break }
+        if (p.matches(BUBBLE_ANY_LEAF_SELECTOR)) { nested = true; break }
       }
       if (!nested) fresh.push(leaf)
     }
@@ -69,7 +81,7 @@ function bubbleOf(node: Element | null): HTMLElement | null {
   if (node === null) return null
   const legacy = node.closest<HTMLElement>(LEGACY_BUBBLE_SELECTOR)
   if (legacy !== null) return legacy
-  const leaf = node.closest<HTMLElement>(BUBBLE_LEAF_SELECTOR)
+  const leaf = node.closest<HTMLElement>(BUBBLE_ANY_LEAF_SELECTOR)
   if (leaf === null) return null
   return leaf.closest<HTMLElement>(BUBBLE_BASE_SELECTOR) !== null ? leaf : null
 }

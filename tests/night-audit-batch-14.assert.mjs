@@ -43,7 +43,7 @@
  *    （@342540383）。刻度容器在 3.17.2 退为明文类 .relative.w-9 + 内联
  *    style height=getTotalSize()px（@362469185 nav JSX 子树实证，nav 内唯一，
  *    与 3.16.3 活体规格 ZCODE-INDEX-SPEC.md 结构一致）。主锚走 testid，
- *    .JXrxFq_marks 保留为遗留回退（仍装 3.17.1 的宿主）。
+ *    \[class\*="_marks"\] 保留为遗留回退（仍装 3.17.1 的宿主）。
  *    G11 幻影态（容器高>0 且 children=0）在 3.17.2 是否复现需 9224/人工目检
  *    （night4 已标注未验）；本断言只锁源码文本层，不背运行时行为。
  * 7. **official-turn-navigator.ts 侧栏动画期跳过**：开合动画期间每帧 style 写入 ⇒ 观察器每帧
@@ -216,8 +216,8 @@ assert.match(
 // ── 6. official-turn-navigator.ts：结构判定 + 空刻度接管/交还 ────────────────
 assert.match(
   official,
-  /if \(element\.matches\('\[data-testid="v4-turn-navigator"\]'\)\) return true\n\s*const hasMarks = element\.querySelector\('\.JXrxFq_marks'\) !== null\n\s*if \(hasMarks\) return true/,
-  '宿主 nav 必须在 data-testid=v4-turn-navigator（3.17.2 主锚，asar @362469140 实证）或遗留 .JXrxFq_marks 容器（3.17.1 回退）命中时就认下；不得等到出现按钮',
+  /if \(element\.matches\('\[data-testid="v4-turn-navigator"\]'\)\) return true\n\s*const hasMarks = element\.querySelector\('\[class\*="_marks"\]'\) !== null\n\s*if \(hasMarks\) return true/,
+  '宿主 nav 必须在 data-testid=v4-turn-navigator（3.17.2 主锚，asar @362469140 实证）或遗留 \[class\*="_marks"\] 容器（3.17.1 回退）命中时就认下；不得等到出现按钮',
 )
 assert.match(
   official,
@@ -231,8 +231,8 @@ assert.match(
 )
 assert.match(
   official,
-  /function markEmptyMarks\(nav: HTMLElement\): void \{\n\s*const marks = nav\.querySelector<HTMLElement>\('\.relative\.w-9, \.JXrxFq_marks'\)\n\s*if \(marks === null\) \{\n\s*nav\.removeAttribute\(OFFICIAL_TURN_EMPTY_ATTRIBUTE\)/,
-  '刻度容器必须先探 3.17.2 的 .relative.w-9 再退遗留 .JXrxFq_marks；找不到时必须撤接管标记（不能保持上一轮的 true），否则宿主重建 nav 后自绘仍被顶着',
+  /function markEmptyMarks\(nav: HTMLElement\): void \{\n\s*const marks = nav\.querySelector<HTMLElement>\('\.relative\.w-9, \[class\*="_marks"\]'\)\n\s*if \(marks === null\) \{\n\s*nav\.removeAttribute\(OFFICIAL_TURN_EMPTY_ATTRIBUTE\)/,
+  '刻度容器必须先探 3.17.2 的 .relative.w-9 再退遗留 \[class\*="_marks"\]；找不到时必须撤接管标记（不能保持上一轮的 true），否则宿主重建 nav 后自绘仍被顶着',
 )
 assert.match(
   official,

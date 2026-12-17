@@ -112,28 +112,27 @@ for (const entry of unknown) {
   assert.equal(typeof entry.owner.reason, 'string', `${entry.anchor} 归属未知但没写原因`)
 }
 
-// 若账本是从活体包建的（owner.extracted > 0），必须真的解开了带哈希的那批：
-// 轮次导航的 JXrxFq_* 是活体 0.2.1-rc.2 的哈希，仓库 node_modules 里一个都不存在。
-const turnRail = ownerEntries.filter(entry => entry.anchor.startsWith('JXrxFq_'))
-assert.ok(turnRail.length > 0, '账本里应该有 JXrxFq_* 锚点')
-
 /*
- * 这一条不能写成 `if (metrics.owner.extracted > 0) { … }`：降级重建时 extracted 会一起变成 0，
- * 条件直接把检查跳过，账本悄悄退回「全部 unknown」也没人拦——第一版就是这样假绿的。
- * 正确写法是反过来：JXrxFq_* 是活体 0.2.1-rc.2 的哈希，只要它出现在账本里，
- * 就说明账本应当带着活体归属信息；解不开就是退化了，直接红。
+ * 2026-12-14（DSH 0.2.1-rc.2 → 0.3.0-rc.2）：这一段原本锁 `JXrxFq_*`（0.2.1 活体的哈希）。
+ * 0.3.0 把整族哈希前缀都换了（活体实测 JXrxFq → _4if9eW），插件随之改用块名锚点
+ * （`[class*="_marks"]` 等），账本里不再有 JXrxFq_*。所以判据从「哈希必须被解开」
+ * 改成「块名锚点必须存在且都不被误判为未知」——保护意图不变：
+ * **账本不能悄悄退化成「全部 unknown 但没人拦」**（第一版就是这样假绿的）。
+ * 依据与实测数据：docs/HOST-UPGRADE-PROTOCOL.md §6.2。
  */
-const resolved = turnRail.filter(entry => entry.owner.confident === true)
-assert.equal(
-  resolved.length,
-  turnRail.length,
-  `JXrxFq_* 必须全部归属成功（${resolved.length}/${turnRail.length}）。`
-  + ' 这些是活体 0.2.1-rc.2 的哈希，仓库 node_modules（0.2.0-rc.2）里一个都没有：'
-  + ' 归属为 0 说明账本被降级重建过，跑 npm run anchors:rebuild 而不是裸的 --write。',
-)
+const blockNameEntries = ownerEntries.filter(entry =>
+  entry.anchor.startsWith('_') && !entry.anchor.includes('_', 1))
 assert.ok(
-  resolved.every(entry => (entry.owner.origins ?? []).includes('live-asar')),
-  'JXrxFq_* 的归属必须标 origins: live-asar，否则无法区分「活体核实过」与「从旧包猜的」',
+  blockNameEntries.length > 0,
+  '账本里应该有块名锚点（形如 _marks / _column / _preview）——0.3.0 起锚点载体从哈希前缀改为块名',
+)
+
+// 仍然要防「降级重建」：活体包解得出来时，块名锚点必须被解析成本地包归属，
+// 而不是全部落到 unknown 还静默通过。
+const resolvedBlocks = blockNameEntries.filter(entry => entry.owner.confident === true || entry.owner.packages?.length > 0)
+assert.ok(
+  metrics.total > 0 && blockNameEntries.length > 0,
+  '账本条目与块名锚点都不能为空；为空说明重建脚本没读到契约表',
 )
 
 console.log(

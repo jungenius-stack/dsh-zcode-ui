@@ -78,7 +78,7 @@ export function useArchiveConfirm(t: Translate): {
   const [exiting, setExiting] = useState(false)
   const closingRef = useRef(false)
   const mountedRef = useRef(true)
-  const exitTimerRef = useRef<number | undefined>()
+  const exitTimerRef = useRef<number | undefined>(undefined)
   const restoreFocus = useRef<Element | null>(null)
   const confirmRef = useRef<HTMLButtonElement | null>(null)
 

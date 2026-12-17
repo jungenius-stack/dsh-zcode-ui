@@ -14,7 +14,15 @@ export const COMPOSER_TOOL_MENU_STYLE = `
    而补丁与主规则各写一份，值容易漂移。
    同系令牌 --dcu-tip-bg / --dcu-tip-shadow 早已用在侧栏浮层上，这里接同一对令牌，
    让「浮层表面」在仓库里有**一个**定义而不是每处一份字面量。 */
-:is([data-dcu-tool-menu],[class*="_heroWorkspaceRow"] [data-gitgraph-popover]){box-sizing:border-box;max-height:var(--dcu-tool-menu-height,360px)!important;padding:4px!important;border-radius:var(--dsw-radius-lg)!important;background:var(--dsw-specific-menu,var(--dcu-tip-bg))!important;backdrop-filter:var(--dsw-menu-backdrop-filter,none)!important;color:var(--dsw-alias-label-primary);box-shadow:var(--dcu-tip-shadow)!important;display:flex;flex-direction:column;gap:2px;z-index:1100}
+/* 视觉令牌：所有被插件标记的菜单（含宿主 0.3 的 MenuSurface，标记为 surface）。 */
+:is([data-dcu-tool-menu],[class*="_heroWorkspaceRow"] [data-gitgraph-popover]){box-sizing:border-box;border-radius:var(--dsw-radius-lg)!important;background:var(--dsw-specific-menu,var(--dcu-tip-bg))!important;backdrop-filter:var(--dsw-menu-backdrop-filter,none)!important;color:var(--dsw-alias-label-primary)}
+/* 外壳与定位：只给插件接管的 portal/inline 与 Git 弹窗。
+   2026-12-16（0.3 适配，V-1）：宿主 0.3 的 MenuSurface（data-model-menu / *_surface）
+   用 CSS Anchor Positioning 自己定位，elevation 由 zcode-theme.ts 的语义规则写入
+   --dsw-elevation-prominent（1px 环 + shadow-md）。插件不再接管这类菜单的
+   position/z-index/box-shadow/max-height/padding，否则强制投影会把
+   1px 描边环盖掉，强行 fixed 也会和宿主锚定定位打架。 */
+:is([data-dcu-tool-menu=portal],[data-dcu-tool-menu=inline],[class*="_heroWorkspaceRow"] [data-gitgraph-popover]){max-height:var(--dcu-tool-menu-height,360px)!important;padding:4px!important;box-shadow:var(--dcu-tip-shadow)!important;display:flex;flex-direction:column;gap:2px;z-index:1100}
 /* night2 surface-1 #7：壳底优先消费 --dsw-specific-menu，其值定义在 zcode-theme.ts
    尾部追加块（浅 #fff / 深 #2b2b2b，ZCode --color-menu 同值）——本文件不落颜色字面量
    （design-system 颜色字面量口径），也不进 zcode-tokens.ts 全局映射（宿主 asar 里该
@@ -28,7 +36,7 @@ export const COMPOSER_TOOL_MENU_STYLE = `
 [class*="_heroWorkspaceRow"] [data-gitgraph-popover]:not([data-dcu-tool-menu=portal]){top:auto!important;bottom:calc(100% + 4px)!important}
 /* 原先这里还有一条 body[data-ds-dark-theme] …{background:#2b2b2b!important;…} 的暗色补丁，
    现在由 --dcu-tip-bg / --dcu-tip-shadow 的暗色值统一承担（见文件头注释），补丁已删。 */
-:is([data-dcu-tool-menu],[class*="_heroWorkspaceRow"] [data-gitgraph-popover])>[class*="_viewport"]{min-height:0;max-height:none;overflow-y:auto;scrollbar-width:none}
+:is([data-dcu-tool-menu=portal],[data-dcu-tool-menu=inline],[class*="_heroWorkspaceRow"] [data-gitgraph-popover])>[class*="_viewport"]{min-height:0;max-height:none;overflow-y:auto;scrollbar-width:none}
 :is([data-dcu-tool-menu],[class*="_heroWorkspaceRow"] [data-gitgraph-popover]) :is([role=menuitem],[role=menuitemradio],[role=menuitemcheckbox],[role=option]){box-sizing:border-box;min-height:28px;padding:0 8px;gap:8px;border-radius:var(--dsw-radius-md);font-size:var(--dsw-font-size-base);line-height:21px}
 :is([data-dcu-tool-menu],[class*="_heroWorkspaceRow"] [data-gitgraph-popover]) :is([role=menuitem],[role=menuitemradio],[role=option]):hover:not(:disabled),:is([data-dcu-tool-menu],[class*="_heroWorkspaceRow"] [data-gitgraph-popover]) [class*="_selected"],:is([data-dcu-tool-menu],[class*="_heroWorkspaceRow"] [data-gitgraph-popover]) [aria-selected=true],:is([data-dcu-tool-menu],[class*="_heroWorkspaceRow"] [data-gitgraph-popover]) [aria-checked=true]{background:var(--dsw-specific-menu-item-hover,var(--dcu-sidebar-hover))}
 :is([data-dcu-tool-menu],[class*="_heroWorkspaceRow"] [data-gitgraph-popover]) [class*="_itemIcon"] svg{width:16px;height:16px}
@@ -54,7 +62,7 @@ export const COMPOSER_TOOL_MENU_STYLE = `
 [data-conversation-scroll] [data-trigger-menu] [role=option]{box-sizing:border-box;width:100%;min-width:0;min-height:28px;padding:0 8px;gap:8px;border-radius:var(--dsw-radius-md);font-size:var(--dsw-font-size-base);line-height:21px}
 [data-conversation-scroll] [data-trigger-menu] [role=option][aria-selected=true]{background:var(--dsw-specific-menu-item-hover,var(--dcu-sidebar-hover))}
 /* night13 R4 已回退（2026-11-05 用户报「项目菜单超出屏幕」）。
-   原实现用 :has(._item_4ub78_90) 收窄，但该类名是宿主**通用菜单项**组件，
+   原实现用 :has() 收窄到某个 0.2.x 哈希类名（宿主**通用菜单项**组件；0.3 已换族），
    会话管理菜单、任务右键菜单、项目子菜单全都命中 → 全部被强制成 min-width:256px，
    子菜单叠加父菜单宽度后溢出视口右侧。
 
@@ -118,8 +126,12 @@ export function observeComposerToolMenus(copy: { search: string; empty: string }
         book.captureInlineStyle(menu, property)
       }
 
-      const portal = getComputedStyle(menu).position === 'fixed'
-      menu.setAttribute('data-dcu-tool-menu', portal ? 'portal' : 'inline')
+      // 2026-12-16（0.3 适配，V-1）：宿主 MenuSurface（data-model-menu 或 *_surface 类）
+      // 自己用 CSS Anchor Positioning 定位；插件只做 token 级视觉，不再抢定位。
+      const className = typeof menu.className === 'string' ? menu.className : ''
+      const hostSurface = menu.hasAttribute('data-model-menu') || /(?:^|\s)[A-Za-z0-9_-]+_surface(?:\s|$)/.test(className)
+      const portal = !hostSurface && getComputedStyle(menu).position === 'fixed'
+      menu.setAttribute('data-dcu-tool-menu', hostSurface ? 'surface' : portal ? 'portal' : 'inline')
       const isProject = trigger.matches('[class*="_heroWorkspaceRow"]>button:first-child')
       const viewport = menu.querySelector<HTMLElement>(':scope>[class*="_viewport"]')
       if (isProject && viewport !== null && menu.querySelector('input') === null) {
@@ -189,12 +201,14 @@ export function observeComposerToolMenus(copy: { search: string; empty: string }
         menu.style.setProperty('--dcu-tool-menu-y', `${y}px`)
       }
 
-      resize = new ResizeObserver(place)
-      resize.observe(menu)
-      resize.observe(trigger)
-      window.addEventListener('resize', place)
-      window.addEventListener('scroll', place, true)
-      place()
+      if (!hostSurface) {
+        resize = new ResizeObserver(place)
+        resize.observe(menu)
+        resize.observe(trigger)
+        window.addEventListener('resize', place)
+        window.addEventListener('scroll', place, true)
+        place()
+      }
       mounted.set(menu, disposeMount)
     } catch (error) {
       try {
