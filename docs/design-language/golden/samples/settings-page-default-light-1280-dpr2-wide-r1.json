@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "sampleId": "settings-page-default-light-1280-dpr2-wide-r1",
   "status": "approved",
-  "approvalId": "user-approved-2026-12-06-golden-settings-title",
+  "approvalId": "owner-approved-2026-12-27-golden-settings-title",
   "component": "settings-page",
   "state": "default",
   "variant": {
@@ -26,7 +26,7 @@
     "asarSha256": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
     "capturedAt": "2026-12-06T11:08:35.373Z",
     "capturePath": "docs/design-language/golden/captures/4.1.2/settings-title-light-1280.json",
-    "captureSha256": "12abe204dabee2234582db02b15c64a6c01438557c709e2640ed4fe1c946c8c8",
+    "captureSha256": "351e756d55f0564c67f2b704e843c06bb89c7af0b719a5e1f75a51093e09592c",
     "itemName": "settings-title"
   },
   "roles": [
@@ -58,5 +58,5 @@
     "height": 800
   },
   "supersedes": null,
-  "notes": "4.4 首个真实样本（设置页标题，ZCode 4.1.2 活体），status=approved（2026-12-06 用户批准）。采集环境 1280x800 / dpr2 / 浅色主题，采集时 ZCode 停在设置页「外观」。颜色格式差异：基线 components.settingsTitle.computed.color 记为 oklch(0.205 0 0)，采集器经 canvas 归一化为 #171717，两者是同一颜色的不同表示；样本 props 按 4.1 的 E 检查要求照抄采集器的归一化值，不改写为 oklch。截图存 zcode-lab/golden-shots/（local-only，PNG 不入库），SHA 已钉入 screenshot.sha256。"
+  "notes": "4.4 首个真实样本（设置页标题，ZCode 4.1.2 活体），status=approved（2026-12-06 用户批准）。采集环境 1280x800 / dpr2 / 浅色主题，采集时 ZCode 停在设置页「外观」。颜色格式差异：基线 components.settingsTitle.computed.color 记为 oklch(0.205 0 0)，采集器经 canvas 归一化为 #171717，两者是同一颜色的不同表示；样本 props 按 4.1 的 E 检查要求照抄采集器的归一化值，不改写为 oklch。截图存 zcode-lab/golden-shots/（local-only，PNG 不入库），SHA 已钉入 screenshot.sha256。2026-12-27：来源抓取做了隐私脱敏（会话名/项目名替换为 <redacted:len=N>），本条目 settings-title 本身未变（text=「外观」，itemSha256 不变），只有 source.captureSha256 随之更新；批准记录见 approvals/2026-12-27.json。"
 }

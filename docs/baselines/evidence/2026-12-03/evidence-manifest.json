@@ -313,8 +313,8 @@
       "id": "live/zcode-plugins-live.json",
       "committedPath": "live/zcode-plugins-live.json",
       "sourcePath": "zcode-lab/live-2026-12-02/zcode-plugins-live.json",
-      "sha256": "9062e2fc27e170cc289d677ee9fd05682190dfa0334eed8316f83aa47898c177",
-      "bytes": 136113,
+      "sha256": "bd22225cd4d1afdd3c9fffb4f1c80d03ad0133c399ed6ab585312ef8391e8919",
+      "bytes": 78575,
       "roles": [
         "colors.foreground",
         "components.installedGroupHeading",
@@ -337,8 +337,8 @@
       "id": "live/zcode-settings-外观-live.json",
       "committedPath": "live/zcode-settings-外观-live.json",
       "sourcePath": "zcode-lab/live-2026-12-02/zcode-settings-外观-live.json",
-      "sha256": "0a9f82e9a33d76d05d156da0787df4adeb9a79457eeb3212289d63daee9f4bd6",
-      "bytes": 17766,
+      "sha256": "08b2f315c76e5e6d7037b2b5cda3c6c3c72a47130ce8bae5f3be8f95ef559b02",
+      "bytes": 17278,
       "roles": [
         "components.settingsTitle",
         "typography.settingsTitleLg"
@@ -352,8 +352,8 @@
       "id": "live/zcode-settings-常规-live.json",
       "committedPath": "live/zcode-settings-常规-live.json",
       "sourcePath": "zcode-lab/live-2026-12-02/zcode-settings-常规-live.json",
-      "sha256": "3d473dd4299263a4e66ccb46b3f2f6ca8b965936e2437a7b686a0767484a206e",
-      "bytes": 16666,
+      "sha256": "5cb095318b9d92261b2e12f60927865935dcc46a6f66efc55b690f8cb4024754",
+      "bytes": 16178,
       "roles": [
         "components.settingsTitle",
         "typography.settingsTitleLg"
@@ -367,8 +367,8 @@
       "id": "live/zcode-settings.json",
       "committedPath": "live/zcode-settings.json",
       "sourcePath": "zcode-lab/live-2026-12-02/zcode-settings.json",
-      "sha256": "0d7fbfaf7febaa73ed09bdf56c21a4e216afffb5b10ab6594810a5749b0f72fb",
-      "bytes": 9131,
+      "sha256": "11abd67f7e7fef123bd440b978221080533696becac94fe885a232f69e6b4a95",
+      "bytes": 9200,
       "roles": [
         "colors.foreground",
         "colors.foregroundSubtle",

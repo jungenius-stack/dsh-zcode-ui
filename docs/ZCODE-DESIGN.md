@@ -281,10 +281,10 @@
 | 批准基线 | docs/baselines/zcode-4.1.2.json |
 | baseline SHA-256 | 90d9bc003795b8abb7cb4c097d87765d22fd17838da666b05a0e35c184e2c0fe |
 | 证据清单 | docs/baselines/evidence/2026-12-03/evidence-manifest.json |
-| evidence manifest SHA-256 | 7d3c1797a833133f4bf1aa40781a6f15c922743bddf437f8b736fd196e3b59c5 |
-| 批准记录 | docs/baselines/approvals/2026-12-04.json |
-| approval ID | user-approved-2026-12-04-2.6a-metadata |
-| approvedBy / approvedAt | jungenius-stack / 2026-12-04 |
+| evidence manifest SHA-256 | 26f0cb531def9299a48d5cb196a934dd705ac35d6d2252be04eeae41a39cd3c9 |
+| 批准记录 | docs/baselines/approvals/2026-12-27.json |
+| approval ID | owner-approved-2026-12-27-privacy-redaction |
+| approvedBy / approvedAt | jungenius-stack / 2026-12-27 |
 | asar SHA-256 | 272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627 |
 | asar styles | /out/renderer/assets/styles-BBAJDbtu.css (493689 B, 3cd9d32fc96e44e49b9879a2142f55d1533217171245f0fbc139bb753ddf6745) |
 

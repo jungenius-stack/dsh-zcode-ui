@@ -22,9 +22,9 @@
   },
   "approved": {
     "approval": {
-      "path": "docs/baselines/approvals/2026-12-04.json",
-      "id": "user-approved-2026-12-04-2.6a-metadata",
-      "approvedAt": "2026-12-04",
+      "path": "docs/baselines/approvals/2026-12-27.json",
+      "id": "owner-approved-2026-12-27-privacy-redaction",
+      "approvedAt": "2026-12-27",
       "approvedBy": "jungenius-stack"
     },
     "baseline": "docs/baselines/zcode-4.1.2.json",
@@ -34,7 +34,7 @@
     "evidence": {
       "dir": "docs/baselines/evidence/2026-12-03",
       "manifest": "docs/baselines/evidence/2026-12-03/evidence-manifest.json",
-      "manifestSha256": "7d3c1797a833133f4bf1aa40781a6f15c922743bddf437f8b736fd196e3b59c5",
+      "manifestSha256": "26f0cb531def9299a48d5cb196a934dd705ac35d6d2252be04eeae41a39cd3c9",
       "files": 9,
       "roles": 90,
       "capturedAt": "2026-12-01T17:00:13.409Z"
