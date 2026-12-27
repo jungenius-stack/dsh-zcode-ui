@@ -12,11 +12,14 @@
  *
  * 用法:
  *   node scripts/deploy.mjs [--profile desktop] [--target <path>] [--repo <path>] [--json]
- *   node scripts/deploy.mjs --apply --approval <记录> [--migrate-symlink]
+ *   node scripts/deploy.mjs --apply --approval <记录> [--migrate-symlink] [--keep <n>]
+ *
+ * --keep <n>（2026-12-27）：部署成功后只保留最近 n 份备份（.bak-* / .symlink-* 及其 .txt 记录）
+ * 与部署清单，更早的删除。不传 = 不清理（此前每次部署都留一份完整副本，从无上限）。
  */
-import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readlinkSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { dirname, join, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DEPLOY_ENTRIES, deploySet, diffFileSets, hashPairs, hashRuntime } from './lib/runtime-files.mjs'
 
@@ -37,7 +40,7 @@ function fail(message) {
 // 参数守卫：拒绝未知位置参数与未知开关。
 // 动机：`npm run deploy --apply ...` 会被 npm 吞掉 `--apply`，脚本只收到一个位置参数，
 // 曾经静默跑成 dry-run 并以 0 退出。出现位置参数必须直接失败。
-const VALUE_FLAGS = new Set(['--profile', '--target', '--repo', '--approval', '--manifest'])
+const VALUE_FLAGS = new Set(['--profile', '--target', '--repo', '--approval', '--manifest', '--keep'])
 const BOOL_FLAGS = new Set(['--apply', '--migrate-symlink', '--json'])
 const positionals = []
 for (let i = 2; i < process.argv.length; i += 1) {
@@ -63,6 +66,9 @@ const APPLY = flag('--apply')
 const APPROVAL = arg('--approval')
 const MIGRATE_SYMLINK = flag('--migrate-symlink')
 const JSON_OUT = flag('--json')
+const KEEP_RAW = arg('--keep')
+const KEEP = KEEP_RAW === undefined ? null : Number(KEEP_RAW)
+if (KEEP !== null && (!Number.isInteger(KEEP) || KEEP < 0)) fail('--keep 需要一个非负整数：保留最近几份备份，其余在部署成功后删除')
 
 function lstatSafe(path) {
   try {
@@ -99,6 +105,37 @@ function rollbackPlan(before) {
     return `回滚两步：1) mv ${TARGET} ${TARGET}.failed-<时间戳>；2) mv ${TARGET}.bak-<时间戳> ${TARGET}`
   }
   return `目标原本不存在：rm -rf ${TARGET}`
+}
+
+const BACKUP_STAMP = /(^bak-|^symlink-)(\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z)(\.txt)?$/
+
+/**
+ * --keep N：按时间戳把备份与清单配对，保留最近 N 组，其余删除。
+ * 只认 TARGET 同目录下、以「<TARGET 名>.bak-<时间戳>」「.symlink-<时间戳>[.txt]」「.deploy-manifest-<时间戳>.json」
+ * 命名的邻居；TARGET 本身与其它文件一概不碰。时间戳定宽，字典序即时间序。
+ */
+function pruneBackups(keep) {
+  const parent = dirname(TARGET)
+  const base = basename(TARGET)
+  const groups = new Map()
+  for (const name of readdirSync(parent)) {
+    if (!name.startsWith(`${base}.`)) continue
+    const suffix = name.slice(base.length + 1)
+    const backup = BACKUP_STAMP.exec(suffix)
+    const manifest = /^deploy-manifest-(\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z)\.json$/.exec(suffix)
+    const stamp = backup?.[2] ?? manifest?.[1]
+    if (stamp === undefined || stamp === null) continue
+    groups.set(stamp, [...(groups.get(stamp) ?? []), join(parent, name)])
+  }
+  const ordered = [...groups.entries()].sort(([left], [right]) => right.localeCompare(left))
+  const removed = []
+  for (const [, paths] of ordered.slice(keep)) {
+    for (const path of paths) {
+      rmSync(path, { recursive: true, force: true })
+      removed.push(path)
+    }
+  }
+  return removed
 }
 
 function copyPairs(pairs, staging) {
@@ -239,3 +276,13 @@ console.log(`  审批记录：${APPROVAL}`)
 if (symlinkRecord) console.log(`  软链记录：${symlinkRecord}`)
 if (backupPath) console.log(`  备份：${backupPath}`)
 console.log(`  清单：${manifestPath}`)
+if (KEEP !== null) {
+  // 清理失败不算部署失败：新产物已就位、回滚备份也在。只报告，让人来看。
+  try {
+    const removed = pruneBackups(KEEP)
+    console.log(`  旧备份清理（--keep ${KEEP}）：删除 ${removed.length} 项`)
+    for (const path of removed) console.log(`    - ${path}`)
+  } catch (error) {
+    console.log(`  ⚠ 旧备份清理失败（--keep ${KEEP}）：${error.message}；备份原样保留，请手动处理`)
+  }
+}

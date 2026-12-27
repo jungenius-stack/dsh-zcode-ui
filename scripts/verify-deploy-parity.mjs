@@ -35,7 +35,9 @@ const DEPLOY_ROOT = resolve(
 const REQUIRE = process.argv.includes('--require')
 
 if (!existsSync(DEPLOY_ROOT)) {
-  console.log('· 部署位不存在，跳过')
+  // 2026-12-27：此前打印「跳过」却以 0 退出；gate 只认 NOT_APPLICABLE / SKIP 开头，于是把这条记成 PASS——
+  // 干净检出 / CI 上没有部署位，这是一条假绿。按 NOT_APPLICABLE 输出并在允许清单登记，到期自动变 FAIL。
+  console.log('NOT_APPLICABLE: 部署目录不存在（干净检出 / CI 无部署位），无从比对')
   process.exit(0)
 }
 

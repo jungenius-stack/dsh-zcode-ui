@@ -130,6 +130,42 @@ test('deploy apply 到不存在目标：创建实体目录与清单', () => {
   rmSync(repo, { recursive: true, force: true })
 })
 
+/*
+ * 2026-12-27：--keep N。此前每次部署都留一份完整副本和清单，从无上限（本机一度堆到 31 份 / 104MB）。
+ * 默认不传 = 不清理，保持既有行为；传了才按时间戳保留最近 N 组。
+ */
+test('deploy --keep N：部署成功后只保留最近 N 组备份与清单；不带 --keep 不动旧备份', () => {
+  const repo = makeRepo()
+  const parent = temp('target-parent')
+  const target = join(parent, 'dsh-zcode-ui')
+  write(join(target, 'lib', 'client.js'), 'export const marker = "v0"\n')
+  write(join(target, 'package.json'), '{}\n')
+  const backups = () => readdirSync(parent).filter(name => name.startsWith('dsh-zcode-ui.bak-')).sort()
+  const manifests = () => readdirSync(parent).filter(name => name.startsWith('dsh-zcode-ui.deploy-manifest-'))
+  const deploy = (version, extra = []) => {
+    write(join(repo, 'dist', 'client.js'), `export const marker = "${version}"\n`)
+    return run(DEPLOY, ['--repo', repo, '--target', target, '--apply', '--approval', 'test-approval', ...extra])
+  }
+
+  for (const version of ['v1', 'v2']) assert.equal(deploy(version).status, 0)
+  assert.equal(backups().length, 2, '不带 --keep 时两份备份都保留')
+  assert.equal(manifests().length, 2)
+
+  const pruned = deploy('v3', ['--keep', '1'])
+  assert.equal(pruned.status, 0, pruned.stderr)
+  assert.match(pruned.stdout, /--keep 1/)
+  assert.equal(backups().length, 1, '--keep 1 后只剩最近一份备份')
+  assert.equal(manifests().length, 1, '清单与备份同步清理')
+  assert.equal(readFileSync(join(parent, backups()[0], 'lib', 'client.js'), 'utf8'), 'export const marker = "v2"\n', '留下的是上一轮（v2）')
+  assert.equal(readFileSync(join(target, 'lib', 'client.js'), 'utf8'), 'export const marker = "v3"\n', '活动目录不受清理影响')
+
+  const invalid = deploy('v4', ['--keep', 'abc'])
+  assert.equal(invalid.status, 2)
+  assert.match(invalid.stderr, /--keep/)
+  assert.equal(readFileSync(join(target, 'lib', 'client.js'), 'utf8'), 'export const marker = "v3"\n', '非法 --keep 在写盘前就被拒绝')
+  rmSync(repo, { recursive: true, force: true })
+})
+
 test('实体目录部署后：两步回滚恢复原目录，不产生嵌套备份', () => {
   const repo = makeRepo()
   const target = join(temp('target-parent'), 'dsh-zcode-ui')

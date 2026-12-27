@@ -443,7 +443,14 @@ for (const [lane, script, label] of [
     add(lane, label, STATUS.PASS, lastLines(result.output).split('\n').filter(Boolean)[0] ?? 'ok')
     continue
   }
-  if (/EADDRNOTAVAIL|ECONNREFUSED|没有可用的调试端口|connect/i.test(result.output)) {
+  /*
+   * 2026-12-27：这条判定此前是 /…|connect/i。
+   * - 无边界的 connect 会把任何输出里带 connect / Connection / disconnect 的**真实回归**降级成 SKIP；
+   * - 而脚本在没有宿主时的真实输出是 zcode-cdp 的「[FAIL] 连不上 9223 端口，也没有找到 DevToolsActivePort
+   *   文件」，四个旧备选一个都不命中——干净检出 / CI 上其实落到了下面的 FAIL 分支。
+   * 现在只认精确的错误码与脚本自己的提示语。
+   */
+  if (/EADDRNOTAVAIL|ECONNREFUSED|没有可用的调试端口|\[FAIL\] 连不上 \d+ 端口/.test(result.output)) {
     add(lane, label, STATUS.SKIP, `活宿主不可用（9223 未开），未执行：${lastLines(result.output).slice(0, 100)}`)
     continue
   }

@@ -38,6 +38,13 @@
       "owner": "repo"
     },
     {
+      "lane": "layout",
+      "check": "scripts/verify-deploy-parity.mjs",
+      "reason": "未安装部署目录时（CI）该检查不适用；2026-12-27 起按 NOT_APPLICABLE 输出，不再以 0 退出冒充 PASS",
+      "dueDate": "2027-03-31",
+      "owner": "repo"
+    },
+    {
       "lane": "sentinel",
       "check": "no-zcode",
       "reason": "本机未安装 ZCode（CI / 其他机器）时上游哨兵不适用",
