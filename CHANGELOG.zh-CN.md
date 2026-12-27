@@ -4,6 +4,30 @@
 
 **dsh-zcode-ui** 的发布日志。本包 fork 自 [dsh-codex-ui](https://github.com/MichengAI/dsh-codex-ui)@1.1.34，上游在该版本之前的完整历史见 [docs/UPSTREAM-CHANGELOG.zh-CN.md](docs/UPSTREAM-CHANGELOG.zh-CN.md)。
 
+## 2.4.0 - 2026-12-27
+
+**适配 DSH 0.3.0-rc.2，全量审计代码库并修复审计发现的问题。**
+
+兼容与运行时：
+
+- 适配 DSH 0.3.0-rc.2：`tools.getAll`、`auth: 'required'` 路由、0.3 的顶栏/菜单/轮次导航选择器、React 19，以及会话移动走 0.3 的 `sessionData` 恢复路径；`engines.dsh` 与全部 11 条 peer 范围放宽到 `>=0.2.3-alpha.2 <0.4.0-0`，`react`/`react-dom` peer 改为 `^19.3.1`。
+- 按 React 19 重新生成 `pnpm-lock.yaml`（干净克隆上 `pnpm install --frozen-lockfile` 现在可用）。
+- 兼容 0.3 primitives 菜单的 `anchorPoint`/`anchorRef` 属性（修复顶栏「更多操作」菜单掉到侧栏、右键菜单不跟鼠标）。
+- 会话移动：走 0.3 的 `sessionData` 恢复路径、迁移前先 flush、提交前校验迁移后的工件。
+
+审计修复：
+
+- 工作区置顶/分组偏好按 profile 解析（`resolveProfileDirectory`）：桌面端写自己的文件，不再与 web profile 共用一份，两边不再互相剪掉对方的分组成员。
+- 轮次索引观察器按帧合并工作；它写到轨道上的 `--dcu-*` 不再每帧叫醒 `official-turn-navigator`。
+- 脱离文档的用户气泡释放它们的 `ResizeObserver` 并还原原始属性。
+- CSS 作用域：审批卡 `[class*="_card"]` 规则限在会话滚动区内，设置页 `[class*=selector]` 规则限在插件自己渲染的通用区，去掉 `<html>` 上没人消费的 `dark` 类。
+- 设置页配置文件绑定对旧宿主判空；顶栏按钮的 aria-label 与 28px 选择器跟随界面语言（中/英）。
+- 安装/更新不再关闭 pnpm 的发布冷静期（去掉 `--config.minimumReleaseAge=0`）；「全部安装/更新」按钮先弹确认并写明将处理的插件数。
+- 门禁：活宿主判定不再把任何含 `connect` 的失败降级为 SKIP；没有部署目录时 `verify-deploy-parity` 报 NOT_APPLICABLE 而不是假 PASS；`deploy.mjs` 新增显式 `--keep <n>`。
+- 隐私：已提交抓取文件里的个人内容（会话标题、项目名、对话正文、restoreSession id）换成 `<redacted:len=N>`；证据清单、黄金样本、批准记录与基线文档同步重生成。
+
+测试：69 条断言、60 个 vitest 文件（495 通过 / 1 跳过）、23 个布局脚本、干净构建逐文件一致；DSH 0.3.0-rc.2 活宿主检查全过（锚点契约、a11y、响应式 18/18）。
+
 ## 2.3.16 - 2026-12-11
 
 **输入框上方那条工作区行比输入框窄一截，所以主页面底部看起来像两个宽度不同的盒子叠在一起。**

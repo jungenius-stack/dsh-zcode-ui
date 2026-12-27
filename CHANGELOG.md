@@ -4,6 +4,30 @@
 
 Releases of **dsh-zcode-ui**. This package is a fork of [dsh-codex-ui](https://github.com/MichengAI/dsh-codex-ui)@1.1.34; the full upstream history up to that version lives in [docs/UPSTREAM-CHANGELOG.md](docs/UPSTREAM-CHANGELOG.md).
 
+## 2.4.0 - 2026-12-27
+
+**DSH 0.3.0-rc.2 adaptation, a full audit of the codebase, and fixes for the issues it found.**
+
+Compatibility and runtime:
+
+- Adapt to DSH 0.3.0-rc.2: `tools.getAll`, `auth: 'required'` routes, the 0.3 header/menu/turn-navigator selectors, React 19, and session move through the 0.3 `sessionData` restore path; `engines.dsh` and all 11 peer ranges widened to `>=0.2.3-alpha.2 <0.4.0-0`, `react`/`react-dom` peers `^19.3.1`.
+- `pnpm-lock.yaml` regenerated for React 19 (`pnpm install --frozen-lockfile` now works on a clean clone).
+- Menu compatibility shim for the 0.3 primitives `anchorPoint`/`anchorRef` props (fixes the header "more" menu landing in the sidebar and context menus not following the pointer).
+- Session move: restore via the 0.3 `sessionData` path, flush before reading, verify the moved artifact before commit.
+
+Audit fixes:
+
+- Workspace pin/group preferences now resolve per profile (`resolveProfileDirectory`): the desktop profile writes its own file instead of sharing the web profile's, so the two profiles no longer prune each other's group memberships.
+- Turn-rail observer work is coalesced to one animation frame; its `--dcu-*` writes no longer wake `official-turn-navigator` on every frame.
+- User bubbles that leave the document release their `ResizeObserver` and restore original attributes.
+- CSS scoping: the approval-card `[class*="_card"]` rule is limited to the conversation scroll area, the settings dropdown `[class*=selector]` rule to the plugin's own general section, and the unused `dark` class on `<html>` is gone.
+- Settings-document binding is null-safe for older hosts; header button aria-labels and the 28px selector follow the interface language (zh / en).
+- Install/update no longer disables pnpm's release-age cooldown (`--config.minimumReleaseAge=0` removed); the "Install/update all" button now asks for confirmation with the number of affected plugins.
+- Gate: the live-host detection no longer downgrades any failure whose output contains `connect` to SKIP; `verify-deploy-parity` without a deploy directory reports NOT_APPLICABLE instead of a false PASS; `deploy.mjs` gained an opt-in `--keep <n>`.
+- Privacy: personal content in the committed captures (session titles, project names, conversation text, restoreSession ids) replaced with `<redacted:len=N>`; evidence manifest, golden sample, approvals and baseline docs regenerated.
+
+Testing: 69 assertions, 60 vitest files (495 passed / 1 skipped), 23 layout scripts, clean build parity; live checks on the DSH 0.3.0-rc.2 host pass (anchor contract, a11y, responsive 18/18).
+
 ## 2.3.16 - 2026-12-11
 
 **The workspace row above the composer was narrower than the composer itself, so the bottom of the home view looked like two stacked boxes of different widths.**
