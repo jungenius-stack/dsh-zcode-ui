@@ -231,3 +231,31 @@ test('侧栏 motion 属性移除后补跑重算', async (t) => {
   assert.equal(h.content.style.maxHeight, '120px')
   dispose()
 })
+
+/*
+ * 2026-12-27：气泡脱离文档后必须回收。此前跟踪集合只在整插件停用时清空，
+ * 每切一次会话，旧会话的全部气泡连同各自的 ResizeObserver 都被强引用到停用为止。
+ */
+test('气泡脱离文档后：ResizeObserver 断开、原始值还原；重新挂回按干净状态重新处理', async (t) => {
+  const h = harness(t)
+  h.bubble.setAttribute('data-dcu-bubble-state', 'host-state')
+  const dispose = installUserBubbleCollapse()
+  assert.equal(h.content.style.maxHeight, '120px')
+  const observer = h.resizeObservers.at(-1)
+  assert.equal(observer.disconnectCount, 0)
+
+  h.bubble.remove()
+  await new Promise(resolve => setTimeout(resolve, 0))
+  assert.equal(observer.disconnectCount, 1, '脱离文档后它的 ResizeObserver 必须被断开')
+  assert.equal(h.content.style.maxHeight, '', '脱离文档时还原插件写入的 max-height')
+  assert.equal(h.bubble.getAttribute('data-dcu-bubble-state'), 'host-state')
+
+  // 同一个节点被宿主重新挂回：当作新气泡重新处理，不能把插件上次写入的值当成原始值。
+  h.dom.window.document.querySelector('[data-slot]').append(h.bubble)
+  await new Promise(resolve => setTimeout(resolve, 0))
+  h.flushFrames()
+  assert.equal(h.content.style.maxHeight, '120px')
+  dispose()
+  assert.equal(h.content.style.maxHeight, '')
+  assert.equal(h.bubble.getAttribute('data-dcu-bubble-state'), 'host-state')
+})

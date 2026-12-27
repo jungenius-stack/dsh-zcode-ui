@@ -264,28 +264,51 @@ export function syncUserBubble(bubble: HTMLElement, onResize?: (bubble: HTMLElem
   apply(bubble, state)
 }
 
+/** 还原一个气泡的原始 DOM 并释放它的资源；已脱离文档的和停用时统一走这里。 */
+function releaseBubble(bubble: HTMLElement, state: BubbleState): void {
+  state.disposed = true
+  state.resizeObserver?.disconnect()
+  state.resizeObserver = undefined
+  if (state.originalMaxHeight === '') state.content.style.removeProperty('max-height')
+  else state.content.style.setProperty('max-height', state.originalMaxHeight, state.originalMaxHeightPriority)
+  if (state.originalOverflowAttr === null) bubble.removeAttribute(OVERFLOW_ATTR)
+  else bubble.setAttribute(OVERFLOW_ATTR, state.originalOverflowAttr)
+  if (state.originalStateAttr === null) bubble.removeAttribute(STATE_ATTR)
+  else bubble.setAttribute(STATE_ATTR, state.originalStateAttr)
+  if (state.hadToggle) {
+    if (state.originalToggle !== null && !state.originalToggle.isConnected) {
+      const next = state.originalToggleNext?.parentNode === bubble ? state.originalToggleNext : null
+      bubble.insertBefore(state.originalToggle, next)
+    }
+  } else {
+    removeToggle(bubble)
+  }
+  states.delete(bubble)
+}
+
+/**
+ * 回收已脱离文档的气泡（2026-12-27）。此前 trackedBubbles 只在整插件停用时清空：
+ * 每切一次会话，旧会话的全部用户气泡连同各自的 ResizeObserver 都被强引用到停用为止。
+ * 先还原再释放：宿主若把同一个节点重新挂回（虚拟列表等情形），观察器会把它当新气泡处理，
+ * 不能把插件上次写入的值当成「原始值」存下来。
+ */
+function pruneDetachedBubbles(): number {
+  let released = 0
+  for (const bubble of trackedBubbles) {
+    if (bubble.isConnected) continue
+    const state = states.get(bubble)
+    if (state !== undefined) releaseBubble(bubble, state)
+    trackedBubbles.delete(bubble)
+    released += 1
+  }
+  return released
+}
+
 function cleanup(): void {
   for (const bubble of trackedBubbles) {
     const state = states.get(bubble)
     if (state === undefined) continue
-    state.disposed = true
-    state.resizeObserver?.disconnect()
-    state.resizeObserver = undefined
-    if (state.originalMaxHeight === '') state.content.style.removeProperty('max-height')
-    else state.content.style.setProperty('max-height', state.originalMaxHeight, state.originalMaxHeightPriority)
-    if (state.originalOverflowAttr === null) bubble.removeAttribute(OVERFLOW_ATTR)
-    else bubble.setAttribute(OVERFLOW_ATTR, state.originalOverflowAttr)
-    if (state.originalStateAttr === null) bubble.removeAttribute(STATE_ATTR)
-    else bubble.setAttribute(STATE_ATTR, state.originalStateAttr)
-    if (state.hadToggle) {
-      if (state.originalToggle !== null && !state.originalToggle.isConnected) {
-        const next = state.originalToggleNext?.parentNode === bubble ? state.originalToggleNext : null
-        bubble.insertBefore(state.originalToggle, next)
-      }
-    } else {
-      removeToggle(bubble)
-    }
-    states.delete(bubble)
+    releaseBubble(bubble, state)
   }
   trackedBubbles.clear()
 }
@@ -357,6 +380,8 @@ export function installUserBubbleCollapse(): () => void {
 
   const observer = new MutationObserver(records => {
     if (disposed) return
+    // 只有节点被移走才可能留下脱离文档的气泡；纯新增/正文变化的批次不遍历跟踪集合。
+    if (records.some(record => record.removedNodes.length > 0)) pruneDetachedBubbles()
     for (const record of records) {
       if (record.type === 'attributes') {
         // 动画结束（属性被移除）时把跳过的那批补跑一次。
