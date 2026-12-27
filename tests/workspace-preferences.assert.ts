@@ -186,6 +186,28 @@ try {
     await dependenciesRoute?.handler({ ...request([], headers), method, url }, response, ADMITTED_PEER)
     return response
   }
+
+  // 2026-12-27：偏好路由必须落在 Host 当前 profile 的目录，而不是 DSH_PROFILE_DIR 的回退目录。
+  // 修复前 Desktop Host 不设 DSH_PROFILE_DIR，桌面端的置顶/分组写进 web profile 的文件；
+  // 两个 profile 共用一份文件后，客户端按各自的工作区列表剪枝并写回，互相把对方的分组成员清空。
+  const desktopDirectory = await mkdtemp(join(tmpdir(), 'dcu-workspace-preferences-desktop-'))
+  try {
+    services.desktopProfiles = { current: { name: 'desktop', dir: desktopDirectory } }
+    const desktopMissing = await invoke('GET')
+    assert.equal(desktopMissing.status, 200)
+    assert.equal(JSON.parse(desktopMissing.body ?? '').exists, false, '切到桌面 profile 后不得读到另一个 profile 的偏好文件')
+    const desktopSaved = await invoke('PUT', [JSON.stringify({ pinnedWorkspaceIds: ['desktop-only'], workspaceGroups: [{ id: 'desk', title: '桌面', workspaceIds: ['desktop-only'] }] })])
+    assert.equal(desktopSaved.status, 200)
+    const desktopFile = join(desktopDirectory, WORKSPACE_PREFERENCES_FILE)
+    assert.deepEqual((await readWorkspacePreferences(desktopFile)).pinnedWorkspaceIds, ['desktop-only'], '桌面端的置顶必须写进桌面 profile 目录')
+    assert.notDeepEqual((await readWorkspacePreferences(join(endpointDirectory, WORKSPACE_PREFERENCES_FILE))).pinnedWorkspaceIds, ['desktop-only'], '桌面端的置顶不得再写进回退目录')
+    delete services.desktopProfiles
+    assert.notEqual(JSON.parse((await invoke('GET')).body ?? '{}').pinnedWorkspaceIds?.[0], 'desktop-only', '没有 Desktop 服务时仍读 DSH_PROFILE_DIR')
+  } finally {
+    delete services.desktopProfiles
+    await rm(desktopDirectory, { recursive: true, force: true })
+  }
+
   // 跨站拒绝已由宿主准入层负责（见上）；宿主交付 Peer 后依赖路由照常进入业务逻辑。
   // 2026-12-16：测试进程的 process.argv[1] 是本断言文件而非 DSH CLI。若让依赖路由走到
   // runDshPlugin，它会以 argv[1] 为入口递归 spawn 自己（npm 可达时会变成 fork 炸弹）。

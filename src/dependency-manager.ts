@@ -178,6 +178,34 @@ export function resolveDependencyRuntime(ctx?: OptionalServiceContext, options: 
   }
 }
 
+/**
+ * 只认「当前 profile 目录」的调用方（工作区偏好文件等）用这个，不要用 resolveDependencyRuntime：
+ * 后者在 Desktop 上还要求包管理服务就绪，服务晚启动时它会抛错，而偏好读写并不需要 pnpm。
+ *
+ * 2026-12-27 修复：此前偏好路径只看 DSH_PROFILE_DIR，而 Desktop Host 不设这个变量，
+ * 桌面端的置顶/分组会落到 web profile 的目录。两个 profile 共用一份文件后，
+ * 客户端按各自的工作区列表剪枝并写回，后打开的一方会把对方的分组成员清空。
+ */
+export function resolveProfileDirectory(ctx?: OptionalServiceContext, options: DependencyRuntimeOptions = {}): string {
+  const env = options.env ?? process.env
+  const argv = options.argv ?? process.argv
+  const cwd = options.cwd ?? process.cwd()
+  const home = options.homeDir ?? homedir()
+  const profiles = optionalService<DesktopProfilesService>(ctx, 'desktopProfiles')
+  if (profiles !== undefined) {
+    try {
+      const current = profiles.current
+      if (validProfileName(current?.name) && typeof current.dir === 'string' && isAbsolute(current.dir)) return resolve(current.dir)
+    } catch {
+      // 服务尚未就绪或读取失败：按未提供处理，走下面的通用回退。
+    }
+  }
+  const launched = optionalService<LaunchedProfileService>(ctx, 'profileContext')
+  if (typeof launched?.dir === 'string' && isAbsolute(launched.dir)) return resolve(launched.dir)
+  const hostProfileDir = isOfficialDesktopHostEntry(argv[1]) && existsSync(resolve(cwd, 'package.json')) ? resolve(cwd) : undefined
+  return hostProfileDir ?? resolve(env.DSH_PROFILE_DIR ?? resolve(home, '.dsh', 'profiles', 'web'))
+}
+
 function profilePackageManager(value: LaunchedProfileService['packageManager']): ProfilePackageManager | undefined {
   if (typeof value?.command !== 'string' || value.command === '') return undefined
   if (!Array.isArray(value.args) || !value.args.every(item => typeof item === 'string')) return undefined

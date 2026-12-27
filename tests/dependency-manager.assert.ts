@@ -7,7 +7,7 @@ import { dirname, join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import { PassThrough } from 'node:stream'
 import { pathToFileURL } from 'node:url'
-import { applyRequiredBuildPolicies, beginInstallProgress, canRequestParentReload, declareProfileBundle, dependencyStatuses, desktopPackageManagerFromArgv, directPackagesForInstall, endInstallProgress, ensurePnpmEntry, installProgressSnapshot, isManagedPackageDeclared, isManagedPackageInstalled, isOfficialDesktopHostEntry, isOfficialRuntimePackage, isRestartableInstallError, monitorPluginChild, newerVersion, noteInstallOutput, PLUGIN_MOUNT_TIMEOUT_MS, pluginCommandError, pluginExecArgv, pluginSpawnEnv, pluginToolSearchDirs, pluginUnchangedError, requestDesktopHotUpdate, pluginsToRemoveBeforeInstall, resolveCliBesideDesktopHost, resolveCliFromInstallAnchor, resolveDependencyRuntime, resolveDshPluginTarget, resolveDshCliEntry, resolveDshRuntimeRoot, runDshPlugin, supportsOfficialTurnNavigator, updatableDependencyIds, withPnpmEntry } from '../src/dependency-manager.ts'
+import { applyRequiredBuildPolicies, beginInstallProgress, canRequestParentReload, declareProfileBundle, dependencyStatuses, desktopPackageManagerFromArgv, directPackagesForInstall, endInstallProgress, ensurePnpmEntry, installProgressSnapshot, isManagedPackageDeclared, isManagedPackageInstalled, isOfficialDesktopHostEntry, isOfficialRuntimePackage, isRestartableInstallError, monitorPluginChild, newerVersion, noteInstallOutput, PLUGIN_MOUNT_TIMEOUT_MS, pluginCommandError, pluginExecArgv, pluginSpawnEnv, pluginToolSearchDirs, pluginUnchangedError, requestDesktopHotUpdate, pluginsToRemoveBeforeInstall, resolveCliBesideDesktopHost, resolveCliFromInstallAnchor, resolveDependencyRuntime, resolveDshPluginTarget, resolveDshCliEntry, resolveDshRuntimeRoot, resolveProfileDirectory, runDshPlugin, supportsOfficialTurnNavigator, updatableDependencyIds, withPnpmEntry } from '../src/dependency-manager.ts'
 import { publicDependencyError } from '../src/index.ts'
 
 const sourceRoot = resolve('fixtures', 'deepseek-harness')
@@ -83,6 +83,24 @@ assert.throws(
   () => resolveDependencyRuntime({ get: name => name === 'desktopPnpm' ? desktopPnpm : undefined }, { env: {} }),
   /Profile 服务尚未就绪/,
   '检测到 Desktop 包管理服务后若 Profile 服务缺失，必须失败而不是回退 ambient CLI',
+)
+
+// 2026-12-27：偏好文件等「只认 profile 目录」的调用方走 resolveProfileDirectory——
+// 读 Desktop 当前 profile 不要求包管理服务就绪；服务不可用时回退到通用解析，而不是让偏好接口 503。
+assert.equal(
+  resolveProfileDirectory({ get: name => desktopServices.get(name) }, { env: {}, argv: ['/app'], homeDir: resolve('fixtures', 'home') }),
+  desktopProfileDir,
+  '偏好目录必须跟随 Host 当前 profile（desktop），而不是回退到 web',
+)
+assert.equal(
+  resolveProfileDirectory({ get: name => name === 'desktopProfiles' ? { get current(): never { throw new Error('not ready') } } : undefined }, { env: { DSH_PROFILE_DIR: resolve('fixtures', 'profiles', 'custom') }, argv: ['/node', installedEntry], homeDir: resolve('fixtures', 'home') }),
+  resolve('fixtures', 'profiles', 'custom'),
+  'Profile 服务读取失败时必须回退到 DSH_PROFILE_DIR',
+)
+assert.equal(
+  resolveProfileDirectory(undefined, { env: {}, argv: ['/node', installedEntry], homeDir: resolve('fixtures', 'home') }),
+  resolve('fixtures', 'home', '.dsh', 'profiles', 'web'),
+  '没有 Desktop 服务也没有 DSH_PROFILE_DIR 时保持旧的 web 回退',
 )
 
 const customRuntime = resolveDependencyRuntime(undefined, {

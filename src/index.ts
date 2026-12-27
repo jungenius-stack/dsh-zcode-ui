@@ -1,13 +1,13 @@
 /** 浏览器客户端插件的 Host 入口；客户端逻辑由 dsh.client 加载。 */
 import type { Context } from '@deepseek-ai/cordis'
 import { CODEX_UI_API_ENDPOINTS } from './business-api.ts'
-import { assertDependencyInstallGeneration, canRequestParentReload, dependencyInstallGeneration, dependencyStatuses, disposeDependencyInstaller, installDependency, installProgressSnapshot, isDependencyInstallGenerationActive, resolveDependencyRuntime, runtimeSupportsOfficialTurnNavigator, scheduleParentPluginReload, updateAllDependencies } from './dependency-manager.ts'
+import { assertDependencyInstallGeneration, canRequestParentReload, dependencyInstallGeneration, dependencyStatuses, disposeDependencyInstaller, installDependency, installProgressSnapshot, isDependencyInstallGenerationActive, resolveDependencyRuntime, resolveProfileDirectory, runtimeSupportsOfficialTurnNavigator, scheduleParentPluginReload, updateAllDependencies } from './dependency-manager.ts'
 import { authorizedExplorerWorkspacePath } from './explorer-path-policy.ts'
 import { hostServices } from './host-services.ts'
 import { ForegroundExplorer } from './native-explorer.ts'
 import { activateSessionMigrations, disposeSessionMigrations, isSessionMigrationAccepting, moveSessionToWorkspace, SessionMoveError } from './session-migration.ts'
 import { registerOnboardingSettings } from './onboarding-settings.ts'
-import { parsePinnedWorkspaceIds, parseStoredWorkspaceGroups, readWorkspacePreferences, WORKSPACE_PREFERENCES_VERSION, writeWorkspacePreferences } from './workspace-preferences.ts'
+import { parsePinnedWorkspaceIds, parseStoredWorkspaceGroups, readWorkspacePreferences, WORKSPACE_PREFERENCES_VERSION, workspacePreferencesPath, writeWorkspacePreferences } from './workspace-preferences.ts'
 
 const connectorsEndpoint = CODEX_UI_API_ENDPOINTS.connectors
 const dependenciesEndpoint = CODEX_UI_API_ENDPOINTS.dependencies
@@ -266,9 +266,11 @@ export function apply(ctx: Context): void {
       auth: 'required',
       handler: async (request, response, peer) => {
         if (!authenticateBusinessRequest(ctx, peer, response)) return
+        // 每次请求现解析：偏好文件必须落在当前 profile（desktop / web 各一份），不能回退到固定目录。
+        const preferencesPath = (): string => workspacePreferencesPath(resolveProfileDirectory(ctx))
         try {
           if (request.method === 'GET' || request.method === 'HEAD') {
-            const preferences = await readWorkspacePreferences()
+            const preferences = await readWorkspacePreferences(preferencesPath())
             response.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' })
             response.end(request.method === 'HEAD' ? undefined : JSON.stringify(preferences))
             return
@@ -277,7 +279,7 @@ export function apply(ctx: Context): void {
             const body = JSON.parse(await readRequestBody(request)) as unknown
             const record = body !== null && typeof body === 'object' ? body as Record<string, unknown> : undefined
             const pinnedWorkspaceIds = record === undefined ? undefined : parsePinnedWorkspaceIds(record.pinnedWorkspaceIds)
-            const existing = await readWorkspacePreferences()
+            const existing = await readWorkspacePreferences(preferencesPath())
             const workspaceGroups = record === undefined
               ? undefined
               : 'workspaceGroups' in record
@@ -292,7 +294,7 @@ export function apply(ctx: Context): void {
               response.end(JSON.stringify({ error: '工作区偏好格式无效。' }))
               return
             }
-            await writeWorkspacePreferences(pinnedWorkspaceIds, workspaceGroups)
+            await writeWorkspacePreferences(pinnedWorkspaceIds, workspaceGroups, preferencesPath())
             response.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' })
             response.end(JSON.stringify({ version: WORKSPACE_PREFERENCES_VERSION, pinnedWorkspaceIds, workspaceGroups, exists: true }))
             return
