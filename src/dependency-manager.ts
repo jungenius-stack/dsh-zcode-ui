@@ -847,6 +847,9 @@ export function pluginCommandError(
   if (/ERR_PNPM_IGNORED_BUILDS|Ignored build scripts/i.test(detail)) {
     return new Error('插件依赖的 pnpm 构建脚本策略尚未确认。请更新 Profile 的 allowBuilds 配置后重试。')
   }
+  if (/ERR_PNPM_NO_MATURE_MATCHING_VERSION|minimumReleaseAge/i.test(detail)) {
+    return new Error('这个版本刚发布，还在 pnpm 的发布冷静期内。请稍后再试，或在该 Profile 的 pnpm 配置里为它豁免。')
+  }
   if (/pnpm not found|未找到 pnpm/i.test(detail)) {
     return new Error('当前环境找不到 pnpm。请确认已安装 pnpm 后重启 DSH 再试。')
   }
@@ -1250,9 +1253,17 @@ async function installDependenciesLocked(
       ...officialTargets.map(target => [target]),
       ...(communityTargets.length === 0 ? [] : [communityTargets]),
     ]
+    /*
+     * 2026-12-27：不再传 `--config.minimumReleaseAge=0`。那是上游为了让「用户点名的版本立刻装上」
+     * 而单次关闭 pnpm 的发布冷静期。实测（pnpm 11.28.5）：DSH profile 没有显式配置冷静期时，
+     * 内置默认 1440 分钟是**非严格**的——太新的精确版本会被 pnpm 自动记进 profile 的豁免名单后照装，
+     * 点名安装不受影响；而按范围解析的传递依赖重新获得冷静期（这正是它防的那类供应链事故）。
+     * 只有 profile 显式配置了冷静期（= 严格模式）才会报 ERR_PNPM_NO_MATURE_MATCHING_VERSION，
+     * 由 pluginCommandError 翻译成可读提示。
+     */
     for (const batch of batches) {
       assertInstallActive(signal)
-      await runDshPlugin(['add', '--config.minimumReleaseAge=0', ...batch.map(target => `${target.packageName}@${target.version}`), '--registry=https://registry.npmjs.org/'], runtime, PLUGIN_INSTALL_TIMEOUT_MS, signal)
+      await runDshPlugin(['add', ...batch.map(target => `${target.packageName}@${target.version}`), '--registry=https://registry.npmjs.org/'], runtime, PLUGIN_INSTALL_TIMEOUT_MS, signal)
       assertInstallActive(signal)
       for (const target of batch) {
         if (runtime.packageManager !== undefined) {

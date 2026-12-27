@@ -336,6 +336,11 @@ assert.match(
   '未知构建脚本再次触发拦截时必须给出准确配置提示',
 )
 assert.match(
+  pluginCommandError('ERR_PNPM_NO_MATURE_MATCHING_VERSION 5 versions do not meet the minimumReleaseAge constraint').message,
+  /冷静期/,
+  '2026-12-27 起不再关闭发布冷静期：profile 显式配置冷静期时 pnpm 会严格拦截，必须给用户能看懂的解释',
+)
+assert.match(
   pluginCommandError('pnpm not found on PATH').message,
   /找不到 pnpm/,
   '英文 pnpm 缺失必须给出明确提示',

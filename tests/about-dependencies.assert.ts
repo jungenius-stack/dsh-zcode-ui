@@ -84,7 +84,11 @@ assert.match(manager, /desktopPnpm/, 'Desktop 安装必须复用 Host 提供的�
 assert.doesNotMatch(manager, /desktopPnpmBootstrap/, '第三方插件不得读取 Desktop launcher 私有 bootstrap service')
 assert.match(manager, /包管理服务尚未就绪/, 'Desktop 公开包管理服务缺失时必须失败，不得回退 ambient CLI')
 assert.doesNotMatch(manager, /'--profile', 'web'/, '安装命令不得把目标 profile 硬编码为 web')
-assert.match(manager, /runDshPlugin\(\['add', '--config\.minimumReleaseAge=0', \.\.\.batch\.map[\s\S]*--registry=https:\/\/registry\.npmjs\.org\//, '关于页批量安装必须单次关闭发布时间保护并走官方 npm 源')
+// 2026-12-27：不再单次关闭 pnpm 的发布冷静期（上游立场：点名版本立刻装）。实测 DSH profile 未显式配置
+// 冷静期时 pnpm 内置默认是非严格的，精确版本照样装上；只有显式配置的环境才会拦，届时由 pluginCommandError 翻译。
+assert.doesNotMatch(manager, /runDshPlugin\(\['add', '--config\.minimumReleaseAge=0'/, '关于页安装不得再关闭 pnpm 的发布冷静期')
+assert.match(manager, /runDshPlugin\(\['add', \.\.\.batch\.map[\s\S]*--registry=https:\/\/registry\.npmjs\.org\//, '关于页批量安装必须走官方 npm 源')
+assert.match(manager, /ERR_PNPM_NO_MATURE_MATCHING_VERSION\|minimumReleaseAge[\s\S]*冷静期/, '冷静期拦截必须翻译成用户能看懂的提示，而不是泛泛的「无法更新」')
 assert.match(manager, /communityTargets[\s\S]*\[communityTargets\]/, '社区插件必须合并为一次安装，避免 Desktop 在批量过程中过早重启')
 assert.match(manager, /pluginsToRemoveBeforeInstall/, '单独更新子插件前必须卸掉套件')
 assert.doesNotMatch(manager, /发布时间保护拦截/, '关于页不得再向用户展示发布时间保护拦截')
@@ -111,6 +115,10 @@ assert.match(about, /installingRef/, '关于页必须同步阻止并发安装')
 assert.match(about, /action=progress/, '关于页安装中必须轮询进度')
 assert.match(about, /dcu-about-progress/, '关于页安装中必须显示进度条')
 assert.match(locales, /about\.progressHint/, '关于页必须提供安装进度提示文案')
+// 2026-12-27：一键操作会安装所有未安装的第三方配套插件并可能重启，必须先经用户确认。
+assert.match(about, /onClick=\{\(\) => \{ setConfirmingUpdateAll\(true\) \}\}><ZIconDownload size=\{14\} \/>\{t\('about\.updateAll'\)\}/, '「全部安装/更新」第一击只能展开确认，不得直接发起请求')
+assert.match(locales, /'about\.updateAllConfirm': '[^']*\{count\}[^']*'/, '确认文案必须写明将处理的插件数量')
+assert.equal(locales.match(/'about\.updateAllConfirmAction':/g)?.length, 2, '确认按钮文案必须中英各一条')
 assert.match(locales, /about\.installUnchanged/, '关于页必须说明命令成功但未进入 Profile 的失败')
 assert.match(locales, /about\.packagesDone/, '关于页必须显示已完成包数量')
 assert.match(about, /cache: 'no-store'/, '关于页必须绕过浏览器缓存重新查询')
