@@ -98,13 +98,6 @@ The gate grew from 540 to **596 checks, all passing**: 67 assertions, 485 vitest
 
 ## 2.3.8 - 2026-11-09
 
-- Recomputed `findMessageLayer` against the real conversation structure recorded in KNOWN-ISSUES §50.1: the message layer (`chat.flow`) sits at **depth 7** with only **19** direct children, while the probe descends at most **4** levels and requires **≥ 300**. Both gates are shut, so it returned `null` every time and did nothing. The 9 contract assertions were green throughout — they lock code intent, not whether the feature runs.
-- Default flipped to opt-in (`localStorage['dcu-virtual-skip'] = '1'`); the `catch` fallback changed from `true` to `false` so private-mode users no longer silently get different behaviour. This is not a performance fix — an idle `installIfNeeded` measures **0.0026ms** (Blink caches `getElementsByTagName('*').length`), i.e. 1.9% of a frame budget at 120 mutations/s — it is a truthfulness fix.
-- Not repaired to actually activate: applied correctly against the real structure it measures **1.13×** (§51.5, 13.8ms → 12.2ms), and §48.6 records that image/code-block/collapsed-block spacing was never verified. 1.6ms does not buy that risk, and reaching the real layer would mean hard-coding host hash class names.
-- New `scripts/perf-virtual-skip-idle.mjs` reproduces the finding from the recorded structure. Both READMEs gained a "long-session performance switch" section.
-
-## 2.3.8 - 2026-11-09
-
 **Cost-meter countdown now centered under the bar, and its compensation is conditional.**
 
 - The countdown text under the quota bar is horizontally centered (measured: chip center = track center, delta 0). It previously sat left-aligned with an `-8px` pull that only made sense for the weekend long string.

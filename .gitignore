@@ -3,6 +3,8 @@ node_modules
 /.pnpm-store/
 .codegraph/
 *.tgz
+# macOS 访达元数据（2026-12-27）
+.DS_Store
 
 # 注意：不忽略 docs/ —— docs/ZCODE-DESIGN.md 与 UPSTREAM-CHANGELOG 是设计溯源文档，
 # 必须纳入版本控制（上游 dsh-codex-ui 曾把 docs/ 当产物忽略，本 fork 已修正）。
