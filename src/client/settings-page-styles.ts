@@ -117,10 +117,12 @@ body[data-ds-dark-theme] .dcu-settings-nav{--sp-text:var(--dcu-sidebar-navigatio
 .dcu-settings-card{border:1px solid var(--sp-border);border-radius:var(--dsw-radius-xl);background:var(--sp-card);padding:0 16px;overflow:hidden}
 /* S3（03f 设置页）：下拉控件对齐 ZCode 的 h32 / r8 / fs14。
    宿主下拉实测 h36 / r8 / fs13（类名 Mka9mW_selector / AsDdya_selector / _28qALa_selector 等，
-   都是 CSS Modules 哈希前缀，无法枚举全）。改用结构判据：设置页内所有 selector 类。
+   都是 CSS Modules 哈希前缀，无法枚举全）。改用结构判据：「通用」区内所有 selector 类。
    注意排除主题选择块（-I09Na_themeCube，它 h81 是有意的大块，不该压成 32）。
-   字号走令牌 --dsw-font-size-base（14px），写死会被 design-system 断言拦截。 */
-.dcu-settings-page [class*=selector]:not([class*=themeCube]){
+   字号走令牌 --dsw-font-size-base（14px），写死会被 design-system 断言拦截。
+   2026-12-27：作用域从整页收到 .dcu-settings-general——第三方设置分区也渲染在本插件的
+   设置页里，其类名含 selector 的元素（下拉面板、选项行）此前会被一律压成 32px 高。 */
+.dcu-settings-general [class*=selector]:not([class*=themeCube]){
   box-sizing:border-box;
   height:32px;
   min-height:32px;

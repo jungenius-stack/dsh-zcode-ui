@@ -633,8 +633,11 @@ html[data-dcu-classic-scrollbar] [data-conversation-scroll]:not(:has([data-conve
    danger-full-access 类操作（写家目录/读敏感路径），常用目录读不弹。实测现状：radius 12 /
    外层 pad 0 / 阴影已是 lv2 形态 / 橙色警示边框（宿主语义，保留不动）。
    night13 1.3 项裁决目标：圆角 16（ZCode 弹层家族 rounded-2xl = --dsw-radius-2xl）、
-   阴影 xs 档（= --dsw-shadow-lv1）、内边距统一 12。特异性 html+属性 (0,1,1) 压宿主 (0,1,0)。 */
-html [class*="_card"]{border-radius:var(--dsw-radius-2xl);box-shadow:var(--dsw-shadow-lv1);padding:12px}
+   阴影 xs 档（= --dsw-shadow-lv1）、内边距统一 12。特异性 (0,2,0) 压宿主 (0,1,0)。
+   2026-12-27：作用域从 html 收到会话滚动区。审批卡与输入卡（[data-composer-card]）都在
+   [data-conversation-scroll] 之内；此前全文档命中任何类名含 _card 的元素（第三方分区的
+   _cardHeader / _cardTitle 之类也会被加上 12px 内边距和阴影）。 */
+[data-conversation-scroll] [class*="_card"]{border-radius:var(--dsw-radius-2xl);box-shadow:var(--dsw-shadow-lv1);padding:12px}
 `
 
 const STYLE_ID = 'dcu-conversation-layout'

@@ -577,9 +577,11 @@ export function syncZCodeTheme(): () => void {
     const theme = resolveZai()
     root.classList.toggle('theme-zai-light', theme === 'zai-light')
     root.classList.toggle('theme-zai-dark', theme === 'zai-dark')
-    root.classList.toggle('dark', theme === 'zai-dark')
   }
-  const disposeClasses = installOwnedClasses(root, ['theme-zai-light', 'theme-zai-dark', 'dark'], apply)
+  // 2026-12-27：不再往 <html> 挂 `dark` 类。本插件没有任何样式消费它（暗色信号是
+  // theme-zai-dark 与 body[data-ds-dark-theme]），而用 Tailwind `dark:` 变体的第三方插件
+  // 会被它切进暗色。v1.0.0 基线带进来的遗留，去掉即恢复对方的主题判断。
+  const disposeClasses = installOwnedClasses(root, ['theme-zai-light', 'theme-zai-dark'], apply)
 
   const observer = new MutationObserver(apply)
   if (body !== undefined && body !== null) {
