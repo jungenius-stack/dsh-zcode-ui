@@ -44,8 +44,9 @@ assert.match(header, /data-dcu-title-more/, '会话标题右侧必须有三点�
 assert.match(header, /HEADER_PROJECT_TIP_EVENT/, '顶栏文件夹必须复用项目悬停卡片')
 assert.match(header, /HEADER_SESSION_MENU_EVENT/, '顶栏三点必须复用会话菜单')
 /* DS4（03h 细节清扫）：插件自渲染的文件夹/更多按钮是纯图标，必须有 aria-label，
-   否则读屏完全读不出功能（实测曾是全局可见按钮里唯一 2 个无标签项）。 */
-assert.match(header, /setAttribute\('aria-label', marker === 'folder' \? '[^']+' : '[^']+'\)/, '文件夹/更多按钮必须带 aria-label（纯图标按钮的可访问名）')
+   否则读屏完全读不出功能（实测曾是全局可见按钮里唯一 2 个无标签项）。
+   2026-12-27 起文案随界面语言走（headerButtonLabel(doc, 中文, 英文)），两种语言都要有字面量。 */
+assert.match(header, /setAttribute\('aria-label', marker === 'folder' \? headerButtonLabel\(doc, '[^']+', '[^']+'\) : headerButtonLabel\(doc, '[^']+', '[^']+'\)\)/, '文件夹/更多按钮必须带随界面语言变化的 aria-label（纯图标按钮的可访问名）')
 assert.match(header, /\[role=tab\]:after/, '对话轨迹页签必须去掉下划线')
 assert.match(header, /aria-selected=true/, '选中页签必须能识别当前项')
 assert.match(header, /data-dcu-tab-slider/, '对话轨迹必须使用滑动选中块')

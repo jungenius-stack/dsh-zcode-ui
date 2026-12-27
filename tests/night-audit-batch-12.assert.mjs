@@ -178,8 +178,8 @@ assert.match(
 )
 assert.match(
   headerSource,
-  /header\[class\*="_header"\] button\[aria-label\*="访达"\],\s*header\[class\*="_header"\] button\[aria-label\*="打开方式"\]\{/,
-  'HD5 选择器 C 丢失：「访达」是 IMG、「更多打开方式」无子节点，两条结构判据都漏，必须按 aria 精确命中',
+  /header\[class\*="_header"\] button\[aria-label\*="访达"\],\s*header\[class\*="_header"\] button\[aria-label\*="打开方式"\],\s*header\[class\*="_header"\] button\[aria-label\*="Finder"\],[^}]*button\[aria-label\*="ways to open"\]\{/,
+  'HD5 选择器 C 丢失：「访达」是 IMG、「更多打开方式」无子节点，两条结构判据都漏，必须按 aria 精确命中；2026-12-27 起同时认宿主语言表里的英文（app.finder / path.more）',
 )
 assert.match(
   headerSource,
@@ -227,8 +227,8 @@ assert.match(
 // ── 10. conversation-header.ts：自绘按钮 aria-label 收口（:157）───────────────
 assert.match(
   headerSource,
-  /button\.setAttribute\('aria-label', marker === 'folder' \? '打开所在项目' : '更多操作'\)/,
-  '自绘标题按钮的无障碍标签丢了：DS4 修复后可见无标签按钮=0（03h-detail-sweep.md:107-119、04-open-gaps.md:2010），删掉即回归',
+  /button\.setAttribute\('aria-label', marker === 'folder' \? headerButtonLabel\(doc, '打开所在项目', 'Open containing project'\) : headerButtonLabel\(doc, '更多操作', 'More actions'\)\)/,
+  '自绘标题按钮的无障碍标签丢了：DS4 修复后可见无标签按钮=0（03h-detail-sweep.md:107-119、04-open-gaps.md:2010），删掉即回归。2026-12-27 起文案随界面语言走（中文仍为「打开所在项目」/「更多操作」）',
 )
 
 console.log('night-audit batch-12 对齐契约：29 条断言全部通过')

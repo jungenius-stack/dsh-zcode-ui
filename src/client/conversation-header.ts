@@ -114,8 +114,15 @@ header[class*="_header"] [class*="_crumbs"] button:not([role="tab"]),
    必须用「直接子节点只有 svg」：:has(> svg):not(:has(> :not(svg)))。
    实测该写法对图标按钮=true，对「会话管理」(kids=SPAN、内含 svg)=false。 */
 header[class*="_header"] [class*="_headerUtilities"] button:not([role="tab"]):has(> svg):not(:has(> :not(svg))),
+/* 「访达」「更多打开方式」两颗特殊按钮只能按 aria 命中（见 night-audit-batch-12 的 HD5）。
+   2026-12-27：标签来自宿主语言表的 app.finder / path.more——英文界面是 Finder /
+   More ways to open（Windows：File Explorer，Linux：Files），只认中文时英文界面这两颗静默不命中。 */
 header[class*="_header"] button[aria-label*="访达"],
-header[class*="_header"] button[aria-label*="打开方式"]{
+header[class*="_header"] button[aria-label*="打开方式"],
+header[class*="_header"] button[aria-label*="Finder"],
+header[class*="_header"] button[aria-label*="File Explorer"],
+header[class*="_header"] button[aria-label*="Files"],
+header[class*="_header"] button[aria-label*="ways to open"]{
   box-sizing:border-box;
   display:inline-flex;align-items:center;justify-content:center;
   width:28px;height:28px;min-width:28px;min-height:28px;
@@ -171,13 +178,20 @@ function emit(name: string, target: HTMLElement, extra: Partial<HeaderAnchorDeta
   }))
 }
 
+/** 与 user-bubble-collapse 同一判定：界面语言不是中文时给英文，读屏用户才听得到按钮名。 */
+function headerButtonLabel(doc: Document, zh: string, en: string): string {
+  const lang = (doc.documentElement.lang || (typeof navigator === 'undefined' ? '' : navigator.language) || 'zh').toLowerCase()
+  return lang.startsWith('zh') ? zh : en
+}
+
 function buildTitleButton(doc: Document, marker: 'folder' | 'more', svg: string, event: string, extra?: Partial<HeaderAnchorDetail>, signal?: AbortSignal): HTMLButtonElement {
   const button = doc.createElement('button')
   button.type = 'button'
   /* DS4（03h 细节清扫）：这两个按钮是**插件自己渲染**的纯图标按钮，
      此前没有 aria-label —— 实测是全局可见按钮里唯一 2 个无标签项。
-     按实际功能命名：folder = 打开所在的文件夹/项目；more = 更多操作菜单。 */
-  button.setAttribute('aria-label', marker === 'folder' ? '打开所在项目' : '更多操作')
+     按实际功能命名：folder = 打开所在的文件夹/项目；more = 更多操作菜单。
+     2026-12-27：文案随界面语言走，不再写死中文。 */
+  button.setAttribute('aria-label', marker === 'folder' ? headerButtonLabel(doc, '打开所在项目', 'Open containing project') : headerButtonLabel(doc, '更多操作', 'More actions'))
   if (marker === 'folder') button.dataset.dcuTitleFolder = ''
   else button.dataset.dcuTitleMore = ''
   button.innerHTML = svg

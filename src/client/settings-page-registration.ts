@@ -93,6 +93,15 @@ function accountLauncherPresence(slots: Context['slots']): { getSnapshot: () => 
   }
 }
 
+type SettingsDocumentRemote = { $host: { isLoopback: boolean }; settings: { openSettingsDocument: () => Promise<{ ok: boolean }> } }
+
+/** 旧宿主或形状不同的 remote 服务没有 $host / openSettingsDocument；不是这个形状就不挂「打开配置文件」入口。 */
+function isSettingsDocumentRemote(value: unknown): value is SettingsDocumentRemote {
+  if (value === null || typeof value !== 'object') return false
+  const remote = value as { $host?: { isLoopback?: unknown }; settings?: { openSettingsDocument?: unknown } }
+  return remote.$host?.isLoopback === true && typeof remote.settings?.openSettingsDocument === 'function'
+}
+
 export function registerSettingsPage(ctx: Context, shortcutCatalog?: ShortcutCatalogSource): void {
   const t = ctx.locale.bind(NS)
   const declared = (name: string): boolean => {
@@ -135,9 +144,9 @@ export function registerSettingsPage(ctx: Context, shortcutCatalog?: ShortcutCat
   let documentBound = false
   const bindSettingsDocument = (settingsCtx: Context, forms: { describe: () => SettingsDescribeFace }) => {
     if (documentBound) return
-    const service: unknown = settingsCtx.get('remote')
-    const remote = service as { $host: { isLoopback: boolean }; settings: { openSettingsDocument: () => Promise<{ ok: boolean }> } }
-    if (!remote.$host.isLoopback) return
+    // 2026-12-27：此前直接读 remote.$host.isLoopback，旧宿主或缺字段的 remote 会让 inject 回调抛 TypeError。
+    const remote: unknown = settingsCtx.get('remote')
+    if (!isSettingsDocumentRemote(remote)) return
     documentBound = true
     const describe = forms.describe()
     const remove = settingsCtx.slots.inject('settings.general.footer', () => settingsCtx.slots.register({

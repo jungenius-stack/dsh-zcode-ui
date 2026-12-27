@@ -249,6 +249,29 @@ test.each([
   }finally{await removeRemoteSettings();await removeRemote();await removeScope();removeRoot();await removeConnection();await removeLocale()}
 })
 
+test('真实 Cordis 注入生命周期：remote 缺 $host / openSettingsDocument 时不抛错、不挂配置文件入口', async () => {
+  // 2026-12-27：此前直接读 remote.$host.isLoopback，旧宿主或形状不同的 remote 会让 inject 回调抛 TypeError。
+  const { SlotRegistry } = loadClientBundle('@deepseek-ai/dsh-client-ui-renderer/client') as { SlotRegistry: new (ctx: Context) => Context['slots'] }
+  const ctx=new Context()
+  new SlotRegistry(ctx)
+  const removeLocale=ctx.provide('locale', {bind:()=> (key:string)=>key,getSnapshot:()=>({revision:0}),subscribe:()=>()=>{}} as never)
+  const removeConnection=ctx.provide('connection',{state:{getSnapshot:()=> 'connected',subscribe:()=>()=>{}},reconnect:()=>{}} as never)
+  const removeRoot=ctx.slots.register({name:'root',children:{'sidebar.settings':{kind:'single',scope:'root'},'settings.general.footer':{kind:'list',scope:'root'}}},(_props: PropsRenderSlots<'sidebar.settings'>)=>null)
+  registerSettingsPage(ctx)
+  const describe={getSnapshot:()=>({view:{hasDocument:true}}),subscribe:()=>()=>{},ensure:async()=>{}}
+  const removeScope=ctx.provide('configForms',{describe:()=>describe} as never)
+  try{
+    for(const remote of [{settings:{}},{$host:{isLoopback:'true'}},{$host:{isLoopback:true},settings:{}},null]){
+      const removeRemote=ctx.provide('remote',remote as never)
+      const removeRemoteSettings=ctx.provide('remote.settings',{} as never)
+      await new Promise(resolve=>setTimeout(resolve,30))
+      expect(ctx.slots.entriesOfSlot('settings.general.footer')).toHaveLength(0)
+      await removeRemoteSettings()
+      await removeRemote()
+    }
+  }finally{await removeScope();removeRoot();await removeConnection();await removeLocale()}
+})
+
 
 test('配套插件先注入时等待设置树声明，不会误判为旧壳', async () => {
   const { slots, ctx, declare, dispose } = setup()

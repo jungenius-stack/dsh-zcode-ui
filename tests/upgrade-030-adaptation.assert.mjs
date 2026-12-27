@@ -46,7 +46,7 @@ assert.deepEqual(
 assert.match(header, /header \[data-dcu-inline-tabs\] \[role="tab"\]\[class\*="_tab"\]\{font-size:var\(--dsw-font-size-base\);font-weight:600\}/, 'P1-1：HD3 页签规则必须按块名 _tab 锚定')
 assert.match(header, /header\[class\*="_header"\] \[class\*="_crumbs"\] button:not\(\[role="tab"\]\),/, 'P1-1：HD5 选择器 A 必须改用 _crumbs（0.3 块名，crumbSeg 已消失）')
 assert.match(header, /header\[class\*="_header"\] \[class\*="_headerUtilities"\] button:not\(\[role="tab"\]\):has\(> svg\):not\(:has\(> :not\(svg\)\)\),/, 'P1-1：HD5 选择器 B 必须按块名 _headerUtilities')
-assert.match(header, /header\[class\*="_header"\] button\[aria-label\*="访达"\],\s*header\[class\*="_header"\] button\[aria-label\*="打开方式"\]\{/, 'P1-1：HD5 选择器 C 必须按块名 _header')
+assert.match(header, /header\[class\*="_header"\] button\[aria-label\*="访达"\],\s*header\[class\*="_header"\] button\[aria-label\*="打开方式"\],\s*header\[class\*="_header"\] button\[aria-label\*="Finder"\],[^}]*button\[aria-label\*="ways to open"\]\{/, 'P1-1：HD5 选择器 C 必须按块名 _header（2026-12-27 起同时认英文标签）')
 assert.match(header, /header\[class\*="_header"\] button:not\(\[role="tab"\]\):not\(\.dcu-turn-link\)\{border-radius:var\(--dsw-radius-lg\)\}/, 'P1-1：圆角规则必须按块名 _header')
 assert.match(header, /header\[class\*="_header"\] \[class\*="_tabs"\]:has\(\[data-dcu-inline-tabs\]\)\{margin-top:0\}/, 'P1-1：必须消掉 0.3 外层 _tabs 的 margin-top:10px，否则顶栏 58px 而非 48px')
 
