@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "approvalId": "owner-approved-2026-12-27-golden-settings-title",
+  "approvedBy": "jungenius-stack",
+  "approvedAt": "2026-12-27",
+  "entries": [
+    {
+      "sampleId": "settings-page-default-light-1280-dpr2-wide-r1",
+      "sha256": "b54628e367e27b8318b0e212d3127881b75df30cee5691e5f58c160000082054",
+      "approvalId": "owner-approved-2026-12-27-golden-settings-title"
+    }
+  ],
+  "indexSha256": "1cdbeeab50914ee827c4a05de201c9b95f8161668c198ba450f5a563e2415f90",
+  "zcode": {
+    "version": "4.1.2",
+    "asarSha256": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00934cf2c5e7e627"
+  },
+  "notes": "取代 2026-12-06 的批准（原记录 user-approved-2026-12-06-golden-settings-title，样本 sha 64bacf45…）。本次只有一处变化：来源抓取 golden/captures/4.1.2/settings-title-light-1280.json 做了隐私脱敏，样本的 source.captureSha256 随之更新；样本 props、roles、itemSha256 逐项未变（条目 settings-title 的 text=「外观」，不在脱敏范围）。4.4 的原始说明见被取代的记录。本记录由 AI 助手按仓库所有者在 2026-12-27 会话中的授权代为登记，合入前需所有者复核。"
+}

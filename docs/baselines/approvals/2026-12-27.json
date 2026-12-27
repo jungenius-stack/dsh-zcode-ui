@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "approvalId": "owner-approved-2026-12-27-privacy-redaction",
+  "approvedAt": "2026-12-27",
+  "approvedBy": "jungenius-stack",
+  "baseline": "docs/baselines/zcode-4.1.2.json",
+  "baselineSha256": "90d9bc003795b8abb7cb4c097d87765d22fd17838da666b05a0e35c184e2c0fe",
+  "evidenceManifest": "docs/baselines/evidence/2026-12-03/evidence-manifest.json",
+  "evidenceManifestSha256": "26f0cb531def9299a48d5cb196a934dd705ac35d6d2252be04eeae41a39cd3c9",
+  "asar": {
+    "version": "4.1.2",
+    "sha256": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+    "mtime": "2026-11-30T13:17:10.000Z",
+    "styles": [
+      {
+        "path": "/out/renderer/assets/styles-BBAJDbtu.css",
+        "size": 493689,
+        "sha256": "3cd9d32fc96e44e49b9879a2142f55d1533217171245f0fbc139bb753ddf6745"
+      }
+    ]
+  },
+  "notes": "隐私脱敏后重新登记（取代 2026-12-04 的 2.6a 记录）。变更范围：4 份已提交的 live 抓取（zcode-plugins-live / zcode-settings-外观-live / zcode-settings-常规-live / zcode-settings.json）是在开着一次真实会话时截的，其中的个人内容——会话标题、项目名、对话正文、restoreSession 会话 ID——替换为 <redacted:len=N> 占位。行数逐文件不变，数值证据（字号 / 行高 / 字重 / 字距 / 颜色 / 几何）逐项未变，只有文字字段与 url 变化；清单里这 4 条的 sha256 / bytes 同步更新，其余 5 条（analysis/*.md）未动。基线文件与 asar 指纹不变。本记录由 AI 助手按仓库所有者在 2026-12-27 会话中的授权代为登记，合入前需所有者复核。"
+}

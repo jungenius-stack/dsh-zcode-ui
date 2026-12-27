@@ -449,8 +449,8 @@ assert.match(
 )
 assert.match(
   layout,
-  /html \[class\*="_card"\]\{border-radius:var\(--dsw-radius-2xl\);box-shadow:var\(--dsw-shadow-lv1\);padding:12px\}/,
-  '审批卡必须 16 圆角（ZCode 弹层家族 rounded-2xl）+ xs 阴影 + 12 内距（night13 1.3 项裁决；实测现状 12/0/lv2）',
+  /\[data-conversation-scroll\] \[class\*="_card"\]\{border-radius:var\(--dsw-radius-2xl\);box-shadow:var\(--dsw-shadow-lv1\);padding:12px\}/,
+  '审批卡必须 16 圆角（ZCode 弹层家族 rounded-2xl）+ xs 阴影 + 12 内距（night13 1.3 项裁决；实测现状 12/0/lv2）；2026-12-27 起作用域收窄到会话滚动区，不再命中全文档的 _card 类元素',
 )
 assert.match(
   theme,
