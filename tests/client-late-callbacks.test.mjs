@@ -528,6 +528,10 @@ test('CodexSidebar：拖拽 collapse 双 rAF 在 unmount 后不 toggle', async t
     assertNoNewActive(h, baseline, 'CodexSidebar')
   } finally {
     flushSync(() => { root.unmount() })
+    // React 19：unmount 的被动卸载效果由 scheduler 的 setImmediate 任务冲刷（react-dom 该回调读
+    // window.event）。等它跑完再让 t.after 拆掉全局 window，否则会以 uncaughtException 形式在
+    // 测试结束后报 ReferenceError: window is not defined。
+    await new Promise(resolve => setImmediate(resolve))
     container.remove()
     frame.remove()
   }
