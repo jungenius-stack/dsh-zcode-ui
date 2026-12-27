@@ -71,7 +71,11 @@ export const COMPOSER_TOOL_MENU_STYLE = `
    R4 暂不重做——需要先确认权限菜单有独有锚点，否则宁可不改。 */
 `
 
-export function observeComposerToolMenus(copy: { search: string; empty: string }): () => void {
+/** 文案允许传字符串或取值函数：宿主语言包在插件 apply 之后才加载完成，apply 时求值会冻结成英文。 */
+export type ComposerToolMenuCopy = string | (() => string)
+const resolveCopy = (value: ComposerToolMenuCopy): string => typeof value === 'function' ? value() : value
+
+export function observeComposerToolMenus(copy: { search: ComposerToolMenuCopy; empty: ComposerToolMenuCopy }): () => void {
   let anchor: HTMLElement | undefined
   let known = new Set<Element>()
   let pendingUntil = 0
@@ -135,15 +139,17 @@ export function observeComposerToolMenus(copy: { search: string; empty: string }
       const isProject = trigger.matches('[class*="_heroWorkspaceRow"]>button:first-child')
       const viewport = menu.querySelector<HTMLElement>(':scope>[class*="_viewport"]')
       if (isProject && viewport !== null && menu.querySelector('input') === null) {
+        const searchCopy = resolveCopy(copy.search)
+        const emptyCopy = resolveCopy(copy.empty)
         input = document.createElement('input')
         input.type = 'search'
-        input.placeholder = copy.search
-        input.setAttribute('aria-label', copy.search)
+        input.placeholder = searchCopy
+        input.setAttribute('aria-label', searchCopy)
         input.setAttribute('data-dcu-tool-filter', '')
         empty = document.createElement('div')
         empty.setAttribute('data-dcu-tool-empty', '')
         empty.setAttribute('role', 'status')
-        empty.textContent = copy.empty
+        empty.textContent = emptyCopy
         empty.hidden = true
         book.ownNode(input, menu, menu.firstChild, { siblingSensitive: false })
         book.ownNode(empty, menu, viewport.nextSibling, { siblingSensitive: false })

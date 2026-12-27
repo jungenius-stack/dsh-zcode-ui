@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { memo, useEffect, useRef } from 'react'
 import type { Context } from '@deepseek-ai/cordis'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
@@ -102,13 +102,17 @@ export function registerInputHistory(ctx: Context): void {
   try { storage = window.localStorage } catch { console.warn('[dsh-zcode-ui] 浏览器存储不可用，使用内存输入历史。') }
   const history = new InputHistory(storage)
   const seen = new WeakMap<object, number>()
-  function Dock(props: PropsRuntime<'conversation.input.dock'>) {
+  // 宿主每次按键都会重建 zone（{ session, input }）并重渲染 dock 列表，但这两个组件
+  // 与输入内容无关：Dock 只读 sessionId，Hint 只用 t（宿主在同一 locale revision 下
+  // 复用同一个 t 引用，见 renderer 的 localeSeatCache）。memo 把它们从逐键重渲染里摘出去。
+  const Dock = memo(function Dock(props: PropsRuntime<'conversation.input.dock'>) {
     return <InputHistoryDock ctx={ctx} sessionId={props.session.sessionId} history={history} seen={seen} />
-  }
+  }, (prev, next) => prev.session.sessionId === next.session.sessionId)
+  const Hint = memo(InputHistoryHint, (prev, next) => prev.t === next.t)
   ctx.slots.inject('conversation.input.dock', () => ctx.slots.register({
     name: 'conversation.input.dock', id: 'codex-ui-input-history', order: -100,
   }, Dock))
   ctx.slots.inject('conversation.input.dock', () => ctx.slots.register({
     name: 'conversation.input.dock', id: 'codex-ui-input-history-hint', order: -100, locale: NS,
-  }, InputHistoryHint))
+  }, Hint))
 }

@@ -975,7 +975,11 @@ export function CodexSidebar({ workspaceShortcuts, navigationHistory, globalPane
   const showCompanionTabs = showChannels || showSchedule
   const selectSection = (label: string): void => { openSettingsSection(settingsSeat.current, label) }
   const openPlugins = (): void => {
-    openSettingsSection(settingsSeat.current, [t('sidebar.marketplace'), t('sidebar.builtinPlugins')])
+    // 2026-12-18（0.3 活体）：0.3 的设置导航里没有「插件市场 / 内置插件」两个分区，插件管理页并入了
+    // 本插件注册的「插件配置」分区（settings.pluginConfig）。只传旧标签时事件回 missing 且没有
+    // onMissing，点击「插件」按钮（紧凑轨 + 搜索动作）完全无反应。旧标签在前保持 0.2 行为，
+    // 0.3 落到「插件配置」；都没有则退回 Codex UI 页（那里列有配套插件）。
+    openSettingsSection(settingsSeat.current, [t('sidebar.marketplace'), t('sidebar.builtinPlugins'), t('settings.pluginConfig')], () => { selectSection(t('about.nav')) })
   }
   const selectExternalSection = (label: string | readonly string[]): void => {
     openSettingsSection(settingsSeat.current, label, () => { selectSection(t('about.nav')) })

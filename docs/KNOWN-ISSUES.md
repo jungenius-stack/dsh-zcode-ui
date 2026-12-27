@@ -6776,3 +6776,58 @@ card 仍 864、column 仍 848（宿主 `resolveContentWidth` 上限是 column−
 **87.4 仍未解决（非本次改动引入，记录备查）**
 - `verify-asar-freshness` 仍因本机 ZCode 4.2.1 ≠ 批准基线 4.1.2 而红，需人工裁决是否重定基线。
 - `a11y-live` / `responsive-live` 需要 CDP 9223，本机 DSH 桌面实例未暴露该端口，门禁里按环境限制跳过。
+
+## 88. 2026-12-18 全量扫描：0.3 移除 Menu.getAnchorRect、文案冻结成英文、锚点哨兵高负载误报
+
+**88.1 顶栏「更多操作」菜单掉到侧栏、右键菜单不跟鼠标（0.3 primitives Menu API 变更）。**
+- 现象（活体 0.3.0-rc.2）：点击顶栏「更多操作」按钮（1028,10），菜单却出现在 [12,390]（侧栏会话行附近）；
+  会话行右键（指针 94,722）菜单出现在 [172,362]；项目行右键（指针 124,688）菜单出现在 [198,437]（项目三点按钮处）。
+- 根因：0.3 的 `@deepseek-ai/dsh-client-ui-primitives` Menu 移除了 `getAnchorRect`，改为
+  `anchorPoint`（根 span 以 fixed 0×0 定位到坐标点，菜单用 CSS anchor 定位相对它展开）与 `anchorRef`。
+  插件四处调用仍只传 `getAnchorRect`；0.3 忽略它，改为锚定 `anchor` 子节点——顶栏菜单的 `anchor` 是
+  渲染在侧栏树里的占位 `<span />`，所以菜单落在侧栏；右键菜单的 `anchor` 是行内三点按钮，所以不跟鼠标。
+- 仓库 `node_modules` 的 primitives 类型声明仍是 0.2.0-rc.2（有 `getAnchorRect`、无 `anchorPoint`），
+  因此 typecheck 全绿但运行时静默失效——这是本次没被类型系统拦住的原因。
+- 修复：新增 `src/client/host-menu.tsx` 补齐 0.3 的 `anchorPoint` / `anchorRef` props 类型；
+  四个调用点（项目菜单 / 会话行菜单 / 会话树菜单 / 顶栏菜单）同时传 `getAnchorRect`（0.2 用）与
+  `anchorPoint`（0.3 用）。右键菜单使用 `anchorPoint` 时 `anchor` 传 `null`，并在 Menu 外单独渲染
+  三点按钮——否则根 span 的 fixed 0×0 会把可见按钮一起拽到坐标点。顶栏菜单用按钮矩形换算
+  `{ x: rect.left, y: rect.bottom }`。
+- 复验：顶栏菜单 [1023,42]（按钮正下方）；会话右键 [94,374]（x 对齐指针，下方空间不足自动上翻）；
+  项目右键 [124,449]（同上）；菜单项点击正常。
+- 同步登记：`tests/settings-integration.assert.ts` 的类型擦除豁免表新增 `host-menu.tsx`；
+  `tests/upgrade-030-adaptation.assert.mjs` 新增 4 条锚点断言。
+
+**88.2 项目菜单搜索框与空态在中文界面显示英文（apply 时求值冻结）。**
+- 现象：`[data-dcu-tool-filter]` placeholder 与 `[data-dcu-tool-empty]` 文本为
+  `Search projects` / `No matching projects`，而同一界面的 `t('home.projectSearch')` 字典里明明是中文。
+- 根因：`observeComposerToolMenus({ search: t(...), empty: t(...) })` 在插件 `apply()` 时求值一次；
+  0.3 宿主语言包晚于插件 apply 就绪，此刻仍是默认英文。`observeHeroWidthHandles(t('home.resizeInput'))`
+  同样在 apply 时冻结。
+- 修复：两处 copy 改为 `string | (() => string)`，在菜单/手柄挂载时求值；`index.ts` 改传 getter。
+- 复验：活体中文界面 placeholder=`搜索项目`、空态=`没有匹配的项目`。
+- 回归：`tests/composer-menu-snapshot.test.mjs` 新增「语言包晚于 apply 就绪也不冻结成英文」用例。
+
+**88.3 锚点哨兵在 CPU 高负载下仍会误报 `[data-composer-card] 缺失 [class*="_trigger"]`。**
+- 现象：并行跑单测 + 多个浏览器做全量扫描时，页面刚加载完控制台出现锚点失效警告；
+  单独跑同一页面不复现。卡片 0.68s 已出现、控件 1.39s 才挂载，600ms 确认窗口在负载下不够。
+- 修复：`HOST_ANCHOR_STABILITY_MS` 600 → 1500ms（测试按常量等待，无需改断言）。
+
+**88.5 紧凑轨「插件」按钮与搜索动作「插件」在 0.3 点击无反应。**
+- 现象：折叠侧栏后点「插件」（或搜索弹窗里选「插件」），界面停在原地；设置页不打开、控制台无报错。
+- 根因：`openPlugins()` 只传 `['插件市场', '内置插件']` 两个分区标签；0.3 的设置导航里这两个分区都不存在，
+  插件管理页并入本插件注册的「插件配置」分区（`settings.pluginConfig`）。`openSettingsSection` 收不到
+  `selected` 且调用方没传 `onMissing`，于是静默什么都不做。
+- 修复：标签表追加 `t('settings.pluginConfig')`（旧标签在前保持 0.2 行为），并补 `onMissing` 退回 Codex UI 页。
+- 复验：紧凑轨点「插件」→ 设置页 `aria-current=page` 为「插件配置」，页面显示插件管理列表；搜索动作「插件」同样进入该分区。
+- 同步更新 `tests/settings-integration.assert.ts` 与 `tests/upgrade-030-adaptation.assert.mjs` 断言。
+
+**88.4 全量扫描中确认属于宿主/环境、不是本插件的问题（记录备查）。**
+- `GET /api/present.open?...` 404：请求方是宿主 `dsh-client-ui-open-in-app`（queryRoute/refresh/subscribe），
+  0.3 服务端只注册了 POST；插件未调用该接口。控制台会有 404 噪声，文件卡「打开」可能不可用。
+- `[deepseek-account] account read failed {field: profile}`：宿主账号服务读取 profile 失败；
+  设置页「账号与余额」显示「账号资料暂不可用」。
+- 设置页「插件配置」里第三方插件「Codex 子智能体」被宿主标记为与当前 DSH 版本不兼容；
+  另 `mcp-connector/ui/` 404、`skills-management/api/executors` 400 均为其它插件接口。
+- 会话页 `dsh-client-ui-conversation` 在 0.3 下仅 ≥2 轮渲染官方轮次导航（1 轮会话由插件自绘轨接管），
+  非回归；多轮会话实测 `data-dcu-official-turn-navigator=true`、supported=true、自绘轨 display:none。

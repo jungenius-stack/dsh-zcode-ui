@@ -196,7 +196,7 @@ export function apply(ctx: ClientContext): void {
   ctx.effect(() => observeClassicScrollbar(), 'zcode-ui-for-dsh: classic scrollbar gutter')
   ctx.logger.info('dsh-zcode-ui: ZCode skin v%s installed', SKIN_VERSION)
   const t = ctx.locale.bind(NS)
-  ctx.effect(() => observeHeroWidthHandles(t('home.resizeInput')), 'zcode-ui-for-dsh: hero width handles')
+  ctx.effect(() => observeHeroWidthHandles(() => t('home.resizeInput')), 'zcode-ui-for-dsh: hero width handles')
   registerInputHistory(ctx)
   // 宿主命令目录（一次订阅，三处消费）：设置页的快捷键提示、侧栏按钮 aria-keyshortcuts、
   // 会话菜单键帽后缀。服务晚启动由桥内部的 ctx.inject 兜住。
@@ -209,7 +209,8 @@ export function apply(ctx: ClientContext): void {
   const openPath = (path: string): Promise<void> => openPathInHost(connection, path)
   ctx.effect(() => observeSlimSidebar(), 'zcode-ui-for-dsh: slim sidebar')
   ctx.effect(() => observeSettingsNavIcons(), 'zcode-ui-for-dsh: settings nav icons')
-  ctx.effect(() => observeComposerToolMenus({ search: t('home.projectSearch'), empty: t('home.projectEmpty') }), 'zcode-ui-for-dsh: composer tool menus')
+  // 0.3：宿主语言包晚于插件 apply 就绪，文案必须惰性求值（否则中文界面里搜索框/空态是英文）。
+  ctx.effect(() => observeComposerToolMenus({ search: () => t('home.projectSearch'), empty: () => t('home.projectEmpty') }), 'zcode-ui-for-dsh: composer tool menus')
   ctx.effect(() => observeConversationHeader(), 'zcode-ui-for-dsh: conversation header')
   ctx.effect(() => observeOfficialTurnNavigators(), 'zcode-ui-for-dsh: official turn navigator')
   // 会话区骨架三件（C1 列宽 / C2 轮组间距 / C3 行高），对齐 ZCode 03c 矩阵

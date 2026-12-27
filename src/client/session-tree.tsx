@@ -1,5 +1,6 @@
 import type { DragEvent, MouseEvent, ReactNode } from 'react'
-import { Menu, type MenuEntry } from '@deepseek-ai/dsh-client-ui-primitives'
+import type { MenuEntry } from '@deepseek-ai/dsh-client-ui-primitives'
+import { Menu } from './host-menu.tsx'
 import {
   ZIconArchive,
   ZIconBranch,
@@ -213,7 +214,8 @@ export function SessionRow({
     </span>
     {archiveConfirm.dialog}
     <span className="dcu-wb-actions">
-      <Menu open={menuOpen} onClose={() => { onMenuChange(false) }} items={menuItems} onSelect={onSelectAction} portal dense listClassName="dcu-ctx-menu dcu-ctx-menu-task" getAnchorRect={menuPoint === undefined ? undefined : () => pointerMenuRect(menuPoint.x, menuPoint.y)} anchor={<button type="button" className="dcu-wb-more dcu-wb-context-anchor" aria-label={t('sessions.actions', { name: title })} onClick={(event) => { event.stopPropagation(); onMenuChange(!menuOpen) }}><ZIconMore size={16} /></button>} />
+      {menuPoint !== undefined && <button type="button" className="dcu-wb-more dcu-wb-context-anchor" aria-label={t('sessions.actions', { name: title })} onClick={(event) => { event.stopPropagation(); onMenuChange(!menuOpen) }}><ZIconMore size={16} /></button>}
+      <Menu open={menuOpen} onClose={() => { onMenuChange(false) }} items={menuItems} onSelect={onSelectAction} portal dense listClassName="dcu-ctx-menu dcu-ctx-menu-task" getAnchorRect={menuPoint === undefined ? undefined : () => pointerMenuRect(menuPoint.x, menuPoint.y)} anchorPoint={menuPoint === undefined ? undefined : { x: menuPoint.x, y: menuPoint.y }} anchor={menuPoint === undefined ? <button type="button" className="dcu-wb-more dcu-wb-context-anchor" aria-label={t('sessions.actions', { name: title })} onClick={(event) => { event.stopPropagation(); onMenuChange(!menuOpen) }}><ZIconMore size={16} /></button> : null} />
     </span>
   </div>
 }

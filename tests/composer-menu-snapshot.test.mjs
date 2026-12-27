@@ -445,3 +445,29 @@ test('composer viewport 不是菜单根的直接子级时不注入搜索框', t 
   dispose()
   h.assertNoLeaks()
 })
+
+/*
+ * 2026-12-18（0.3 活体）：宿主语言包在插件 apply 之后才就绪，apply 时求值的文案会冻结成英文
+ * （中文界面里项目菜单出现 "Search projects" / "No matching projects"）。
+ * 文案改为字符串或取值函数：挂载时再求值，语言切换后新挂载的菜单拿到当前语言。
+ */
+test('项目菜单文案取值函数在挂载时求值：语言包晚于 apply 就绪也不冻结成英文', t => {
+  const h = harness(t)
+  const { trigger } = addTrigger(h, true)
+  let locale = 'en'
+  const dispose = observeComposerToolMenus({
+    search: () => locale === 'zh' ? '搜索项目' : 'Search projects',
+    empty: () => locale === 'zh' ? '没有匹配的项目' : 'No matching projects',
+  })
+  locale = 'zh'
+  const { menu } = mountMenu(h, trigger, { project: true })
+  const input = menu.querySelector('input')
+  assert.ok(input)
+  assert.equal(input.placeholder, '搜索项目', '搜索框占位符必须取挂载时的语言')
+  assert.equal(input.getAttribute('aria-label'), '搜索项目')
+  const empty = menu.querySelector('[data-dcu-tool-empty]')
+  assert.ok(empty)
+  assert.equal(empty.textContent, '没有匹配的项目', '空态文案必须取挂载时的语言')
+  dispose()
+  h.assertNoLeaks()
+})

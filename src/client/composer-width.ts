@@ -12,7 +12,7 @@ export function initializeComposerWidth(storage: Pick<Storage, 'getItem' | 'setI
   }
 }
 /** 新建页没有宿主 WidthHandle，补充同一宽度偏好的拖拽入口。 */
-export function observeHeroWidthHandles(label: string): () => void {
+export function observeHeroWidthHandles(label: string | (() => string)): () => void {
   const mounted = new Map<HTMLElement, () => void>()
   const style = document.createElement('style')
   // 2026-10-28：删掉手柄的 ::after 竖线（原为 100px 渐变线，hover/focus/dragging 时亮起）。
@@ -56,7 +56,7 @@ export function observeHeroWidthHandles(label: string): () => void {
         const handle = document.createElement('button')
         handle.type = 'button'
         handle.dataset.dcuWidthHandle = side
-        handle.setAttribute('aria-label', label)
+        handle.setAttribute('aria-label', typeof label === 'function' ? label() : label)
         let origin = 0
         let initial = COMPOSER_MIN_WIDTH
         let dragging = false

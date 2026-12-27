@@ -81,7 +81,7 @@ assert.doesNotMatch(sidebar, /selectSection\(t\('sidebar\.agentPresets'\)\)/, 'I
 assert.match(sidebar, /selectSection\(t\('about\.nav'\)\)/, '依赖插件缺失时必须跳转关于页面')
 assert.match(settingsNavigation, /onMissing\?\.\(\)/, '设置分区不存在时必须通知入口跳转关于页面')
 assert.match(settingsNavigation, /pickSettingsSectionButton/, '设置跳转必须按优先标签选择分区')
-assert.match(sidebar, /openSettingsSection\(settingsSeat.current, \[t\('sidebar.marketplace'\), t\('sidebar.builtinPlugins'\)\]\)/, '插件菜单必须先开插件市场，没有市场再开内置插件')
+assert.match(sidebar, /openSettingsSection\(\s*settingsSeat\.current,\s*\[t\('sidebar\.marketplace'\), t\('sidebar\.builtinPlugins'\), t\('settings\.pluginConfig'\)\]/, '插件菜单必须先开插件市场，没有市场再开内置插件；0.3 两者都没有时落到「插件配置」分区')
 assert.doesNotMatch(sidebar, /openPluginsEntry|hasPluginsPanel|selectPanel\('plugins'\)/, '侧栏插件不得再打开官方主栏插件面板')
 assert.match(globalPanels, /options.id === OFFICIAL_PLUGINS_PANEL_ID/, '官方顶栏插件入口必须隐藏，扩展管理已有入口')
 assert.match(settingsPageSource, /active\?\.id === 'plugin-config' \? t\('settings.pluginConfig'\)/, '插件配置必须使用和常规一样的自有标题')
@@ -359,6 +359,7 @@ assert.doesNotMatch(workspaceBrowser, /IconFullscreenOutline16|openWindow|window
     { file: 'settings-page-registration.ts', pattern: /const getSpec = \(ctx\.slots as unknown as \{ spec\?/, reason: '按可选能力读取 slots.spec：没有它的宿主跳过镜像，不当作硬依赖' },
     { file: 'settings-page-registration.ts', pattern: /AliasedCodexSettingsPage as never/, reason: '别名包装后的设置壳组件与 SlotMap 推导的组件类型对不上；契约由 settings-registration.spec.ts 的行为测试兜底' },
     { file: 'settings-page-registration.ts', pattern: /AliasedCodexGeneralSettings as never/, reason: '同上' },
+    { file: 'host-menu.tsx', pattern: /HostMenu as unknown as ComponentType/, reason: '0.3 primitives Menu 新增 anchorPoint/anchorRef，仓库类型声明仍是 0.2.0-rc.2；运行时两版宿主各取所需、忽略未知 prop' },
   ]
   const directory = new URL('../src/client/', import.meta.url)
   const hit = new Set<number>()

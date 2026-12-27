@@ -216,9 +216,10 @@ const groupOf = (missing: MissingHostAnchor): HostAnchorGroup | undefined =>
  * 真正的上游改名反而会被这条噪声淹没。
  *
  * 因此缺失必须持续到窗口结束才告警；期间锚点补齐则取消，不报警。
- * 取 600ms：覆盖 0.3 实测的懒挂载间隔（~380ms）并留余量；对真实失效只延迟 0.6s。
+ * 取 1500ms：覆盖 0.3 实测的懒挂载间隔（~380ms）并在 CPU 高负载/慢机下留足余量；
+ * 600ms 在并行跑单测+多浏览器时仍会误报（2026-12-18 全量审计实测）。对真实失效只延迟 1.5s。
  */
-export const HOST_ANCHOR_STABILITY_MS = 600
+export const HOST_ANCHOR_STABILITY_MS = 1500
 
 /**
  * 持续审计宿主锚点：作用域在场但锚点缺失即报警。

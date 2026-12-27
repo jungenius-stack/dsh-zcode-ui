@@ -89,3 +89,24 @@ assert.match(settingsPage, /<label className="dcu-settings-search" data-window-d
 assert.match(sidebar, /\[class\*="widthHandle"\]\{display:none\}/, '0.3 固定列宽后宿主宽度手柄拖拽不再生效，必须整只隐藏（避免 col-resize 光标与无效拖动）')
 
 console.log('upgrade-030-adaptation: P0-1/P1-1/P1-2/P1-3/L-2/L-3/window-drag 断言全部通过')
+
+// ── 2026-12-18：Menu 锚点 API 从 getAnchorRect（0.2）换成 anchorPoint（0.3）────────────
+// 0.3 primitives 的 Menu 不再读 getAnchorRect：顶栏「更多操作」菜单掉到侧栏会话行附近，
+// 右键菜单不跟鼠标。调用点必须同时传 anchorPoint（0.3）并保留 getAnchorRect（0.2）。
+const hostMenuCompat = read('host-menu.tsx')
+const workspaceBrowser = read('CodexWorkspaceBrowser.tsx')
+assert.match(hostMenuCompat, /anchorPoint\?: MenuAnchorPoint/, 'host-menu 兼容层必须补齐 0.3 Menu 的 anchorPoint prop 类型')
+assert.match(workspaceBrowser, /anchorPoint=\{menuAt === undefined \? undefined : \{ x: menuAt\.x, y: menuAt\.y \}\}/, '项目右键菜单必须把指针坐标传给 0.3 Menu 的 anchorPoint')
+assert.match(workspaceBrowser, /anchorPoint=\{sessionMenuAt === undefined \? undefined : \{ x: sessionMenuAt\.x, y: sessionMenuAt\.y \}\}/, '会话右键菜单必须把指针坐标传给 0.3 Menu 的 anchorPoint')
+assert.match(workspaceBrowser, /anchorPoint=\{\(\(\) => \{ const rect = headerMenu\.getRect\(\); return \{ x: rect\.left, y: rect\.bottom \} \}\)\(\)\}/, '顶栏「更多操作」菜单必须用按钮矩形换算 anchorPoint，否则会锚到侧栏占位 span')
+assert.match(workspaceBrowser, /anchor=\{sessionMenuAt === undefined \? <button/, '右键菜单使用 anchorPoint 时 anchor 必须为 null，避免可见按钮被根 span 的 fixed 定位拽到坐标点')
+const sessionTree = read('session-tree.tsx')
+assert.match(sessionTree, /anchorPoint=\{menuPoint === undefined \? undefined : \{ x: menuPoint\.x, y: menuPoint\.y \}\}/, '会话树右键菜单必须把指针坐标传给 0.3 Menu 的 anchorPoint')
+assert.match(sessionTree, /anchor=\{menuPoint === undefined \? <button/, '会话树右键菜单使用 anchorPoint 时 anchor 必须为 null')
+// 文案惰性求值：apply 时求值会冻结成宿主默认英文
+const clientEntry = read('index.ts')
+assert.match(clientEntry, /observeComposerToolMenus\(\{ search: \(\) => t\('home\.projectSearch'\), empty: \(\) => t\('home\.projectEmpty'\) \}\)/, '项目菜单文案必须惰性求值（0.3 语言包晚于 apply 就绪）')
+assert.match(clientEntry, /observeHeroWidthHandles\(\(\) => t\('home\.resizeInput'\)\)/, 'hero 宽度手柄 aria-label 必须惰性求值')
+assert.match(sidebar, /\[t\('sidebar\.marketplace'\), t\('sidebar\.builtinPlugins'\), t\('settings\.pluginConfig'\)\]/, '0.3 设置导航无插件市场/内置插件分区：插件入口必须回退到本插件注册的「插件配置」分区，否则点击无反应')
+
+console.log('upgrade-030-adaptation: P0-1/P1-1/P1-2/P1-3/L-2/L-3/window-drag/menu-anchor 断言全部通过')
