@@ -146,8 +146,10 @@ function harness(t, { hash = 'JXrxFq' } = {}) {
   }
   const click = () => buttons[0].dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }))
   const hover = () => rail.dispatchEvent(new dom.window.MouseEvent('pointermove', { bubbles: true, clientY: 5 }))
-  /** 让真实的 MutationObserver 回调跑完（观察器就是在那一次回调里扫轨道的）。 */
-  const settle = () => new Promise(resolve => setTimeout(resolve, 0))
+  /** 让真实的 MutationObserver 回调跑完，再跑完它排下的那一帧（2026-12-27 起扫描按帧合并，在 rAF 里做）。 */
+  const settle = () => new Promise(resolve => setTimeout(() => { flushFrames(); resolve() }, 0))
+  /** 只让观察器回调跑完、不跑帧——用来断言「一帧最多排一次工作」。 */
+  const drainObserver = () => new Promise(resolve => setTimeout(resolve, 0))
 
   t.after(() => {
     stopZcodeTurnRail()
@@ -159,7 +161,7 @@ function harness(t, { hash = 'JXrxFq' } = {}) {
   })
   return {
     dom, hash, rail, railScroller, marks, buttons, preview, scroller, frames, timers, clearedTimeouts,
-    resizeObservers, listeners, flushFrames, click, hover, settle,
+    resizeObservers, listeners, flushFrames, click, hover, settle, drainObserver,
   }
 }
 
@@ -318,6 +320,41 @@ test('文档反复变更时，已绑定的轨道不会叠加监听', async (t) =
 
   assert.equal(h.listeners.filter(entry => entry.target === h.rail && entry.type === 'pointermove').length, 1)
   assert.equal(h.rail.__dcuZcodeBound, true)
+})
+
+/*
+ * 2026-12-27：观察器的工作按帧合并。流式输出时文档每批节点增删都会触发回调，
+ * 修复前每批都同步 scan()（全文档查询 + 强制布局 + 逐刻度写样式）；现在回调只记标记，
+ * 一帧最多排一个 rAF，布局读写一帧一次。
+ */
+test('文档一批批变更时，观察器每帧最多排一次工作', async (t) => {
+  const h = harness(t)
+  observeZcodeTurnRail()
+  h.flushFrames()
+  for (let index = 0; index < 5; index += 1) {
+    h.dom.window.document.body.append(h.dom.window.document.createElement('p'))
+    await h.drainObserver()
+    assert.equal(h.frames.size, 1, `第 ${index + 1} 批变更后应当只有一个待执行帧`)
+  }
+  h.flushFrames()
+  await h.drainObserver()
+  assert.equal(h.frames.size, 0, '帧跑完后不得再自我排队（本模块不写 aria-current）')
+})
+
+test('飞行期间到达的变更在落定后补跑', async (t) => {
+  const h = harness(t)
+  observeZcodeTurnRail()
+  h.flushFrames()
+  const doc = h.dom.window.document
+  doc.documentElement.setAttribute('data-dcu-sidebar-motion', '')
+  h.rail.remove()
+  await h.settle()
+  // 飞行中：不做布局读写，旧轨的状态还没释放。
+  assert.equal('__dcuZcodeBound' in h.rail, true)
+  doc.documentElement.removeAttribute('data-dcu-sidebar-motion')
+  doc.body.append(doc.createElement('p'))
+  await h.settle()
+  assert.equal('__dcuZcodeBound' in h.rail, false, '落定后的下一批变更必须把飞行期间欠下的回收补上')
 })
 
 test('正常 bind 状态下重新启用前后视觉输出一致', (t) => {

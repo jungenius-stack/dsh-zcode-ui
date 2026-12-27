@@ -367,6 +367,29 @@ test('导航自身的内联样式变更也会触发重扫（不必等 childList�
   stop()
 })
 
+test('插件自己写到官方轨上的 --dcu-* 样式不触发重扫（否则与 turn-rail 互相唤醒）', async () => {
+  // 2026-12-27：turn-rail-zcode 每次同步都往 nav 写 --dcu-rail-content-h / 锚点变量，
+  // 这些变更此前会让本模块每帧把全文档的 nav 重新标记一遍。
+  const { slot, nav } = hostRail()
+  document.body.append(slot)
+  const stop = observeOfficialTurnNavigators(document, capabilities(false))
+  await nextFrame()
+  await nextFrame()
+  expect(nav.getAttribute(MARKED)).toBe('true')
+
+  nav.removeAttribute(MARKED)
+  nav.style.setProperty('--dcu-rail-content-h', '77px')
+  await nextFrame()
+  await nextFrame()
+  expect(nav.hasAttribute(MARKED)).toBe(false)
+
+  // 对照：宿主自己写 style（非 --dcu-*）仍然要触发重扫。
+  nav.style.setProperty('--turn-natural-height', '72px')
+  await nextFrame()
+  expect(nav.getAttribute(MARKED)).toBe('true')
+  stop()
+})
+
 test('10 次 install/dispose 无 observer/rAF 残留，迟到 promise/rAF 不改标记', async () => {
   const observers: Array<{ disconnected: boolean }> = []
   class TrackedObserver {

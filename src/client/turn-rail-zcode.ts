@@ -81,6 +81,16 @@ let observer: MutationObserver | undefined
 /** 窗口/容器尺寸变化时重算内容高（切会话不改 DOM，但会改视口高度 → clamp 边界变）。 */
 let sizeObserver: ResizeObserver | undefined
 let bound = false
+/**
+ * 观察器的工作按帧合并（2026-12-27）。此前回调里同步跑 scan()：文档任何位置每有一批节点增删
+ * （流式输出、侧栏刷新）就做一次全文档查询 + 读写交替的强制布局 + 逐刻度写内联样式；
+ * 它写到官方轨 nav 上的 --dcu-* 还会叫醒 official-turn-navigator 再扫一遍。
+ * 现在回调只记「这一帧要做什么」，布局读写一帧最多一次。
+ */
+let observerFrame: number | undefined
+let observerPendingAttributes = false
+let observerPendingChildren = false
+let observerMotionSettled = false
 
 const BUTTON_STYLE_KEYS = ['--dcu-zcode-scale', '--dcu-zcode-opacity', '--dcu-zcode-color']
 const BUTTON_ATTRIBUTE_KEYS = ['aria-posinset', 'aria-setsize']
@@ -635,6 +645,34 @@ function installClickSmooth(rail: HTMLElement, state: RailState): () => void {
   }
 }
 
+/** 把观察器回调记下的工作合并到下一帧执行；同一帧内到达的多批变更只跑一次。 */
+function scheduleObserverWork(): void {
+  if (observerFrame !== undefined) return
+  observerFrame = requestAnimationFrame(() => {
+    observerFrame = undefined
+    const attributes = observerPendingAttributes
+    const children = observerPendingChildren
+    const settled = observerMotionSettled
+    observerPendingAttributes = false
+    observerPendingChildren = false
+    observerMotionSettled = false
+    /* 2026-11-04（用户报「开合一路掉帧」）：侧栏开合会改 grid-template-columns 等 style，
+       飞行期间每帧都有 DOM 写入，而导航与刻度不可能在飞行中变化——跳过，落定后补跑一次。
+       判定留在帧里做：标记在场且这一帧不是「刚被移除」就空转。 */
+    if (document.documentElement.hasAttribute('data-dcu-sidebar-motion') && !settled) return
+    if (attributes) {
+      document.querySelectorAll<HTMLElement>(NAV_SELECTOR).forEach((rail) => {
+        const state = rails.get(rail)
+        if (state === undefined) return
+        state.applied = false
+        applyHover(rail, state.activeIndex)
+        keepActiveVisible(rail)
+      })
+    }
+    if (children || settled) scan()
+  })
+}
+
 /** 启动：宿主导航是懒挂载的，用 MutationObserver 等它出现。 */
 export function observeZcodeTurnRail(): void {
   if (bound || typeof document === 'undefined') return
@@ -648,33 +686,14 @@ export function observeZcodeTurnRail(): void {
   }
   scan()
   observer = new MutationObserver((records) => {
-    /* 属性变更（aria-current 移位）不改变 DOM 结构，只跑 scan() 会走同一个入口，
-       但 scan 里有「applied=false 后重量」的逻辑，足够让高亮跟上。
+    /* 属性变更（aria-current 移位）不改变 DOM 结构，只走 applyHover + keepActiveVisible 这条轻路径；
+       scan 里有「applied=false 后重量」的逻辑，也足够让高亮跟上。
        2026-10-26 验收实测：只订阅 childList 时，滚到中段/底部后高亮钉在旧条
        （aria-current=32 而强调仍是 18），滚动到顶恰好碰上一次 childList 才碰巧对。 */
-    // 2026-11-04（用户报「开合一路掉帧」）：本观察器订阅 documentElement 的全部属性变更，
-    // 而侧栏开合会改 grid-template-columns 等 style → 每帧触发 → 对每条 rail 跑
-    // applyHover + keepActiveVisible（两者都读布局）。开合期间跳过，落定后补跑一次。
-    const motion = document.documentElement.hasAttribute('data-dcu-sidebar-motion')
-    if (motion) {
-      if (records.some((record) => record.type === 'attributes' && record.attributeName === 'data-dcu-sidebar-motion')) {
-        // 标记刚被移除 → 本次是落定，走正常 scan
-      } else {
-        return
-      }
-    }
-    const hasAttributeChange = records.some((record) => record.type === 'attributes')
-    if (hasAttributeChange) {
-      document.querySelectorAll<HTMLElement>(NAV_SELECTOR).forEach((rail) => {
-        const state = rails.get(rail)
-        if (state === undefined) return
-        state.applied = false
-        applyHover(rail, state.activeIndex)
-        keepActiveVisible(rail)
-      })
-      return
-    }
-    scan()
+    if (records.some((record) => record.type === 'attributes')) observerPendingAttributes = true
+    else observerPendingChildren = true
+    if (records.some((record) => record.attributeName === 'data-dcu-sidebar-motion')) observerMotionSettled = true
+    scheduleObserverWork()
   })
   observer.observe(document.documentElement, {
     childList: true,
@@ -696,6 +715,11 @@ function disposeRail(rail: HTMLElement, state: RailState): void {
 export function stopZcodeTurnRail(): void {
   observer?.disconnect()
   observer = undefined
+  if (observerFrame !== undefined) cancelAnimationFrame(observerFrame)
+  observerFrame = undefined
+  observerPendingAttributes = false
+  observerPendingChildren = false
+  observerMotionSettled = false
   sizeObserver?.disconnect()
   sizeObserver = undefined
   for (const [rail, state] of rails) disposeRail(rail, state)

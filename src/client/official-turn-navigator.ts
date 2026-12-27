@@ -102,9 +102,26 @@ function nodeInsideTurnNavigator(node: Node): boolean {
   )
 }
 
+/**
+ * 插件自己往官方轨 nav 上写的是 --dcu-* 自定义属性（turn-rail-zcode 的内容高与槽位锚点）。
+ * 这类变更既不影响「是不是官方轨」，也不影响 marks 的高度与刻度数，却会让本观察器
+ * 每帧把全文档的 nav 重新标记一遍（2026-12-27：两个观察器互相唤醒的另一半）。
+ * 只比较去掉 --dcu-* 声明之后的 style，其余没变就不算相关变更。
+ */
+function pluginOnlyStyleChange(record: MutationRecord): boolean {
+  if (record.attributeName !== 'style' || !(record.target instanceof Element)) return false
+  const hostStyle = (value: string | null): string => (value ?? '')
+    .split(';')
+    .map(part => part.trim())
+    .filter(part => part !== '' && !part.startsWith('--dcu-'))
+    .sort()
+    .join(';')
+  return hostStyle(record.oldValue) === hostStyle(record.target.getAttribute('style'))
+}
+
 function turnNavigatorMutationRelevant(records: readonly MutationRecord[]): boolean {
   return records.some(record => record.type === 'attributes'
-    ? record.target instanceof Element && record.target.matches('nav')
+    ? record.target instanceof Element && record.target.matches('nav') && !pluginOnlyStyleChange(record)
     : nodeInsideTurnNavigator(record.target)
       || [...record.addedNodes].some(nodeTouchesTurnNavigator)
       || [...record.removedNodes].some(nodeTouchesTurnNavigator))
@@ -175,7 +192,8 @@ export function observeOfficialTurnNavigators(doc: Document = document, fetchImp
     }
     if (records.some(record => record.type === 'childList') || turnNavigatorMutationRelevant(records)) schedule()
   })
-  observer.observe(doc.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', SIDEBAR_MOTION_ATTRIBUTE] })
+  // attributeOldValue：pluginOnlyStyleChange 要比较变更前后的 style，才能认出插件自己写的那部分。
+  observer.observe(doc.body, { childList: true, subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ['style', SIDEBAR_MOTION_ATTRIBUTE] })
   schedule()
   // 2026-12-07 实测修正：capability 接口声称 `officialTurnNavigator: true`（宿主版本能力），
   // 但真实会话里官方导航**并没有渲染**（DOM 中 nav 数 0）。旧实现只看 capability 就设
