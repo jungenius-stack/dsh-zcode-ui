@@ -18,13 +18,13 @@ const sha256 = path => createHash('sha256').update(readFileSync(join(REPO, path)
 const model = readJson('docs/design-language/model.json')
 const components = readJson('docs/design-language/components.json')
 const deviations = readJson('docs/design-language/deviations.json')
-const baseline = readJson('docs/baselines/zcode-4.1.2.json')
+const baseline = readJson('docs/baselines/zcode-4.2.1.json')
 const baselineFacts = readJson('docs/baseline.json')
 const sha = {
   model: sha256('docs/design-language/model.json'),
   components: sha256('docs/design-language/components.json'),
   deviations: sha256('docs/design-language/deviations.json'),
-  baseline: sha256('docs/baselines/zcode-4.1.2.json'),
+  baseline: sha256('docs/baselines/zcode-4.2.1.json'),
 }
 const rendered = renderZCodeDesign({ model, components, deviations, baseline, baselineFacts, sha })
 const committed = readText('docs/ZCODE-DESIGN.md')

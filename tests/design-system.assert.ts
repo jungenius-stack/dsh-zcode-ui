@@ -28,7 +28,7 @@ const contract = read('foreign-content-contract.ts')
 type NumericRole = { computed: Record<string, number> }
 type ColorRole = { computed: Record<string, string> }
 const baseline = JSON.parse(
-  readFileSync(new URL('../docs/baselines/zcode-4.1.2.json', import.meta.url), 'utf8'),
+  readFileSync(new URL('../docs/baselines/zcode-4.2.1.json', import.meta.url), 'utf8'),
 ) as {
   roles: {
     colors: Record<string, ColorRole>

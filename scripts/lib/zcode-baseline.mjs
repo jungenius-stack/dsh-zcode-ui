@@ -1,15 +1,18 @@
 /**
  * 语义基线校验（2026-12-03，阶段 1.5）。
  *
- * 把 `docs/baselines/zcode-4.1.2.json` 的校验从「脚本里一堆字面量」抽成
+ * 把 `docs/baselines/zcode-4.2.1.json` 的校验从「脚本里一堆字面量」抽成
  * 可单测的纯函数：结构、规范化、证据引用、实现消费点四类检查。
  *
  * 证据口径（B2）：
  *   - `design-language/` 原始采集不提交；被 refs 引用的证据文件复制到
- *     `docs/baselines/evidence/2026-12-03/`，并登记 SHA-256；
+ *     `docs/baselines/evidence/2026-12-28/`，并登记 SHA-256；
  *   - refs 仍写源路径（`analysis/...`、`zcode-*.json`），解析时映射到已提交证据；
  *   - 支持 `path:line`（行号）与 `§章节` locator，拆分后再校验；
  *   - 原始目录不存在时只告警，不失败；已提交证据缺失/被改必须失败。
+ *
+ * 2026-12-28（4.2.1 重定）：证据目录随批准记录换到 2026-12-28；旧 2026-12-03 目录
+ * 保留用于历史追溯，不再被默认校验路径引用。
  *
  * 实现口径：基线是唯一真值，实现必须消费它。校验器优先读
  * `src/client/zcode-tokens.generated.ts`，迁移前兼容读 `zcode-tokens.ts` 与 `settings-page-styles.ts`。
@@ -18,7 +21,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-export const EVIDENCE_DIR = 'docs/baselines/evidence/2026-12-03'
+export const EVIDENCE_DIR = 'docs/baselines/evidence/2026-12-28'
 export const MANIFEST_SCHEMA_VERSION = 1
 export const CATEGORIES = ['colors', 'typography', 'spacing', 'radii', 'motion', 'components']
 export const REQUIRED_FIELDS = ['version', 'asarSha', 'source', 'scope', 'raw', 'computed', 'evidence', 'consumedBy']

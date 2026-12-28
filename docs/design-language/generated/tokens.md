@@ -117,7 +117,7 @@
 ### `spacing.base`
 
 - description：Tailwind 间距基数；rem 按 16px 根字号换算
-- value：`{"px":4,"varRefs":933,"calcMultiplierDeclarations":849,"distinctMultipliers":69}`
+- value：`{"px":4,"varRefs":936,"calcMultiplierDeclarations":925,"distinctMultipliers":69}`
 - evidence：`static`（baselineStatus：`static`）
 - references：—
 - consumption：`src/client/zcode-theme.ts --dcu-space-1/2/3/4/6 = 4/8/12/16/24px`
@@ -720,7 +720,7 @@
 ### `components.settingsTitle`
 
 - description：设置页 H2；插件/常规/外观三页 lg 活体
-- value：`{"fontSizePx":30,"lineHeightPx":36,"fontWeight":600,"letterSpacingPx":-0.75,"color":"oklch(0.205 0 0)","liveViewport":[1728,1084]}`
+- value：`{"fontSizePx":30,"lineHeightPx":36,"fontWeight":600,"letterSpacingPx":-0.75,"color":"oklch(0.205 0 0)","liveViewport":[1728,1026]}`
 - evidence：`live`（baselineStatus：`live+static`）
 - references：`typography.settingsTitle`, `typography.settingsTitleLg`
 - consumption：`src/client/zcode-tokens.ts --dsw-font-size-settings-title-lg（base+16px=30px）`, `src/client/settings-page-styles.ts .dcu-settings-heading h1（@media ≥1024px 消费 lg 档）`

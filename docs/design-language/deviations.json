@@ -432,7 +432,7 @@
       "impact": "无当前界面影响；避免角色映射错误",
       "evidence": [
         "docs/design-language/deviations-draft.md::T-SCOPE-004",
-        "docs/baselines/zcode-4.1.2.json#roles.radii.workspacePanel",
+        "docs/baselines/zcode-4.2.1.json#roles.radii.workspacePanel",
         "src/client/zcode-tokens.ts:532-542"
       ],
       "owner": "repo",
@@ -544,7 +544,7 @@
       "impact": "对话框背景 alpha",
       "evidence": [
         "docs/design-language/deviations-draft.md::T-GAP-002",
-        "docs/baselines/zcode-4.1.2.json#roles.components.alertDialog",
+        "docs/baselines/zcode-4.2.1.json#roles.components.alertDialog",
         "docs/design-language/generated/tokens.md::components.alertDialog",
         "src/client/archive-confirm.ts"
       ],
@@ -615,7 +615,7 @@
         "docs/design-language/deviations-draft.md::T-GAP-005",
         "docs/design-language/deviations-draft.md::T-UNC-004",
         "src/client/turn-rail-zcode.ts:125-128",
-        "docs/baselines/zcode-4.1.2.json#roles.motion.turnNavigatorEnter",
+        "docs/baselines/zcode-4.2.1.json#roles.motion.turnNavigatorEnter",
         "docs/design-language/generated/tokens.md::motion.turnNavigatorEnter",
         "src/client/TurnNavigator.tsx"
       ],
@@ -682,7 +682,7 @@
       "impact": "潜在粗体层级缺失或角色未使用",
       "evidence": [
         "docs/design-language/deviations-draft.md::T-UNC-003",
-        "docs/baselines/zcode-4.1.2.json#roles.typography.fontWeightBold",
+        "docs/baselines/zcode-4.2.1.json#roles.typography.fontWeightBold",
         "docs/design-language/generated/tokens.md::typography.fontWeightBold"
       ],
       "owner": "repo",
@@ -767,7 +767,7 @@
         "docs/design-language/deviations-draft.md::T-REF-003",
         "src/client/TurnNavigator.tsx:19-24",
         "src/client/TurnNavigator.tsx:52-55",
-        "docs/baselines/zcode-4.1.2.json#roles.components.turnNavigatorItem"
+        "docs/baselines/zcode-4.2.1.json#roles.components.turnNavigatorItem"
       ],
       "owner": "repo",
       "retireWhen": "ZCode 4.1.2 基线变化或当前实现漂移时重新打开。",
@@ -819,7 +819,7 @@
       "evidence": [
         "docs/design-language/deviations-draft.md::T-REF-005",
         "src/client/zcode-tokens.ts:587",
-        "docs/baselines/zcode-4.1.2.json#roles.typography.uiFontSizeBase"
+        "docs/baselines/zcode-4.2.1.json#roles.typography.uiFontSizeBase"
       ],
       "owner": "repo",
       "retireWhen": "ZCode 4.1.2 基线变化或当前实现漂移时重新打开。",
@@ -842,7 +842,7 @@
       "evidence": [
         "docs/design-language/deviations-draft.md::T-REF-006",
         "docs/design-language/deviations-draft.md::T-REF-010",
-        "docs/baselines/zcode-4.1.2.json#roles.components.alertDialog",
+        "docs/baselines/zcode-4.2.1.json#roles.components.alertDialog",
         "docs/design-language/generated/tokens.md",
         "src/client/archive-confirm.ts",
         "docs/COVERAGE-MATRIX.md:207",

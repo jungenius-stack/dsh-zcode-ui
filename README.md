@@ -281,7 +281,7 @@ This plugin would not exist without these projects:
 | Project | Role here |
 | --- | --- |
 | [MichengAI/dsh-codex-ui](https://github.com/MichengAI/dsh-codex-ui) (Apache-2.0) | Fork parent — the sidebar, workspace session tree, search, turn navigation, settings skeleton, test tooling, and data-layer approach all come from here. This fork is `1.1.34` of it, plus the ZCode skin and the fixes listed above. |
-| [zai-org/ZCode](https://github.com/zai-org/ZCode) (Apache-2.0) | Design source — palette, geometry, icon choices, and motion values were extracted from it. The current static role baseline is [ZCode 4.1.2](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/baselines/zcode-4.1.2.json), extracted from the full asar harvest and `analysis/*-r2.md` reports; live-only claims remain separately labelled. |
+| [zai-org/ZCode](https://github.com/zai-org/ZCode) (Apache-2.0) | Design source — palette, geometry, icon choices, and motion values were extracted from it. The current static role baseline is [ZCode 4.2.1](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/baselines/zcode-4.2.1.json), extracted from the full asar harvest and `analysis/*-r2.md` reports; live-only claims remain separately labelled. |
 | [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) | The host application this plugin plugs into. |
 | [Lucide](https://lucide.dev/) | Icon set used for the sidebar. |
 

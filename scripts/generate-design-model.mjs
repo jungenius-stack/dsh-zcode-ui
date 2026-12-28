@@ -2,7 +2,7 @@
  * 设计语言模型生成器（2026-12-04，阶段 2.1）。
  *
  * 唯一输入：
- *   - docs/baselines/zcode-4.1.2.json（批准基线，角色值/证据/消费点的唯一真源）
+ *   - docs/baselines/zcode-4.2.1.json（批准基线，角色值/证据/消费点的唯一真源）
  *   - docs/design-language/classification.json（layer/type/referenceOnly 结构元数据）
  *   - docs/design-language/references.json（显式角色引用关系）
  *
@@ -15,7 +15,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-export const BASELINE_PATH = 'docs/baselines/zcode-4.1.2.json'
+export const BASELINE_PATH = 'docs/baselines/zcode-4.2.1.json'
 export const CLASSIFICATION_PATH = 'docs/design-language/classification.json'
 export const REFERENCES_PATH = 'docs/design-language/references.json'
 export const MODEL_PATH = 'docs/design-language/model.json'

@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "source": {
-    "baseline": "docs/baselines/zcode-4.1.2.json",
-    "baselineSha256": "90d9bc003795b8abb7cb4c097d87765d22fd17838da666b05a0e35c184e2c0fe",
-    "version": "4.1.2",
-    "asarSha": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
-    "verifiedOn": "2026-12-02",
+    "baseline": "docs/baselines/zcode-4.2.1.json",
+    "baselineSha256": "0ec4e78e06105b8e1d3343823702f0ad1f28b6d3e16394049e6fa7edcce5b983",
+    "version": "4.2.1",
+    "asarSha": "e2b3ef59732d81ff0f2d0e232e8edf37ce21cdd55c0331499896ce184542fd34",
+    "verifiedOn": "2026-12-28",
     "roleCount": 90
   },
   "roles": [
@@ -245,7 +245,7 @@
         "status": "static",
         "baselineStatus": "static",
         "refs": [
-          "analysis/colors-r2.md:151 §2.1, D2"
+          "analysis/colors-r2.md:96 §2.1, D2"
         ]
       },
       "consumption": {
@@ -730,7 +730,7 @@
         "color": "oklch(0.205 0 0)",
         "liveViewport": [
           1728,
-          1084
+          1026
         ]
       },
       "description": "设置页 H2；插件/常规/外观三页 lg 活体",
@@ -740,9 +740,9 @@
         "refs": [
           "analysis/typography-r2.md §2.2–2.3",
           "analysis/components-r2.md §6.2",
-          "zcode-plugins-live.json headings H2 插件 x574.5 y53 w59.164 h36",
-          "zcode-settings-常规-live.json:670 起",
-          "zcode-settings-外观-live.json:670 起"
+          "zcode-plugins-live.json headings H2 插件 x580 y53 w59.164 h36",
+          "zcode-settings-常规-live.json:45 起",
+          "zcode-settings-外观-live.json:45 起"
         ]
       },
       "consumption": {
@@ -1401,8 +1401,8 @@
       "type": "dimension",
       "value": {
         "px": 4,
-        "varRefs": 933,
-        "calcMultiplierDeclarations": 849,
+        "varRefs": 936,
+        "calcMultiplierDeclarations": 925,
         "distinctMultipliers": 69
       },
       "description": "Tailwind 间距基数；rem 按 16px 根字号换算",
@@ -2070,8 +2070,8 @@
         "refs": [
           "analysis/typography-r2.md §2.2–2.3",
           "zcode-plugins-live.json headings H2 插件",
-          "zcode-settings-常规-live.json:670 起 H2 常规",
-          "zcode-settings-外观-live.json:670 起 H2 外观",
+          "zcode-settings-常规-live.json:45 起 H2 常规",
+          "zcode-settings-外观-live.json:45 起 H2 外观",
           "docs/LIVE-COMPARE-2026-12-02.md §三"
         ]
       },

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "approvalId": "owner-approved-2026-12-28-golden-settings-title",
+  "approvedBy": "jungenius-stack",
+  "approvedAt": "2026-12-28",
+  "entries": [
+    {
+      "sampleId": "settings-page-default-light-1280-dpr2-wide-r2",
+      "sha256": "1e48503dbbcdeb78561ce9b46f638f991b95c97b913b31b77a9055608555dd26",
+      "approvalId": "owner-approved-2026-12-28-golden-settings-title"
+    }
+  ],
+  "indexSha256": "55fe3b7a2f3168c0399f8c43967441e397bd9c19984f31d216d34224e0db8e09",
+  "zcode": {
+    "version": "4.2.1",
+    "asarSha256": "e2b3ef59732d81ff0f2d0e232e8edf37ce21cdd55c0331499896ce184542fd34"
+  },
+  "notes": "4.2.1 重定（2026-12-28）：取代 2026-12-27 的批准（原记录 owner-approved-2026-12-27-golden-settings-title，样本 r1）。本次变更：来源捕获换为 ZCode 4.2.1 活体（captures/4.2.1/settings-title-light-1280.json，sha 64868b6b…），样本升到 r2；r1 转 superseded（status=superseded，supersededBy=r2）。样本 props/geometry/itemSha256 与 r1 逐项相等（4.2.1 与 4.1.2 settingsTitle 取值相同）。旧批准记录文件删除，历史在 git。由 AI 助手按仓库所有者在 2026-12-28 会话中的授权代为登记，合入前需所有者复核。"
+}

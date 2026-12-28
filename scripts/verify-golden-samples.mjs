@@ -246,11 +246,17 @@ export function verifyGoldenData({
     }
 
     const source = sample.source ?? {}
-    if (source.zcodeVersion !== baselineFacts.version) {
-      fail(`${where}：source.zcodeVersion=${JSON.stringify(source.zcodeVersion)} 与批准基线 ${JSON.stringify(baselineFacts.version)} 不一致（没证据不许 approve）`)
-    }
-    if (source.asarSha256 !== baselineFacts.asarSha) {
-      fail(`${where}：source.asarSha256 与批准基线 asarSha 不一致（没证据不许 approve）`)
+    // 版本/asar 必须等于当前批准基线：这是「没证据不许 approve」。
+    // 历史样本（superseded / rejected / revoked）保留其当时的 source 版本与 asar 指纹，
+    // 基线升级后不强制等于新基线——否则「任何状态都不允许删历史样本」与重定基互斥
+    // （2026-12-28 4.2.1 重定：r1 转 superseded 后仍带 4.1.2 来源）。
+    if (sample.status === 'candidate' || sample.status === 'approved') {
+      if (source.zcodeVersion !== baselineFacts.version) {
+        fail(`${where}：source.zcodeVersion=${JSON.stringify(source.zcodeVersion)} 与批准基线 ${JSON.stringify(baselineFacts.version)} 不一致（没证据不许 approve）`)
+      }
+      if (source.asarSha256 !== baselineFacts.asarSha) {
+        fail(`${where}：source.asarSha256 与批准基线 asarSha 不一致（没证据不许 approve）`)
+      }
     }
 
     // ── A-E：证据闭环。对每个样本都执行，不论 status ─────────────────────

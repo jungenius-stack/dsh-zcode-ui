@@ -4,6 +4,19 @@
   "samples": [
     {
       "sampleId": "settings-page-default-light-1280-dpr2-wide-r1",
+      "status": "superseded",
+      "component": "settings-page",
+      "state": "default",
+      "theme": "light",
+      "viewport": [
+        1280,
+        800
+      ],
+      "dpr": 2,
+      "sha256": "e3c909c3099bc4f0c7a5cf8c30ba0ef2184a4646d1b2892b67cbf86dc0a5f2f3"
+    },
+    {
+      "sampleId": "settings-page-default-light-1280-dpr2-wide-r2",
       "status": "approved",
       "component": "settings-page",
       "state": "default",
@@ -13,15 +26,15 @@
         800
       ],
       "dpr": 2,
-      "sha256": "b54628e367e27b8318b0e212d3127881b75df30cee5691e5f58c160000082054"
+      "sha256": "1e48503dbbcdeb78561ce9b46f638f991b95c97b913b31b77a9055608555dd26"
     }
   ],
   "counts": {
-    "total": 1,
+    "total": 2,
     "candidate": 0,
     "approved": 1,
     "rejected": 0,
-    "superseded": 0,
+    "superseded": 1,
     "revoked": 0
   }
 }

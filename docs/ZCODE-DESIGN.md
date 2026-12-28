@@ -1,4 +1,4 @@
-# ZCode 4.1.2 设计规范（生成物，勿手改）
+# ZCode 4.2.1 设计规范（生成物，勿手改）
 
 ## 1. 生成物声明
 
@@ -8,7 +8,7 @@
 - 模型真源：`docs/design-language/model.json`
 - 组件矩阵：`docs/design-language/components.json`
 - 偏离真源：`docs/design-language/deviations.json`
-- 批准基线：`docs/baselines/zcode-4.1.2.json`
+- 批准基线：`docs/baselines/zcode-4.2.1.json`
 - 旧覆盖矩阵已退役：`docs/COVERAGE-MATRIX.md` 仅作指路
 - 历史归档：`docs/history/ZCODE-DESIGN-legacy.md`、`docs/history/COVERAGE-MATRIX-v2.2.0.md`
 
@@ -16,10 +16,10 @@
 
 | 输入 | SHA-256 |
 | --- | --- |
-| docs/design-language/model.json | b9ab77e924d455db715ff5a72fe82bb9bd16587e5c06fc08508449fae5db1b69 |
+| docs/design-language/model.json | d582dcfb12c2e0f35613ad1ea2469a2053fc53f08346e9ca4e6e60330a121899 |
 | docs/design-language/components.json | a7cbc9f88478b84718236db42cb9eba1026915350cb523cd2ecf3bae216b6584 |
-| docs/design-language/deviations.json | de2aa1713c0589fea4efba2fb92c81685e629d717a104e159a8783e16c823797 |
-| docs/baselines/zcode-4.1.2.json | 90d9bc003795b8abb7cb4c097d87765d22fd17838da666b05a0e35c184e2c0fe |
+| docs/design-language/deviations.json | 337d8ae074e02c56c0e880ea9b5018d56a9f0a445a585ef1fda441cff0e3b5c0 |
+| docs/baselines/zcode-4.2.1.json | 0ec4e78e06105b8e1d3343823702f0ad1f28b6d3e16394049e6fa7edcce5b983 |
 
 ## 3. 三层模型
 
@@ -98,7 +98,7 @@
 
 | 角色 ID | layer | type | value | evidence | references | consumption |
 | --- | --- | --- | --- | --- | --- | --- |
-| spacing.base | primitive | dimension | {"px":4,"varRefs":933,"calcMultiplierDeclarations":849,"distinctMultipliers":69} | static | — | `src/client/zcode-theme.ts --dcu-space-1/2/3/4/6 = 4/8/12/16/24px` |
+| spacing.base | primitive | dimension | {"px":4,"varRefs":936,"calcMultiplierDeclarations":925,"distinctMultipliers":69} | static | — | `src/client/zcode-theme.ts --dcu-space-1/2/3/4/6 = 4/8/12/16/24px` |
 | spacing.conversationInset | component | dimension | {"basePx":16,"min800Px":48} | static | — | `src/client/conversation-layout.ts 会话列宽度/内距候选角色` |
 | spacing.four | primitive | dimension | {"px":16} | static | — | `src/client/zcode-theme.ts --dcu-space-4` |
 | spacing.half | primitive | dimension | {"px":2} | static | — | `src/client 2px 光学/发丝级间距` |
@@ -278,15 +278,15 @@
 
 | 项 | 值 |
 | --- | --- |
-| 批准基线 | docs/baselines/zcode-4.1.2.json |
-| baseline SHA-256 | 90d9bc003795b8abb7cb4c097d87765d22fd17838da666b05a0e35c184e2c0fe |
-| 证据清单 | docs/baselines/evidence/2026-12-03/evidence-manifest.json |
-| evidence manifest SHA-256 | 26f0cb531def9299a48d5cb196a934dd705ac35d6d2252be04eeae41a39cd3c9 |
-| 批准记录 | docs/baselines/approvals/2026-12-27.json |
-| approval ID | owner-approved-2026-12-27-privacy-redaction |
-| approvedBy / approvedAt | jungenius-stack / 2026-12-27 |
-| asar SHA-256 | 272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627 |
-| asar styles | /out/renderer/assets/styles-BBAJDbtu.css (493689 B, 3cd9d32fc96e44e49b9879a2142f55d1533217171245f0fbc139bb753ddf6745) |
+| 批准基线 | docs/baselines/zcode-4.2.1.json |
+| baseline SHA-256 | 0ec4e78e06105b8e1d3343823702f0ad1f28b6d3e16394049e6fa7edcce5b983 |
+| 证据清单 | docs/baselines/evidence/2026-12-28/evidence-manifest.json |
+| evidence manifest SHA-256 | 8c1a381f667701e61cebcb30baba82d8d652a8693be7f7e9761957ec7fe182ab |
+| 批准记录 | docs/baselines/approvals/2026-12-28.json |
+| approval ID | owner-approved-2026-12-28-zcode-4.2.1-rebaseline |
+| approvedBy / approvedAt | jungenius-stack / 2026-12-28 |
+| asar SHA-256 | e2b3ef59732d81ff0f2d0e232e8edf37ce21cdd55c0331499896ce184542fd34 |
+| asar styles | /out/renderer/assets/styles-BkfqZoBi.css (494688 B, 1bb0510d057bbd5df02ae772b020b294699d2d2aa4acb528fa30877b5c9b998a) |
 
 ## 14. 生成文档入口
 

@@ -322,3 +322,17 @@ neutral-900/100）、`--color-foreground-subtle`（neutral-800 60% → neutral-9
 | 活动部署 | **未同步**；因此部署指纹/部署一致性两项不作为本轮通过项 |
 
 发布前仍需人工确认：同步活动部署、重启应用、补 `v2.3.11` tag、删除版本账例外、推送与发布。
+
+## 十一、2026-12-28：ZCode 4.2.1 基线重定
+
+ZCode 本机已从 4.1.2 升到 **4.2.1**（asar `e2b3ef59…`，样式表 `styles-BkfqZoBi.css` 494,688 B / 哈希 `1bb0510d…`；主 JS `styles-7PG7NJkP.js`）。按 CHARTER §6.6 升级协议：
+
+1. 采集新 asar 指纹：`design-language/harvest/4.2.1-e2b3ef59-full`（31,904 文件 / 362.2 MB，`zcode-design-harvest.mjs --full`）。
+2. 角色级 diff：`node scripts/role-diff.mjs` → **90 个角色 0 变化**（46 个映射到 CSS 的角色逐项相等；441 个 CSS 变量亮/暗 0 变化；JS 字号 clamp 0 变化；主样式表 4,789 条规则 0 条改值，仅 18 新增 + 6 删除的 Tailwind 工具类）。
+3. 人工裁决：接受新上游（用户 2026-12-28 会话授权）。
+4. 重采受影响真值：4.2.1 的 5 份 `analysis/*-r2.md`（`design-language/harvest/4.2.1-e2b3ef59-full/analysis/`，已复制到 `docs/baselines/evidence/2026-12-28/`）+ 4 份 4.2.1 活体证据（`zcode-lab/live-2026-12-28/`：命令面板 items、常规/外观/插件三页 headings；1728×1026 / dpr2，已脱敏）。
+5. 新批准基线 `docs/baselines/zcode-4.2.1.json`（90 角色 / 115 条引用 / 9 个证据文件）+ 批准记录 `docs/baselines/approvals/2026-12-28.json`（`owner-approved-2026-12-28-zcode-4.2.1-rebaseline`）。旧 `zcode-4.1.2.json` 与 `evidence/2026-12-03/` 保留（历史追溯）；`latestApproval` 按日期取到 2026-12-28。
+6. 黄金样本：`settings-page-default-light-1280-dpr2-wide-r2`（4.2.1 活体捕获 `captures/4.2.1/settings-title-light-1280.json`），r1 转 superseded；新批准 `golden/approvals/2026-12-28.json`（旧 12-27 批准文件删除，历史在 git）。`verify-golden-samples` 现在只对 candidate/approved 强制 source 版本等于当前基线（历史状态保留原指纹）。
+7. 代码/文档同步：`scripts/lib/approved-baseline.mjs`（APPROVED_BASELINE/EVIDENCE_MANIFEST 指向 4.2.1/2026-12-28）、`scripts/lib/zcode-baseline.mjs`（EVIDENCE_DIR=2026-12-28）、`build-baseline-evidence.mjs`（BASELINE_PATH 4.2.1 / LIVE_ROOT live-2026-12-28）、`generate-design-model.mjs` / `generate-zcode-design.mjs`（BASELINE_PATH 4.2.1，标题版本读批准记录）、`generate-deviations.mjs`（标题版本读批准记录）、`verify-zcode-baseline.mjs`（基线路径 + README 链接检查 + plugin-panel 缺省容忍）、`verify-golden-samples.mjs`（版本检查仅 candidate/approved）、deviation/model/classification/schema 引用改 4.2.1。生成物（`docs/baseline.json`、`docs/BASELINE.md`、`docs/ZCODE-DESIGN.md`、`docs/DEVIATIONS.md`、`docs/design-language/model.json`、`docs/design-language/generated/*`）已重生。
+
+验证：`node scripts/gate.mjs` **608/608 PASS / 0 FAIL / 4 N/A**（含 sentinel PASS、role-diff 报告 same-as-approved、golden 3/3、live-rules 7/7、a11y-live、responsive-live 18/18）；`node scripts/build-baseline-evidence.mjs --check` → 9 文件 / 2026-12-28。

@@ -19,7 +19,8 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const read = path => readFileSync(resolve(root, path), 'utf8')
 const json = path => JSON.parse(read(path))
 
-const baseline = json('docs/baselines/zcode-4.1.2.json')
+const baselinePath = process.env.DCU_APPROVED_BASELINE ?? 'docs/baselines/zcode-4.2.1.json'
+const baseline = json(baselinePath)
 const evidence = json(`${EVIDENCE_DIR}/evidence-manifest.json`)
 const manifest = evidence.harvest
 const counts = json('docs/baseline.json').counts
@@ -68,13 +69,15 @@ if (baseline.roles?.components?.settingsTitle?.evidence?.status !== 'live+static
 }
 
 // 采集脚本曾把插件页标成 plugin-panel；这条防止错误标注回流。
+// 2026-12-28（4.2.1 重定）：新采集物的 zcode preset 已不含 plugin-panel 条目（该条目是 4.1.2 的
+// 历史采集遗留）；`found=0` 或条目缺席都算「没有把插件页标成 plugin-panel」，但若存在且 found>0 仍必红。
 const mislabeledPath = resolve(root, EVIDENCE_DIR, 'live', 'zcode-settings.json')
 if (!existsSync(mislabeledPath)) {
   failures.push(`缺少活体证据：${EVIDENCE_DIR}/live/zcode-settings.json`)
 } else {
   const mislabeled = JSON.parse(readFileSync(mislabeledPath, 'utf8'))
   const pluginPanel = mislabeled.items?.find(item => item.name === 'plugin-panel')
-  if (pluginPanel?.found !== 0) failures.push('zcode-settings.json 不应把插件页标成 plugin-panel')
+  if (pluginPanel !== undefined && pluginPanel.found !== 0) failures.push('zcode-settings.json 不应把插件页标成 plugin-panel')
   const rootItem = mislabeled.items?.find(item => item.name === 'root')
   if (!rootItem?.text?.startsWith('命令面板')) failures.push('zcode-settings.json 的 root 文本应为命令面板')
 }
@@ -91,7 +94,7 @@ for (const file of ['README.md', 'README.zh-CN.md']) {
   const layoutOk = text.includes(`${counts.layoutScripts} real-browser layout checks`)
     || text.includes(`${counts.layoutScripts} 个真机布局脚本`)
   if (!layoutOk) failures.push(`${file} 布局数未同步（应为 ${counts.layoutScripts}）`)
-  if (!text.includes('docs/baselines/zcode-4.1.2.json')) failures.push(`${file} 缺少基线链接`)
+  if (!text.includes(baselinePath)) failures.push(`${file} 缺少基线链接（应为 ${baselinePath}）`)
 }
 
 for (const warning of warnings) console.warn(`⚠ ${warning}`)

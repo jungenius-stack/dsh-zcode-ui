@@ -1,0 +1,61 @@
+{
+  "capturedAt": "2026-12-28T07:06:21.016Z",
+  "url": "file:///Applications/ZCode.app/Contents/Resources/app.asar/out/renderer/index.html?restoreSession=redacted&supportsSettings=true&zcodeLaunchMarks=%7B%22createdAt%22%3A1798379298700.509%2C%22mainStart%22%3A1798379299138%2C%22appReady%22%3A1798379299248%2C%22loadUrl%22%3A1798379299841%7D",
+  "viewport": [
+    1728,
+    1026
+  ],
+  "dpr": 2,
+  "htmlClass": "theme-zai-light platform-mac-desktop font-smoothing-enabled",
+  "headings": [
+    {
+      "tag": "H2",
+      "text": "命令面板",
+      "cls": "text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": -1,
+        "y": -1,
+        "w": 1,
+        "h": 21
+      }
+    },
+    {
+      "tag": "H1",
+      "text": "<redacted:len=44>",
+      "cls": "flex min-w-12 max-w-100 shrink items-center gap-2 truncate font-semibold text-foreground @max-[560px]/workspace-header:max-w-[30vw] @max-[420px]/workspace-heade",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "600",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 312.5,
+        "y": 18,
+        "w": 400,
+        "h": 21
+      }
+    },
+    {
+      "tag": "H2",
+      "text": "常规",
+      "cls": "text-ui-settings-title font-semibold tracking-tight text-foreground lg:text-ui-settings-title-lg",
+      "fontSize": "30px",
+      "lineHeight": "36px",
+      "fontWeight": "600",
+      "letterSpacing": "-0.75px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 580,
+        "y": 53,
+        "w": 59.1640625,
+        "h": 36
+      }
+    }
+  ],
+  "clicked": true
+}

@@ -6,6 +6,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { loadApprovedFacts } from './lib/approved-baseline.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 export const DEVIATIONS_JSON = 'docs/design-language/deviations.json'
@@ -27,12 +28,22 @@ function list(values) {
   return values.length === 0 ? '—' : values.map(value => `\`${md(value)}\``).join('、')
 }
 
-export function renderDeviations(registry) {
+/** 基线版本：从最新批准记录读取，读不到时回退 4.2.1（当前批准基线）。 */
+function currentZcodeVersion() {
+  try {
+    return loadApprovedFacts(ROOT).version
+  } catch {
+    return '4.2.1'
+  }
+}
+
+export function renderDeviations(registry, { zcodeVersion = null } = {}) {
   const records = registry.records
   const categoryCount = category => records.filter(record => record.category === category).length
   const statusCount = status => records.filter(record => record.status === status).length
+  const version = zcodeVersion ?? currentZcodeVersion()
   const lines = [
-    '# 与 ZCode 4.1.2 的偏离登记（生成物，勿手改）',
+    `# 与 ZCode ${version} 的偏离登记（生成物，勿手改）`,
     '',
     '> 由 `scripts/generate-deviations.mjs` 从 `docs/design-language/deviations.json` 生成。',
     '> 唯一真源是 `deviations.json`；本文件只作阅读视图。修改登记请改 JSON 后重跑生成器。',

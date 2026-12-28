@@ -13,7 +13,7 @@
         820
       ],
       "dpr": 2,
-      "sha256": "b176d55a9c58c6b34616b89bbd47a3cc7084977b0c2b5f2dfb179cdf0139ae01"
+      "sha256": "bbe9a8564496762cea8fcb898570c57d072006b24e5706a08250df59044d02c6"
     },
     {
       "sampleId": "user-bubble-default-light-1280-dpr2-short-r1",
@@ -26,7 +26,7 @@
         820
       ],
       "dpr": 2,
-      "sha256": "b12b90358a64b9888d1177e9239a3ea05d2dbf9b3871ca30e6a19b9eb1f862e7"
+      "sha256": "34e44951fb9272dee3a022b7289e880b3c42a0db7aad690b70e5ea2a0c9517e5"
     },
     {
       "sampleId": "user-bubble-hover-light-1280-dpr2-short-r1",
@@ -39,7 +39,7 @@
         820
       ],
       "dpr": 2,
-      "sha256": "1446587c16006d571aa1ef4c3083fba04db90dae34e809204f4acf8534e91e00"
+      "sha256": "98b650dd6f429068ddeed34fe06e6e3c2a459b0bedde9a99291dbbd0974ec696"
     }
   ],
   "counts": {

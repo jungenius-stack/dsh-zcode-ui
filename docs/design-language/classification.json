@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceBaseline": "docs/baselines/zcode-4.1.2.json",
+  "sourceBaseline": "docs/baselines/zcode-4.2.1.json",
   "roles": {
     "colors.background": {
       "layer": "semantic",

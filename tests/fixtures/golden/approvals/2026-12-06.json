@@ -3,13 +3,13 @@
   "approvedBy": "J管",
   "approvedAt": "2026-12-06",
   "zcode": {
-    "version": "4.1.2",
-    "asarSha256": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627"
+    "version": "4.2.1",
+    "asarSha256": "e2b3ef59732d81ff0f2d0e232e8edf37ce21cdd55c0331499896ce184542fd34"
   },
   "entries": [
     {
       "sampleId": "user-bubble-default-light-1280-dpr2-short-r1",
-      "sha256": "b12b90358a64b9888d1177e9239a3ea05d2dbf9b3871ca30e6a19b9eb1f862e7",
+      "sha256": "34e44951fb9272dee3a022b7289e880b3c42a0db7aad690b70e5ea2a0c9517e5",
       "approvalId": "golden-2026-12-06-user-bubble-default"
     }
   ],

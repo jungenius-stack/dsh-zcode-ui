@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "approvalId": "owner-approved-2026-12-28-zcode-4.2.1-rebaseline",
+  "approvedAt": "2026-12-28",
+  "approvedBy": "jungenius-stack",
+  "baseline": "docs/baselines/zcode-4.2.1.json",
+  "baselineSha256": "0ec4e78e06105b8e1d3343823702f0ad1f28b6d3e16394049e6fa7edcce5b983",
+  "evidenceManifest": "docs/baselines/evidence/2026-12-28/evidence-manifest.json",
+  "evidenceManifestSha256": "8c1a381f667701e61cebcb30baba82d8d652a8693be7f7e9761957ec7fe182ab",
+  "asar": {
+    "version": "4.2.1",
+    "sha256": "e2b3ef59732d81ff0f2d0e232e8edf37ce21cdd55c0331499896ce184542fd34",
+    "mtime": "2026-12-14T07:05:06.000Z",
+    "styles": [
+      {
+        "path": "/out/renderer/assets/styles-BkfqZoBi.css",
+        "size": 494688,
+        "sha256": "1bb0510d057bbd5df02ae772b020b294699d2d2aa4acb528fa30877b5c9b998a"
+      }
+    ]
+  },
+  "notes": "4.2.1 重定：4.1.2 → 4.2.1 经角色级 diff（role-diff）判定 0 个消费角色变化（90 角色中 46 映射到 CSS 的逐项相等；441 个 CSS 变量亮/暗两套 0 变化；JS 字号 clamp 0 变化；主样式表 4789 条规则 0 条改值）。按 CHARTER §6.6 升级协议第 5 步人工裁决后，以 4.2.1 重采的 5 份 analysis 报告 + 4 份活体证据重新登记。证据目录为 docs/baselines/evidence/2026-12-28（旧 2026-12-03 证据保留用于历史追溯）。由 AI 助手按仓库所有者在 2026-12-28 会话中的授权代为登记，合入前需所有者复核。"
+}

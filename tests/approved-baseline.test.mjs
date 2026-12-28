@@ -21,8 +21,8 @@ import { APPROVALS_DIR, loadApprovedFacts } from '../scripts/lib/approved-baseli
 import { compareApprovedSnapshot } from '../scripts/verify-asar-freshness.mjs'
 
 const REPO = dirname(dirname(fileURLToPath(import.meta.url)))
-const BASELINE = 'docs/baselines/zcode-4.1.2.json'
-const EVIDENCE = 'docs/baselines/evidence/2026-12-03/evidence-manifest.json'
+const BASELINE = 'docs/baselines/zcode-4.2.1.json'
+const EVIDENCE = 'docs/baselines/evidence/2026-12-28/evidence-manifest.json'
 
 function makeApprovalRoot() {
   const root = mkdtempSync(join(tmpdir(), 'dcu-approval-'))
@@ -38,7 +38,7 @@ function makeApprovalRoot() {
 test('docs/baseline.json 只含批准事实，不含本机 asar 观测', () => {
   const committed = JSON.parse(readFileSync(join(REPO, 'docs/baseline.json'), 'utf8'))
   assert.equal(committed.structure.zcodeAsarStyles, undefined, '批准基线不得写入本机 styles 观测')
-  assert.equal(committed.approved.version, '4.1.2')
+  assert.equal(committed.approved.version, '4.2.1')
   assert.match(committed.approved.asarSha, /^[0-9a-f]{64}$/)
   assert.match(committed.approved.evidence.manifestSha256, /^[0-9a-f]{64}$/)
   assert.ok(Array.isArray(committed.approved.asarStyles) && committed.approved.asarStyles.length > 0)
@@ -52,7 +52,7 @@ test('批准基线被改但无批准记录 → 必红', () => {
   const root = makeApprovalRoot()
   const baselinePath = join(root, BASELINE)
   const original = readFileSync(baselinePath, 'utf8')
-  const tampered = original.replace('"verifiedOn": "2026-12-02"', '"verifiedOn": "2026-12-03"')
+  const tampered = original.replace('"verifiedOn": "2026-12-28"', '"verifiedOn": "2026-12-29"')
   assert.notEqual(tampered, original, '夹具必须真的改到批准基线')
   writeFileSync(baselinePath, tampered)
   assert.throws(() => loadApprovedFacts(root), /批准基线被改但无批准记录/)

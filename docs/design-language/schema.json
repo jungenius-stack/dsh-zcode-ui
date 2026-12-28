@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://dsh-zcode-ui.local/design-language/schema.json",
   "title": "DSH ZCode UI design language model",
-  "description": "Typed view generated from docs/baselines/zcode-4.1.2.json. The baseline remains the evidence anchor; this model adds layer/type/description/consumption metadata without duplicating role values. AJV validates structure; verify-design-model.mjs additionally checks role-set equality, baseline SHA, reference existence/self-reference, deprecated replacement, and roleCount.",
+  "description": "Typed view generated from docs/baselines/zcode-4.2.1.json. The baseline remains the evidence anchor; this model adds layer/type/description/consumption metadata without duplicating role values. AJV validates structure; verify-design-model.mjs additionally checks role-set equality, baseline SHA, reference existence/self-reference, deprecated replacement, and roleCount.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schemaVersion", "source", "roles"],
@@ -16,12 +16,12 @@
       "required": ["baseline", "baselineSha256", "version", "asarSha", "roleCount"],
       "properties": {
         "baseline": {
-          "const": "docs/baselines/zcode-4.1.2.json"
+          "const": "docs/baselines/zcode-4.2.1.json"
         },
         "baselineSha256": {
           "type": "string",
           "pattern": "^[0-9a-f]{64}$",
-          "description": "校验器必须与 docs/baselines/zcode-4.1.2.json 的真实 SHA-256 完全相等。"
+          "description": "校验器必须与 docs/baselines/zcode-4.2.1.json 的真实 SHA-256 完全相等。"
         },
         "version": {
           "type": "string",

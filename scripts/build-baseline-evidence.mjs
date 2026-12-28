@@ -3,7 +3,7 @@
  *
  * 只做两件事：
  *   1) 把 baseline refs 引用到的 `analysis/*` 与 `zcode-*.json` 复制到
- *      `docs/baselines/evidence/2026-12-03/`；
+ *      `docs/baselines/evidence/2026-12-28/`（4.2.1 重定后；4.1.2 时为 2026-12-03）；
  *   2) 写 `evidence-manifest.json`：来源路径、SHA-256、字节数、角色、locator，
  *      外加 harvest 摘要（版本/asar/counts），供无 design-language/ 时校验。
  *
@@ -17,8 +17,8 @@ import { fileURLToPath } from 'node:url'
 import { EVIDENCE_DIR, parseEvidenceRef, sha256 } from './lib/zcode-baseline.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
-const BASELINE_PATH = 'docs/baselines/zcode-4.1.2.json'
-const LIVE_ROOT = 'zcode-lab/live-2026-12-02'
+const BASELINE_PATH = 'docs/baselines/zcode-4.2.1.json'
+const LIVE_ROOT = 'zcode-lab/live-2026-12-28'
 const CHECK = process.argv.includes('--check')
 
 const baseline = JSON.parse(readFileSync(join(ROOT, BASELINE_PATH), 'utf8'))

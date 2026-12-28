@@ -1,4 +1,4 @@
-# 与 ZCode 4.1.2 的偏离登记（生成物，勿手改）
+# 与 ZCode 4.2.1 的偏离登记（生成物，勿手改）
 
 > 由 `scripts/generate-deviations.mjs` 从 `docs/design-language/deviations.json` 生成。
 > 唯一真源是 `deviations.json`；本文件只作阅读视图。修改登记请改 JSON 后重跑生成器。
@@ -277,7 +277,7 @@
 - 插件实际：插件不渲染窗口外框；16px --dsw-radius-panel 是弹层表面，不是该角色
 - 理由：原生窗口层不由插件控制；不能把 6/12 误套到内容面板
 - 影响：无当前界面影响；避免角色映射错误
-- 证据：`docs/design-language/deviations-draft.md::T-SCOPE-004`、`docs/baselines/zcode-4.1.2.json#roles.radii.workspacePanel`、`src/client/zcode-tokens.ts:532-542`
+- 证据：`docs/design-language/deviations-draft.md::T-SCOPE-004`、`docs/baselines/zcode-4.2.1.json#roles.radii.workspacePanel`、`src/client/zcode-tokens.ts:532-542`
 - owner：`repo`
 - 批准：J管 / 2026-12-04
 - 复核日期：2027-03-31
@@ -374,7 +374,7 @@
 - 插件实际：100% 背景
 - 理由：底色差异未做活体裁决
 - 影响：对话框背景 alpha
-- 证据：`docs/design-language/deviations-draft.md::T-GAP-002`、`docs/baselines/zcode-4.1.2.json#roles.components.alertDialog`、`docs/design-language/generated/tokens.md::components.alertDialog`、`src/client/archive-confirm.ts`
+- 证据：`docs/design-language/deviations-draft.md::T-GAP-002`、`docs/baselines/zcode-4.2.1.json#roles.components.alertDialog`、`docs/design-language/generated/tokens.md::components.alertDialog`、`src/client/archive-confirm.ts`
 - owner：`repo`
 - 复核日期：2026-12-31
 - 解决条件：活体测量 ZCode 与 DSH 对话框背景 alpha，并决定是否改为 98%。
@@ -419,7 +419,7 @@
 - 插件实际：aria-busy 用未加载刻度占比近似；当前无 enter 动画
 - 理由：宿主未暴露水合状态；enter 缺失无正式决策
 - 影响：加载提示可能误报；入场动效缺失
-- 证据：`docs/design-language/deviations-draft.md::T-GAP-005`、`docs/design-language/deviations-draft.md::T-UNC-004`、`src/client/turn-rail-zcode.ts:125-128`、`docs/baselines/zcode-4.1.2.json#roles.motion.turnNavigatorEnter`、`docs/design-language/generated/tokens.md::motion.turnNavigatorEnter`、`src/client/TurnNavigator.tsx`
+- 证据：`docs/design-language/deviations-draft.md::T-GAP-005`、`docs/design-language/deviations-draft.md::T-UNC-004`、`src/client/turn-rail-zcode.ts:125-128`、`docs/baselines/zcode-4.2.1.json#roles.motion.turnNavigatorEnter`、`docs/design-language/generated/tokens.md::motion.turnNavigatorEnter`、`src/client/TurnNavigator.tsx`
 - owner：`repo`
 - 复核日期：2026-12-31
 - 解决条件：宿主暴露真实水合状态，并决定实现或正式排除 enter 动效。
@@ -464,7 +464,7 @@
 - 插件实际：当前 src 无 700 声明
 - 理由：旧说明称差异已登记，但正式表无决策；不能据此判定 deviation
 - 影响：潜在粗体层级缺失或角色未使用
-- 证据：`docs/design-language/deviations-draft.md::T-UNC-003`、`docs/baselines/zcode-4.1.2.json#roles.typography.fontWeightBold`、`docs/design-language/generated/tokens.md::typography.fontWeightBold`
+- 证据：`docs/design-language/deviations-draft.md::T-UNC-003`、`docs/baselines/zcode-4.2.1.json#roles.typography.fontWeightBold`、`docs/design-language/generated/tokens.md::typography.fontWeightBold`
 - owner：`repo`
 - 复核日期：2026-12-31
 - 解决条件：确认 700 是否为当前组件必需；补消费/证据或正式排除。
@@ -539,7 +539,7 @@
 - 插件实际：当前自绘轨道一致
 - 理由：已对齐；旧 consumedBy 36×10/12×2 已失效
 - 影响：参考基线
-- 证据：`docs/design-language/deviations-draft.md::T-REF-003`、`src/client/TurnNavigator.tsx:19-24`、`src/client/TurnNavigator.tsx:52-55`、`docs/baselines/zcode-4.1.2.json#roles.components.turnNavigatorItem`
+- 证据：`docs/design-language/deviations-draft.md::T-REF-003`、`src/client/TurnNavigator.tsx:19-24`、`src/client/TurnNavigator.tsx:52-55`、`docs/baselines/zcode-4.2.1.json#roles.components.turnNavigatorItem`
 - owner：`repo`
 - 退役条件：ZCode 4.1.2 基线变化或当前实现漂移时重新打开。
 - 状态：`resolved`
@@ -567,7 +567,7 @@
 - 插件实际：--dsw-font-size-base:var(--ui-font-size,14px)
 - 理由：已对齐；旧 consumedBy“固定 14px”已失效
 - 影响：参考基线
-- 证据：`docs/design-language/deviations-draft.md::T-REF-005`、`src/client/zcode-tokens.ts:587`、`docs/baselines/zcode-4.1.2.json#roles.typography.uiFontSizeBase`
+- 证据：`docs/design-language/deviations-draft.md::T-REF-005`、`src/client/zcode-tokens.ts:587`、`docs/baselines/zcode-4.2.1.json#roles.typography.uiFontSizeBase`
 - owner：`repo`
 - 退役条件：ZCode 4.1.2 基线变化或当前实现漂移时重新打开。
 - 状态：`resolved`
@@ -581,7 +581,7 @@
 - 插件实际：几何一致；shadow rgba .25；duration 100ms；TC1/TC2/TC5 摘要已落
 - 理由：数值一致或 8-bit 近似等价
 - 影响：参考基线；AlertDialog 底色另见 D-022
-- 证据：`docs/design-language/deviations-draft.md::T-REF-006`、`docs/design-language/deviations-draft.md::T-REF-010`、`docs/baselines/zcode-4.1.2.json#roles.components.alertDialog`、`docs/design-language/generated/tokens.md`、`src/client/archive-confirm.ts`、`docs/COVERAGE-MATRIX.md:207`、`src/client/conversation-layout.ts:500-507`
+- 证据：`docs/design-language/deviations-draft.md::T-REF-006`、`docs/design-language/deviations-draft.md::T-REF-010`、`docs/baselines/zcode-4.2.1.json#roles.components.alertDialog`、`docs/design-language/generated/tokens.md`、`src/client/archive-confirm.ts`、`docs/COVERAGE-MATRIX.md:207`、`src/client/conversation-layout.ts:500-507`
 - owner：`repo`
 - 退役条件：ZCode 4.1.2 基线变化或当前实现漂移时重新打开。
 - 状态：`resolved`

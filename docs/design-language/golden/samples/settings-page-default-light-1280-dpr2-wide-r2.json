@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "sampleId": "settings-page-default-light-1280-dpr2-wide-r2",
+  "status": "approved",
+  "approvalId": "owner-approved-2026-12-28-golden-settings-title",
+  "component": "settings-page",
+  "state": "default",
+  "variant": {
+    "theme": "light",
+    "layout": "wide"
+  },
+  "environment": {
+    "theme": "light",
+    "viewport": [
+      1280,
+      800
+    ],
+    "dpr": 2,
+    "rootFontSize": "16px",
+    "page": {
+      "id": "zcode-settings",
+      "urlPattern": "^file://.*/out/renderer/index\\.html(\\?.*)?$",
+      "titlePattern": "^ZCode$"
+    }
+  },
+  "source": {
+    "kind": "live-capture",
+    "zcodeVersion": "4.2.1",
+    "asarSha256": "e2b3ef59732d81ff0f2d0e232e8edf37ce21cdd55c0331499896ce184542fd34",
+    "capturedAt": "2026-12-28T06:40:05.414Z",
+    "capturePath": "docs/design-language/golden/captures/4.2.1/settings-title-light-1280.json",
+    "captureSha256": "64868b6b1e436468336ad3815a2f2c965dfa4697550c055fba1c9f86f2aa3d2d",
+    "itemName": "settings-title"
+  },
+  "roles": [
+    {
+      "roleId": "components.settingsTitle",
+      "target": {
+        "zcode": "h2.text-ui-settings-title",
+        "dsh": ".dcu-settings-heading h1"
+      },
+      "props": {
+        "fontSize": "30px",
+        "lineHeight": "36px",
+        "fontWeight": "600",
+        "letterSpacing": "-0.75px",
+        "color": "#171717"
+      },
+      "geometry": {
+        "h": 36
+      },
+      "tolerance": {},
+      "itemSha256": "feba93f796fbd93d24e9683f00b9ca7220df8116fbf2f3eeac771c00eb9bda7b"
+    }
+  ],
+  "screenshot": {
+    "policy": "local-only",
+    "path": "zcode-lab/golden-shots/settings-title-light-1280.png",
+    "sha256": "36b0427e38d10077866f7a99f53ffa17704ccc608f3a0d2b4e82135fe054cc9d",
+    "width": 1280,
+    "height": 800
+  },
+  "supersedes": "settings-page-default-light-1280-dpr2-wide-r1",
+  "notes": "4.2.1 重定（2026-12-28）：同一目标组件/状态/环境，来源换为 ZCode 4.2.1 活体捕获 docs/design-language/golden/captures/4.2.1/settings-title-light-1280.json（1280x800/dpr2/浅色主题，ZCode 停在设置页「外观」）。4.2.1 与 4.1.2 的 settingsTitle 取值逐项相等（30/36/600/-0.75/#171717，h=36），itemSha256 保持 feba93f7…（采集条目 settings-title 逐字节相等）。旧 r1（4.1.2 来源）转 superseded。由 AI 助手按仓库所有者在 2026-12-28 会话中的授权代为登记，合入前需所有者复核。"
+}

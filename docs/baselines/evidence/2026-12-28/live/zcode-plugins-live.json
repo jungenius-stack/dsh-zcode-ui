@@ -1,0 +1,4315 @@
+{
+  "capturedAt": "2026-12-28T07:06:22.076Z",
+  "url": "file:///Applications/ZCode.app/Contents/Resources/app.asar/out/renderer/index.html?restoreSession=redacted&supportsSettings=true&zcodeLaunchMarks=%7B%22createdAt%22%3A1798379298700.509%2C%22mainStart%22%3A1798379299138%2C%22appReady%22%3A1798379299248%2C%22loadUrl%22%3A1798379299841%7D",
+  "viewport": [
+    1728,
+    1026
+  ],
+  "dpr": 2,
+  "htmlClass": "theme-zai-light platform-mac-desktop font-smoothing-enabled",
+  "headings": [
+    {
+      "tag": "H2",
+      "text": "命令面板",
+      "cls": "text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": -1,
+        "y": -1,
+        "w": 1,
+        "h": 21
+      },
+      "backgroundColor": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "H1",
+      "text": "<redacted:len=44>",
+      "cls": "flex min-w-12 max-w-100 shrink items-center gap-2 truncate font-semibold text-foreground @max-[560px]/workspace-header:max-w-[30vw] @max-[420px]/workspace-heade",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "600",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 312.5,
+        "y": 18,
+        "w": 400,
+        "h": 21
+      },
+      "backgroundColor": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "H2",
+      "text": "插件",
+      "cls": "text-ui-settings-title font-semibold tracking-tight text-foreground lg:text-ui-settings-title-lg",
+      "fontSize": "30px",
+      "lineHeight": "36px",
+      "fontWeight": "600",
+      "letterSpacing": "-0.75px",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 580,
+        "y": 53,
+        "w": 59.1640625,
+        "h": 36
+      },
+      "backgroundColor": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "H3",
+      "text": "已安装\n4",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 580,
+        "y": 181,
+        "w": 56.5703125,
+        "h": 28
+      },
+      "backgroundColor": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "H3",
+      "text": "内置\n16",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 580,
+        "y": 525,
+        "w": 832,
+        "h": 28
+      },
+      "backgroundColor": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "H3",
+      "text": "已安装2",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "backgroundColor": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=7>",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "backgroundColor": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "H3",
+      "text": "搜图1",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "backgroundColor": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "H3",
+      "text": "PDF1",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "backgroundColor": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "H3",
+      "text": "演示文档1",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "backgroundColor": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "H3",
+      "text": "电子表格1",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "backgroundColor": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "H3",
+      "text": "ZCode Sites1",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "backgroundColor": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "H3",
+      "text": "已安装67",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "backgroundColor": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "H3",
+      "text": "浏览器操作2",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "backgroundColor": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "H3",
+      "text": "电脑控制1",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "backgroundColor": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "H3",
+      "text": "<redacted:len=7>",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "backgroundColor": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "H3",
+      "text": "Github10",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "backgroundColor": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "H3",
+      "text": "Impeccable1",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "backgroundColor": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "H3",
+      "text": "PDF1",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "backgroundColor": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "H3",
+      "text": "插件创建器1",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "backgroundColor": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "H3",
+      "text": "Ponytail6",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "backgroundColor": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "H3",
+      "text": "演示文档1",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "backgroundColor": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "H3",
+      "text": "技能创建器1",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "backgroundColor": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "H3",
+      "text": "电子表格1",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "backgroundColor": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "H3",
+      "text": "交互视图1",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "backgroundColor": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "H3",
+      "text": "ZCode 使用指南6",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "backgroundColor": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "H3",
+      "text": "ZCode Sites1",
+      "cls": "flex h-7 items-center gap-1.5 text-ui-base font-medium text-foreground",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "backgroundColor": "rgba(0, 0, 0, 0)"
+    }
+  ],
+  "title": "ZCode",
+  "bodyText": "命令面板\n\n搜索并执行当前工作区可用的命令。\n\n新建任务\n<redacted:len=3>\n自动化\n插件市场\n<redacted:len=4>\n项目\n<redacted:len=5>\n\n<redacted:len=17>\n<redacted:len=17>\n\n<redacted:len=3>\n<redacted:len=4>\n\n<redacted:len=44>\n<redacted:len=44>\n\n<redacted:len=3>\n\n<redacted:len=60>\n<redacted:len=60>\n\n<redacted:len=2>\n\n<redacted:len=23>\n<redacted:len=23>\n\n<redacted:len=3>\n\n<redacted:len=60>\n<redacted:len=60>\n\n<redacted:len=3>\n\n<redacted:len=60>\n<redacted:len=60>\n\n<redacted:len=3>\n显示更多\n<redacted:len=9>\n<redacted:len=7>\n<redacted:len=6>\n\n<redacted:len=43>\n<redacted:len=43>\n\n<redacted:len=2>\n\n<redacted:len=60>\n<redacted:len=60>\n\n<redacted:len=2>\n\n<redacted:len=11>\n\n<redacted:len=2>\n\n<redacted:len=41>\n<redacted:len=41>\n\n<redacted:len=2>\n\n<redacted:len=8>\n\n<redacted:len=2>\n显示更多\n<redacted:len=4>\n<redacted:len=7>\n任务\n\n<redacted:len=28>\n<redacted:len=28>\n\n<redacted:len=2>\n\n<redacted:len=18>\n<redacted:len=18>\n\n<redacted:len=2>\n\n<redacted:len=21>\n\n<redacted:len=2>\n\n<redacted:len=60>\n<redacted:len=60>\n\n<redacted:len=3>\n\n<redacted:len=54>\n<redacted:len=54>\n\n<redacted:len=3>\n\n<redacted:len=2>\n\n<redacted:len=3>\n\n<redacted:len=60>\n<redacted:len=60>\n\n<redacted:len=3>\n\n<redacted:len=22>\n<redacted:len=22>\n\n<redacted:len=3>\n\n<redacted:len=19>\n<redacted:len=19>\n\n<redacted:len=3>\n\n<redacted:len=17>\n\n<redacted:len=3>\n显示更多\n<redacted:len=1>\n<redacted:len=7>\n<redacted:len=7>\n<redacted:len=44>\n<redacted:len=12>\n<redacted:len=76>\n<redacted:len=2>\n<redacted:len=7>\n\n<redacted:len=62>\n\n<redacted:len=8>\n\n<redacted:len=48>\n\n<redacted:len=8>\n\n<redacted:len=91>\n\n<redacted:len=8>\n<redacted:len=5>\n<redacted:len=9>\n待办\n<redacted:len=51>\n5/8\n<redacted:len=9>\n钩子\n<redacted:len=2>\n复制\n<redacted:len=13>\n<redacted:len=8>\n钩子\n<redacted:len=2>\n复制\n<redacted:len=12>\n<redacted:len=9>\n钩子\n<redacted:len=2>\n复制\n编辑\n<redacted:len=8>\n待办\n<redacted:len=44>\n5/11\n<redacted:len=8>\n\n<redacted:len=208>\n\n<redacted:len=46>\n\n<redacted:len=59>\n<redacted:len=44>\n<redacted:len=80>\n<redacted:len=101>\n<redacted:len=5>\n\n<redacted:len=25>\n\n<redacted:len=9>\n\n<redacted:len=37>\n\n<redacted:len=9>\n\n<redacted:len=79>\n\n<redacted:len=8>\n\n<redacted:len=37>\n\n<redacted:len=8>\n\n<redacted:len=44>\n\n<redacted:len=8>\n<redacted:len=5>\n<redacted:len=2>\n<redacted:len=7>\n<redacted:len=5>\n<redacted:len=2>\n<redacted:len=9>\n<redacted:len=5>\n<redacted:len=2>\n<redacted:len=9>\n\n<redacted:len=88>\n\n<redacted:len=8>\n\n<redacted:len=56>\n\n<redacted:len=8>\n\n<redacted:len=40>\n\n<redacted:len=8>\n\n<redacted:len=79>\n\n<redacted:len=5>\n\n<redacted:len=87>\n\n<redacted:len=8>\n\n<redacted:len=44>\n\n<redacted:len=5>\n\n<redacted:len=75>\n\n<redacted:len=8>\n\n<redacted:len=66>\n\n<redacted:len=8>\n\n<redacted:len=97>\n\n<redacted:len=5>\n\n<redacted:len=35>\n\n<redacted:len=8>\n\n<redacted:len=56>\n\n<redacted:len=8>\n\n<redacted:len=140>\n\n<redacted:len=8>\n\n<redacted:len=146>\n\n<redacted:len=39>\n\n<redacted:len=8>\n\n<redacted:len=74>\n\n<redacted:len=9>\n\n<redacted:len=59>\n\n<redacted:len=8>\n\n<redacted:len=79>\n\n<redacted:len=8>\n\n<redacted:len=45>\n\n<redacted:len=8>\n\n<redacted:len=66>\n\n<redacted:len=4>\n<redacted:len=3>\n<redacted:len=12>\n处理中\n5/11\n<redacted:len=6>\n\n\n\n\n<redacted:len=11>\n添加上下文\n完全访问\n<redacted:len=4>\n<redacted:len=28>\n<redacted:len=2>\n<redacted:len=4>\n<redacted:len=4>\n<redacted:len=5>\n<redacted:len=4>\n<redacted:len=4>\n常规\n外观\n<redacted:len=4>\n<redacted:len=5>\n电脑控制\n<redacted:len=4>\n<redacted:len=5>\n<redacted:len=8>\n<redacted:len=3>\n<redacted:len=5>\n<redacted:len=2>\n<redacted:len=4>\n插件\n<redacted:len=7>\n技能\n<redacted:len=2>\n钩子\n<redacted:len=5>\n<redacted:len=4>\n<redacted:len=4>\n<redacted:len=4>\n<redacted:len=9>\n<redacted:len=4>\n<redacted:len=4>\n<redacted:len=1>\n<redacted:len=7>\n插件\n<redacted:len=2>\n·\n<redacted:len=2>\n插件\n20\n<redacted:len=3>\n8\n技能\n101\n已安装\n4\n<redacted:len=6>\n<redacted:len=2>\nOh Story\n<redacted:len=48>\nPonytail\n<redacted:len=81>\nImpeccable\n<redacted:len=169>\nGithub\n<redacted:len=85>\n内置\n16\nPDF\n<redacted:len=17>\n演示文档\n<redacted:len=19>\n电子表格\n<redacted:len=19>\n<redacted:len=6>\n<redacted:len=21>\n交互视图\n<redacted:len=19>\n<redacted:len=11>\n<redacted:len=26>\n浏览器操作\n<redacted:len=25>\n搜图\n<redacted:len=10>\n<redacted:len=7>\n<redacted:len=22>\n<redacted:len=6>\n<redacted:len=23>\n插件创建器\n<redacted:len=35>\n技能创建器\n<redacted:len=22>\nZCode 使用指南\n<redacted:len=32>\n设计\n<redacted:len=35>\n电脑控制\n<redacted:len=33>\nZCode Sites\n<redacted:len=46>",
+  "switches": [
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px] data-[size=defa",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "oklab(0 0 0 / 0.3)",
+      "geom": {
+        "x": 1372,
+        "y": 249,
+        "w": 32,
+        "h": 18
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px] data-[size=defa",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 1372,
+        "y": 319,
+        "w": 32,
+        "h": 18
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px] data-[size=defa",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 1372,
+        "y": 389,
+        "w": 32,
+        "h": 18
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px] data-[size=defa",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 1372,
+        "y": 459,
+        "w": 32,
+        "h": 18
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px] data-[size=defa",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 1372,
+        "y": 593,
+        "w": 32,
+        "h": 18
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px] data-[size=defa",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 1372,
+        "y": 663,
+        "w": 32,
+        "h": 18
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px] data-[size=defa",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 1372,
+        "y": 733,
+        "w": 32,
+        "h": 18
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px] data-[size=defa",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 1372,
+        "y": 803,
+        "w": 32,
+        "h": 18
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px] data-[size=defa",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 1372,
+        "y": 873,
+        "w": 32,
+        "h": 18
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px] data-[size=defa",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "oklab(0 0 0 / 0.3)",
+      "geom": {
+        "x": 1372,
+        "y": 943,
+        "w": 32,
+        "h": 18
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px] data-[size=defa",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 1372,
+        "y": 1013,
+        "w": 32,
+        "h": 18
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px] data-[size=defa",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 1372,
+        "y": 1083,
+        "w": 32,
+        "h": 18
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px] data-[size=defa",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "oklab(0 0 0 / 0.3)",
+      "geom": {
+        "x": 1372,
+        "y": 1153,
+        "w": 32,
+        "h": 18
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px] data-[size=defa",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "oklab(0 0 0 / 0.3)",
+      "geom": {
+        "x": 1372,
+        "y": 1223,
+        "w": 32,
+        "h": 18
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px] data-[size=defa",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 1372,
+        "y": 1293,
+        "w": 32,
+        "h": 18
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px] data-[size=defa",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 1372,
+        "y": 1363,
+        "w": 32,
+        "h": 18
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px] data-[size=defa",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 1372,
+        "y": 1433,
+        "w": 32,
+        "h": 18
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px] data-[size=defa",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "oklab(0 0 0 / 0.3)",
+      "geom": {
+        "x": 1372,
+        "y": 1503,
+        "w": 32,
+        "h": 18
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px] data-[size=defa",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 1372,
+        "y": 1573,
+        "w": 32,
+        "h": 18
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px] data-[size=defa",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 1372,
+        "y": 1643,
+        "w": 32,
+        "h": 18
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "cls": "p-px peer group/switch relative inline-flex shrink-0 items-center rounded-full transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-input-border-focused/30 aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[18px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "oklch(0.205 0 0)",
+      "backgroundColor": "rgb(0, 0, 0)",
+      "geom": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    }
+  ],
+  "buttons": [
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "自动化",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "插件市场",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "搜索",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "项目",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=6>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=3>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=5>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "更多",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "新建任务",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=4>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "更多",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "新建任务",
+      "title": null
+    },
+    {
+      "text": "显示更多",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=9>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "更多",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "新建任务",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=7>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "更多",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "新建任务",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=6>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "更多",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "新建任务",
+      "title": null
+    },
+    {
+      "text": "显示更多",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=4>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "更多",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "新建任务",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=7>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "更多",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "新建任务",
+      "title": null
+    },
+    {
+      "text": "任务",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "新建任务",
+      "title": null
+    },
+    {
+      "text": "显示更多",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=9>",
+      "aria": "<redacted:len=7>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=7>",
+      "aria": "<redacted:len=7>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "设置",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=24>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "更多",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=12>",
+      "title": "<redacted:len=12>"
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=6>",
+      "title": "<redacted:len=6>"
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "帮助",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=6>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=10>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=10>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=10>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=10>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=10>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=10>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=10>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=10>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=10>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=11>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=11>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=11>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=11>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=11>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=11>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=11>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=12>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=10>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=8>",
+      "aria": "<redacted:len=8>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=8>",
+      "aria": "<redacted:len=8>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=8>",
+      "aria": "<redacted:len=8>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=9>",
+      "aria": "<redacted:len=9>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=58>",
+      "aria": "<redacted:len=6>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=9>",
+      "aria": "<redacted:len=9>",
+      "title": null
+    },
+    {
+      "text": "钩子",
+      "aria": "钩子",
+      "title": null
+    },
+    {
+      "text": "复制",
+      "aria": "复制",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=13>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=8>",
+      "aria": "<redacted:len=8>",
+      "title": null
+    },
+    {
+      "text": "钩子",
+      "aria": "钩子",
+      "title": null
+    },
+    {
+      "text": "复制",
+      "aria": "复制",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=12>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=9>",
+      "aria": "<redacted:len=9>",
+      "title": null
+    },
+    {
+      "text": "钩子",
+      "aria": "钩子",
+      "title": null
+    },
+    {
+      "text": "复制",
+      "aria": "复制",
+      "title": null
+    },
+    {
+      "text": "编辑",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=8>",
+      "aria": "<redacted:len=8>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=52>",
+      "aria": "<redacted:len=6>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=8>",
+      "aria": "<redacted:len=8>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=9>",
+      "aria": "<redacted:len=9>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=9>",
+      "aria": "<redacted:len=9>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=8>",
+      "aria": "<redacted:len=8>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=8>",
+      "aria": "<redacted:len=8>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=8>",
+      "aria": "<redacted:len=8>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=10>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=12>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=12>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=8>",
+      "aria": "<redacted:len=8>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=8>",
+      "aria": "<redacted:len=8>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=8>",
+      "aria": "<redacted:len=8>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=8>",
+      "aria": "<redacted:len=8>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=8>",
+      "aria": "<redacted:len=8>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=8>",
+      "aria": "<redacted:len=8>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=8>",
+      "aria": "<redacted:len=8>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=8>",
+      "aria": "<redacted:len=8>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=8>",
+      "aria": "<redacted:len=8>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=8>",
+      "aria": "<redacted:len=8>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=9>",
+      "aria": "<redacted:len=9>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=8>",
+      "aria": "<redacted:len=8>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=8>",
+      "aria": "<redacted:len=8>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=8>",
+      "aria": "<redacted:len=8>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=8>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=6>",
+      "aria": "<redacted:len=6>",
+      "title": null
+    },
+    {
+      "text": "添加上下文",
+      "aria": "添加上下文",
+      "title": null
+    },
+    {
+      "text": "完全访问",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=4>",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=28>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=31>",
+      "aria": "<redacted:len=42>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=4>",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=4>",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=5>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "后退",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "前进",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "新建任务",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=5>",
+      "aria": "<redacted:len=5>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=4>",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "常规",
+      "aria": "常规",
+      "title": null
+    },
+    {
+      "text": "外观",
+      "aria": "外观",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=4>",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=5>",
+      "aria": "<redacted:len=5>",
+      "title": null
+    },
+    {
+      "text": "电脑控制",
+      "aria": "电脑控制",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=4>",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=5>",
+      "aria": "<redacted:len=5>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=3>",
+      "aria": "<redacted:len=3>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=5>",
+      "aria": "<redacted:len=5>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=2>",
+      "aria": "<redacted:len=2>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=4>",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "插件",
+      "aria": "插件",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=7>",
+      "aria": "<redacted:len=7>",
+      "title": null
+    },
+    {
+      "text": "技能",
+      "aria": "技能",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=2>",
+      "aria": "<redacted:len=2>",
+      "title": null
+    },
+    {
+      "text": "钩子",
+      "aria": "钩子",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=4>",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=4>",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=4>",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=9>",
+      "aria": "<redacted:len=9>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=4>",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=4>",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=9>",
+      "aria": "<redacted:len=7>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=5>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "帮助",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=7>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "插件 20",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=5>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "技能 101",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=6>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=2>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=57>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=11>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=11>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=13>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=9>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=21>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=6>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=24>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=7>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=24>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=7>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=28>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=9>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=24>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=7>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=38>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=14>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=31>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=8>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=13>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=5>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=30>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=10>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=30>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=9>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=41>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=8>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=28>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=8>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=43>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=13>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=38>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=5>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=38>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=7>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=58>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=14>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=2>",
+      "aria": "<redacted:len=2>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=38>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=18>",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=4>",
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=2>",
+      "aria": "<redacted:len=2>",
+      "title": null
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=59>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "",
+      "aria": "<redacted:len=2>",
+      "title": "<redacted:len=2>"
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    },
+    {
+      "text": "<redacted:len=80>",
+      "aria": null,
+      "title": null
+    }
+  ]
+}

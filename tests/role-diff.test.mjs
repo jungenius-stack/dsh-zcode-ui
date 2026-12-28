@@ -25,7 +25,7 @@ import {
 import { buildRoleDiff, extractAlpha } from '../scripts/role-diff.mjs'
 
 const REPO = dirname(dirname(fileURLToPath(import.meta.url)))
-const BASELINE = JSON.parse(readFileSync(join(REPO, 'docs/baselines/zcode-4.1.2.json'), 'utf8'))
+const BASELINE = JSON.parse(readFileSync(join(REPO, 'docs/baselines/zcode-4.2.1.json'), 'utf8'))
 
 /** 构造一个最小 CSS：同时含基底与主题层，用于验证优先级。 */
 const SAMPLE_CSS = `

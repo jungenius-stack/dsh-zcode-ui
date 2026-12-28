@@ -281,7 +281,7 @@ localStorage.removeItem('dcu-virtual-skip')      // 关掉（回到默认）
 | 项目 | 在这里的角色 |
 | --- | --- |
 | [MichengAI/dsh-codex-ui](https://github.com/MichengAI/dsh-codex-ui)（Apache-2.0） | fork 的父项目——侧栏、工作区会话树、搜索、轮次导航、设置骨架、测试工具链与数据层思路都来自它。本 fork 基于它的 `1.1.34`，再加上 ZCode 皮肤与上述修复。 |
-| [zai-org/ZCode](https://github.com/zai-org/ZCode)（Apache-2.0） | 设计来源——色板、几何、图标选型与动效值均取自它。当前静态角色基线为 [ZCode 4.1.2](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/baselines/zcode-4.1.2.json)，来自全量 asar 采集与 `analysis/*-r2.md` 报告；仅限活体的结论另行标注。 |
+| [zai-org/ZCode](https://github.com/zai-org/ZCode)（Apache-2.0） | 设计来源——色板、几何、图标选型与动效值均取自它。当前静态角色基线为 [ZCode 4.2.1](https://github.com/jungenius-stack/dsh-zcode-ui/blob/main/docs/baselines/zcode-4.2.1.json)，来自全量 asar 采集与 `analysis/*-r2.md` 报告；仅限活体的结论另行标注。 |
 | [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) | 本插件所挂载的宿主程序。 |
 | [Lucide](https://lucide.dev/) | 侧栏使用的图标库。 |
 

@@ -6774,7 +6774,7 @@ card 仍 864、column 仍 848（宿主 `resolveContentWidth` 上限是 column−
 `--dsh-chat-content-width` 并重采 848/1104 相关设计真值。
 
 **87.4 仍未解决（非本次改动引入，记录备查）**
-- `verify-asar-freshness` 仍因本机 ZCode 4.2.1 ≠ 批准基线 4.1.2 而红，需人工裁决是否重定基线。
+- ~~`verify-asar-freshness` 仍因本机 ZCode 4.2.1 ≠ 批准基线 4.1.2 而红，需人工裁决是否重定基线。~~ 已解决（2026-12-28 基线重定为 4.2.1，见 `docs/HANDOFF.md` §十一；sentinel PASS）。
 - `a11y-live` / `responsive-live` 需要 CDP 9223，本机 DSH 桌面实例未暴露该端口，门禁里按环境限制跳过。
 
 ## 88. 2026-12-18 全量扫描：0.3 移除 Menu.getAnchorRect、文案冻结成英文、锚点哨兵高负载误报

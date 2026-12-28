@@ -10,7 +10,10 @@
   },
   "environment": {
     "theme": "light",
-    "viewport": [1280, 820],
+    "viewport": [
+      1280,
+      820
+    ],
     "dpr": 2,
     "rootFontSize": "16px",
     "page": {
@@ -21,8 +24,8 @@
   },
   "source": {
     "kind": "live-capture",
-    "zcodeVersion": "4.1.2",
-    "asarSha256": "272b576b6ae86aec7a2e3cb9cef55ebc9f629e8f62a24b6d00334cf2c5e7e627",
+    "zcodeVersion": "4.2.1",
+    "asarSha256": "e2b3ef59732d81ff0f2d0e232e8edf37ce21cdd55c0331499896ce184542fd34",
     "capturedAt": "2026-12-06T09:05:00.000Z",
     "capturePath": "tests/fixtures/golden/captures/user-bubble-default.json",
     "captureSha256": "8c8f7cc6399420ce632b6d96dba967400eb92b120a6f70dcc7e7e57b0ee692ac",

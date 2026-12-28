@@ -27,7 +27,7 @@ import {
 
 const REPO = dirname(dirname(fileURLToPath(import.meta.url)))
 const readJson = path => JSON.parse(readFileSync(path, 'utf8'))
-const baselinePath = join(REPO, 'docs/baselines/zcode-4.1.2.json')
+const baselinePath = join(REPO, 'docs/baselines/zcode-4.2.1.json')
 const baseline = readJson(baselinePath)
 const baselineSha256 = sha256File(baselinePath)
 const classification = readJson(join(REPO, 'docs/design-language/classification.json'))

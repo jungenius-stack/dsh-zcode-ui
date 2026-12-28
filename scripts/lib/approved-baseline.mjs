@@ -3,20 +3,24 @@
  *
  * 目的：把「人批准过的静态事实」与「本机实时观测」彻底分开。
  *   - 批准记录：`docs/baselines/approvals/<日期>.json`，人工登记；
- *   - 批准基线：`docs/baselines/zcode-4.1.2.json`；
- *   - 证据清单：`docs/baselines/evidence/2026-12-03/evidence-manifest.json`。
+ *   - 批准基线：`docs/baselines/<批准记录里的 baseline>`（当前为 zcode-4.2.1.json）；
+ *   - 证据清单：`<批准记录里的 evidenceManifest>`。
  *
  * 批准记录同时钉住后两者的 SHA-256。任何一方被改而未另立批准记录，
  * `loadApprovedFacts()` 直接抛错——这就是「批准基线被改但无批准记录 → 必红」。
  * 本模块**不写任何文件**，也不读本机 asar；观测由 verify-asar-freshness.mjs 负责。
+ *
+ * 2026-12-28（4.2.1 重定）：基线/证据路径不再硬编码，一律从最新批准记录读取。
+ * `APPROVED_BASELINE` / `EVIDENCE_MANIFEST` 仅作「当前批准」的只读回退常量，
+ * 读路径以 `loadApprovedFacts()` 返回为准。
  */
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
 export const APPROVALS_DIR = 'docs/baselines/approvals'
-export const APPROVED_BASELINE = 'docs/baselines/zcode-4.1.2.json'
-export const EVIDENCE_MANIFEST = 'docs/baselines/evidence/2026-12-03/evidence-manifest.json'
+export const APPROVED_BASELINE = 'docs/baselines/zcode-4.2.1.json'
+export const EVIDENCE_MANIFEST = 'docs/baselines/evidence/2026-12-28/evidence-manifest.json'
 
 const REQUIRED_FIELDS = [
   'schemaVersion',

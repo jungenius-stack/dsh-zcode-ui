@@ -5,7 +5,7 @@
  *   - docs/design-language/model.json
  *   - docs/design-language/components.json
  *   - docs/design-language/deviations.json
- *   - docs/baselines/zcode-4.1.2.json
+ *   - docs/baselines/zcode-4.2.1.json
  *   - docs/baseline.json（批准记录入口）
  *
  * 默认写入；--check 只比较。生成物禁止手改。
@@ -20,7 +20,7 @@ export const ZCODE_DESIGN_MD = 'docs/ZCODE-DESIGN.md'
 export const MODEL_PATH = 'docs/design-language/model.json'
 export const COMPONENTS_PATH = 'docs/design-language/components.json'
 export const DEVIATIONS_PATH = 'docs/design-language/deviations.json'
-export const BASELINE_PATH = 'docs/baselines/zcode-4.1.2.json'
+export const BASELINE_PATH = 'docs/baselines/zcode-4.2.1.json'
 export const BASELINE_FACTS_PATH = 'docs/baseline.json'
 
 const COMPONENT_ORDER = ['settings-page', 'sidebar', 'composer', 'user-bubble', 'tool-menu', 'turn-navigator']
@@ -77,8 +77,9 @@ export function renderZCodeDesign({ model, components, deviations, baseline, bas
   const referenceOnly = roles.filter(role => role.consumption?.referenceOnly === true).length
   const activeDeviations = deviations.records.filter(record => record.status === 'active')
   const approved = baselineFacts.approved
+  const baselineVersion = approved.version ?? baseline.version
   const lines = [
-    '# ZCode 4.1.2 设计规范（生成物，勿手改）',
+    `# ZCode ${baselineVersion} 设计规范（生成物，勿手改）`,
     '',
     '## 1. 生成物声明',
     '',
@@ -88,7 +89,7 @@ export function renderZCodeDesign({ model, components, deviations, baseline, bas
     '- 模型真源：`docs/design-language/model.json`',
     '- 组件矩阵：`docs/design-language/components.json`',
     '- 偏离真源：`docs/design-language/deviations.json`',
-    '- 批准基线：`docs/baselines/zcode-4.1.2.json`',
+    `- 批准基线：\`${BASELINE_PATH}\``,
     '- 旧覆盖矩阵已退役：`docs/COVERAGE-MATRIX.md` 仅作指路',
     '- 历史归档：`docs/history/ZCODE-DESIGN-legacy.md`、`docs/history/COVERAGE-MATRIX-v2.2.0.md`',
     '',
